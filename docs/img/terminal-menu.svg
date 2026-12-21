@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552" role="img" aria-label="Terminal: o menu de programação mostrando o raciocínio em português antes da resposta" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>
+<rect width="960" height="552" rx="10" fill="#161b22"/>
+<rect width="960" height="38" rx="10" fill="#21262d"/><rect y="28" width="960" height="10" fill="#21262d"/>
+<circle cx="24" cy="19" r="6" fill="#ff5f57"/><circle cx="44" cy="19" r="6" fill="#febc2e"/><circle cx="64" cy="19" r="6" fill="#28c840"/>
+<text x="480.0" y="24" fill="#8b949e" font-size="12.5" text-anchor="middle" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>ollama run qwen3.5-pt-codigo</text>
+<text x="28" y="70" fill="#e6e6e6" font-size="14" font-weight="400" xml:space="preserve">$ ollama run qwen3.5-pt-codigo</text>
+<text x="28" y="91" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">(painel de opções omitido)</text>
+<text x="28" y="112" fill="#ffffff" font-size="14" font-weight="700" xml:space="preserve">Você › /pensar sim</text>
+<text x="28" y="133" fill="#d7dde3" font-size="14" font-weight="400" xml:space="preserve">Raciocínio → sim</text>
+<text x="28" y="154" fill="#ffffff" font-size="14" font-weight="700" xml:space="preserve">Você › Em JavaScript, por que 0.1 + 0.2 === 0.3 dá false? Responda em duas frases.</text>
+<text x="28" y="175" fill="#d7dde3" font-size="14" font-weight="400" xml:space="preserve">Gerando resposta local…</text>
+<text x="28" y="196" fill="#d7dde3" font-size="14" font-weight="400" xml:space="preserve"></text>
+<text x="28" y="217" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">Raciocínio › Primeiro, o usuário pergunta por que `0.1 + 0.2 === 0.3` retorna `false` em</text>
+<text x="28" y="238" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">JavaScript.</text>
+<text x="28" y="259" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">Preciso responder em duas frases, conforme solicitado.</text>
+<text x="28" y="280" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve"></text>
+<text x="28" y="301" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">Segundo, preciso explicar a causa raiz: a representação de ponto flutuante em binário (IEEE</text>
+<text x="28" y="322" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">754).</text>
+<text x="28" y="343" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">Terceiro, preciso mencionar que 0.1 e 0.2 não têm representação exata em binário, levando a</text>
+<text x="28" y="364" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">erros de arredondamento.</text>
+<text x="28" y="385" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">Quarto, preciso garantir que a resposta seja em português brasileiro, sem inventar nada.</text>
+<text x="28" y="406" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve">(o raciocínio segue por mais 22 linhas)</text>
+<text x="28" y="427" fill="#8b949e" font-size="14" font-weight="400" xml:space="preserve"></text>
+<text x="28" y="448" fill="#d7dde3" font-size="14" font-weight="400" xml:space="preserve">Qwen › Em JavaScript, a adição de 0.1 e 0.2 resulta em um valor diferente de 0.3 devido à</text>
+<text x="28" y="469" fill="#d7dde3" font-size="14" font-weight="400" xml:space="preserve">representação imprecisa de números de ponto flutuante no padrão IEEE 754. Como 0.1 e 0.2 não têm</text>
+<text x="28" y="490" fill="#d7dde3" font-size="14" font-weight="400" xml:space="preserve">representação exata em binário, a soma acumula um pequeno erro de arredondamento que impede a</text>
+<text x="28" y="511" fill="#d7dde3" font-size="14" font-weight="400" xml:space="preserve">igualdade estrita.</text>
+</svg>

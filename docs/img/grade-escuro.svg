@@ -1,96 +1,269 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 386" width="960" height="386" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
-<title id="t">Resultado por tarefa e configuração</title>
-<desc id="d">Mesclar intervalos · Python, Menu, com revisão: 1 de 1; Mesclar intervalos · Python, Menu, sem revisão: 1 de 1; Mesclar intervalos · Python, pt-codigo, direto: 2 de 2; Mesclar intervalos · Python, pt-preciso, direto: 1 de 2; Converter “1h30m” em segundos · Python, Menu, com revisão: 0 de 1; Converter “1h30m” em segundos · Python, Menu, sem revisão: 0 de 1; Converter “1h30m” em segundos · Python, pt-codigo, direto: 0 de 2; Converter “1h30m” em segundos · Python, pt-preciso, direto: 1 de 2; Cache LRU · Python, Menu, com revisão: 0 de 1; Cache LRU · Python, Menu, sem revisão: 0 de 1; Cache LRU · Python, pt-codigo, direto: 2 de 2; Cache LRU · Python, pt-preciso, direto: 2 de 2; Limitar chamadas simultâneas · JavaScript, Menu, com revisão: 0 de 1; Limitar chamadas simultâneas · JavaScript, Menu, sem revisão: 0 de 1; Limitar chamadas simultâneas · JavaScript, pt-codigo, direto: 0 de 2; Limitar chamadas simultâneas · JavaScript, pt-preciso, direto: 0 de 2; Agrupar em Map · JavaScript, Menu, com revisão: 1 de 1; Agrupar em Map · JavaScript, Menu, sem revisão: 1 de 1; Agrupar em Map · JavaScript, pt-codigo, direto: 2 de 2; Agrupar em Map · JavaScript, pt-preciso, direto: 2 de 2</desc>
-<rect x="0.5" y="0.5" width="959" height="385" rx="10" fill="#191919" stroke="#303030"/>
-<text x="28" y="36" fill="#efefef" font-size="16" font-weight="600" text-anchor="start" >Resultado por tarefa</text>
-<text x="28" y="57" fill="#9c9c9c" font-size="12.5" font-weight="400" text-anchor="start" >Rodadas aprovadas em cada configuração (o menu usa semente fixa, por isso uma rodada)</text>
-<text x="414.0" y="100" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >Menu, com revisão</text>
-<text x="562.0" y="100" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >Menu, sem revisão</text>
-<text x="710.0" y="100" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo, direto</text>
-<text x="858.0" y="100" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >pt-preciso, direto</text>
-<line x1="28" y1="117" x2="932" y2="117" stroke="#303030"/>
-<text x="28" y="142" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Mesclar intervalos · Python</text>
-<rect x="368.0" y="124" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M382.5,137.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="401.0" y="141.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="516.0" y="124" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M530.5,137.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="549.0" y="141.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="664.0" y="124" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M678.5,137.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="697.0" y="141.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="812.0" y="124" width="92" height="26" rx="13" fill="#fbb315"/>
-<path d="M826.5,137.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="845.0" y="141.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<line x1="28" y1="157" x2="932" y2="157" stroke="#303030"/>
-<text x="28" y="182" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Converter “1h30m” em segundos · Python</text>
-<rect x="368.0" y="164" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M383.2,173.2 l7.6,7.6 M390.8,173.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="401.0" y="181.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="516.0" y="164" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M531.2,173.2 l7.6,7.6 M538.8,173.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="549.0" y="181.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="664.0" y="164" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M679.2,173.2 l7.6,7.6 M686.8,173.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="697.0" y="181.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="812.0" y="164" width="92" height="26" rx="13" fill="#fbb315"/>
-<path d="M826.5,177.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="845.0" y="181.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<line x1="28" y1="197" x2="932" y2="197" stroke="#303030"/>
-<text x="28" y="222" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Cache LRU · Python</text>
-<rect x="368.0" y="204" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M383.2,213.2 l7.6,7.6 M390.8,213.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="401.0" y="221.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="516.0" y="204" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M531.2,213.2 l7.6,7.6 M538.8,213.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="549.0" y="221.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="664.0" y="204" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M678.5,217.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="697.0" y="221.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="812.0" y="204" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M826.5,217.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="845.0" y="221.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<line x1="28" y1="237" x2="932" y2="237" stroke="#303030"/>
-<text x="28" y="262" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Limitar chamadas simultâneas · JavaScript</text>
-<rect x="368.0" y="244" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M383.2,253.2 l7.6,7.6 M390.8,253.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="401.0" y="261.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="516.0" y="244" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M531.2,253.2 l7.6,7.6 M538.8,253.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="549.0" y="261.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="664.0" y="244" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M679.2,253.2 l7.6,7.6 M686.8,253.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="697.0" y="261.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="812.0" y="244" width="92" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M827.2,253.2 l7.6,7.6 M834.8,253.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="845.0" y="261.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<line x1="28" y1="277" x2="932" y2="277" stroke="#303030"/>
-<text x="28" y="302" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Agrupar em Map · JavaScript</text>
-<rect x="368.0" y="284" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M382.5,297.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="401.0" y="301.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="516.0" y="284" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M530.5,297.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="549.0" y="301.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="664.0" y="284" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M678.5,297.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="697.0" y="301.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="812.0" y="284" width="92" height="26" rx="13" fill="#0aac23"/>
-<path d="M826.5,297.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="845.0" y="301.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<line x1="28" y1="317" x2="932" y2="317" stroke="#474747"/>
-<text x="28" y="340" fill="#efefef" font-size="13" font-weight="600" text-anchor="start" >Total</text>
-<text x="414.0" y="340" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >2 de 5</text>
-<text x="562.0" y="340" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >2 de 5</text>
-<text x="710.0" y="340" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >6 de 10</text>
-<text x="858.0" y="340" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >6 de 10</text>
-<rect x="28" y="355" width="22" height="14" rx="7" fill="#0aac23"/>
-<path d="M34.5,362 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="57" y="366" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >passou em todas as rodadas</text>
-<rect x="243.6" y="355" width="22" height="14" rx="7" fill="#fbb315"/>
-<path d="M250.1,362 h9" fill="none" stroke="#0b0b0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="272.6" y="366" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >passou em parte</text>
-<rect x="386.6" y="355" width="22" height="14" rx="7" fill="#dc3c3d"/>
-<path d="M393.8,358.2 l7.6,7.6 M401.40000000000003,358.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="415.6" y="366" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >não passou</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Programação, tarefa a tarefa</title>
+<desc id="d">Mesclar intervalos · Python, pt direto: 1 de 2; Mesclar intervalos · Python, pt-preciso direto: 2 de 2; Mesclar intervalos · Python, pt-codigo direto: 2 de 2; Mesclar intervalos · Python, pt-codigo menu: 1 de 1; Mesclar intervalos · Python, pt-codigo menu + revisão: 1 de 1; Mesclar intervalos · Python, original direto: 0 de 2; Mesclar intervalos · Python, original Q4 direto: 1 de 2; Converter “1h30m” em segundos · Python, pt direto: 0 de 2; Converter “1h30m” em segundos · Python, pt-preciso direto: 0 de 2; Converter “1h30m” em segundos · Python, pt-codigo direto: 0 de 2; Converter “1h30m” em segundos · Python, pt-codigo menu: 0 de 1; Converter “1h30m” em segundos · Python, pt-codigo menu + revisão: 0 de 1; Converter “1h30m” em segundos · Python, original direto: 0 de 2; Converter “1h30m” em segundos · Python, original Q4 direto: 0 de 2; Cache LRU · Python, pt direto: 1 de 2; Cache LRU · Python, pt-preciso direto: 2 de 2; Cache LRU · Python, pt-codigo direto: 2 de 2; Cache LRU · Python, pt-codigo menu: 0 de 1; Cache LRU · Python, pt-codigo menu + revisão: 0 de 1; Cache LRU · Python, original direto: 1 de 2; Cache LRU · Python, original Q4 direto: 1 de 2; Limitar chamadas simultâneas · JavaScript, pt direto: 0 de 2; Limitar chamadas simultâneas · JavaScript, pt-preciso direto: 0 de 2; Limitar chamadas simultâneas · JavaScript, pt-codigo direto: 0 de 2; Limitar chamadas simultâneas · JavaScript, pt-codigo menu: 0 de 1; Limitar chamadas simultâneas · JavaScript, pt-codigo menu + revisão: 0 de 1; Limitar chamadas simultâneas · JavaScript, original direto: 1 de 2; Limitar chamadas simultâneas · JavaScript, original Q4 direto: 0 de 2; Agrupar em Map · JavaScript, pt direto: 0 de 2; Agrupar em Map · JavaScript, pt-preciso direto: 2 de 2; Agrupar em Map · JavaScript, pt-codigo direto: 2 de 2; Agrupar em Map · JavaScript, pt-codigo menu: 1 de 1; Agrupar em Map · JavaScript, pt-codigo menu + revisão: 1 de 1; Agrupar em Map · JavaScript, original direto: 2 de 2; Agrupar em Map · JavaScript, original Q4 direto: 1 de 2; Gerar slug sem acentos · Python, pt direto: 1 de 2; Gerar slug sem acentos · Python, pt-preciso direto: 0 de 2; Gerar slug sem acentos · Python, pt-codigo direto: 1 de 2; Gerar slug sem acentos · Python, pt-codigo menu: 0 de 1; Gerar slug sem acentos · Python, pt-codigo menu + revisão: 0 de 1; Gerar slug sem acentos · Python, original direto: 0 de 2; Gerar slug sem acentos · Python, original Q4 direto: 0 de 2; Formatar valor em reais · Python, pt direto: 0 de 2; Formatar valor em reais · Python, pt-preciso direto: 0 de 2; Formatar valor em reais · Python, pt-codigo direto: 1 de 2; Formatar valor em reais · Python, pt-codigo menu: 0 de 1; Formatar valor em reais · Python, pt-codigo menu + revisão: 0 de 1; Formatar valor em reais · Python, original direto: 0 de 2; Formatar valor em reais · Python, original Q4 direto: 1 de 2; Debounce com cancelar · JavaScript, pt direto: 0 de 2; Debounce com cancelar · JavaScript, pt-preciso direto: 0 de 2; Debounce com cancelar · JavaScript, pt-codigo direto: 0 de 2; Debounce com cancelar · JavaScript, pt-codigo menu: 0 de 1; Debounce com cancelar · JavaScript, pt-codigo menu + revisão: 0 de 1; Debounce com cancelar · JavaScript, original direto: 2 de 2; Debounce com cancelar · JavaScript, original Q4 direto: 0 de 2; Dividir lista em blocos · JavaScript, pt direto: 2 de 2; Dividir lista em blocos · JavaScript, pt-preciso direto: 2 de 2; Dividir lista em blocos · JavaScript, pt-codigo direto: 2 de 2; Dividir lista em blocos · JavaScript, pt-codigo menu: 1 de 1; Dividir lista em blocos · JavaScript, pt-codigo menu + revisão: 1 de 1; Dividir lista em blocos · JavaScript, original direto: 2 de 2; Dividir lista em blocos · JavaScript, original Q4 direto: 2 de 2; Contar palavras com acento · JavaScript, pt direto: 0 de 2; Contar palavras com acento · JavaScript, pt-preciso direto: 2 de 2; Contar palavras com acento · JavaScript, pt-codigo direto: 2 de 2; Contar palavras com acento · JavaScript, pt-codigo menu: 1 de 1; Contar palavras com acento · JavaScript, pt-codigo menu + revisão: 1 de 1; Contar palavras com acento · JavaScript, original direto: 0 de 2; Contar palavras com acento · JavaScript, original Q4 direto: 2 de 2</desc>
+<rect x="0.5" y="0.5" width="959" height="599" rx="10" fill="#191919" stroke="#303030"/>
+<text x="28" y="36" fill="#efefef" font-size="16" font-weight="600" text-anchor="start" >Programação, tarefa a tarefa</text>
+<text x="28" y="57" fill="#9c9c9c" font-size="12.5" font-weight="400" text-anchor="start" >Rodadas aprovadas, sem raciocínio (o menu usa semente fixa, por isso uma rodada)</text>
+<text x="345.14285714285717" y="98" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >pt</text>
+<text x="345.14285714285717" y="114" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<text x="435.42857142857144" y="98" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >pt-preciso</text>
+<text x="435.42857142857144" y="114" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<text x="525.7142857142857" y="98" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
+<text x="525.7142857142857" y="114" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<text x="616.0" y="98" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
+<text x="616.0" y="114" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="middle" >menu</text>
+<text x="706.2857142857142" y="98" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
+<text x="706.2857142857142" y="114" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="middle" >menu + revisão</text>
+<text x="796.5714285714286" y="98" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >original</text>
+<text x="796.5714285714286" y="114" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<text x="886.8571428571429" y="98" fill="#efefef" font-size="12.5" font-weight="600" text-anchor="middle" >original Q4</text>
+<text x="886.8571428571429" y="114" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<line x1="28" y1="131" x2="932" y2="131" stroke="#303030"/>
+<text x="28" y="156" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Mesclar intervalos · Python</text>
+<rect x="305.0" y="138" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M316.5,151.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="155.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="395.2857142857143" y="138" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M406.7857142857143,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="485.57142857142856" y="138" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M497.07142857142856,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="575.8571428571429" y="138" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M587.3571428571429,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="666.1428571428571" y="138" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M677.6428571428571,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="756.4285714285714" y="138" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M768.6285714285715,147.2 l7.6,7.6 M776.2285714285714,147.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="846.7142857142858" y="138" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M858.2142857142858,151.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="155.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<line x1="28" y1="171" x2="932" y2="171" stroke="#303030"/>
+<text x="28" y="196" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Converter “1h30m” em segundos · Python</text>
+<rect x="305.0" y="178" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M317.2,187.2 l7.6,7.6 M324.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="395.2857142857143" y="178" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M407.48571428571427,187.2 l7.6,7.6 M415.0857142857143,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="485.57142857142856" y="178" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M497.77142857142854,187.2 l7.6,7.6 M505.37142857142857,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="575.8571428571429" y="178" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M588.0571428571429,187.2 l7.6,7.6 M595.6571428571428,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="666.1428571428571" y="178" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M678.3428571428572,187.2 l7.6,7.6 M685.9428571428571,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="756.4285714285714" y="178" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M768.6285714285715,187.2 l7.6,7.6 M776.2285714285714,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="846.7142857142858" y="178" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M858.9142857142858,187.2 l7.6,7.6 M866.5142857142857,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<line x1="28" y1="211" x2="932" y2="211" stroke="#303030"/>
+<text x="28" y="236" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Cache LRU · Python</text>
+<rect x="305.0" y="218" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M316.5,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="395.2857142857143" y="218" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M406.7857142857143,231.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="485.57142857142856" y="218" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M497.07142857142856,231.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="575.8571428571429" y="218" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M588.0571428571429,227.2 l7.6,7.6 M595.6571428571428,227.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="666.1428571428571" y="218" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M678.3428571428572,227.2 l7.6,7.6 M685.9428571428571,227.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="756.4285714285714" y="218" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M767.9285714285714,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="846.7142857142858" y="218" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M858.2142857142858,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<line x1="28" y1="251" x2="932" y2="251" stroke="#303030"/>
+<text x="28" y="276" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Limitar chamadas simultâneas · JavaScript</text>
+<rect x="305.0" y="258" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M317.2,267.2 l7.6,7.6 M324.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="395.2857142857143" y="258" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M407.48571428571427,267.2 l7.6,7.6 M415.0857142857143,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="485.57142857142856" y="258" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M497.77142857142854,267.2 l7.6,7.6 M505.37142857142857,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="575.8571428571429" y="258" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M588.0571428571429,267.2 l7.6,7.6 M595.6571428571428,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="666.1428571428571" y="258" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M678.3428571428572,267.2 l7.6,7.6 M685.9428571428571,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="756.4285714285714" y="258" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M767.9285714285714,271.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="275.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="846.7142857142858" y="258" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M858.9142857142858,267.2 l7.6,7.6 M866.5142857142857,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<line x1="28" y1="291" x2="932" y2="291" stroke="#303030"/>
+<text x="28" y="316" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Agrupar em Map · JavaScript</text>
+<rect x="305.0" y="298" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M317.2,307.2 l7.6,7.6 M324.8,307.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="395.2857142857143" y="298" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M406.7857142857143,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="485.57142857142856" y="298" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M497.07142857142856,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="575.8571428571429" y="298" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M587.3571428571429,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="666.1428571428571" y="298" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M677.6428571428571,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="756.4285714285714" y="298" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M767.9285714285714,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="846.7142857142858" y="298" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M858.2142857142858,311.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="315.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<line x1="28" y1="331" x2="932" y2="331" stroke="#303030"/>
+<text x="28" y="356" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Gerar slug sem acentos · Python</text>
+<rect x="305.0" y="338" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M316.5,351.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="355.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="395.2857142857143" y="338" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M407.48571428571427,347.2 l7.6,7.6 M415.0857142857143,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="485.57142857142856" y="338" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M497.07142857142856,351.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="355.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="575.8571428571429" y="338" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M588.0571428571429,347.2 l7.6,7.6 M595.6571428571428,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="666.1428571428571" y="338" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M678.3428571428572,347.2 l7.6,7.6 M685.9428571428571,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="756.4285714285714" y="338" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M768.6285714285715,347.2 l7.6,7.6 M776.2285714285714,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="846.7142857142858" y="338" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M858.9142857142858,347.2 l7.6,7.6 M866.5142857142857,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<line x1="28" y1="371" x2="932" y2="371" stroke="#303030"/>
+<text x="28" y="396" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Formatar valor em reais · Python</text>
+<rect x="305.0" y="378" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M317.2,387.2 l7.6,7.6 M324.8,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="395.2857142857143" y="378" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M407.48571428571427,387.2 l7.6,7.6 M415.0857142857143,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="485.57142857142856" y="378" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M497.07142857142856,391.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="395.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="575.8571428571429" y="378" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M588.0571428571429,387.2 l7.6,7.6 M595.6571428571428,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="666.1428571428571" y="378" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M678.3428571428572,387.2 l7.6,7.6 M685.9428571428571,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="756.4285714285714" y="378" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M768.6285714285715,387.2 l7.6,7.6 M776.2285714285714,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="846.7142857142858" y="378" width="80.28571428571429" height="26" rx="13" fill="#fbb315"/>
+<path d="M858.2142857142858,391.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="395.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<line x1="28" y1="411" x2="932" y2="411" stroke="#303030"/>
+<text x="28" y="436" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Debounce com cancelar · JavaScript</text>
+<rect x="305.0" y="418" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M317.2,427.2 l7.6,7.6 M324.8,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="395.2857142857143" y="418" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M407.48571428571427,427.2 l7.6,7.6 M415.0857142857143,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="485.57142857142856" y="418" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M497.77142857142854,427.2 l7.6,7.6 M505.37142857142857,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="575.8571428571429" y="418" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M588.0571428571429,427.2 l7.6,7.6 M595.6571428571428,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="666.1428571428571" y="418" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M678.3428571428572,427.2 l7.6,7.6 M685.9428571428571,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="756.4285714285714" y="418" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M767.9285714285714,431.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="846.7142857142858" y="418" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M858.9142857142858,427.2 l7.6,7.6 M866.5142857142857,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<line x1="28" y1="451" x2="932" y2="451" stroke="#303030"/>
+<text x="28" y="476" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Dividir lista em blocos · JavaScript</text>
+<rect x="305.0" y="458" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M316.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="395.2857142857143" y="458" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M406.7857142857143,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="485.57142857142856" y="458" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M497.07142857142856,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="575.8571428571429" y="458" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M587.3571428571429,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="666.1428571428571" y="458" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M677.6428571428571,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="756.4285714285714" y="458" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M767.9285714285714,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="846.7142857142858" y="458" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M858.2142857142858,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<line x1="28" y1="491" x2="932" y2="491" stroke="#303030"/>
+<text x="28" y="516" fill="#efefef" font-size="13" font-weight="400" text-anchor="start" >Contar palavras com acento · JavaScript</text>
+<rect x="305.0" y="498" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M317.2,507.2 l7.6,7.6 M324.8,507.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="395.2857142857143" y="498" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M406.7857142857143,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.2857142857143" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="485.57142857142856" y="498" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M497.07142857142856,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="513.5714285714286" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="575.8571428571429" y="498" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M587.3571428571429,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="603.8571428571429" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="666.1428571428571" y="498" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M677.6428571428571,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.1428571428571" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="756.4285714285714" y="498" width="80.28571428571429" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M768.6285714285715,507.2 l7.6,7.6 M776.2285714285714,507.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784.4285714285714" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="846.7142857142858" y="498" width="80.28571428571429" height="26" rx="13" fill="#0aac23"/>
+<path d="M858.2142857142858,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="874.7142857142858" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<line x1="28" y1="531" x2="932" y2="531" stroke="#474747"/>
+<text x="28" y="554" fill="#efefef" font-size="13" font-weight="600" text-anchor="start" >Total</text>
+<text x="345.14285714285717" y="554" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >5 de 20</text>
+<text x="435.42857142857144" y="554" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >10 de 20</text>
+<text x="525.7142857142857" y="554" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >12 de 20</text>
+<text x="616.0" y="554" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >4 de 10</text>
+<text x="706.2857142857142" y="554" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >4 de 10</text>
+<text x="796.5714285714286" y="554" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >8 de 20</text>
+<text x="886.8571428571429" y="554" fill="#efefef" font-size="13" font-weight="600" text-anchor="middle" >8 de 20</text>
+<rect x="28" y="569" width="22" height="14" rx="7" fill="#0aac23"/>
+<path d="M34.5,576 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="57" y="580" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >passou em todas as rodadas</text>
+<rect x="243.6" y="569" width="22" height="14" rx="7" fill="#fbb315"/>
+<path d="M250.1,576 h9" fill="none" stroke="#0b0b0b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="272.6" y="580" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >passou em parte</text>
+<rect x="386.6" y="569" width="22" height="14" rx="7" fill="#dc3c3d"/>
+<path d="M393.8,572.2 l7.6,7.6 M401.40000000000003,572.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="415.6" y="580" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >não passou</text>
 </svg>

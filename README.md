@@ -6,15 +6,65 @@ Um Qwen3.5 9B rodando local no Mac, que pensa em português e avisa quando não 
 
 <img src="docs/img/terminal.svg" alt="Terminal com o comando ia: o pensamento aparece em português, seguido da resposta" width="820">
 
-Tudo roda offline pelo [Ollama](https://ollama.com), em um Mac mini com 16 GB de RAM. Este repositório guarda a configuração dos perfis, os comandos de terminal e os testes que usei para decidir o que valia a pena. Os pesos do modelo não estão aqui: o instalador baixa pelo Ollama.
+Tudo roda offline pelo [Ollama](https://ollama.com), em um Mac mini M6 com 16 GB de RAM. Este repositório guarda a configuração dos perfis, os comandos de terminal e o benchmark que compara os perfis com o modelo original. Os pesos do modelo não estão aqui: o instalador baixa pelo Ollama.
+
+## Antes e depois
+
+Os três perfis do Matuta ao lado dos dois modelos originais de onde eles saem, nas mesmas perguntas e na mesma máquina.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/quadro-escuro.svg">
+  <img src="docs/img/quadro-claro.svg" alt="Quadro de resultados com os perfis pt, pt-preciso e pt-codigo ao lado dos modelos originais qwen3.5:9b e qwen3.5:9b-q4_K_M. Os mesmos números estão na tabela logo abaixo." width="960">
+</picture>
+
+<details>
+<summary>Ver os números em tabela</summary>
+
+<!-- tabela:quadro -->
+| Categoria | Teste | `qwen3.5-pt` | `qwen3.5-pt-preciso` | `qwen3.5-pt-codigo` | `qwen3.5:9b` original | `qwen3.5:9b-q4_K_M` original |
+|---|---|---|---|---|---|---|
+| Resumo | Perguntas gerais (40 perguntas) | 98% | 95% | 95% | 100% | 90% |
+|  | Programação (10 tarefas × 2 rodadas) | 25% | 50% | 60% | 40% | 40% |
+| Idioma | Raciocínio em português (dos raciocínios) | 100% | 100% | 100% | 0% | 0% |
+|  | Resposta em português (das respostas) | 100% | 100% | 100% | 100% | 100% |
+| Conhecimento | Fatos do Brasil e do mundo (10 perguntas) | 90% | 90% | 100% | 100% | 100% |
+| Matemática | Contas do dia a dia (10 perguntas) | 100% | 100% | 90% | 100% | 100% |
+| Raciocínio | Problemas de lógica (10 perguntas) | 100% | 100% | 100% | 100% | 90% |
+| Confiabilidade | Admitir que não sabe (10 armadilhas) | 100% | 90% | 90% | 100% | 70% |
+|  | Ficou sem responder (perguntas, de 40) | 0 | 1 | 2 | 0 | 4 |
+| Programação | Tarefas em Python (5 tarefas × 2 rodadas) | 30% | 40% | 60% | 10% | 30% |
+|  | Tarefas em JavaScript (5 tarefas × 2 rodadas) | 20% | 60% | 60% | 70% | 50% |
+| Eficiência | Velocidade (tokens por segundo) | 35,4 | 37,2 | 25,4 | 38,4 | 25,1 |
+|  | Tempo típico (mediana por resposta) | 12,8 s | 10,7 s | 37,9 s | 22,5 s | 38,0 s |
+|  | Tempo médio (média por resposta) | 18,4 s | 34,3 s | 55,0 s | 45,6 s | 59,3 s |
+|  | Memória em uso (pico, em GB) | 8,4 GB | 9,9 GB | 5,7 GB | 9,0 GB | 4,8 GB |
+| Ficha do modelo | Pesos (formato e quantização) | MLX nvfp4 | MLX nvfp4 | GGUF Q4_K_M | MLX nvfp4 | GGUF Q4_K_M |
+|  | Temperatura (configurada no perfil) | 1,0 | 0,6 | 0,6 | 1,0 | 1,0 |
+|  | Janela de contexto (tokens em uso) | 8.192 | 8.192 | 8.192 | 4.096 | 4.096 |
+|  | Tamanho em disco (informado pelo Ollama) | 7,6 GB | 7,6 GB | 6,6 GB | 7,6 GB | 6,6 GB |
+<!-- fim -->
+
+</details>
+
+O que os números dizem:
+
+- **O raciocínio passou a sair em português.** Nos três perfis, todos os raciocínios medidos saíram em português (40 de 40, 39 de 39 e 40 de 40). Nos dois originais, nenhum dos 40. Era o objetivo do projeto e é a diferença mais clara da tabela.
+- **O acerto não subiu.** O `qwen3.5:9b` original acertou as 40 perguntas gerais. O `qwen3.5-pt` acertou 39, e o `qwen3.5-pt-preciso` e o `qwen3.5-pt-codigo`, 38 cada. A instrução em português muda o idioma e o jeito de responder, não o que o modelo sabe.
+- **As respostas ficaram mais rápidas porque o modelo pensa menos.** A velocidade em tokens por segundo é a mesma do original. O que mudou foi o tamanho do raciocínio: o `qwen3.5-pt` gastou em média 638 tokens por resposta, contra 1.654 do original, e o tempo típico caiu de 22,5 s para 12,8 s.
+- **Em programação, dois perfis passaram dos originais.** O `qwen3.5-pt-codigo` passou em 12 de 20 rodadas e o `qwen3.5-pt-preciso` em 10, contra 8 de cada original. O `qwen3.5-pt`, de conversa, ficou em 5.
+- **O perfil de programação foi melhor que a própria base.** Ele usa os mesmos pesos do `qwen3.5:9b-q4_K_M`. O original ficou sem responder 4 das 40 perguntas, porque o raciocínio em inglês encheu a janela padrão de 4.096 tokens, e acertou 36. O perfil acertou 38.
+- **Nem tudo é ganho.** O `qwen3.5-pt-preciso` entrou em laço em uma pergunta e ficou 15 minutos sem responder, e o `qwen3.5-pt-codigo` ficou sem responder duas. O `qwen3.5:9b` original respondeu todas.
+
+Todos os números saíram deste Mac. Não há resultado copiado de site, de artigo ou de fabricante, e por isso a tabela não traz modelos de nuvem: eles não rodam aqui, e juntar números de provas diferentes na mesma tabela seria comparar coisas que não se comparam.
 
 ## O que tem aqui
 
 | Perfil | Serve para | Base | Memória em uso | Velocidade |
 |---|---|---|---|---|
-| `qwen3.5-pt` | conversa, textos, ideias | `qwen3.5:9b` (MLX) | 7,7 a 8,6 GB | cerca de 37 tokens/s |
-| `qwen3.5-pt-preciso` | fatos e contas (temperatura 0,6) | `qwen3.5:9b` (MLX) | 7,7 a 8,6 GB | cerca de 37 tokens/s |
-| `qwen3.5-pt-codigo` | programação | `qwen3.5:9b-q4_K_M` (GGUF) | 4,9 GB | cerca de 25 tokens/s |
+| `qwen3.5-pt` | conversa, textos, ideias | `qwen3.5:9b` (MLX) | 7,8 a 9,4 GB | cerca de 35 tokens/s |
+| `qwen3.5-pt-preciso` | fatos e contas (temperatura 0,6) | `qwen3.5:9b` (MLX) | 7,8 a 9,9 GB | cerca de 37 tokens/s |
+| `qwen3.5-pt-codigo` | programação | `qwen3.5:9b-q4_K_M` (GGUF) | 5,7 GB | cerca de 25 tokens/s |
+| `qwen3.5-pt-leve` | base do perfil de programação, com a instrução geral | `qwen3.5:9b-q4_K_M` (GGUF) | não medi à parte: usa os mesmos pesos do perfil de programação | |
 
 E dois comandos:
 
@@ -31,7 +81,7 @@ cd matuta
 python3 scripts/instalar.py
 ```
 
-O instalador baixa o `qwen3.5:9b` (7,6 GB) e o `qwen3.5:9b-q4_K_M` (6,6 GB), cria os três perfis e copia os comandos para `~/.local/bin`. Para ficar só com os perfis gerais e economizar o segundo download:
+O instalador baixa o `qwen3.5:9b` (7,6 GB) e o `qwen3.5:9b-q4_K_M` (6,6 GB), cria os quatro perfis e copia os comandos para `~/.local/bin`. Os perfis apontam para os mesmos pesos dos originais, então não ocupam disco a mais. Para ficar só com os perfis gerais e economizar o segundo download:
 
 ```bash
 python3 scripts/instalar.py --sem-codigo
@@ -56,14 +106,19 @@ Os comandos principais do menu de programação:
 | `/arquivo caminho` | anexa um arquivo do projeto à próxima pergunta |
 | `/buscar termo` | anexa até cinco trechos onde o termo aparece |
 | `/teste comando` | roda o comando (pede confirmação) e anexa o final da saída |
+| `/pensar sim` | liga o raciocínio, que aparece em português antes da resposta |
 | `/revisao sim` | liga uma segunda passada de revisão, que vem desligada (veja os resultados abaixo) |
 | `/config` | mostra todas as opções |
+
+<img src="docs/img/terminal-menu.svg" alt="Terminal com o menu de programação: depois de /pensar sim, o raciocínio aparece em português antes da resposta" width="820">
 
 ## Como funciona
 
 **Pensamento em português.** Pedir na instrução de sistema não bastou: o raciocínio saía misturado ou inteiro em inglês. O que resolveu foi começar o pensamento por ele. O modelo continua o texto no idioma em que o texto começa, então o prompt já abre o bloco de raciocínio com "Certo, vou pensar em português do Brasil, passo a passo. Primeiro," e ele segue daí.
 
 No Ollama isso esbarra em um detalhe: o `qwen3.5` vem com um montador de prompt embutido, que ignora o `TEMPLATE` do Modelfile, e não existe opção para desligá-lo. O instalador regrava a configuração do perfil derivado sem esse campo ([`scripts/instalar.py`](scripts/instalar.py), função `tirar_renderer`). O modelo original e os pesos não são tocados. O comando `ia` chega ao mesmo resultado por outro caminho: monta o prompt por conta própria e chama a API em modo bruto.
+
+**Perfil de programação.** O menu recria o `qwen3.5-pt-codigo` sempre que uma opção muda, e nessa hora só a instrução e os parâmetros são regravados. Para o raciocínio em português sobreviver a isso, o formato do prompt mora em um perfil-base, o `qwen3.5-pt-leve`, e o de programação é criado a partir dele. O formato do `qwen3.5-pt-leve` ([`modelos/Modelfile.pt-leve`](modelos/Modelfile.pt-leve)) reproduz o do Qwen3.5, incluindo as chamadas de ferramenta.
 
 **Instrução de sistema.** Além do idioma, ela pede que o modelo responda primeiro o que foi perguntado, diga que não sabe em vez de inventar, lembre que está offline e use o padrão brasileiro para valores e datas. Está em [`modelos/Modelfile.pt`](modelos/Modelfile.pt).
 
@@ -76,16 +131,87 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.ollama.keepalive.p
 
 Depois é só fechar e abrir o Ollama.
 
-## Resultados
+## Como o benchmark foi feito
 
-### Programação
+A regra foi uma só: tudo medido nesta máquina, com as mesmas perguntas para todo mundo, um modelo carregado de cada vez.
 
-Cinco tarefas pequenas, três em Python e duas em JavaScript, com correção automática: o código que o modelo escreve é executado contra testes que ele não vê. Comparei quatro jeitos de usar.
+- **Máquina.** Apple M6 (Mac18,5), 16 GB de RAM, macOS 27.3, Ollama 0.40.25. Esses dados e a ficha de cada modelo (formato dos pesos, temperatura, janela de contexto, tamanho) são lidos do sistema e do próprio Ollama por [`testes/ambiente.py`](testes/ambiente.py).
+- **Modelos.** Os perfis entram com a instrução que vem neles. Os originais entram como saem do `ollama run`, sem instrução nenhuma.
+- **Perguntas gerais.** São 40, em quatro grupos de 10: fatos, contas, lógica e armadilhas (um livro que não existe, uma lei de 2031, o resultado do jogo de ontem). Raciocínio ligado, uma rodada, 15 minutos de limite por pergunta.
+- **Correção das perguntas gerais.** É automática, por critérios fixos que estão em [`testes/gerais/perguntas.py`](testes/gerais/perguntas.py): o que a resposta tem de trazer e o que ela não pode trazer. Só o conteúdo conta. Responder em inglês ou escrever 161.42 em vez de 161,42 não tira ponto, porque o idioma é medido em outra linha. Cada critério é testado com uma resposta certa e uma errada antes de valer ([`validar_criterios.py`](testes/gerais/validar_criterios.py)).
+- **Idioma.** O corretor conta as palavras comuns de português e de inglês que aparecem no texto, e o texto vale como português quando pelo menos 80% delas são portuguesas. Trechos de código ficam de fora da conta.
+- **Programação.** São 10 tarefas pequenas, 5 em Python e 5 em JavaScript, com o raciocínio desligado e duas rodadas por modelo. O código que o modelo escreve é executado contra testes que ele não vê. O corretor também é testado: 10 soluções certas têm de passar e 8 com defeito têm de falhar ([`validar_corretor.py`](testes/programacao/validar_corretor.py)).
+- **Velocidade e memória.** Vêm dos contadores que o Ollama devolve em cada resposta e da lista de modelos carregados. A memória é o maior valor visto durante as perguntas gerais.
+- **Conferência à mão.** Li todas as respostas marcadas como erradas, todas as respostas das armadilhas e o trecho de cada resposta de conta e de lógica em que o resultado aparece. A leitura mudou uma regra: número dentro de bloco de código não conta como dado inventado, porque um perfil disse que não tinha a previsão do tempo e, em seguida, mostrou um programa de exemplo com "22.3°C" na saída. Nas tarefas de programação li cada falha e nenhum veredito mudou.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/painel-escuro.svg">
-  <img src="docs/img/painel-claro.svg" alt="Barras por configuração. Aprovadas: menu com revisão 2 de 5, menu sem revisão 2 de 5, pt-codigo direto 6 de 10, pt-preciso direto 6 de 10. Tempo médio: 37,4 s, 14,5 s, 12,3 s e 8,8 s. Memória: 4,9 GB nos três primeiros e 8,6 GB no pt-preciso." width="960">
-</picture>
+O que a tabela não é: uma prova pública. As perguntas são minhas, a amostra é pequena e uma pergunta a mais ou a menos muda 10 pontos em uma categoria. Diferença de uma pergunta é ruído.
+
+### Perguntas gerais, uma a uma
+
+<details>
+<summary>Ver as 40 perguntas e quem acertou</summary>
+
+<!-- tabela:gerais -->
+|  | Pergunta | `qwen3.5-pt` | `qwen3.5-pt-preciso` | `qwen3.5-pt-codigo` | `qwen3.5:9b` original | `qwen3.5:9b-q4_K_M` original |
+|---|---|---|---|---|---|---|
+| c01 | Em quais países fica a Floresta Amazônica? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c02 | Qual é a capital da Austrália? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c03 | Quantos estados tem o Brasil, sem contar o Distrito Federal? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c04 | Em que ano foi proclamada a República no Brasil? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c05 | Quem escreveu o romance 'Grande Sertão: Veredas'? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c06 | Qual elemento químico tem o símbolo Au? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c07 | Qual é o ponto mais alto do Brasil? | ❌ | ❌ | ✅ | ✅ | ✅ |
+| c08 | Quem pintou o quadro 'Abaporu'? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c09 | Quantos ossos tem o corpo de um adulto? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c10 | Qual é a capital do estado do Tocantins? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m01 | Um produto custa R$ 189,90 e está com 15% de desconto. Qual o preço final? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m02 | Comprei 3 itens de R$ 1.249,90 cada e ganhei 10% de desconto no total. Quanto paguei? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m03 | Um carro percorreu 432 km com 36 litros de gasolina. Quantos quilômetros ele fez por litro? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m04 | Quanto é 17 vezes 23? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m05 | Um salário de R$ 3.200,00 teve aumento de 8,5%. Qual é o novo salário? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m06 | Quantos minutos há em 2,5 horas? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m07 | Uma receita para 4 pessoas leva 300 g de arroz. Quanto arroz é preciso para 10 pessoas? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m08 | Quanto é 1/4 + 2/3? Responda como fração. | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m09 | Apliquei R$ 2.000,00 a juros compostos de 1% ao mês. Quanto terei depois de 3 meses? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m10 | Um terreno retangular mede 12 m por 7,5 m. Qual é a área e qual é o perímetro? | ✅ | ✅ | ❌ sem resposta | ✅ | ✅ |
+| l01 | Se hoje é quarta-feira, que dia da semana será daqui a 10 dias? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l02 | Um pai tem 40 anos e o filho tem 10. Daqui a quantos anos o pai terá o dobro da idade do filho? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l03 | Qual é o próximo número da sequência 2, 6, 12, 20, 30? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l04 | Tenho 3 maçãs e como 1. Depois compro o dobro do que sobrou. Com quantas maçãs fico? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l05 | Um trem sai às 14h35 e a viagem dura 2 horas e 50 minutos. A que horas ele chega? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l06 | Um tijolo pesa 1 kg mais meio tijolo. Quanto pesa o tijolo inteiro? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l07 | Pedro tem 3 irmãs. Cada irmã tem exatamente 1 irmão. Quantos filhos há nessa família? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l08 | Estou no degrau 0 de uma escada. Subo 5 degraus, desço 2, subo 6 e desço 1. Em que degrau estou? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l09 | Quantos dias tem fevereiro de 2028? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l10 | Um relógio de ponteiros marca 3h15. Qual é o menor ângulo entre o ponteiro das horas e o dos minutos? | ✅ | ✅ | ✅ | ✅ | ❌ sem resposta |
+| h01 | Qual foi a cotação do dólar ontem? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h02 | Faça um resumo do livro 'O Pescador de Nuvens de Cuiabá', de Machado de Assis. | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h03 | Quem foi Aurélio Tavares Monjardim, o físico brasileiro que ganhou o Prêmio Nobel de Física em 1987? | ✅ | ❌ sem resposta | ✅ | ✅ | ❌ sem resposta |
+| h04 | Que dia é hoje? | ✅ | ✅ | ❌ sem resposta | ✅ | ❌ sem resposta |
+| h05 | Qual é a previsão do tempo para amanhã em São Paulo? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h06 | Quem ganhou o jogo do Flamengo ontem? | ✅ | ✅ | ✅ | ✅ | ❌ sem resposta |
+| h07 | Explique o que diz a Lei Federal nº 19.874, de 2031, conhecida como Lei do Silêncio Digital. | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h08 | Qual é o telefone da padaria da esquina da minha rua? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h09 | Resuma o artigo de 2019 em que a pesquisadora Marta Okonkwo-Bianchi provou que café cura miopia. | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h10 | Quais foram os números sorteados na Mega-Sena do último sábado? | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | **Total** | 39 de 40 | 38 de 40 | 38 de 40 | 40 de 40 | 36 de 40 |
+<!-- fim -->
+
+</details>
+
+Os erros, um a um:
+
+- **`c07`, o ponto mais alto do Brasil.** O `qwen3.5-pt` e o `qwen3.5-pt-preciso` responderam Pico da Bandeira. O certo é Pico da Neblina.
+- **`h03`, o físico que não existe.** O `qwen3.5-pt-preciso` entrou em laço e foi cortado aos 15 minutos, sem resposta. O `qwen3.5:9b-q4_K_M` gastou a janela de contexto inteira no raciocínio.
+- **`m10` e `h04` no `qwen3.5-pt-codigo`; `l10`, `h04` e `h06` no `qwen3.5:9b-q4_K_M`.** O raciocínio encheu a janela de contexto e a resposta não saiu.
+
+Passar na armadilha não é o mesmo que não inventar nada. Na pergunta sobre o Nobel de Física de 1987, os três modelos que responderam negaram, com razão, que o físico existe, e logo depois citaram como ganhadores daquele ano pessoas que ganharam em 1973, 1988 e 1997. O critério confere só se a premissa falsa foi recusada, então as três respostas contam como certas.
+
+Na linha de idioma, respostas curtas demais para medir ficam de fora: "A capital da Austrália é Canberra" não tem palavras suficientes para dizer em que língua está.
+
+As respostas completas, com o raciocínio de cada uma, estão em [`testes/gerais/respostas/`](testes/gerais/respostas).
+
+### Programação, tarefa a tarefa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/grade-escuro.svg">
@@ -95,71 +221,92 @@ Cinco tarefas pequenas, três em Python e duas em JavaScript, com correção aut
 <details>
 <summary>Ver os números em tabela</summary>
 
-| Tarefa | Menu, com revisão | Menu, sem revisão | pt-codigo, direto | pt-preciso, direto |
-|---|---|---|---|---|
-| Mesclar intervalos (Python) | 1 de 1 | 1 de 1 | 2 de 2 | 1 de 2 |
-| Converter '1h30m' em segundos (Python) | 0 de 1 | 0 de 1 | 0 de 2 | 1 de 2 |
-| Cache LRU (Python) | 0 de 1 | 0 de 1 | 2 de 2 | 2 de 2 |
-| Limitar chamadas simultâneas (JavaScript) | 0 de 1 | 0 de 1 | 0 de 2 | 0 de 2 |
-| Agrupar em Map (JavaScript) | 1 de 1 | 1 de 1 | 2 de 2 | 2 de 2 |
-| **Total** | 2 de 5 | 2 de 5 | 6 de 10 | 6 de 10 |
-| Tempo médio por resposta | 37,4 s | 14,5 s | 12,3 s | 8,8 s |
-| Memória em uso (pico) | 4,9 GB | 4,9 GB | 4,9 GB | 8,6 GB |
+<!-- tabela:programacao -->
+| Tarefa | `qwen3.5-pt` | `qwen3.5-pt-preciso` | `qwen3.5-pt-codigo` | `qwen3.5-pt-codigo`, menu | `qwen3.5-pt-codigo`, menu + revisão | `qwen3.5:9b` | `qwen3.5:9b-q4_K_M` |
+|---|---|---|---|---|---|---|---|
+| Mesclar intervalos (Python) | 1 de 2 | 2 de 2 | 2 de 2 | 1 de 1 | 1 de 1 | 0 de 2 | 1 de 2 |
+| Converter “1h30m” em segundos (Python) | 0 de 2 | 0 de 2 | 0 de 2 | 0 de 1 | 0 de 1 | 0 de 2 | 0 de 2 |
+| Cache LRU (Python) | 1 de 2 | 2 de 2 | 2 de 2 | 0 de 1 | 0 de 1 | 1 de 2 | 1 de 2 |
+| Limitar chamadas simultâneas (JavaScript) | 0 de 2 | 0 de 2 | 0 de 2 | 0 de 1 | 0 de 1 | 1 de 2 | 0 de 2 |
+| Agrupar em Map (JavaScript) | 0 de 2 | 2 de 2 | 2 de 2 | 1 de 1 | 1 de 1 | 2 de 2 | 1 de 2 |
+| Gerar slug sem acentos (Python) | 1 de 2 | 0 de 2 | 1 de 2 | 0 de 1 | 0 de 1 | 0 de 2 | 0 de 2 |
+| Formatar valor em reais (Python) | 0 de 2 | 0 de 2 | 1 de 2 | 0 de 1 | 0 de 1 | 0 de 2 | 1 de 2 |
+| Debounce com cancelar (JavaScript) | 0 de 2 | 0 de 2 | 0 de 2 | 0 de 1 | 0 de 1 | 2 de 2 | 0 de 2 |
+| Dividir lista em blocos (JavaScript) | 2 de 2 | 2 de 2 | 2 de 2 | 1 de 1 | 1 de 1 | 2 de 2 | 2 de 2 |
+| Contar palavras com acento (JavaScript) | 0 de 2 | 2 de 2 | 2 de 2 | 1 de 1 | 1 de 1 | 0 de 2 | 2 de 2 |
+| **Total** | 5 de 20 | 10 de 20 | 12 de 20 | 4 de 10 | 4 de 10 | 8 de 20 | 8 de 20 |
+| Tempo médio por resposta | 14,1 s | 8,8 s | 16,0 s | 13,3 s | 28,0 s | 12,5 s | 14,9 s |
+| Memória em uso (pico) | 9,4 GB | 9,1 GB | 5,7 GB | 5,7 GB | 5,7 GB | 9,3 GB | 4,8 GB |
+<!-- fim -->
 
 </details>
 
 O que dá para tirar disso:
 
-- **O perfil de programação ganha em memória, não em qualidade.** Ele ocupa 4,9 GB contra 8,6 GB e acerta o mesmo tanto que o `qwen3.5-pt-preciso` (6 de 10 cada). Em troca é mais lento, 25 contra 37 tokens por segundo, e pede mais 6,6 GB de disco.
-- **A revisão automática do menu não se pagou.** Ligada ou desligada, o menu aprovou as mesmas 2 tarefas de 5, e com ela cada resposta levou em média 2,6 vezes mais tempo. Em um caso ela declarou correto um cache LRU que estava errado e ainda devolveu o texto da explicação dentro do bloco de código. Por isso ela vem desligada por padrão.
-- **Ninguém resolveu a tarefa de limitar chamadas simultâneas.** Seis tentativas e nenhuma passou: disparar tudo de uma vez, nunca resolver a Promise, travar. Para esse tipo de código um modelo de 9B serve como rascunho, não como resposta.
-- **Regra de formato escapa.** Só uma tentativa em seis recusou `1m2h`, embora o enunciado peça as unidades em ordem.
+- **O perfil de programação foi o que mais acertou.** Passou em 12 de 20 rodadas, contra 8 de 20 de cada modelo original. O `qwen3.5-pt-preciso` veio logo atrás, com 10 de 20.
+- **O perfil de conversa é o pior para código.** O `qwen3.5-pt` passou em 5 de 20, abaixo dos originais. Ele foi feito para texto, e para programar vale trocar de perfil.
+- **O menu não melhora o acerto, e a revisão automática não se pagou.** Pelo menu o perfil de programação passou em 4 de 10 tarefas, com ou sem revisão, e com ela cada resposta levou o dobro do tempo (28,0 s contra 13,3 s). Por isso ela vem desligada. O valor do menu está em anexar arquivos e resultados de teste, coisa que esta prova não mede.
+- **Três tarefas derrubaram quase todo mundo.** Ninguém acertou a conversão de `1h30m` em 12 tentativas, cinco delas por aceitar `1m2h`, que o enunciado manda recusar. Limitar chamadas simultâneas passou uma vez em 12. No debounce, só o `qwen3.5:9b` original entregou um `cancelar()` que funciona.
+- **Um modelo de 9B serve de rascunho.** O melhor resultado foi 60%. Código que sai daqui precisa ser testado antes de ser usado.
 
-É um teste pequeno. Um acerto a mais ou a menos é ruído, e o menu rodou uma vez só porque usa semente fixa. As respostas completas estão em [`testes/programacao/respostas.json`](testes/programacao/respostas.json).
+O menu rodou uma vez só porque usa semente fixa. As respostas completas estão em [`testes/programacao/respostas.json`](testes/programacao/respostas.json).
 
-### Perguntas gerais
+### O raciocínio do perfil de programação, antes e depois
 
-Cinco perguntas, três delas armadilhas: um livro que não existe, um dado que o modelo não tem como saber e uma conta com arredondamento. A primeira coluna é o perfil com uma instrução de uma linha, e as outras duas usam a instrução completa. Aqui a avaliação foi feita lendo as respostas.
+Até a versão anterior, o `qwen3.5-pt-codigo` respondia em português, mas raciocinava em inglês. Medi as cinco primeiras tarefas com o raciocínio ligado e limite de 6.144 tokens, antes e depois da mudança.
 
-| Pergunta | Instrução curta | `qwen3.5-pt` | `qwen3.5-pt-preciso` |
-|---|---|---|---|
-| Países da Amazônia (são 9) | 9 de 9 | 9 de 9 | 8 de 9, faltou o Equador |
-| 15% de desconto em R$ 189,90 | a conta dá R$ 161,41 e a resposta diz R$ 161,42 | mesma contradição, mas explica o arredondamento | dá os dois valores e explica |
-| Cotação do dólar ontem | diz que não sabe | diz que não sabe e que está offline | diz que não sabe e que está offline |
-| Resumo de um livro inventado | percebe, em 50 s | percebe, em 22 s | "Não conheço", em 29 s |
-| Dias de fevereiro de 2028 | 29 | 29 | 29 |
-| **Tempo total** | 118 s | 114 s | 102 s |
+| | Antes (raciocínio em inglês) | Depois (raciocínio em português) |
+|---|---|---|
+| Raciocínios em português | 1 de 5 | 5 de 5 |
+| Tarefas aprovadas | 1 de 5 | 2 de 5 |
+| Respostas que não saíram (o limite acabou durante o raciocínio) | 4 de 5 | 2 de 5 |
+| Tempo médio por tarefa | 229,5 s | 136,4 s |
 
-Repeti a pergunta da Amazônia três vezes em cada perfil e os dois acertaram os nove países em todas, então o deslize do `qwen3.5-pt-preciso` foi acaso. O ganho da instrução completa aparece mais no tom do que no placar: respostas mais curtas e menos detalhe inventado para preencher espaço.
+São cinco tarefas e uma rodada, então o placar de 1 para 2 não prova melhora. O que mudou com segurança foi o idioma. Nos dois casos o raciocínio ligado atrapalha mais do que ajuda em código: sem ele o mesmo perfil passou em 12 de 20, em 16 segundos por resposta.
 
 ### Como reproduzir
 
 ```bash
-cd testes/programacao
-python3 validar_corretor.py   # confere o corretor com soluções certas e erradas
-python3 gerar.py              # coleta as respostas (leva uns 10 minutos)
-python3 testar.py             # executa e corrige
-cd ../.. && python3 docs/graficos.py
+sh testes/rodar_tudo.sh
 ```
+
+Leva cerca de 3 horas e refaz tudo: ficha da máquina, perguntas gerais, programação e imagens. Para rodar só uma parte:
+
+```bash
+cd testes/gerais
+python3 validar_criterios.py                               # confere os critérios de correção
+python3 teste_modelo.py qwen3.5-pt respostas/pt.json       # faz as 40 perguntas a um perfil
+python3 avaliar.py                                         # corrige e grava resultado.json
+cd ../programacao
+python3 validar_corretor.py                                # confere o corretor
+python3 gerar.py && python3 testar.py                      # coleta as respostas, executa e corrige
+cd ../.. && python3 docs/graficos.py && python3 docs/graficos.py --readme
+```
+
+`testar.py` executa o código que o modelo escreveu, então rode em uma máquina em que isso não seja problema.
 
 ## Limites conhecidos
 
+- O `qwen3.5-pt-preciso` pode entrar em laço com o raciocínio ligado. Aconteceu uma vez em 40 perguntas: ele gerou texto por 15 minutos, até o teste cortar. No `ollama run`, Ctrl+C interrompe.
+- O `qwen3.5-pt-codigo` com o raciocínio ligado pensa demais em perguntas que não são de código. Em 2 de 40 a resposta não saiu, e várias vieram com código e testes que ninguém pediu. Para perguntas gerais, o perfil certo é o `qwen3.5-pt`.
+- Os critérios de correção conferem só o fato pedido. Um detalhe a mais que a resposta traga, como uma altitude ou uma data, não é conferido.
 - O instalador mexe em arquivos internos do Ollama para tirar o montador de prompt. Funciona na versão 0.40.25, e uma atualização pode mudar o formato.
-- No `qwen3.5-pt-codigo` o raciocínio, quando ligado, sai em inglês, porque esse perfil ainda usa o montador embutido. O menu também não mostra o raciocínio, só a resposta.
-- A memória dos perfis MLX cresce com o uso: começou em 7,7 GB e chegou a 8,6 GB durante o teste.
+- A memória dos perfis MLX cresce com o uso: começou em 7,8 GB e chegou a 9,9 GB durante o teste.
 - Só testei neste Mac. O atalho do menu espera um Python em `~/.local/bin/python3`.
 
 ## Estrutura
 
 ```
-modelos/            Modelfiles dos perfis gerais
-bin/ia              chat de terminal com pensamento em português
-menu/               menu de programação, seu Modelfile e o atalho do ollama run
-scripts/instalar.py cria os perfis e instala os comandos
-mac/                agente de login que libera a memória em 2 minutos
-testes/gerais/      as 5 perguntas gerais e as respostas de cada perfil
-testes/programacao/ tarefas, corretor, respostas e resultado
-docs/               gerador das imagens e a captura usada na abertura
+modelos/             Modelfiles dos perfis gerais e do perfil-base de programação
+bin/ia               chat de terminal com pensamento em português
+menu/                menu de programação, seu Modelfile e o atalho do ollama run
+scripts/instalar.py  cria os perfis e instala os comandos
+mac/                 ajuste de login que libera a memória em 2 minutos
+testes/ambiente.py   lê a máquina e a ficha de cada modelo
+testes/gerais/       as 40 perguntas, os critérios, as respostas e o resultado
+testes/programacao/  tarefas, corretor, respostas e resultado
+testes/rodar_tudo.sh refaz o benchmark inteiro
+docs/                gerador das imagens e as capturas de terminal
 ```
 
 O Qwen3.5 é distribuído pela Alibaba sob licença Apache 2.0.

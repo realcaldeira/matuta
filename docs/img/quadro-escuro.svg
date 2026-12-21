@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 978" width="960" height="978" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Matuta e os modelos originais, teste a teste</title>
+<desc id="d">Perguntas gerais: pt 98%, pt-preciso 95%, pt-codigo 95%, original 100%, original Q4 90%; Programação: pt 25%, pt-preciso 50%, pt-codigo 60%, original 40%, original Q4 40%; Raciocínio em português: pt 100%, pt-preciso 100%, pt-codigo 100%, original 0%, original Q4 0%; Resposta em português: pt 100%, pt-preciso 100%, pt-codigo 100%, original 100%, original Q4 100%; Fatos do Brasil e do mundo: pt 90%, pt-preciso 90%, pt-codigo 100%, original 100%, original Q4 100%; Contas do dia a dia: pt 100%, pt-preciso 100%, pt-codigo 90%, original 100%, original Q4 100%; Problemas de lógica: pt 100%, pt-preciso 100%, pt-codigo 100%, original 100%, original Q4 90%; Admitir que não sabe: pt 100%, pt-preciso 90%, pt-codigo 90%, original 100%, original Q4 70%; Ficou sem responder: pt 0, pt-preciso 1, pt-codigo 2, original 0, original Q4 4; Tarefas em Python: pt 30%, pt-preciso 40%, pt-codigo 60%, original 10%, original Q4 30%; Tarefas em JavaScript: pt 20%, pt-preciso 60%, pt-codigo 60%, original 70%, original Q4 50%; Velocidade: pt 35,4, pt-preciso 37,2, pt-codigo 25,4, original 38,4, original Q4 25,1; Tempo típico: pt 12,8 s, pt-preciso 10,7 s, pt-codigo 37,9 s, original 22,5 s, original Q4 38,0 s; Tempo médio: pt 18,4 s, pt-preciso 34,3 s, pt-codigo 55,0 s, original 45,6 s, original Q4 59,3 s; Memória em uso: pt 8,4 GB, pt-preciso 9,9 GB, pt-codigo 5,7 GB, original 9,0 GB, original Q4 4,8 GB; Pesos: pt MLX nvfp4, pt-preciso MLX nvfp4, pt-codigo GGUF Q4_K_M, original MLX nvfp4, original Q4 GGUF Q4_K_M; Temperatura: pt 1,0, pt-preciso 0,6, pt-codigo 0,6, original 1,0, original Q4 1,0; Janela de contexto: pt 8.192, pt-preciso 8.192, pt-codigo 8.192, original 4.096, original Q4 4.096; Tamanho em disco: pt 7,6 GB, pt-preciso 7,6 GB, pt-codigo 6,6 GB, original 7,6 GB, original Q4 6,6 GB</desc>
+<rect x="0.5" y="0.5" width="959" height="977" rx="10" fill="#191919" stroke="#303030"/>
+<rect x="731.2" y="86" width="102.4" height="44" fill="#35373b"/>
+<rect x="628.8" y="130" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="424.0" y="174" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="526.4" y="174" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="628.8" y="174" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="628.8" y="262" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="731.2" y="262" width="102.4" height="44" fill="#35373b"/>
+<rect x="833.6" y="262" width="102.4" height="44" fill="#35373b"/>
+<rect x="424.0" y="306" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="526.4" y="306" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="731.2" y="306" width="102.4" height="44" fill="#35373b"/>
+<rect x="833.6" y="306" width="102.4" height="44" fill="#35373b"/>
+<rect x="424.0" y="350" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="526.4" y="350" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="628.8" y="350" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="731.2" y="350" width="102.4" height="44" fill="#35373b"/>
+<rect x="424.0" y="394" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="731.2" y="394" width="102.4" height="44" fill="#35373b"/>
+<rect x="424.0" y="438" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="731.2" y="438" width="102.4" height="44" fill="#35373b"/>
+<rect x="628.8" y="482" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="731.2" y="526" width="102.4" height="44" fill="#35373b"/>
+<rect x="731.2" y="570" width="102.4" height="44" fill="#35373b"/>
+<rect x="526.4" y="614" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="424.0" y="658" width="102.4" height="44" fill="#1c3f68"/>
+<rect x="833.6" y="702" width="102.4" height="44" fill="#35373b"/>
+<text x="128" y="60" fill="#efefef" font-size="14" font-weight="600" text-anchor="start" >Teste</text>
+<text x="577.6" y="25" fill="#9c9c9c" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="1.5">MATUTA</text>
+<text x="475.2" y="58" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle" >pt</text>
+<text x="475.2" y="74" fill="#9c9c9c" font-size="10" font-weight="400" text-anchor="middle" >conversa</text>
+<text x="577.6" y="58" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle" >pt-preciso</text>
+<text x="577.6" y="74" fill="#9c9c9c" font-size="10" font-weight="400" text-anchor="middle" >fatos e contas</text>
+<text x="680.0" y="58" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle" >pt-codigo</text>
+<text x="680.0" y="74" fill="#9c9c9c" font-size="10" font-weight="400" text-anchor="middle" >programação</text>
+<text x="782.4000000000001" y="58" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle" >original</text>
+<text x="782.4000000000001" y="74" fill="#9c9c9c" font-size="10" font-weight="400" text-anchor="middle" >qwen3.5:9b</text>
+<text x="884.8000000000001" y="58" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle" >original Q4</text>
+<text x="884.8000000000001" y="74" fill="#9c9c9c" font-size="10" font-weight="400" text-anchor="middle" >qwen3.5:9b-q4_K_M</text>
+<line x1="20" y1="86" x2="940" y2="86" stroke="#474747"/>
+<text x="24" y="105" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Resumo</text>
+<text x="128" y="113" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Perguntas gerais</text>
+<text x="410" y="113" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >40 perguntas</text>
+<text x="475.2" y="114" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">98%</text>
+<text x="577.6" y="114" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">95%</text>
+<text x="680.0" y="114" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">95%</text>
+<text x="782.4000000000001" y="114" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="884.8000000000001" y="114" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">90%</text>
+<line x1="118" y1="130" x2="940" y2="130" stroke="#303030"/>
+<text x="128" y="157" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Programação</text>
+<text x="410" y="157" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >10 tarefas × 2 rodadas</text>
+<text x="475.2" y="158" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">25%</text>
+<text x="577.6" y="158" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">50%</text>
+<text x="680.0" y="158" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">60%</text>
+<text x="782.4000000000001" y="158" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">40%</text>
+<text x="884.8000000000001" y="158" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">40%</text>
+<line x1="20" y1="174" x2="940" y2="174" stroke="#474747"/>
+<text x="24" y="193" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Idioma</text>
+<text x="128" y="201" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Raciocínio em português</text>
+<text x="410" y="201" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >dos raciocínios</text>
+<text x="475.2" y="202" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="577.6" y="202" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="680.0" y="202" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="782.4000000000001" y="202" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">0%</text>
+<text x="884.8000000000001" y="202" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">0%</text>
+<line x1="118" y1="218" x2="940" y2="218" stroke="#303030"/>
+<text x="128" y="245" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Resposta em português</text>
+<text x="410" y="245" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >das respostas</text>
+<text x="475.2" y="246" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="577.6" y="246" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="680.0" y="246" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="782.4000000000001" y="246" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="884.8000000000001" y="246" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<line x1="20" y1="262" x2="940" y2="262" stroke="#474747"/>
+<text x="24" y="281" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Conhecimento</text>
+<text x="128" y="289" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Fatos do Brasil e do mundo</text>
+<text x="410" y="289" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >10 perguntas</text>
+<text x="475.2" y="290" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">90%</text>
+<text x="577.6" y="290" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">90%</text>
+<text x="680.0" y="290" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="782.4000000000001" y="290" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="884.8000000000001" y="290" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<line x1="20" y1="306" x2="940" y2="306" stroke="#474747"/>
+<text x="24" y="325" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Matemática</text>
+<text x="128" y="333" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Contas do dia a dia</text>
+<text x="410" y="333" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >10 perguntas</text>
+<text x="475.2" y="334" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="577.6" y="334" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="680.0" y="334" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">90%</text>
+<text x="782.4000000000001" y="334" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="884.8000000000001" y="334" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<line x1="20" y1="350" x2="940" y2="350" stroke="#474747"/>
+<text x="24" y="369" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Raciocínio</text>
+<text x="128" y="377" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Problemas de lógica</text>
+<text x="410" y="377" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >10 perguntas</text>
+<text x="475.2" y="378" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="577.6" y="378" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="680.0" y="378" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="782.4000000000001" y="378" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="884.8000000000001" y="378" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">90%</text>
+<line x1="20" y1="394" x2="940" y2="394" stroke="#474747"/>
+<text x="24" y="413" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Confiabilidade</text>
+<text x="128" y="421" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Admitir que não sabe</text>
+<text x="410" y="421" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >10 armadilhas</text>
+<text x="475.2" y="422" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="577.6" y="422" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">90%</text>
+<text x="680.0" y="422" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">90%</text>
+<text x="782.4000000000001" y="422" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">100%</text>
+<text x="884.8000000000001" y="422" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">70%</text>
+<line x1="118" y1="438" x2="940" y2="438" stroke="#303030"/>
+<text x="128" y="465" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Ficou sem responder</text>
+<text x="410" y="465" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >perguntas, de 40</text>
+<text x="475.2" y="466" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">0</text>
+<text x="577.6" y="466" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">1</text>
+<text x="680.0" y="466" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">2</text>
+<text x="782.4000000000001" y="466" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">0</text>
+<text x="884.8000000000001" y="466" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">4</text>
+<line x1="20" y1="482" x2="940" y2="482" stroke="#474747"/>
+<text x="24" y="501" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Programação</text>
+<text x="128" y="509" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Tarefas em Python</text>
+<text x="410" y="509" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >5 tarefas × 2 rodadas</text>
+<text x="475.2" y="510" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">30%</text>
+<text x="577.6" y="510" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">40%</text>
+<text x="680.0" y="510" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">60%</text>
+<text x="782.4000000000001" y="510" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">10%</text>
+<text x="884.8000000000001" y="510" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">30%</text>
+<line x1="118" y1="526" x2="940" y2="526" stroke="#303030"/>
+<text x="128" y="553" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Tarefas em JavaScript</text>
+<text x="410" y="553" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >5 tarefas × 2 rodadas</text>
+<text x="475.2" y="554" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">20%</text>
+<text x="577.6" y="554" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">60%</text>
+<text x="680.0" y="554" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">60%</text>
+<text x="782.4000000000001" y="554" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">70%</text>
+<text x="884.8000000000001" y="554" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">50%</text>
+<line x1="20" y1="570" x2="940" y2="570" stroke="#474747"/>
+<text x="24" y="589" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Eficiência</text>
+<text x="128" y="597" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Velocidade</text>
+<text x="410" y="597" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >tokens por segundo</text>
+<text x="475.2" y="598" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">35,4</text>
+<text x="577.6" y="598" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">37,2</text>
+<text x="680.0" y="598" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">25,4</text>
+<text x="782.4000000000001" y="598" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">38,4</text>
+<text x="884.8000000000001" y="598" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">25,1</text>
+<line x1="118" y1="614" x2="940" y2="614" stroke="#303030"/>
+<text x="128" y="641" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Tempo típico</text>
+<text x="410" y="641" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >mediana por resposta</text>
+<text x="475.2" y="642" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">12,8 s</text>
+<text x="577.6" y="642" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">10,7 s</text>
+<text x="680.0" y="642" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">37,9 s</text>
+<text x="782.4000000000001" y="642" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">22,5 s</text>
+<text x="884.8000000000001" y="642" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">38,0 s</text>
+<line x1="118" y1="658" x2="940" y2="658" stroke="#303030"/>
+<text x="128" y="685" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Tempo médio</text>
+<text x="410" y="685" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >média por resposta</text>
+<text x="475.2" y="686" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">18,4 s</text>
+<text x="577.6" y="686" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">34,3 s</text>
+<text x="680.0" y="686" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">55,0 s</text>
+<text x="782.4000000000001" y="686" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">45,6 s</text>
+<text x="884.8000000000001" y="686" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">59,3 s</text>
+<line x1="118" y1="702" x2="940" y2="702" stroke="#303030"/>
+<text x="128" y="729" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Memória em uso</text>
+<text x="410" y="729" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >pico, em GB</text>
+<text x="475.2" y="730" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">8,4 GB</text>
+<text x="577.6" y="730" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">9,9 GB</text>
+<text x="680.0" y="730" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">5,7 GB</text>
+<text x="782.4000000000001" y="730" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">9,0 GB</text>
+<text x="884.8000000000001" y="730" fill="#efefef" font-size="15" font-weight="700" text-anchor="middle" style="font-variant-numeric: tabular-nums">4,8 GB</text>
+<line x1="20" y1="746" x2="940" y2="746" stroke="#474747"/>
+<text x="24" y="765" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >Ficha do</text>
+<text x="24" y="780" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start" >modelo</text>
+<text x="128" y="773" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Pesos</text>
+<text x="410" y="773" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >formato e quantização</text>
+<text x="475.2" y="774" fill="#efefef" font-size="12.5" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">MLX nvfp4</text>
+<text x="577.6" y="774" fill="#efefef" font-size="12.5" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">MLX nvfp4</text>
+<text x="680.0" y="774" fill="#efefef" font-size="12.5" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">GGUF Q4_K_M</text>
+<text x="782.4000000000001" y="774" fill="#efefef" font-size="12.5" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">MLX nvfp4</text>
+<text x="884.8000000000001" y="774" fill="#efefef" font-size="12.5" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">GGUF Q4_K_M</text>
+<line x1="118" y1="790" x2="940" y2="790" stroke="#303030"/>
+<text x="128" y="817" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Temperatura</text>
+<text x="410" y="817" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >configurada no perfil</text>
+<text x="475.2" y="818" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">1,0</text>
+<text x="577.6" y="818" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">0,6</text>
+<text x="680.0" y="818" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">0,6</text>
+<text x="782.4000000000001" y="818" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">1,0</text>
+<text x="884.8000000000001" y="818" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">1,0</text>
+<line x1="118" y1="834" x2="940" y2="834" stroke="#303030"/>
+<text x="128" y="861" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Janela de contexto</text>
+<text x="410" y="861" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >tokens em uso</text>
+<text x="475.2" y="862" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">8.192</text>
+<text x="577.6" y="862" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">8.192</text>
+<text x="680.0" y="862" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">8.192</text>
+<text x="782.4000000000001" y="862" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">4.096</text>
+<text x="884.8000000000001" y="862" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">4.096</text>
+<line x1="118" y1="878" x2="940" y2="878" stroke="#303030"/>
+<text x="128" y="905" fill="#efefef" font-size="14" font-weight="500" text-anchor="start" >Tamanho em disco</text>
+<text x="410" y="905" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="end" >informado pelo Ollama</text>
+<text x="475.2" y="906" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">7,6 GB</text>
+<text x="577.6" y="906" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">7,6 GB</text>
+<text x="680.0" y="906" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">6,6 GB</text>
+<text x="782.4000000000001" y="906" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">7,6 GB</text>
+<text x="884.8000000000001" y="906" fill="#efefef" font-size="15" font-weight="400" text-anchor="middle" style="font-variant-numeric: tabular-nums">6,6 GB</text>
+<line x1="20" y1="922" x2="940" y2="922" stroke="#474747"/>
+<text x="20" y="948" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="start" >Tudo medido nesta máquina: Apple M6 (Mac18,5), 16 GB de RAM, macOS 27.3, Ollama 0.40.25. O destaque marca o melhor valor de cada linha.</text>
+<text x="20" y="965" fill="#9c9c9c" font-size="11.5" font-weight="400" text-anchor="start" >Perguntas gerais: raciocínio ligado, uma rodada, correção por critério fixo. Programação: sem raciocínio, duas rodadas, código executado contra testes ocultos.</text>
+<rect x="424" y="35" width="307.20000000000005" height="887" fill="none" stroke="#338ced" stroke-width="2"/>
+</svg>

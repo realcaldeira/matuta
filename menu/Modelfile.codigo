@@ -1,4 +1,4 @@
-FROM qwen3.5:9b-q4_K_M
+FROM qwen3.5-pt-leve
 PARAMETER num_ctx 8192
 PARAMETER temperature 0.6
 PARAMETER top_p 0.95

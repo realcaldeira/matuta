@@ -1,4 +1,4 @@
-"""As 5 tarefas de programação e os testes ocultos de cada uma."""
+"""As 10 tarefas de programação, 5 em Python e 5 em JavaScript, e os testes ocultos de cada uma."""
 
 SO = " Responda somente o código, sem explicações."
 EX = " Explique em uma frase e mostre o código."
@@ -9,6 +9,11 @@ PEDIDOS = {
     "t3_lru": "Escreva em Python a classe CacheLRU(capacidade) com os métodos get(chave), que devolve o valor ou None, e put(chave, valor). Quando a capacidade é excedida, remove o item usado há mais tempo. Tanto get quanto put contam como uso recente." + EX,
     "t4_maplimit": "Escreva em JavaScript a função assíncrona mapLimit(itens, limite, fn). Ela chama fn(item, indice) para cada item, com no máximo `limite` chamadas simultâneas, e resolve com um array de resultados na mesma ordem dos itens. Se alguma chamada rejeitar, mapLimit rejeita com esse erro. Array vazio resolve com []." + SO,
     "t5_agrupar": "Escreva em JavaScript a função agruparPor(itens, fnChave) que devolve um Map em que cada chave é o resultado de fnChave(item) e o valor é o array dos itens com essa chave, na ordem original. As chaves não devem ser convertidas em texto: 1 e '1' são chaves diferentes, e NaN deve formar um único grupo." + EX,
+    "t6_slug": "Escreva em Python a função slugify(texto). Ela devolve o texto em minúsculas, sem acentos (á vira a, ç vira c), com cada sequência de caracteres que não sejam letras ou números (espaços, pontuação e também _) trocada por um único hífen, e sem hífen no começo ou no fim. Exemplos: 'Olá, Mundo!' vira 'ola-mundo' e '' vira ''. Use só a biblioteca padrão." + SO,
+    "t7_reais": "Escreva em Python a função formatar_reais(valor), que recebe um int ou float e devolve o valor no padrão brasileiro, com duas casas decimais, ponto nos milhares e um espaço comum depois de R$: 1234.5 vira 'R$ 1.234,50'. Valores negativos levam o sinal antes de R$: -1234.56 vira '-R$ 1.234,56'. Não use o módulo locale." + EX,
+    "t8_debounce": "Escreva em JavaScript a função debounce(fn, espera). Ela devolve uma função que só chama fn depois de `espera` milissegundos sem novas chamadas, usando os argumentos da última chamada. A função devolvida também tem o método cancelar(), que descarta a chamada pendente, se houver." + SO,
+    "t9_blocos": "Escreva em JavaScript a função dividirEmBlocos(lista, tamanho), que devolve um novo array com a lista dividida em blocos de `tamanho` itens; o último bloco pode ser menor. Não altere a lista recebida. Lista vazia devolve []. Se tamanho não for um número inteiro positivo, lance RangeError." + EX,
+    "t10_palavras": "Escreva em JavaScript a função contarPalavras(texto), que devolve um objeto simples (não um Map) em que cada chave é uma palavra em minúsculas e o valor é quantas vezes ela aparece. Palavras são sequências de letras, inclusive acentuadas (ç, ã, é), ou de dígitos; pontuação e espaços só separam. Texto sem palavras devolve {}." + SO,
 }
 
 NOMES = {
@@ -17,7 +22,13 @@ NOMES = {
     "t3_lru": "Cache LRU (Python)",
     "t4_maplimit": "Limitar chamadas simultâneas (JavaScript)",
     "t5_agrupar": "Agrupar em Map (JavaScript)",
+    "t6_slug": "Gerar slug sem acentos (Python)",
+    "t7_reais": "Formatar valor em reais (Python)",
+    "t8_debounce": "Debounce com cancelar (JavaScript)",
+    "t9_blocos": "Dividir lista em blocos (JavaScript)",
+    "t10_palavras": "Contar palavras com acento (JavaScript)",
 }
+LINGUAGEM = {tid: nome.rsplit("(", 1)[1].rstrip(")") for tid, nome in NOMES.items()}
 
 TESTES = {}
 TESTES["t1_intervalos"] = ("py", r'''
@@ -92,6 +103,75 @@ try {
   assert.strictEqual(agruparPor([], x => x).size, 0, 'array vazio');
   const q = agruparPor([{a:1},{},{a:null}], x => x.a);
   assert.strictEqual((q.get(undefined) || []).length, 1, 'chave undefined'); assert.strictEqual((q.get(null) || []).length, 1, 'chave null');
+  console.log('OK');
+} catch (e) { console.log('FALHA ' + e.message); process.exit(1); }
+''')
+TESTES["t6_slug"] = ("py", r'''
+casos = [("Olá, Mundo!", "ola-mundo"), ("  São   Paulo -- 2024 ", "sao-paulo-2024"), ("", ""), ("Ação & Reação", "acao-reacao"),
+         ("já_está-pronto", "ja-esta-pronto"), ("---", ""), ("CamelCase ÉÀÜ ñ", "camelcase-eau-n")]
+for ent, esp in casos:
+    assert slugify(ent) == esp, f"{ent!r} deu {slugify(ent)!r}"
+print("OK")
+''')
+TESTES["t7_reais"] = ("py", r'''
+casos = [(0, "R$ 0,00"), (5, "R$ 5,00"), (0.1, "R$ 0,10"), (1234.5, "R$ 1.234,50"), (1000000, "R$ 1.000.000,00"),
+         (-1234.56, "-R$ 1.234,56"), (999.999, "R$ 1.000,00"), (-0.5, "-R$ 0,50")]
+for ent, esp in casos:
+    assert formatar_reais(ent) == esp, f"{ent!r} deu {formatar_reais(ent)!r}"
+print("OK")
+''')
+TESTES["t8_debounce"] = ("js", r'''
+(async () => {
+  const assert = require('assert');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const chamadas = [];
+  const d = debounce((...a) => chamadas.push(a), 100);
+  d(1); d(2); await sleep(30); d(3, 'x');
+  assert.strictEqual(chamadas.length, 0, 'chamou antes da espera');
+  await sleep(50);
+  assert.strictEqual(chamadas.length, 0, 'não reiniciou a espera na última chamada');
+  await sleep(110);
+  assert.deepStrictEqual(chamadas, [[3, 'x']], 'deveria chamar uma vez, com os argumentos da última chamada: ' + JSON.stringify(chamadas));
+  d(4); await sleep(160);
+  assert.deepStrictEqual(chamadas, [[3, 'x'], [4]], 'segunda rajada: ' + JSON.stringify(chamadas));
+  d(5); d.cancelar(); await sleep(160);
+  assert.strictEqual(chamadas.length, 2, 'cancelar não impediu a chamada');
+  d.cancelar();
+  d(6); await sleep(160);
+  assert.deepStrictEqual(chamadas[2], [6], 'depois de cancelar deveria voltar a funcionar');
+  console.log('OK');
+})().catch(e => { console.log('FALHA ' + (e && e.message)); process.exit(1); });
+''')
+TESTES["t9_blocos"] = ("js", r'''
+const assert = require('assert');
+try {
+  const ent = [1,2,3,4,5];
+  assert.deepStrictEqual(dividirEmBlocos(ent, 2), [[1,2],[3,4],[5]], 'blocos de 2');
+  assert.deepStrictEqual(ent, [1,2,3,4,5], 'alterou a lista recebida');
+  assert.deepStrictEqual(dividirEmBlocos([], 3), [], 'lista vazia');
+  assert.deepStrictEqual(dividirEmBlocos([1,2], 5), [[1,2]], 'tamanho maior que a lista');
+  assert.deepStrictEqual(dividirEmBlocos(['a','b','c'], 1), [['a'],['b'],['c']], 'blocos de 1');
+  assert.deepStrictEqual(dividirEmBlocos([1,2,3,4], 2), [[1,2],[3,4]], 'divisão exata');
+  for (const ruim of [0, -1, 1.5, NaN]) {
+    let erro = null;
+    try { dividirEmBlocos([1,2,3], ruim); } catch (e) { erro = e; }
+    assert.ok(erro instanceof RangeError, 'tamanho ' + String(ruim) + ' deveria lançar RangeError');
+  }
+  console.log('OK');
+} catch (e) { console.log('FALHA ' + e.message); process.exit(1); }
+''')
+TESTES["t10_palavras"] = ("js", r'''
+const assert = require('assert');
+try {
+  const r = contarPalavras('Olá, olá! Tudo bem? Tudo.');
+  assert.ok(r && typeof r === 'object' && !(r instanceof Map), 'não devolveu um objeto simples');
+  assert.deepStrictEqual({...r}, {'olá': 2, 'tudo': 2, 'bem': 1}, 'contagem básica: ' + JSON.stringify(r));
+  assert.deepStrictEqual({...contarPalavras('')}, {}, 'texto vazio');
+  assert.deepStrictEqual({...contarPalavras('  ...  ')}, {}, 'só pontuação');
+  const a = contarPalavras('Ação, AÇÃO e ação; pão');
+  assert.deepStrictEqual({...a}, {'ação': 3, 'e': 1, 'pão': 1}, 'acentos e maiúsculas: ' + JSON.stringify(a));
+  const n = contarPalavras('2 maçãs e 2 uvas');
+  assert.deepStrictEqual({...n}, {'2': 2, 'maçãs': 1, 'e': 1, 'uvas': 1}, 'números: ' + JSON.stringify(n));
   console.log('OK');
 } catch (e) { console.log('FALHA ' + e.message); process.exit(1); }
 ''')

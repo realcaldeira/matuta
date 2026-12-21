@@ -134,6 +134,7 @@ def painel(prefs):
         print(f"  /{k:<12} {str(prefs[k]):<14} " + ("0 a 1" if k == "temperatura" else " · ".join(map(str,ESCOLHAS[k]))))
     print("""
   Semente -1 usa a escolha do Ollama. A revisão verifica respostas com código.
+  Com /pensar sim o raciocínio aparece antes da resposta, em português.
   Altere uma opção com /foco javascript ou /idioma pt-br
   /salvar    /aplicar    /padrao    /limpar    /sair
   /arquivo caminho   /buscar termo   /teste comando   /anexos   /descartar
@@ -208,6 +209,11 @@ def solicitar(mensagens, pensar, opcoes):
         obj = json.load(fluxo)
     if "error" in obj:
         raise ValueError(texto_seguro(obj["error"]))
+    raciocinio = texto_seguro(obj["message"].get("thinking") or "").rstrip()
+    if pensar and raciocinio.strip():
+        # O perfil já abre o raciocínio com "Primeiro,", então o texto que chega continua dali.
+        inicio = "Primeiro," if raciocinio[0].isspace() or raciocinio[0].islower() else ""
+        print("\nRaciocínio › " + inicio + raciocinio + "\n", flush=True)
     return texto_seguro(obj["message"]["content"]), obj.get("done_reason") == "length"
 
 

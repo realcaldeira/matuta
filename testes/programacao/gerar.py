@@ -3,6 +3,7 @@
 Uso:
   python3 gerar.py                         roda tudo e grava respostas.json
   python3 gerar.py --tarefas t5_agrupar    roda só as tarefas indicadas
+  python3 gerar.py --configs original pt   roda só essas configurações e mantém as outras já gravadas
   python3 gerar.py --saida outro.json      grava em outro arquivo
 """
 import argparse
@@ -24,10 +25,13 @@ API = "http://127.0.0.1:11434"
 # (nome da configuração, como chamar, quantas rodadas)
 # O menu usa semente fixa, então uma rodada basta. As chamadas diretas variam, por isso duas.
 PLANO = [
-    ("menu com revisão", "menu", 1),
-    ("menu sem revisão", "menu-sem-revisao", 1),
-    ("codigo direto", "qwen3.5-pt-codigo", 2),
+    ("original", "qwen3.5:9b", 2),
+    ("original q4", "qwen3.5:9b-q4_K_M", 2),
+    ("pt", "qwen3.5-pt", 2),
     ("pt-preciso", "qwen3.5-pt-preciso", 2),
+    ("codigo direto", "qwen3.5-pt-codigo", 2),
+    ("menu sem revisão", "menu-sem-revisao", 1),
+    ("menu com revisão", "menu", 1),
 ]
 
 
@@ -56,24 +60,33 @@ def menu(pedido, revisar):
 
 
 def memoria():
-    r = json.load(urllib.request.urlopen(API + "/api/ps"))
-    return {m["name"]: round(m["size"] / 1e9, 1) for m in r.get("models", [])}
+    """Memória do modelo usado por último. Perfis com os mesmos pesos dividem um processo, e o
+    Ollama o lista com o nome de quem carregou primeiro, então o nome pedido não serve de chave."""
+    carregados = json.load(urllib.request.urlopen(API + "/api/ps")).get("models", [])
+    atual = max(carregados, key=lambda c: c.get("expires_at", ""), default=None)
+    return round(atual["size"] / 1e9, 1) if atual else None
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tarefas", nargs="*", default=list(PEDIDOS))
     ap.add_argument("--saida", type=Path, default=Path(__file__).with_name("respostas.json"))
+    ap.add_argument("--configs", nargs="*", default=[nome for nome, _, _ in PLANO])
     args = ap.parse_args()
-    res = []
+    ordem = [nome for nome, _, _ in PLANO]
+    antigas = json.loads(args.saida.read_text(encoding="utf-8")) if args.saida.exists() else []
+    res = [r for r in antigas if r["config"] not in args.configs]
     for nome, como, rodadas in PLANO:
+        if nome not in args.configs:
+            continue
         for rodada in range(1, rodadas + 1):
             for tid in args.tarefas:
                 pedido = PEDIDOS[tid]
                 r = menu(pedido, como == "menu") if como.startswith("menu") else direto(como, pedido)
                 r.update(config=nome, tarefa=tid, rodada=rodada, memoria_gb=memoria())
                 res.append(r)
-                print(f"{nome:18} r{rodada} {tid:14} {r['segundos']:>6}s  {r['memoria_gb']}", flush=True)
+                print(f"{nome:18} r{rodada} {tid:14} {r['segundos']:>6}s  {r['memoria_gb']} GB", flush=True)
+                res.sort(key=lambda x: (ordem.index(x["config"]), x["rodada"]))
                 args.saida.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

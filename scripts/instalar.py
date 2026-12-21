@@ -3,7 +3,7 @@
 
 Uso:
   python3 scripts/instalar.py               tudo: perfis gerais, perfil de programação e comandos
-  python3 scripts/instalar.py --sem-codigo  pula o perfil de programação (economiza 6,6 GB de download)
+  python3 scripts/instalar.py --sem-codigo  pula os perfis leve e de programação (economiza 6,6 GB de download)
 
 Precisa do Ollama aberto. Testado no Ollama 0.40.25, no macOS.
 """
@@ -97,7 +97,7 @@ def copiar(origem, destino, modo=0o644):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--sem-codigo", action="store_true", help="não baixa nem cria o perfil de programação")
+    ap.add_argument("--sem-codigo", action="store_true", help="não baixa nem cria os perfis leve e de programação")
     args = ap.parse_args()
 
     if ollama("list", capture_output=True).returncode:
@@ -113,7 +113,12 @@ def main():
 
     if not args.sem_codigo:
         baixar("qwen3.5:9b-q4_K_M")
-        criar("qwen3.5-pt-codigo", RAIZ / "menu" / "Modelfile.codigo")
+        criar("qwen3.5-pt-leve", RAIZ / "modelos" / "Modelfile.pt-leve")
+        tirar_renderer("qwen3.5-pt-leve")
+        criar("qwen3.5-pt-codigo", RAIZ / "menu" / "Modelfile.codigo")  # herda o template do pt-leve
+        for perfil in ("qwen3.5-pt-leve", "qwen3.5-pt-codigo"):
+            if "RENDERER" in ollama("show", "--modelfile", perfil, capture_output=True).stdout:
+                sys.exit(f"O perfil {perfil} ainda usa o montador interno. O pensamento sairia em inglês.")
         copiar(RAIZ / "menu" / "codigo.py", PASTA_MENU / "codigo.py", 0o600)
         copiar(RAIZ / "menu" / "Modelfile.codigo", PASTA_MENU / "Modelfile.codigo", 0o600)
         copiar(RAIZ / "menu" / "ollama", BIN / "ollama", 0o700)

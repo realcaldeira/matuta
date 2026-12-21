@@ -17,7 +17,9 @@ from tarefas import TESTES
 def extrair(texto, ling):
     """Pega o maior bloco entre cercas ```; sem cercas, usa a resposta inteira."""
     blocos = re.findall(r"```[a-zA-Z+]*\n(.*?)```", texto, re.S)
-    codigo = max(blocos, key=len) if blocos else texto
+    if texto.count("```") % 2:  # cerca aberta e nunca fechada: o bloco vai até o fim da resposta
+        blocos.append(re.split(r"```[a-zA-Z+]*\n?", texto)[-1])
+    codigo = max(blocos, key=len) if blocos and max(map(len, blocos)) else texto
     if ling == "js":
         codigo = re.sub(r"(?m)^\s*export\s+(default\s+)?", "", codigo)
     return codigo
@@ -43,7 +45,9 @@ def rodar(tid, resposta):
         return False, falha[0][6:150]
     if not linhas:
         return False, "terminou sem resolver a Promise" if ling == "js" else "erro"
-    return False, linhas[-1][:150]
+    # a última linha do Node é só a versão; o motivo é a última linha que nomeia o erro
+    erro = [l.strip() for l in linhas if re.match(r"\s*(Uncaught )?\w*(Error|Exception)\b", l)]
+    return False, (erro[-1] if erro else linhas[-1].strip())[:150]
 
 
 def main():
@@ -59,7 +63,8 @@ def main():
     for config in dict.fromkeys(r["config"] for r in res):
         feitos = [ok for (c, _), v in placar.items() if c == config for ok in v]
         print(f"{config:18} {sum(feitos)}/{len(feitos)} aprovadas, média {sum(tempos[config]) / len(tempos[config]):.1f}s")
-    entrada.with_name("resultado.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    nome = "resultado.json" if entrada.name == "respostas.json" else entrada.stem + "-resultado.json"
+    entrada.with_name(nome).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

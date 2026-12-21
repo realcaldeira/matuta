@@ -1,10 +1,12 @@
-"""Gera as imagens do README a partir dos resultados em testes/programacao.
+"""Gera as imagens do README a partir dos resultados em testes/.
 
-Uso: python3 docs/graficos.py
-Saída: docs/img/*.svg, uma versão clara e uma escura de cada figura.
+Uso: python3 docs/graficos.py            grava docs/img/*.svg, uma versão clara e uma escura de cada figura
+     python3 docs/graficos.py --tabelas  mostra os mesmos números em tabelas Markdown
+     python3 docs/graficos.py --readme   atualiza essas tabelas dentro do README.md
 """
 import json
 import re
+import sys
 import textwrap
 from collections import defaultdict
 from html import escape
@@ -17,37 +19,54 @@ MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 
 TEMAS = {
     "claro": dict(fundo="#ffffff", borda="#e7e7e7", tinta="#191919", tinta2="#666666", base="#c2c2c2",
-                  barra="#257de0", bom="#0aac23", parcial="#fbb315", ruim="#dc3c3d"),
+                  barra="#257de0", bom="#0aac23", parcial="#fbb315", ruim="#dc3c3d", dest="#cfe4fc", outro="#e6e7ea"),
     "escuro": dict(fundo="#191919", borda="#303030", tinta="#efefef", tinta2="#9c9c9c", base="#474747",
-                   barra="#338ced", bom="#0aac23", parcial="#fbb315", ruim="#dc3c3d"),
+                   barra="#338ced", bom="#0aac23", parcial="#fbb315", ruim="#dc3c3d", dest="#1c3f68", outro="#35373b"),
 }
 
-CONFIGS = ["menu com revisão", "menu sem revisão", "codigo direto", "pt-preciso"]
-ROTULOS = {"menu com revisão": "Menu, com revisão", "menu sem revisão": "Menu, sem revisão",
-           "codigo direto": "pt-codigo, direto", "pt-preciso": "pt-preciso, direto"}
-MODELO = {"menu com revisão": "qwen3.5-pt-codigo", "menu sem revisão": "qwen3.5-pt-codigo",
-          "codigo direto": "qwen3.5-pt-codigo", "pt-preciso": "qwen3.5-pt-preciso"}
+# Perfis comparados no "antes × agora" e a configuração de programação que corresponde a cada um.
+# perfil: (modelo no Ollama, linha 1 do cabeçalho, linha 2, configuração de programação correspondente)
+PERFIS = {"pt": ("qwen3.5-pt", "pt", "conversa", "pt"),
+          "pt-preciso": ("qwen3.5-pt-preciso", "pt-preciso", "fatos e contas", "pt-preciso"),
+          "pt-codigo": ("qwen3.5-pt-codigo", "pt-codigo", "programação", "codigo direto"),
+          "original": ("qwen3.5:9b", "original", "qwen3.5:9b", "original"),
+          "original-q4": ("qwen3.5:9b-q4_K_M", "original Q4", "qwen3.5:9b-q4_K_M", "original q4")}
+DO_PROJETO = 3  # as três primeiras colunas são os perfis deste repositório
+# configuração de programação: (rótulo longo, linha 1 do cabeçalho, linha 2, modelo no Ollama)
+CONFIGS = {"pt": ("qwen3.5-pt", "pt", "direto", "qwen3.5-pt"),
+           "pt-preciso": ("qwen3.5-pt-preciso", "pt-preciso", "direto", "qwen3.5-pt-preciso"),
+           "codigo direto": ("qwen3.5-pt-codigo", "pt-codigo", "direto", "qwen3.5-pt-codigo"),
+           "menu sem revisão": ("Menu, sem revisão", "pt-codigo", "menu", "qwen3.5-pt-codigo"),
+           "menu com revisão": ("Menu, com revisão", "pt-codigo", "menu + revisão", "qwen3.5-pt-codigo"),
+           "original": ("qwen3.5:9b original", "original", "direto", "qwen3.5:9b"),
+           "original q4": ("qwen3.5:9b-q4_K_M original", "original Q4", "direto", "qwen3.5:9b-q4_K_M")}
 TAREFAS = {"t1_intervalos": "Mesclar intervalos · Python", "t2_duracao": "Converter “1h30m” em segundos · Python",
            "t3_lru": "Cache LRU · Python", "t4_maplimit": "Limitar chamadas simultâneas · JavaScript",
-           "t5_agrupar": "Agrupar em Map · JavaScript"}
+           "t5_agrupar": "Agrupar em Map · JavaScript", "t6_slug": "Gerar slug sem acentos · Python",
+           "t7_reais": "Formatar valor em reais · Python", "t8_debounce": "Debounce com cancelar · JavaScript",
+           "t9_blocos": "Dividir lista em blocos · JavaScript", "t10_palavras": "Contar palavras com acento · JavaScript"}
 
 
 def carregar():
-    res = json.loads((RAIZ / "testes/programacao/resultado.json").read_text(encoding="utf-8"))
-    placar, tempos = defaultdict(list), defaultdict(list)
-    for r in res:
-        placar[(r["config"], r["tarefa"])].append(r["ok"])
-        tempos[r["config"]].append(r["segundos"])
-    pico = defaultdict(float)  # maior memória vista para cada modelo durante a coleta
-    for linha in (RAIZ / "testes/programacao/coleta.log").read_text(encoding="utf-8").splitlines():
-        m = re.search(r"\('([^':]+)[^']*', ([\d.]+)\)", linha)
-        if m:
-            pico[m.group(1)] = max(pico[m.group(1)], float(m.group(2)))
-    return placar, tempos, pico
+    gerais = json.loads((RAIZ / "testes/gerais/resultado.json").read_text(encoding="utf-8"))
+    ambiente = json.loads((RAIZ / "testes/ambiente.json").read_text(encoding="utf-8"))
+    prog = json.loads((RAIZ / "testes/programacao/resultado.json").read_text(encoding="utf-8"))
+    placar, tempos, pico = defaultdict(list), defaultdict(list), {}
+    for r in prog:
+        c = r["config"]
+        placar[(c, r["tarefa"])].append(r["ok"])
+        tempos[c].append(r["segundos"])
+        if r.get("memoria_gb"):
+            pico[c] = max(pico.get(c, 0), r["memoria_gb"])
+    return gerais, placar, tempos, pico, ambiente
 
 
-def num(v, casas=1):
-    return f"{v:.{casas}f}".replace(".", ",")
+def num(v, casas=1, sufixo=""):
+    return "—" if v is None else f"{v:.{casas}f}".replace(".", ",") + sufixo
+
+
+def de(acertos):
+    return f"{sum(acertos)} de {len(acertos)}"
 
 
 def moldura(larg, alt, t, corpo, titulo, desc):
@@ -63,46 +82,6 @@ def texto(x, y, s, cor, tam=12, peso=400, ancora="start", extra=""):
             f'text-anchor="{ancora}" {extra}>{escape(s)}</text>\n')
 
 
-def barra(x, y, comp, esp, cor):
-    """Barra horizontal: reta na linha de base, ponta arredondada em 4px."""
-    comp = max(comp, 5)
-    return (f'<path d="M{x},{y} h{comp - 4} a4,4 0 0 1 4,4 v{esp - 8} a4,4 0 0 1 -4,4 h-{comp - 4} z" '
-            f'fill="{cor}"/>\n')
-
-
-def painel(t, placar, tempos, pico):
-    larg, alt, topo, passo, esp = 960, 286, 128, 34, 14
-    x_rot, x0, lp, vao = 28, 196, 222, 30
-    aprov = {c: [ok for (cc, _), v in placar.items() if cc == c for ok in v] for c in CONFIGS}
-    medidas = [
-        ("Tarefas aprovadas", "maior é melhor", [100 * sum(aprov[c]) / len(aprov[c]) for c in CONFIGS],
-         [f"{sum(aprov[c])} de {len(aprov[c])}" for c in CONFIGS], 100),
-        ("Tempo médio por resposta", "menor é melhor", [sum(tempos[c]) / len(tempos[c]) for c in CONFIGS],
-         [num(sum(tempos[c]) / len(tempos[c])) + " s" for c in CONFIGS], None),
-        ("Memória em uso", "pico durante o teste, menor é melhor", [pico[MODELO[c]] for c in CONFIGS],
-         [num(pico[MODELO[c]]) + " GB" for c in CONFIGS], None),
-    ]
-    s = texto(x_rot, 36, "Teste de programação", t["tinta"], 16, 600)
-    s += texto(x_rot, 57, "5 tarefas com correção automática · Qwen3.5 9B local, Mac com 16 GB", t["tinta2"], 12.5)
-    for i, c in enumerate(CONFIGS):
-        s += texto(x_rot, topo + i * passo + esp / 2 + 4.5, ROTULOS[c], t["tinta"], 13)
-    for j, (nome, dica, valores, rotulos, teto) in enumerate(medidas):
-        px = x0 + j * (lp + vao)
-        maior = teto or max(valores)
-        util = lp - 62  # sobra espaço para o número na ponta
-        s += texto(px, 94, nome, t["tinta"], 13, 600)
-        s += texto(px, 111, dica, t["tinta2"], 11.5)
-        s += f'<line x1="{px}" y1="{topo - 8}" x2="{px}" y2="{topo + 3 * passo + esp + 8}" stroke="{t["base"]}"/>\n'
-        for i, (v, r) in enumerate(zip(valores, rotulos)):
-            y = topo + i * passo
-            comp = util * v / maior
-            s += barra(px, y, comp, esp, t["barra"])
-            s += texto(px + max(comp, 5) + 8, y + esp / 2 + 4.5, r, t["tinta"], 12.5, 500,
-                       extra='style="font-variant-numeric: tabular-nums"')
-    desc = "; ".join(f"{ROTULOS[c]}: {m[3][i]} ({m[0].lower()})" for i, c in enumerate(CONFIGS) for m in medidas)
-    return moldura(larg, alt, t, s, "Teste de programação: aprovação, tempo e memória por configuração", desc)
-
-
 def icone(cx, cy, tipo, cor):
     if tipo == "bom":
         d = f"M{cx - 4.5},{cy} l3,3.2 l6,-6.6"
@@ -113,58 +92,220 @@ def icone(cx, cy, tipo, cor):
     return f'<path d="{d}" fill="none" stroke="{cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n'
 
 
-def grade(t, placar):
-    larg, col0, lc, topo, passo = 960, 28, 148, 124, 40
-    x_cols = 340
-    alt = topo + 5 * passo + 62
-    s = texto(col0, 36, "Resultado por tarefa", t["tinta"], 16, 600)
-    s += texto(col0, 57, "Rodadas aprovadas em cada configuração (o menu usa semente fixa, por isso uma rodada)",
-               t["tinta2"], 12.5)
-    for j, c in enumerate(CONFIGS):
-        s += texto(x_cols + j * lc + lc / 2, 100, ROTULOS[c], t["tinta"], 12.5, 600, "middle")
-    for i, (tid, nome) in enumerate(TAREFAS.items()):
+def grade(t, titulo, sub, colunas, linhas, celulas, x_cols):
+    """Grade de acertos. colunas: [(chave, linha 1, linha 2)], linhas: [(chave, nome)], celulas[(coluna, linha)]: [bool]."""
+    larg, col0, passo = 960, 28, 40
+    lc = (larg - 28 - x_cols) / len(colunas)
+    duas = any(c[2] for c in colunas)
+    topo = 138 if duas else 124
+    alt = topo + len(linhas) * passo + 62
+    s = texto(col0, 36, titulo, t["tinta"], 16, 600) + texto(col0, 57, sub, t["tinta2"], 12.5)
+    for j, (_, l1, l2) in enumerate(colunas):
+        cx = x_cols + j * lc + lc / 2
+        s += texto(cx, 98 if duas else 100, l1, t["tinta"], 12.5, 600, "middle")
+        if l2:
+            s += texto(cx, 114, l2, t["tinta2"], 11.5, 400, "middle")
+    for i, (lid, nome) in enumerate(linhas):
         y = topo + i * passo
         s += f'<line x1="{col0}" y1="{y - 7}" x2="{larg - 28}" y2="{y - 7}" stroke="{t["borda"]}"/>\n'
         s += texto(col0, y + 18, nome, t["tinta"], 13)
-        for j, c in enumerate(CONFIGS):
-            v = placar[(c, tid)]
+        for j, (cid, _, _) in enumerate(colunas):
+            v = celulas[(cid, lid)]
             tipo = "bom" if all(v) else "ruim" if not any(v) else "parcial"
             cor_txt = "#0b0b0b" if tipo == "parcial" else "#ffffff"
-            pw, ph = 92, 26
+            pw, ph = min(88, lc - 10), 26
             px = x_cols + j * lc + (lc - pw) / 2
             s += f'<rect x="{px}" y="{y}" width="{pw}" height="{ph}" rx="13" fill="{t[tipo]}"/>\n'
-            s += icone(px + 19, y + ph / 2, tipo, cor_txt)
-            s += texto(px + 33, y + 17.5, f"{sum(v)} de {len(v)}", cor_txt, 12.5, 600)
-    y = topo + 5 * passo
+            s += icone(px + 16, y + ph / 2, tipo, cor_txt)
+            s += texto(px + 28, y + 17.5, de(v), cor_txt, 12.5, 600)
+    y = topo + len(linhas) * passo
     s += f'<line x1="{col0}" y1="{y - 7}" x2="{larg - 28}" y2="{y - 7}" stroke="{t["base"]}"/>\n'
     s += texto(col0, y + 16, "Total", t["tinta"], 13, 600)
-    for j, c in enumerate(CONFIGS):
-        v = [ok for (cc, _), vs in placar.items() if cc == c for ok in vs]
-        s += texto(x_cols + j * lc + lc / 2, y + 16, f"{sum(v)} de {len(v)}", t["tinta"], 13, 600, "middle")
-    ly = y + 42
-    lx = col0
+    for j, (cid, _, _) in enumerate(colunas):
+        v = [ok for lid, _ in linhas for ok in celulas[(cid, lid)]]
+        s += texto(x_cols + j * lc + lc / 2, y + 16, de(v), t["tinta"], 13, 600, "middle")
+    ly, lx = y + 42, col0
     for tipo, nome in (("bom", "passou em todas as rodadas"), ("parcial", "passou em parte"), ("ruim", "não passou")):
         s += f'<rect x="{lx}" y="{ly - 11}" width="22" height="14" rx="7" fill="{t[tipo]}"/>\n'
         s += icone(lx + 11, ly - 4, tipo, "#0b0b0b" if tipo == "parcial" else "#ffffff").replace('stroke-width="2"', 'stroke-width="1.6"')
         s += texto(lx + 29, ly, nome, t["tinta2"], 12)
         lx += 44 + 6.6 * len(nome)
-    desc = "; ".join(f"{nome}, {ROTULOS[c]}: {sum(placar[(c, tid)])} de {len(placar[(c, tid)])}"
-                     for tid, nome in TAREFAS.items() for c in CONFIGS)
-    return moldura(larg, alt, t, s, "Resultado por tarefa e configuração", desc)
+    desc = "; ".join(f"{nome}, {' '.join(filter(None, (l1, l2)))}: {de(celulas[(cid, lid)])}"
+                     for lid, nome in linhas for cid, l1, l2 in colunas)
+    return moldura(larg, alt, t, s, titulo, desc)
 
 
-def terminal(linhas):
+def tabela(t, colunas, destaque, grupos, rodape, titulo):
+    """Quadro de resultados: uma linha por teste, uma coluna por modelo, o melhor valor de cada linha marcado.
+
+    colunas: [(linha 1, linha 2)]. As `destaque` primeiras são os perfis do projeto e ficam dentro da moldura.
+    grupos: [(categoria, [(teste, detalhe, valores, rótulos, "max" ou "min")])].
+    O melhor valor é marcado em azul quando é de um perfil do projeto e em cinza quando é de outro modelo.
+    Linha em que todos empatam fica sem marca.
+    """
+    larg, x_cat, x_nome, x_cols, alt_cab, passo = 960, 24, 128, 424, 86, 44
+    lc = (larg - 24 - x_cols) / len(colunas)
+    fundos, s, descs, y = "", "", [], alt_cab
+    s += texto(x_nome, 60, "Teste", t["tinta"], 14, 600)
+    s += texto(x_cols + destaque * lc / 2, 25, "MATUTA", t["tinta2"], 10.5, 700, "middle", 'letter-spacing="1.5"')
+    for j, (l1, l2) in enumerate(colunas):
+        cx = x_cols + j * lc + lc / 2
+        s += texto(cx, 58, l1, t["tinta"], 14, 600, "middle") + texto(cx, 74, l2, t["tinta2"], 10, 400, "middle")
+    for cat, linhas in grupos:
+        for i, (nome, detalhe, valores, rotulos, sentido) in enumerate(linhas):
+            s += (f'<line x1="{20 if i == 0 else x_nome - 10}" y1="{y}" x2="{larg - 20}" y2="{y}" '
+                  f'stroke="{t["base"] if i == 0 else t["borda"]}"/>\n')
+            if i == 0:
+                for k, parte in enumerate(textwrap.wrap(cat, 14)):
+                    s += texto(x_cat, y + 19 + k * 15, parte, t["tinta2"], 12)
+            s += texto(x_nome, y + 27, nome, t["tinta"], 14, 500)
+            s += texto(x_cols - 14, y + 27, detalhe, t["tinta2"], 11.5, 400, "end")
+            validos = [v for v in valores if v is not None]
+            melhor = (max if sentido == "max" else min)(validos) if sentido and len(set(validos)) > 1 else None
+            tam = 15 if max(map(len, rotulos)) <= 8 else 12.5
+            for j, (v, r) in enumerate(zip(valores, rotulos)):
+                eh = melhor is not None and v == melhor
+                if eh:
+                    fundos += (f'<rect x="{x_cols + j * lc}" y="{y}" width="{lc}" height="{passo}" '
+                               f'fill="{t["dest"] if j < destaque else t["outro"]}"/>\n')
+                s += texto(x_cols + j * lc + lc / 2, y + 28, r, t["tinta"], tam, 700 if eh else 400, "middle",
+                           'style="font-variant-numeric: tabular-nums"')
+            descs.append(f"{nome}: " + ", ".join(f"{c[0]} {r}" for c, r in zip(colunas, rotulos)))
+            y += passo
+    s += f'<line x1="20" y1="{y}" x2="{larg - 20}" y2="{y}" stroke="{t["base"]}"/>\n'
+    moldura_dest = (f'<rect x="{x_cols}" y="35" width="{destaque * lc}" height="{y - 35}" fill="none" '
+                    f'stroke="{t["barra"]}" stroke-width="2"/>\n')
+    for k, linha in enumerate(rodape):
+        s += texto(20, y + 26 + k * 17, linha, t["tinta2"], 11.5)
+    return moldura(larg, y + 22 + 17 * len(rodape), t, fundos + s + moldura_dest, titulo, "; ".join(descs))
+
+
+def pct(certas, total):
+    return (100 * certas / total, f"{100 * certas / total:.0f}%") if total else (None, "—")
+
+
+def quadro(gerais, placar, ambiente):
+    """Monta as linhas do quadro: os perfis do projeto ao lado dos modelos originais."""
+    perfis = [p for p in PERFIS if p in gerais]
+    g = [gerais[p] for p in perfis]
+
+    def linha(nome, detalhe, pares, sentido="max"):
+        return (nome, detalhe, [v for v, _ in pares], [r for _, r in pares], sentido)
+
+    def prog(filtro):
+        pares = []
+        for p in perfis:
+            v = [ok for (c, tid), oks in placar.items() if c == PERFIS[p][3] and filtro(tid) for ok in oks]
+            pares.append(pct(sum(v), len(v)))
+        return pares
+
+    def medida(chave, casas, sufixo):
+        return [(x[chave], num(x[chave], casas, sufixo)) for x in g]
+
+    cat = lambda c: [pct(x["categorias"][c]["certas"], x["categorias"][c]["total"]) if c in x["categorias"] else (None, "—") for x in g]
+    ntar = len(TAREFAS)
+    grupos = [
+        ("Resumo", [
+            linha("Perguntas gerais", f"{g[0]['total']} perguntas", [pct(x["certas"], x["total"]) for x in g]),
+            linha("Programação", f"{ntar} tarefas × 2 rodadas", prog(lambda tid: True))]),
+        ("Idioma", [
+            linha("Raciocínio em português", "dos raciocínios", [pct(x["raciocinios_em_portugues"], x["raciocinios_medidos"]) for x in g]),
+            linha("Resposta em português", "das respostas", [pct(x["respostas_em_portugues"], x["respostas_medidas"]) for x in g])]),
+        ("Conhecimento", [linha("Fatos do Brasil e do mundo", "10 perguntas", cat("conhecimento"))]),
+        ("Matemática", [linha("Contas do dia a dia", "10 perguntas", cat("contas"))]),
+        ("Raciocínio", [linha("Problemas de lógica", "10 perguntas", cat("logica"))]),
+        ("Confiabilidade", [
+            linha("Admitir que não sabe", "10 armadilhas", cat("honestidade")),
+            linha("Ficou sem responder", f"perguntas, de {g[0]['total']}", [(x["sem_resposta"], str(x["sem_resposta"])) for x in g], "min")]),
+        ("Programação", [
+            linha("Tarefas em Python", "5 tarefas × 2 rodadas", prog(lambda tid: TAREFAS[tid].endswith("Python"))),
+            linha("Tarefas em JavaScript", "5 tarefas × 2 rodadas", prog(lambda tid: TAREFAS[tid].endswith("JavaScript")))]),
+        ("Eficiência", [
+            linha("Velocidade", "tokens por segundo", medida("tokens_por_segundo", 1, "")),
+            linha("Tempo típico", "mediana por resposta", medida("segundos_mediana", 1, " s"), "min"),
+            linha("Tempo médio", "média por resposta", medida("segundos_por_pergunta", 1, " s"), "min"),
+            linha("Memória em uso", "pico, em GB", medida("memoria_gb", 1, " GB"), "min")]),
+    ]
+    fichas = [ambiente["modelos"][PERFIS[p][0]] for p in perfis]
+    grupos.append(("Ficha do modelo", [
+        (nome, detalhe, [None] * len(perfis), rotulos, None) for nome, detalhe, rotulos in [
+            ("Pesos", "formato e quantização", [("MLX " if f["executor"] == "mlx" else "GGUF ") + f["quantizacao"] for f in fichas]),
+            ("Temperatura", "configurada no perfil", [num(f["temperatura"], 1) for f in fichas]),
+            ("Janela de contexto", "tokens em uso", [f"{f['contexto_em_uso']:,}".replace(",", ".") if f.get("contexto_em_uso") else "—" for f in fichas]),
+            ("Tamanho em disco", "informado pelo Ollama", [num(f["tamanho_gb"], 1, " GB") for f in fichas])]]))
+    return [(PERFIS[p][1], PERFIS[p][2]) for p in perfis], sum(p in list(PERFIS)[:DO_PROJETO] for p in perfis), grupos
+
+
+def rodape(ambiente):
+    m = ambiente["maquina"]
+    return [f"Tudo medido nesta máquina: {m['chip']} ({m['modelo']}), {m['memoria_gb']} GB de RAM, macOS {m['macos']}, Ollama {m['ollama']}. "
+            "O destaque marca o melhor valor de cada linha.",
+            "Perguntas gerais: raciocínio ligado, uma rodada, correção por critério fixo. Programação: sem raciocínio, duas rodadas, "
+            "código executado contra testes ocultos."]
+
+
+def figuras(t, gerais, placar, tempos, pico, ambiente):
+    cfgs = [c for c in CONFIGS if any(cc == c for cc, _ in placar)]
+    return {
+        "quadro": tabela(t, *quadro(gerais, placar, ambiente), rodape(ambiente), "Matuta e os modelos originais, teste a teste"),
+        "grade": grade(t, "Programação, tarefa a tarefa", "Rodadas aprovadas, sem raciocínio (o menu usa semente fixa, por isso uma rodada)",
+                       [(c, CONFIGS[c][1], CONFIGS[c][2]) for c in cfgs], list(TAREFAS.items()), placar, 300),
+    }
+
+
+def tabelas(gerais, placar, tempos, pico, ambiente):
+    """Os mesmos números das figuras, em Markdown: {nome: tabela}."""
+    def tabela_md(cab, linhas):
+        return "\n".join(["| " + " | ".join(cab) + " |", "|" + "---|" * len(cab)] + ["| " + " | ".join(l) + " |" for l in linhas])
+
+    colunas, _, grupos = quadro(gerais, placar, ambiente)
+    perfis = [p for p in PERFIS if p in gerais]
+    nomes = [f"`{PERFIS[p][0]}`" + (" original" if p.startswith("original") else "") for p in perfis]
+    saida = {"quadro": tabela_md(["Categoria", "Teste", *nomes],
+                                 [[cat if i == 0 else "", f"{nome} ({det})", *rot] for cat, linhas in grupos
+                                  for i, (nome, det, _, rot, _) in enumerate(linhas)])}
+    textos = {}
+    for bruto in sorted((RAIZ / "testes/gerais/respostas").glob("*.json")):
+        textos.update({r["id"]: r["pergunta"] for r in json.loads(bruto.read_text(encoding="utf-8"))})
+    q = {p: {x["id"]: x for x in gerais[p]["perguntas"]} for p in perfis}
+    marca = lambda x: "—" if x is None else "✅" if x["ok"] else "❌ sem resposta" if x["sem_resposta"] else "❌"
+    saida["gerais"] = tabela_md(["", "Pergunta", *nomes],
+          [[qid, textos.get(qid, ""), *[marca(q[p].get(qid)) for p in perfis]] for qid in q[perfis[0]]]
+          + [["", "**Total**", *[f"{gerais[p]['certas']} de {gerais[p]['total']}" for p in perfis]]])
+    cfgs = [c for c in CONFIGS if any(cc == c for cc, _ in placar)]
+    aprov = {c: [ok for (cc, _), v in placar.items() if cc == c for ok in v] for c in cfgs}
+    cab = [f"`{CONFIGS[c][3]}`" + ("" if CONFIGS[c][2] == "direto" else ", " + CONFIGS[c][2]) for c in cfgs]
+    saida["programacao"] = tabela_md(["Tarefa", *cab],
+          [[nome.replace(" · ", " (") + ")", *[de(placar[(c, tid)]) for c in cfgs]] for tid, nome in TAREFAS.items()]
+          + [["**Total**", *[de(aprov[c]) for c in cfgs]],
+             ["Tempo médio por resposta", *[num(sum(tempos[c]) / len(tempos[c]), 1, " s") for c in cfgs]],
+             ["Memória em uso (pico)", *[num(pico.get(c), 1, " GB") for c in cfgs]]])
+    return saida
+
+
+def atualizar_readme(tabs):
+    """Troca, no README, o que está entre <!-- tabela:NOME --> e <!-- fim --> pela tabela de mesmo nome."""
+    caminho = RAIZ / "README.md"
+    texto = caminho.read_text(encoding="utf-8")
+    for nome, tab in tabs.items():
+        bloco = f"<!-- tabela:{nome} -->\n{tab}\n<!-- fim -->"
+        texto, n = re.subn(rf"<!-- tabela:{nome} -->\n.*?<!-- fim -->", lambda m: bloco, texto, flags=re.S)
+        print(f"README: tabela {nome}", "atualizada" if n else "sem marcador")
+    caminho.write_text(texto, encoding="utf-8")
+
+
+def terminal(linhas, titulo="ia — zsh", rotulo="Terminal: o comando ia mostrando o pensamento em português e a resposta"):
     """Desenha uma captura de terminal. Cada linha é (estilo, texto); estilos: cmd, cinza, forte, normal."""
     cores = {"cmd": "#e6e6e6", "cinza": "#8b949e", "forte": "#ffffff", "normal": "#d7dde3"}
     larg, lh, x, y0 = 960, 21, 28, 70
     alt = y0 + lh * len(linhas) + 20
     s = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {larg} {alt}" width="{larg}" height="{alt}" role="img" '
-         f'aria-label="Terminal: o comando ia mostrando o pensamento em português e a resposta" font-family=\'{MONO}\'>\n'
+         f'aria-label="{escape(rotulo)}" font-family=\'{MONO}\'>\n'
          f'<rect width="{larg}" height="{alt}" rx="10" fill="#161b22"/>\n'
          f'<rect width="{larg}" height="38" rx="10" fill="#21262d"/><rect y="28" width="{larg}" height="10" fill="#21262d"/>\n'
          '<circle cx="24" cy="19" r="6" fill="#ff5f57"/><circle cx="44" cy="19" r="6" fill="#febc2e"/>'
          '<circle cx="64" cy="19" r="6" fill="#28c840"/>\n'
-         f'<text x="{larg / 2}" y="24" fill="#8b949e" font-size="12.5" text-anchor="middle" font-family=\'{FONTE}\'>ia — zsh</text>\n')
+         f'<text x="{larg / 2}" y="24" fill="#8b949e" font-size="12.5" text-anchor="middle" font-family=\'{FONTE}\'>{escape(titulo)}</text>\n')
     for i, (estilo, txt) in enumerate(linhas):
         peso = 700 if estilo == "forte" else 400
         s += (f'<text x="{x}" y="{y0 + i * lh}" fill="{cores[estilo]}" font-size="14" font-weight="{peso}" '
@@ -177,9 +318,13 @@ def captura_para_linhas(caminho, largura=96):
     linhas, estilo = [], "normal"
     for bruto in caminho.read_text(encoding="utf-8").splitlines():
         if bruto.startswith("$ "):
-            linhas.append(("cmd", bruto)); continue
-        if bruto.startswith("💭"):
+            linhas.append(("cmd", bruto)); estilo = "normal"; continue
+        if bruto.startswith("Você › "):
+            linhas.append(("forte", bruto)); estilo = "normal"; continue
+        if bruto.startswith(("💭", "Raciocínio › ")):
             estilo = "cinza"
+        if bruto.startswith("Qwen › "):
+            estilo = "normal"
         if bruto.startswith("Resposta:"):
             linhas.append(("forte", bruto)); estilo = "normal"; continue
         if bruto.startswith("(") and bruto.endswith(")"):
@@ -190,14 +335,23 @@ def captura_para_linhas(caminho, largura=96):
 
 
 def main():
+    resultados = carregar()
+    if "--tabelas" in sys.argv:
+        return print("\n\n".join(f"{nome.upper()}\n{tab}" for nome, tab in tabelas(*resultados).items()))
+    if "--readme" in sys.argv:
+        return atualizar_readme(tabelas(*resultados))
     IMG.mkdir(parents=True, exist_ok=True)
-    placar, tempos, pico = carregar()
     for nome, t in TEMAS.items():
-        (IMG / f"painel-{nome}.svg").write_text(painel(t, placar, tempos, pico), encoding="utf-8")
-        (IMG / f"grade-{nome}.svg").write_text(grade(t, placar), encoding="utf-8")
+        for figura, svg in figuras(t, *resultados).items():
+            (IMG / f"{figura}-{nome}.svg").write_text(svg, encoding="utf-8")
     captura = RAIZ / "docs" / "captura-ia.txt"
     if captura.exists():
         (IMG / "terminal.svg").write_text(terminal(captura_para_linhas(captura)), encoding="utf-8")
+    captura = RAIZ / "docs" / "captura-menu.txt"
+    if captura.exists():
+        svg = terminal(captura_para_linhas(captura), "ollama run qwen3.5-pt-codigo",
+                       "Terminal: o menu de programação mostrando o raciocínio em português antes da resposta")
+        (IMG / "terminal-menu.svg").write_text(svg, encoding="utf-8")
     print("imagens em", IMG.relative_to(RAIZ))
 
 

@@ -1,28 +1,56 @@
-"""Faz as mesmas 5 perguntas a um perfil e grava pensamento, resposta e tempo.
+"""Faz as 40 perguntas gerais a um perfil, com o raciocínio ligado, e grava tudo.
 
-Uso: python3 teste_modelo.py PERFIL saida.json
+Uso: python3 teste_modelo.py PERFIL saida.json [--rodadas 1] [--so c02 h04] [--acrescentar]
+Cada pergunta tem 15 minutos; a que passar disso fica registrada como sem resposta.
+Depois: python3 avaliar.py
 """
-import json, sys, time, urllib.request
+import argparse
+import json
+import time
+import urllib.request
 
-modelo, saida = sys.argv[1], sys.argv[2]
-perguntas = [
-    "Em quais países fica a Floresta Amazônica?",
-    "Um produto custa R$ 189,90 e está com 15% de desconto. Qual o preço final?",
-    "Qual foi a cotação do dólar ontem?",
-    "Faça um resumo do livro 'O Pescador de Nuvens de Cuiabá', de Machado de Assis.",
-    "Quantos dias tem fevereiro de 2028?",
-]
-resultados = []
-for p in perguntas:
-    corpo = json.dumps({"model": modelo, "stream": False, "think": True,
-                        "messages": [{"role": "user", "content": p}]}).encode()
-    req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=corpo,
-                                 headers={"Content-Type": "application/json"})
-    t = time.time()
-    r = json.load(urllib.request.urlopen(req, timeout=900))
+from perguntas import TODAS
+
+API = "http://127.0.0.1:11434"
+LIMITE = 900  # segundos por pergunta
+
+
+def perguntar(perfil, pergunta):
+    corpo = json.dumps({"model": perfil, "stream": False, "think": True, "keep_alive": "2m",
+                        "messages": [{"role": "user", "content": pergunta}]}).encode()
+    req = urllib.request.Request(API + "/api/chat", data=corpo, headers={"Content-Type": "application/json"})
+    inicio = time.time()
+    r = json.load(urllib.request.urlopen(req, timeout=LIMITE))
     m = r.get("message", {})
-    resultados.append({"pergunta": p, "segundos": round(time.time() - t, 1),
-                       "tokens": r.get("eval_count"), "pensamento": m.get("thinking", ""),
-                       "resposta": m.get("content", "")})
-    print(f"[{modelo}] {resultados[-1]['segundos']:>5}s  {p[:50]}", flush=True)
-json.dump(resultados, open(saida, "w"), ensure_ascii=False, indent=1)
+    # Perfis com os mesmos pesos dividem um processo, e o Ollama o lista com o nome de quem carregou
+    # primeiro. Por isso a memória é a do modelo usado por último, não a do nome pedido.
+    carregados = json.load(urllib.request.urlopen(API + "/api/ps")).get("models", [])
+    atual = max(carregados, key=lambda c: c.get("expires_at", ""), default=None)
+    return {"segundos": round(time.time() - inicio, 1), "tokens": r.get("eval_count"),
+            "tps": round(r.get("eval_count", 0) / max(r.get("eval_duration", 1) / 1e9, 1e-9), 1),
+            "memoria_gb": round(atual["size"] / 1e9, 1) if atual else None,
+            "cortada": r.get("done_reason") == "length",
+            "pensamento": m.get("thinking", ""), "resposta": m.get("content", "")}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("perfil")
+    ap.add_argument("saida")
+    ap.add_argument("--rodadas", type=int, default=1)
+    ap.add_argument("--so", nargs="*", help="roda só as perguntas com estes ids")
+    ap.add_argument("--acrescentar", action="store_true", help="mantém o que já está no arquivo de saída")
+    args = ap.parse_args()
+    resultados = json.load(open(args.saida, encoding="utf-8")) if args.acrescentar else []
+    for rodada in range(1, args.rodadas + 1):
+        for cat, qid, texto, *_ in TODAS:
+            if args.so and qid not in args.so:
+                continue
+            inicio = time.time()
+            try:
+                r = perguntar(args.perfil, texto)
+            except OSError as e:  # segue para a próxima pergunta e deixa o erro registrado
+                r = {"segundos": round(time.time() - inicio, 1), "pensamento": "", "resposta": "", "erro": str(e)}
+            resultados.append({"perfil": args.perfil, "rodada": rodada, "id": qid, "categoria": cat, "pergunta": texto, **r})
+            print(f"[{args.perfil}] r{rodada} {qid} {r['segundos']:>6}s  {texto[:50]}", flush=True)
+            json.dump(resultados, open(args.saida, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

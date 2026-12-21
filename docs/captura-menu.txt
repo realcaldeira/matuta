@@ -1,0 +1,16 @@
+$ ollama run qwen3.5-pt-codigo
+(painel de opções omitido)
+Você › /pensar sim
+Raciocínio → sim
+Você › Em JavaScript, por que 0.1 + 0.2 === 0.3 dá false? Responda em duas frases.
+Gerando resposta local…
+
+Raciocínio › Primeiro, o usuário pergunta por que `0.1 + 0.2 === 0.3` retorna `false` em JavaScript.
+Preciso responder em duas frases, conforme solicitado.
+
+Segundo, preciso explicar a causa raiz: a representação de ponto flutuante em binário (IEEE 754).
+Terceiro, preciso mencionar que 0.1 e 0.2 não têm representação exata em binário, levando a erros de arredondamento.
+Quarto, preciso garantir que a resposta seja em português brasileiro, sem inventar nada.
+(o raciocínio segue por mais 22 linhas)
+
+Qwen › Em JavaScript, a adição de 0.1 e 0.2 resulta em um valor diferente de 0.3 devido à representação imprecisa de números de ponto flutuante no padrão IEEE 754. Como 0.1 e 0.2 não têm representação exata em binário, a soma acumula um pequeno erro de arredondamento que impede a igualdade estrita.
