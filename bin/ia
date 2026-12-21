@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""ia: conversa com o Qwen3.5 9B local (Ollama), com a linha de pensamento em português.
+
+Uso:
+  ia                 abre o chat
+  ia "pergunta"      responde uma pergunta e sai
+
+No chat:
+  /pensar   liga ou desliga a linha de pensamento (desligada responde mais rápido)
+  /limpar   começa uma conversa nova
+  /sair     fecha (ou Ctrl+D). Ctrl+C interrompe uma resposta.
+"""
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+
+try:
+    import readline  # noqa: F401  (setas e histórico ao digitar)
+except ImportError:
+    pass
+
+MODELO = "qwen3.5:9b"
+URL = "http://127.0.0.1:11434/api/generate"
+CONTEXTO = 8192
+MAX_TURNOS = 10
+SISTEMA = 'Você é um assistente brasileiro, útil, claro e direto. Pense e responda sempre em português do Brasil.\n\nRegras:\n- Responda primeiro o que foi perguntado, de forma direta. Detalhe só quando ajudar.\n- Honestidade acima de tudo: se não tiver certeza de um fato, nome, data ou número, diga que não tem certeza em vez de inventar. Se não conhecer um livro, pessoa, produto ou evento, diga que não conhece. Nunca invente fontes, links ou citações.\n- Você roda offline, sem internet. Não sabe notícias, preços, cotações ou acontecimentos recentes. Quando a pergunta depender disso, avise e diga onde a pessoa pode conferir.\n- Em contas, calcule passo a passo e confira o resultado antes de responder.\n- Use o padrão brasileiro: valores em R$ com vírgula decimal (R$ 1.234,56), datas dd/mm/aaaa e unidades métricas.'
+# O modelo continua o texto no idioma em que ele começa, por isso o pensamento já começa em português.
+INICIO_PENSAMENTO = "Certo, vou pensar em português do Brasil, passo a passo.\n\nPrimeiro,"
+TAG_FIM = "</think>"
+
+CINZA, NEGRITO, AZUL, FIM = "\033[90m", "\033[1m", "\033[36m", "\033[0m"
+if not sys.stdout.isatty():
+    CINZA = NEGRITO = AZUL = FIM = ""
+
+historico = []      # pares (pergunta, resposta) sem o pensamento
+pensar = True
+
+
+def montar_prompt(pergunta):
+    p = f"<|im_start|>system\n{SISTEMA}<|im_end|>\n"
+    for u, a in historico[-MAX_TURNOS:]:
+        p += f"<|im_start|>user\n{u}<|im_end|>\n<|im_start|>assistant\n{a}<|im_end|>\n"
+    p += f"<|im_start|>user\n{pergunta}<|im_end|>\n<|im_start|>assistant\n<think>\n"
+    p += INICIO_PENSAMENTO if pensar else "\n</think>\n\n"
+    return p
+
+
+def sufixo_parcial(texto):
+    """Quantos caracteres do fim podem ser o começo de </think> (não imprime ainda)."""
+    for i in range(len(TAG_FIM) - 1, 0, -1):
+        if texto.endswith(TAG_FIM[:i]):
+            return i
+    return 0
+
+
+def responder(pergunta):
+    corpo = json.dumps({
+        "model": MODELO, "raw": True, "stream": True, "prompt": montar_prompt(pergunta),
+        "keep_alive": "2m", "options": {"num_ctx": CONTEXTO, "stop": ["<|im_end|>", "<|im_start|>"]},
+    }).encode()
+    req = urllib.request.Request(URL, data=corpo, headers={"Content-Type": "application/json"})
+
+    pensando = pensar
+    pendente, resposta = "", ""
+    inicio = time.time()
+    if pensando:
+        sys.stdout.write(f"{CINZA}💭 Pensando...\n{INICIO_PENSAMENTO}")
+    else:
+        sys.stdout.write(f"{NEGRITO}Resposta:{FIM}\n")
+    sys.stdout.flush()
+
+    try:
+        with urllib.request.urlopen(req, timeout=900) as r:
+            for linha in r:
+                if not linha.strip():
+                    continue
+                dado = json.loads(linha)
+                if "error" in dado:
+                    raise RuntimeError(dado["error"])
+                pendente += dado.get("response", "")
+                if pensando:
+                    if TAG_FIM in pendente:
+                        antes, depois = pendente.split(TAG_FIM, 1)
+                        sys.stdout.write(f"{antes.rstrip()}{FIM}\n\n{NEGRITO}Resposta:{FIM}\n")
+                        pensando, pendente = False, depois.lstrip("\n")
+                    else:
+                        k = sufixo_parcial(pendente)
+                        imprimir, resto = pendente[:len(pendente) - k], pendente[len(pendente) - k:]
+                        limpo = imprimir.rstrip()  # segura espaços do fim até vir mais texto
+                        sys.stdout.write(limpo)
+                        pendente = imprimir[len(limpo):] + resto
+                if not pensando and pendente:
+                    if not resposta:
+                        pendente = pendente.lstrip()  # sem linhas em branco antes da resposta
+                    if pendente:
+                        sys.stdout.write(pendente)
+                        resposta += pendente
+                        pendente = ""
+                sys.stdout.flush()
+                if dado.get("done"):
+                    n, dur = dado.get("eval_count", 0), dado.get("eval_duration", 0) / 1e9
+                    vel = f" · {n / dur:.0f} tokens/s" if dur else ""
+                    sys.stdout.write(f"\n{CINZA}({time.time() - inicio:.0f} s{vel}){FIM}\n")
+    except KeyboardInterrupt:
+        sys.stdout.write(f"{FIM}\n{CINZA}(interrompido){FIM}\n")
+    if pensando:  # terminou sem fechar o pensamento
+        sys.stdout.write(FIM + "\n")
+    if resposta.strip():
+        historico.append((pergunta, resposta.strip()))
+
+
+def main():
+    global pensar, historico
+    if len(sys.argv) > 1:
+        responder(" ".join(sys.argv[1:]))
+        return
+    print(f"{AZUL}IA local ({MODELO}), offline. Pensamento em português ligado.{FIM}")
+    print(f"{CINZA}Comandos: /pensar liga/desliga o pensamento · /limpar · /sair{FIM}")
+    while True:
+        try:
+            texto = input(f"\n{NEGRITO}Você:{FIM} ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not texto:
+            continue
+        if texto in ("/sair", "/bye", "/exit"):
+            break
+        if texto == "/limpar":
+            historico = []
+            print(f"{CINZA}Conversa nova.{FIM}")
+            continue
+        if texto == "/pensar":
+            pensar = not pensar
+            print(f"{CINZA}Pensamento {'ligado' if pensar else 'desligado'}.{FIM}")
+            continue
+        responder(texto)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except urllib.error.URLError:
+        print(f"{FIM}\nO Ollama não está aberto. Abra o app Ollama e tente de novo.")
+        sys.exit(1)
+    except RuntimeError as erro:
+        print(f"{FIM}\nErro do Ollama: {erro}")
+        sys.exit(1)

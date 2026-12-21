@@ -1,0 +1,11 @@
+#!/bin/sh
+# Menu local somente para a conversa interativa com o perfil de programação.
+if [ "$#" -eq 2 ] && [ "$1" = run ] && [ "$2" = qwen3.5-pt-codigo ] && [ -t 0 ] && [ -t 1 ]; then
+    pasta="$HOME/Library/Application Support/QwenPTCodigo"
+    python="$HOME/.local/bin/python3"
+    if [ -x "$python" ] && [ -r "$pasta/codigo.py" ] && [ -r "$pasta/Modelfile.codigo" ]; then
+        exec "$python" -IB "$pasta/codigo.py" --chat
+    fi
+    printf '%s\n' 'Menu indisponível. Abrindo o Ollama nativo.' >&2
+fi
+exec /usr/local/bin/ollama "$@"

@@ -1,0 +1,66 @@
+"""Roda cada resposta contra os testes ocultos e mostra quem passou.
+
+Uso: python3 testar.py [respostas.json]
+O código gerado roda em um processo separado, com limite de 20 segundos.
+"""
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+from tarefas import TESTES
+
+
+def extrair(texto, ling):
+    """Pega o maior bloco entre cercas ```; sem cercas, usa a resposta inteira."""
+    blocos = re.findall(r"```[a-zA-Z+]*\n(.*?)```", texto, re.S)
+    codigo = max(blocos, key=len) if blocos else texto
+    if ling == "js":
+        codigo = re.sub(r"(?m)^\s*export\s+(default\s+)?", "", codigo)
+    return codigo
+
+
+def rodar(tid, resposta):
+    ling, teste = TESTES[tid]
+    if not resposta.strip():
+        return False, "sem resposta"
+    with tempfile.TemporaryDirectory() as pasta:
+        arq = Path(pasta, "x." + ling)
+        arq.write_text(extrair(resposta, ling) + "\n" + teste, encoding="utf-8")
+        cmd = [sys.executable, "-I", str(arq)] if ling == "py" else ["node", str(arq)]
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=20, cwd=pasta)
+        except subprocess.TimeoutExpired:
+            return False, "travou (tempo esgotado)"
+    if p.returncode == 0 and p.stdout.strip().endswith("OK"):
+        return True, ""
+    linhas = (p.stdout + p.stderr).strip().splitlines()
+    falha = [l for l in linhas if l.startswith("FALHA")]
+    if falha:
+        return False, falha[0][6:150]
+    if not linhas:
+        return False, "terminou sem resolver a Promise" if ling == "js" else "erro"
+    return False, linhas[-1][:150]
+
+
+def main():
+    entrada = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("respostas.json")
+    res = json.loads(entrada.read_text(encoding="utf-8"))
+    placar, tempos = defaultdict(list), defaultdict(list)
+    for r in res:
+        r["ok"], r["motivo"] = rodar(r["tarefa"], r["resposta"])
+        placar[(r["config"], r["tarefa"])].append(r["ok"])
+        tempos[r["config"]].append(r["segundos"])
+        print(f"{'✅' if r['ok'] else '❌'} {r['config']:18} r{r['rodada']} {r['tarefa']:14} {r['segundos']:>6}s  {r['motivo']}")
+    print()
+    for config in dict.fromkeys(r["config"] for r in res):
+        feitos = [ok for (c, _), v in placar.items() if c == config for ok in v]
+        print(f"{config:18} {sum(feitos)}/{len(feitos)} aprovadas, média {sum(tempos[config]) / len(tempos[config]):.1f}s")
+    entrada.with_name("resultado.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

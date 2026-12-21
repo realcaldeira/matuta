@@ -1,0 +1,4 @@
+FROM qwen3.5-pt
+
+# Mesmo perfil, com menos variação entre uma resposta e outra.
+PARAMETER temperature 0.6

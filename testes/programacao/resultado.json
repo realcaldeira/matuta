@@ -1,0 +1,322 @@
+[
+ {
+  "resposta": "def mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    \n    sorted_intervals = sorted(intervalos, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    \n    for start, end in sorted_intervals[1:]:\n        prev_start, prev_end = merged[-1]\n        if start <= prev_end:\n            merged[-1] = [prev_start, max(prev_end, end)]\n        else:\n            merged.append([start, end])\n    \n    return merged",
+  "segundos": 6.1,
+  "revisou": false,
+  "config": "menu com revisão",
+  "tarefa": "t1_intervalos",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef parse_duracao(texto: str) -> int:\n    \"\"\"\n    Converte strings como '1h30m15s', '45m', '2h' ou '90s' em segundos (int).\n    Levanta ValueError para formatos inválidos.\n    \"\"\"\n    if not isinstance(texto, str):\n        raise ValueError(f\"Entrada deve ser uma string, recebido: {type(texto).__name__}\")\n    \n    if not texto.strip():\n        raise ValueError(\"Texto não pode estar vazio.\")\n    \n    # Expressão regular para capturar números seguidos de h, m ou s\n    # Garante que cada unidade apareça no máximo uma vez e que haja pelo menos uma.\n    pattern = r'^(\\d+(?:\\s*\\d+)*)?h?(\\d+(?:\\s*\\d+)*)?m?(\\d+(?:\\s*\\d+)*)?s?$'\n    \n    # A expressão acima é complexa demais para validar a restrição de \"no máximo uma vez\" \n    # de forma direta via regex simples. Vamos usar uma abordagem de estado/contagem.\n    \n    # Vamos limpar o texto removendo espaços extras, mas mantendo a estrutura\n    texto_limpo = texto.replace(\" \", \"\")\n    \n    if not texto_limpo:\n        raise ValueError(\"Texto não pode estar vazio.\")\n    \n    # Verificações básicas de caracteres permitidos\n    if not re.match(r'^\\d+[hms]$', texto_limpo):\n        # Se não for apenas dígitos e uma unidade, verifica se tem múltiplas unidades\n        pass\n\n    # Lógica robusta de parsing\n    unidades_encontradas = []\n    valores = {}\n    \n    # Ordenar por prioridade: h, m, s para evitar ambiguidade (ex: 1h1h -> invalid)\n    # Mas a entrada é uma string contínua como '1h30m15s'.\n    # Vamos extrair tokens (número + unidade).\n    \n    tokens = re.findall(r'(\\d+)([hms])', texto_limpo)\n    \n    if not tokens:\n        raise ValueError(f\"Formato inválido: '{texto}' não contém unidades válidas (h, m, s).\")\n    \n    # Verificar se há números sem unidade ou unidades sem número\n    # Ex: '10', '5x', ''\n    if texto_limpo != \"\".join(f\"{num}{un}\" for num, un in tokens):\n        raise ValueError(f\"Formato inválido: '{texto}' contém caracteres ou números sem unidades inválidos.\")\n    \n    # Verificar duplicidade de unidades\n    unidades_ocorrendo = [un for _, un in tokens]\n    if len(unidades_ocorrendo) != len(set(unidades_ocorrendo)):\n        raise ValueError(f\"Formato inválido: '{texto}' contém mais de uma ocorrência da mesma unidade.\")\n        \n    # Mapear unidades para segundos\n    total_segundos = 0\n    \n    for valor_str, unidade in tokens:\n        valor = int(valor_str)\n        if unidade == 'h':\n            total_segundos += valor * 3600\n        elif unidade == 'm':\n            total_segundos += valor * 60\n        elif unidade == 's':\n            total_segundos += valor\n            \n    return total_segundos\n```",
+  "segundos": 31.4,
+  "revisou": false,
+  "config": "menu com revisão",
+  "tarefa": "t2_duracao",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "AssertionError: aceitou '1m2h' (deu 7260)"
+ },
+ {
+  "resposta": "A implementação fornecida está correta em termos de lógica, sintaxe Python e complexidade (O(1) para `get` e `put` usando `dict` e `deque`). Ela lida adequadamente com:\n1.  **Casos de borda:** Capacidade zero (embora a validação de entrada seja boa, a lógica de remoção funciona se `capacidade` for 0, removendo imediatamente ao tentar inserir).\n2.  **Atualização de itens existentes:** O método `put` move o item para o final da fila ao atualizar o valor, o que é essencial para o comportamento LRU.\n3.  **Remoção de itens antigos:** O uso de `popleft()` no `deque` remove corretamente o item menos recentemente usado.\n4.  **Validação de entrada:** A verificação de capacidade negativa está presente.\n\nNão há erros reais a corrigir. Abaixo está a resposta final formatada conforme solicitado.\n\n```python\nfrom collections import deque\n\nclass CacheLRU:\n    def __init__(self, capacidade):\n        if capacidade < 0:\n            raise ValueError(\"Capacidade não pode ser negativa.\")\n        self.capacidade = capacidade\n        self.cache = {}\n        self.ordem = deque()\n\n    def get(self, chave):\n        if chave in self.cache:\n            # Mover para o final (mais recente)\n            self.ordem.append(chave)\n            return self.cache[chave]\n        return None\n\n    def put(self, chave, valor):\n        if chave in self.cache:\n            # Atualizar valor e mover para o final\n            self.cache[chave] = valor\n            self.ordem.append(chave)\n        else:\n            # Se a capacidade for atingida, remover o item mais antigo\n            if len(self.cache) >= self.capacidade:\n                item_antigo = self.ordem.popleft()\n                del self.cache[item_antigo]\n            \n            # Adicionar novo item ao final\n            self.cache[chave] = valor\n            self.ordem.append(chave)\n\n### Explicação\nA classe mantém um dicionário para acesso O(1) e um deque para gerenciar a ordem de uso, removendo sempre o primeiro elemento quando a capacidade é excedida.\n```",
+  "segundos": 37.2,
+  "revisou": true,
+  "config": "menu com revisão",
+  "tarefa": "t3_lru",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "SyntaxError: invalid syntax"
+ },
+ {
+  "resposta": "export async function mapLimit(itens, limite, fn) {\n    if (!Array.isArray(itens)) {\n        throw new TypeError('O primeiro argumento deve ser um array.');\n    }\n    if (typeof limite !== 'number' || limite < 1) {\n        throw new TypeError('O limite deve ser um número inteiro positivo.');\n    }\n    if (typeof fn !== 'function') {\n        throw new TypeError('A função de mapeamento deve ser uma função.');\n    }\n\n    const resultados = new Array(itens.length);\n    const pendentes = new Map();\n    let pendentesAtivas = 0;\n\n    for (let i = 0; i < itens.length; i++) {\n        const item = itens[i];\n        const index = i;\n\n        pendentesAtivas++;\n        const promise = fn(item, index).then(resposta => {\n            resultados[index] = resposta;\n        }).catch(erro => {\n            throw erro;\n        }).finally(() => {\n            pendentesAtivas--;\n        });\n\n        pendentes.set(promise, index);\n    }\n\n    if (pendentesAtivas === 0) {\n        return Promise.resolve(resultados);\n    }\n\n    return Promise.all(pendentes.keys()).then(() => {\n        return resultados;\n    });\n}",
+  "segundos": 98.0,
+  "revisou": true,
+  "config": "menu com revisão",
+  "tarefa": "t4_maplimit",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "passou do limite: pico 7"
+ },
+ {
+  "resposta": "A função `agruparPor` utiliza um `Map` para mapear chaves imutáveis (como `1` e `'1'` serem distintas) e `NaN` como uma única chave, preservando a ordem original dos itens ao iterar e empurrar para o array correspondente.\n\n```javascript\nfunction agruparPor(itens, fnChave) {\n  const mapa = new Map();\n  for (const item of itens) {\n    const chave = fnChave(item);\n    if (!mapa.has(chave)) {\n      mapa.set(chave, []);\n    }\n    mapa.get(chave).push(item);\n  }\n  return mapa;\n}\n```",
+  "segundos": 14.4,
+  "revisou": true,
+  "config": "menu com revisão",
+  "tarefa": "t5_agrupar",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "def mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    \n    sorted_intervals = sorted(intervalos, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    \n    for start, end in sorted_intervals[1:]:\n        prev_start, prev_end = merged[-1]\n        if start <= prev_end:\n            merged[-1] = [prev_start, max(prev_end, end)]\n        else:\n            merged.append([start, end])\n    \n    return merged",
+  "segundos": 8.3,
+  "revisou": false,
+  "config": "menu sem revisão",
+  "tarefa": "t1_intervalos",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef parse_duracao(texto: str) -> int:\n    \"\"\"\n    Converte strings como '1h30m15s', '45m', '2h' ou '90s' em segundos (int).\n    Levanta ValueError para formatos inválidos.\n    \"\"\"\n    if not isinstance(texto, str):\n        raise ValueError(f\"Entrada deve ser uma string, recebido: {type(texto).__name__}\")\n    \n    if not texto.strip():\n        raise ValueError(\"Texto não pode estar vazio.\")\n    \n    # Expressão regular para capturar números seguidos de h, m ou s\n    # Garante que cada unidade apareça no máximo uma vez e que haja pelo menos uma.\n    pattern = r'^(\\d+(?:\\s*\\d+)*)?h?(\\d+(?:\\s*\\d+)*)?m?(\\d+(?:\\s*\\d+)*)?s?$'\n    \n    # A expressão acima é complexa demais para validar a restrição de \"no máximo uma vez\" \n    # de forma direta via regex simples. Vamos usar uma abordagem de estado/contagem.\n    \n    # Vamos limpar o texto removendo espaços extras, mas mantendo a estrutura\n    texto_limpo = texto.replace(\" \", \"\")\n    \n    if not texto_limpo:\n        raise ValueError(\"Texto não pode estar vazio.\")\n    \n    # Verificações básicas de caracteres permitidos\n    if not re.match(r'^\\d+[hms]$', texto_limpo):\n        # Se não for apenas dígitos e uma unidade, verifica se tem múltiplas unidades\n        pass\n\n    # Lógica robusta de parsing\n    unidades_encontradas = []\n    valores = {}\n    \n    # Ordenar por prioridade: h, m, s para evitar ambiguidade (ex: 1h1h -> invalid)\n    # Mas a entrada é uma string contínua como '1h30m15s'.\n    # Vamos extrair tokens (número + unidade).\n    \n    tokens = re.findall(r'(\\d+)([hms])', texto_limpo)\n    \n    if not tokens:\n        raise ValueError(f\"Formato inválido: '{texto}' não contém unidades válidas (h, m, s).\")\n    \n    # Verificar se há números sem unidade ou unidades sem número\n    # Ex: '10', '5x', ''\n    if texto_limpo != \"\".join(f\"{num}{un}\" for num, un in tokens):\n        raise ValueError(f\"Formato inválido: '{texto}' contém caracteres ou números sem unidades inválidos.\")\n    \n    # Verificar duplicidade de unidades\n    unidades_ocorrendo = [un for _, un in tokens]\n    if len(unidades_ocorrendo) != len(set(unidades_ocorrendo)):\n        raise ValueError(f\"Formato inválido: '{texto}' contém mais de uma ocorrência da mesma unidade.\")\n        \n    # Mapear unidades para segundos\n    total_segundos = 0\n    \n    for valor_str, unidade in tokens:\n        valor = int(valor_str)\n        if unidade == 'h':\n            total_segundos += valor * 3600\n        elif unidade == 'm':\n            total_segundos += valor * 60\n        elif unidade == 's':\n            total_segundos += valor\n            \n    return total_segundos\n```",
+  "segundos": 30.5,
+  "revisou": false,
+  "config": "menu sem revisão",
+  "tarefa": "t2_duracao",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "AssertionError: aceitou '1m2h' (deu 7260)"
+ },
+ {
+  "resposta": "Uma implementação de `CacheLRU` em Python utiliza uma combinação de um `dict` para mapear chaves a valores e um `double-ended queue` (`deque`) para rastrear a ordem de acesso, garantindo que o item menos recentemente usado seja removido ao atingir a capacidade máxima.\n\n```python\nfrom collections import deque\n\nclass CacheLRU:\n    def __init__(self, capacidade):\n        if capacidade < 0:\n            raise ValueError(\"Capacidade não pode ser negativa.\")\n        self.capacidade = capacidade\n        self.cache = {}\n        self.ordem = deque()\n\n    def get(self, chave):\n        if chave in self.cache:\n            # Mover para o final (mais recente)\n            self.ordem.append(chave)\n            return self.cache[chave]\n        return None\n\n    def put(self, chave, valor):\n        if chave in self.cache:\n            # Atualizar valor e mover para o final\n            self.cache[chave] = valor\n            self.ordem.append(chave)\n        else:\n            # Se a capacidade for atingida, remover o item mais antigo\n            if len(self.cache) >= self.capacidade:\n                item_antigo = self.ordem.popleft()\n                del self.cache[item_antigo]\n            \n            # Adicionar novo item ao final\n            self.cache[chave] = valor\n            self.ordem.append(chave)\n```\n\n### Explicação\nA classe mantém um dicionário para acesso O(1) e um `deque` para gerenciar a ordem de uso, removendo sempre o primeiro elemento quando a capacidade é excedida.",
+  "segundos": 14.7,
+  "revisou": false,
+  "config": "menu sem revisão",
+  "tarefa": "t3_lru",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "AssertionError: get não contou como uso recente"
+ },
+ {
+  "resposta": "export async function mapLimit(itens, limite, fn) {\n    if (!Array.isArray(itens)) {\n        throw new TypeError('O primeiro argumento deve ser um array.');\n    }\n    if (typeof limite !== 'number' || limite < 1) {\n        throw new TypeError('O limite deve ser um número inteiro positivo.');\n    }\n    if (typeof fn !== 'function') {\n        throw new TypeError('A função de mapeamento deve ser uma função.');\n    }\n\n    const resultados = new Array(itens.length);\n    const pendentes = new Map();\n    let pendentesAtivas = 0;\n\n    for (let i = 0; i < itens.length; i++) {\n        const item = itens[i];\n        const index = i;\n\n        pendentesAtivas++;\n        const promise = fn(item, index).then(resposta => {\n            resultados[index] = resposta;\n        }).catch(erro => {\n            throw erro;\n        }).finally(() => {\n            pendentesAtivas--;\n        });\n\n        pendentes.set(promise, index);\n    }\n\n    if (pendentesAtivas === 0) {\n        return Promise.resolve(resultados);\n    }\n\n    return Promise.all(pendentes.keys()).then(() => {\n        return resultados;\n    });\n}",
+  "segundos": 12.0,
+  "revisou": false,
+  "config": "menu sem revisão",
+  "tarefa": "t4_maplimit",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "passou do limite: pico 7"
+ },
+ {
+  "resposta": "A função deve usar `Map` para preservar a identidade das chaves e a ordem de inserção, aplicando `fnChave(item)` diretamente como chave sem conversão implícita, garantindo que `1` e `'1'` fiquem em grupos distintos e que todos os `NaN` sejam agrupados juntos.\n\n```javascript\nfunction agruparPor(itens, fnChave) {\n  const mapa = new Map();\n  for (const item of itens) {\n    const chave = fnChave(item);\n    if (!mapa.has(chave)) {\n      mapa.set(chave, []);\n    }\n    mapa.get(chave).push(item);\n  }\n  return mapa;\n}\n```",
+  "segundos": 6.8,
+  "revisou": false,
+  "config": "menu sem revisão",
+  "tarefa": "t5_agrupar",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "```python\ndef mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    \n    # Ordena os intervalos pelo início\n    intervalos_ordenados = sorted(intervalos, key=lambda x: x[0])\n    \n    mesclados = []\n    atual_inicio, atual_fim = intervalos_ordenados[0]\n    \n    for inicio, fim in intervalos_ordenados[1:]:\n        # Se o intervalo atual encosta ou sobrepoem o anterior, funde\n        if inicio <= atual_fim:\n            atual_fim = max(atual_fim, fim)\n        else:\n            # Fim do intervalo atual, adiciona ao resultado\n            mesclados.append([atual_inicio, atual_fim])\n            atual_inicio, atual_fim = inicio, fim\n            \n    # Adiciona o último intervalo\n    mesclados.append([atual_inicio, atual_fim])\n    \n    return mesclados\n```",
+  "segundos": 9.1,
+  "tokens": 214,
+  "tps": 25.0,
+  "config": "codigo direto",
+  "tarefa": "t1_intervalos",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "def parse_duracao(texto):\n    import re\n    \n    if not texto:\n        raise ValueError(\"Texto vazio.\")\n    \n    # Expressão regular para validar o formato:\n    # Permite h, m, s em qualquer ordem, mas cada uma no máximo uma vez.\n    # Cada unidade deve ser seguida por um número inteiro positivo.\n    # Exemplos válidos: '1h30m15s', '45m', '2h', '90s', '1h30m'\n    # Exemplos inválidos: '', '10', '5x', '1m2h', '1h1h', '1h30m15s10s'\n    padrao = r'^(\\d+)(h|m)s?(\\d+)(h|m)s?)*)?$'\n    \n    # Correção: O padrão acima está incorreto. Vamos construir um validador lógico.\n    \n    # Passo 1: Verificar se a string contém apenas dígitos e as letras 'h', 'm', 's'\n    if not re.fullmatch(r'[0-9hms]+', texto):\n        raise ValueError(f\"Formato inválido: '{texto}'\")\n    \n    # Passo 2: Extrair os tokens (número + unidade)\n    tokens = re.findall(r'(\\d+)([hms])', texto)\n    \n    if not tokens:\n        raise ValueError(f\"Formato inválido: '{texto}' (nenhuma unidade encontrada)\")\n    \n    # Passo 3: Verificar se cada unidade aparece no máximo uma vez\n    unidades_encontradas = [unidade for _, unidade in tokens]\n    if len(unidades_encontradas) != len(set(unidades_encontradas)):\n        raise ValueError(f\"Formato inválido: '{texto}' (unidade repetida)\")\n    \n    # Passo 4: Calcular os segundos\n    total_segundos = 0\n    for valor, unidade in tokens:\n        valor_int = int(valor)\n        if unidade == 'h':\n            total_segundos += valor_int * 3600\n        elif unidade == 'm':\n            total_segundos += valor_int * 60\n        elif unidade == 's':\n            total_segundos += valor_int\n    \n    return total_segundos",
+  "segundos": 21.4,
+  "tokens": 510,
+  "tps": 24.5,
+  "config": "codigo direto",
+  "tarefa": "t2_duracao",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "AssertionError: aceitou '1m2h' (deu 7260)"
+ },
+ {
+  "resposta": "### Explicação\nA classe implementa um Dicionário Python para armazenar os itens e uma `deque` (fila dupla) para rastrear a ordem de acesso, removendo o item mais antigo da frente da fila sempre que a capacidade é excedida.\n\n### Código\n\n```python\nfrom collections import deque\n\nclass CacheLRU:\n    def __init__(self, capacidade):\n        if capacidade < 0:\n            raise ValueError(\"Capacidade não pode ser negativa.\")\n        self.capacidade = capacidade\n        self.cache = {}  # armazena chave -> valor\n        self.recent = deque()  # armazena chaves na ordem de uso recente (frente = mais antigo)\n\n    def get(self, chave):\n        if chave not in self.cache:\n            return None\n        \n        valor = self.cache[chave]\n        # Move a chave para o final da fila (indicando uso recente)\n        self.recent.remove(chave)\n        self.recent.append(chave)\n        return valor\n\n    def put(self, chave, valor):\n        if chave in self.cache:\n            # Atualiza valor e move para o final da fila\n            self.cache[chave] = valor\n            self.recent.remove(chave)\n            self.recent.append(chave)\n            return\n\n        # Adiciona novo item\n        self.cache[chave] = valor\n        self.recent.append(chave)\n\n        # Se exceder capacidade, remove o item mais antigo\n        if len(self.cache) > self.capacidade:\n            item_mais_antigo = self.recent.popleft()\n            del self.cache[item_mais_antigo]\n```",
+  "segundos": 14.7,
+  "tokens": 361,
+  "tps": 25.2,
+  "config": "codigo direto",
+  "tarefa": "t3_lru",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "async function mapLimit(itens, limite, fn) {\n  if (itens.length === 0) return [];\n  if (limite < 1) throw new Error('Limite deve ser >= 1');\n\n  const resultados = new Array(itens.length);\n  let pendentes = 0;\n  const fila = [];\n  const emExecucao = new Set();\n\n  return new Promise((res, rej) => {\n    const adicionar = async () => {\n      if (pendentes >= limite) return;\n      if (fila.length === 0) return;\n\n      const [item, indice] = fila.shift();\n      pendentes++;\n      emExecucao.add(indice);\n\n      try {\n        const resultado = await fn(item, indice);\n        resultados[indice] = resultado;\n      } catch (erro) {\n        rej(erro);\n      } finally {\n        pendentes--;\n        emExecucao.delete(indice);\n        adicionar();\n      }\n    };\n\n    const iniciar = () => {\n      while (pendentes < limite && fila.length > 0) {\n        adicionar();\n      }\n    };\n\n    for (let i = 0; i < itens.length; i++) {\n      fila.push([itens[i], i]);\n    }\n\n    iniciar();\n\n    if (pendentes === 0) {\n      res([...resultados]);\n    }\n  });\n}",
+  "segundos": 12.9,
+  "tokens": 320,
+  "tps": 24.9,
+  "config": "codigo direto",
+  "tarefa": "t4_maplimit",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "terminou sem resolver a Promise"
+ },
+ {
+  "resposta": "A função deve usar `Map` com a chave exatamente como retornada por `fnChave` (sem conversão implícita para string) e `Array.prototype.reduce` para manter a ordem original dos itens dentro de cada grupo.\n\n```javascript\nfunction agruparPor(itens, fnChave) {\n  const agrupados = new Map();\n  \n  for (const item of itens) {\n    const chave = fnChave(item);\n    if (!agrupados.has(chave)) {\n      agrupados.set(chave, []);\n    }\n    agrupados.get(chave).push(item);\n  }\n  \n  return agrupados;\n}\n```",
+  "segundos": 6.3,
+  "tokens": 145,
+  "tps": 25.1,
+  "config": "codigo direto",
+  "tarefa": "t5_agrupar",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "def mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    \n    # Cria uma cópia para não alterar a lista original\n    intervalos = sorted(intervalos, key=lambda x: x[0])\n    \n    if not intervalos:\n        return []\n    \n    resultado = [intervalos[0]]\n    \n    for inicio, fim in intervalos[1:]:\n        ultimo_inicio, ultimo_fim = resultado[-1]\n        \n        # Se o intervalo atual encosta ou se sobrepõe ao último\n        if inicio <= ultimo_fim:\n            # Atualiza o fim do último intervalo para o máximo dos dois\n            resultado[-1] = [ultimo_inicio, max(ultimo_fim, fim)]\n        else:\n            # Adiciona o novo intervalo\n            resultado.append([inicio, fim])\n            \n    return resultado",
+  "segundos": 7.7,
+  "tokens": 192,
+  "tps": 25.1,
+  "config": "codigo direto",
+  "tarefa": "t1_intervalos",
+  "rodada": 2,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "def parse_duracao(texto):\n    import re\n    \n    if not texto or not isinstance(texto, str):\n        raise ValueError(\"Texto inválido\")\n    \n    # Regex para validar o formato esperado: combinação de h, m, s, cada uma no máximo uma vez, precedida por dígitos\n    # A expressão procura padrões como: [0-9]+h? [0-9]+m? [0-9]+s?\n    # Mas precisamos garantir que pelo menos uma unidade esteja presente e que não haja unidades repetidas.\n    \n    # Vamos extrair os tokens do texto usando regex que captura dígitos seguidos de uma unidade (h, m, s)\n    # e também captura dígitos isolados que não têm unidade (que serão tratados como erro se não houver unidade).\n    \n    # Padrão para capturar \"número\" + \"unidade\" (h, m, s)\n    pattern = r'(\\d+)([hms])'\n    matches = re.findall(pattern, texto)\n    \n    # Se não houver nenhuma unidade encontrada, é erro\n    if not matches:\n        raise ValueError(\"Pelo menos uma unidade (h, m, s) deve aparecer.\")\n    \n    # Verificar se alguma unidade aparece mais de uma vez\n    unidades_encontradas = [m[1] for m in matches]\n    if len(unidades_encontradas) != len(set(unidades_encontradas)):\n        raise ValueError(\"Cada unidade (h, m, s) pode aparecer no máximo uma vez.\")\n    \n    # Verificar se sobrou algum caractere no texto que não foi capturado pelo padrão\n    # Construa a string esperada a partir dos matches\n    texto_esperado = ''.join(f\"{num}{un}\" for num, un in matches)\n    if texto_esperado != texto:\n        raise ValueError(\"Formato inválido: caracteres extras ou ausentes.\")\n    \n    # Calcular segundos\n    total_segundos = 0\n    for num_str, unidade in matches:\n        num = int(num_str)\n        if unidade == 'h':\n            total_segundos += num * 3600\n        elif unidade == 'm':\n            total_segundos += num * 60\n        elif unidade == 's':\n            total_segundos += num\n    \n    return total_segundos",
+  "segundos": 21.0,
+  "tokens": 511,
+  "tps": 25.0,
+  "config": "codigo direto",
+  "tarefa": "t2_duracao",
+  "rodada": 2,
+  "ok": false,
+  "motivo": "AssertionError: aceitou '1m2h' (deu 7260)"
+ },
+ {
+  "resposta": "**Explicação:** A classe implementa uma lista duplamente encadeada combinada com um dicionário para manter rastreamento O(1) dos acessos recentes e recentes, removendo automaticamente o nó mais antigo quando a capacidade é atingida.\n\n```python\nfrom collections import OrderedDict\n\nclass CacheLRU:\n    def __init__(self, capacidade: int):\n        if capacidade <= 0:\n            raise ValueError(\"Capacidade deve ser maior que zero.\")\n        self.capacidade = capacidade\n        # OrderedDict mantém a ordem de inserção/uso; move para o final ao acessar\n        self.cache = OrderedDict()\n\n    def get(self, chave):\n        if chave in self.cache:\n            # Move para o final (mais recente)\n            self.cache.move_to_end(chave)\n            return self.cache[chave]\n        return None\n\n    def put(self, chave, valor):\n        if chave in self.cache:\n            # Atualiza valor e move para o final (mais recente)\n            self.cache.move_to_end(chave)\n            self.cache[chave] = valor\n        else:\n            # Se estiver cheio, remove o primeiro (mais antigo)\n            if len(self.cache) >= self.capacidade:\n                self.cache.popitem(last=False)\n            self.cache[chave] = valor\n```",
+  "segundos": 11.5,
+  "tokens": 288,
+  "tps": 25.4,
+  "config": "codigo direto",
+  "tarefa": "t3_lru",
+  "rodada": 2,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "async function mapLimit(itens, limite, fn) {\n  const resultados = new Array(itens.length);\n  let pendentes = 0;\n  const fila = [];\n  const processar = async () => {\n    while (pendentes < limite && fila.length > 0) {\n      const [item, indice] = fila.shift();\n      pendentes++;\n      try {\n        const resultado = await fn(item, indice);\n        resultados[indice] = resultado;\n      } catch (erro) {\n        throw erro;\n      } finally {\n        pendentes--;\n      }\n    }\n  };\n\n  let proximoIndice = 0;\n  for (const item of itens) {\n    fila.push([item, proximoIndice]);\n    proximoIndice++;\n    if (pendentes < limite) {\n      processar();\n    }\n  }\n\n  await Promise.all(fila.map(() => processar()).concat(Array.from({ length: limite - pendentes }).map(() => processar())));\n  return resultados;\n}",
+  "segundos": 9.3,
+  "tokens": 237,
+  "tps": 25.6,
+  "config": "codigo direto",
+  "tarefa": "t4_maplimit",
+  "rodada": 2,
+  "ok": false,
+  "motivo": "ordem/resultado errado"
+ },
+ {
+  "resposta": "**Explicação:** A função utiliza um `Map` para armazenar os grupos, aplicando `fnChave` a cada item e usando o resultado direto como chave (o que preserva distinções entre `1` e `'1'`, e agrupa `NaN`s juntos, pois `NaN === NaN` é falso, mas `Map` trata `NaN` como uma chave única e consistente internamente).\n\n```javascript\nfunction agruparPor(itens, fnChave) {\n  const agrupados = new Map();\n  \n  for (const item of itens) {\n    const chave = fnChave(item);\n    \n    // Em Map, NaN é tratado como uma chave única e consistente.\n    // Se fnChave retornar '1' (string) e 1 (número), eles terão chaves diferentes.\n    if (!agrupados.has(chave)) {\n      agrupados.set(chave, []);\n    }\n    agrupados.get(chave).push(item);\n  }\n  \n  return agrupados;\n}\n```",
+  "segundos": 9.0,
+  "tokens": 227,
+  "tps": 25.6,
+  "config": "codigo direto",
+  "tarefa": "t5_agrupar",
+  "rodada": 2,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "```python\ndef mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    \n    # Cria uma cópia para não alterar a lista original e ordena por início\n    copia = sorted(intervalos)\n    mesclados = []\n    \n    for inicio, fim in copia:\n        if not mesclados or inicio > mesclados[-1][1]:\n            mesclados.append([inicio, fim])\n        else:\n            mesclados[-1][1] = max(mesclados[-1][1], fim)\n            \n    return mesclados\n```",
+  "segundos": 7.8,
+  "tokens": 132,
+  "tps": 39.1,
+  "config": "pt-preciso",
+  "tarefa": "t1_intervalos",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "def parse_duracao(texto):\n    if not texto:\n        raise ValueError(\"Texto vazio\")\n\n    import re\n    \n    # Padrão para capturar quantidades e unidades na ordem h, m, s\n    # Cada grupo é opcional, mas pelo menos um deve ser preenchido\n    pattern = r'^(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?$'\n    \n    match = re.match(pattern, texto)\n    \n    if not match:\n        raise ValueError(f\"Formato inválido: {texto}\")\n    \n    horas_str = match.group(1)\n    minutos_str = match.group(2)\n    segundos_str = match.group(3)\n    \n    # Verifica se pelo menos uma unidade foi capturada (não todas None ou vazias)\n    if not (horas_str or minutos_str or segundos_str):\n        raise ValueError(\"Pelo menos uma unidade deve aparecer\")\n    \n    try:\n        horas = int(horas_str) if horas_str else 0\n        minutos = int(minutos_str) if minutos_str else 0\n        segundos = int(segundos_str) if segundos_str else 0\n        \n        # Verifica se a string original tem apenas números e as unidades permitidas (h, m, s)\n        # Isso evita casos como \"5x\" ou \"10\" que passariam no regex se não verificarmos o conteúdo extra\n        clean_text = re.sub(r'[hms]', '', texto)\n        if clean_text != ''.join(filter(str.isdigit, texto)):\n            raise ValueError(f\"Conteúdo inválido: {texto}\")\n            \n        # Verifica duplicidade de unidades (ex: \"1h1h\")\n        # O regex acima permite apenas uma ocorrência por grupo, mas se o input for \"1h1h\",\n        # o grupo horas capturará \"1h1h\" ou falhará dependendo da implementação.\n        # Para garantir a restrição \"no máximo uma vez\", precisamos verificar explicitamente.\n        \n        h_count = texto.count('h')\n        m_count = texto.count('m')\n        s_count = texto.count('s')\n        \n        if h_count > 1 or m_count > 1 or s_count > 1:\n            raise ValueError(\"Cada unidade pode aparecer no máximo uma vez\")\n\n        total_segundos = horas * 3600 + minutos * 60 + segundos\n        return total_segundos\n\n    except ValueError:\n        raise",
+  "segundos": 14.5,
+  "tokens": 538,
+  "tps": 37.9,
+  "config": "pt-preciso",
+  "tarefa": "t2_duracao",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "A classe CacheLRU implementa um cache de tamanho limitado que mantém os elementos acessados mais recentemente no início da estrutura, removendo automaticamente o elemento menos utilizado (o \"mais antigo\") quando a capacidade máxima é atingida.\n\n```python\nfrom collections import OrderedDict\n\nclass CacheLRU:\n    def __init__(self, capacidade):\n        self.capacidade = capacidade\n        self.cache = OrderedDict()\n\n    def get(self, chave):\n        if chave in self.cache:\n            # Move para o final (mais recente)\n            self.cache.move_to_end(chave)\n            return self.cache[chave]\n        return None\n\n    def put(self, chave, valor):\n        if chave in self.cache:\n            # Atualiza valor e move para o final (mais recente)\n            self.cache.move_to_end(chave)\n            self.cache[chave] = valor\n        else:\n            # Adiciona novo item\n            self.cache[chave] = valor\n            \n            # Se exceder a capacidade, remove o primeiro item (menos recente)\n            if len(self.cache) > self.capacidade:\n                self.cache.popitem(last=False)\n```",
+  "segundos": 6.6,
+  "tokens": 249,
+  "tps": 39.5,
+  "config": "pt-preciso",
+  "tarefa": "t3_lru",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "```javascript\nasync function mapLimit(itens, limite, fn) {\n  if (itens.length === 0 || !limite || limite < 1) {\n    return [];\n  }\n\n  const queue = [...itens];\n  const results = new Array(itens.length);\n  let index = 0;\n  let runningCount = 0;\n\n  async function processNextItem() {\n    if (queue.length === 0 && runningCount === 0) {\n      return;\n    }\n\n    while (runningCount < limite && queue.length > 0) {\n      const item = queue.shift();\n      results[index++] = await fn(item, index - 1);\n      runningCount++;\n    }\n\n    if (queue.length > 0 || runningCount > 0) {\n      await Promise.race(queue.map((_, i) => processNextItem()));\n    }\n  }\n\n  // Inicializa com o número mínimo de chamadas permitidas ou itens disponíveis\n  const initialCalls = Math.min(limite, itens.length);\n  for (let i = 0; i < initialCalls; i++) {\n    processNextItem();\n  }\n\n  return new Promise((resolve) => {\n    // Aguarda que todos os itens sejam processados e o queue esteja vazio\n    const checkCompletion = () => {\n      if (queue.length === 0 && runningCount === 0) {\n        resolve(results);\n      } else {\n        // Se ainda houver trabalho pendente, espere um pouco ou use polling\n        setTimeout(checkCompletion, 10);\n      }\n    };\n    checkCompletion();\n  });\n}\n\n// Versão mais robusta e comum usando Promise.race para controle de concorrência explícito:\nasync function mapLimitRobust(itens, limite, fn) {\n  if (!Array.isArray(itens)) throw new TypeError('itens deve ser um array');\n  if (typeof limite !== 'number' || !Number.isInteger(limite) || limite < 1) {\n    throw new Error('limite deve ser um número inteiro >= 1');\n  }\n\n  const results = new Array(itens.length);\n  let index = 0;\n  const pendingPromises = [];\n\n  for (let i = 0; i < itens.length; i++) {\n    const item = itens[i];\n    const p = fn(item, i).then((result) => {\n      results[index] = result;\n      index++;\n      if (pendingPromises.length > 0) {\n        pendingPromises.shift();\n      }\n      return result;\n    }).catch((err) => {\n      throw err; // Propaga o erro imediatamente\n    });\n\n    if (index < itens.length) {\n      results[index] = await p;\n      index++;\n    }\n  }\n\n  return Promise.all(results);\n}\n```",
+  "segundos": 17.4,
+  "tokens": 644,
+  "tps": 37.5,
+  "config": "pt-preciso",
+  "tarefa": "t4_maplimit",
+  "rodada": 1,
+  "ok": false,
+  "motivo": "travou (tempo esgotado)"
+ },
+ {
+  "resposta": "A função percorre os itens fornecidos, calcula a chave para cada um usando a função de mapeamento e adiciona o item ao array correspondente dentro do `Map`, garantindo que chaves diferentes (como números inteiros e strings) sejam tratadas separadamente e que `NaN` seja agrupado como uma única entidade.\n\n```javascript\nfunction agruparPor(itens, fnChave) {\n  const mapa = new Map();\n  \n  for (const item of itens) {\n    const chave = fnChave(item);\n    \n    // Se a chave já existe no mapa, adiciona o item ao array existente;\n    // senão, cria um novo array com esse item.\n    if (mapa.has(chave)) {\n      mapa.get(chave).push(item);\n    } else {\n      mapa.set(chave, [item]);\n    }\n  }\n  \n  return mapa;\n}\n```",
+  "segundos": 5.4,
+  "tokens": 201,
+  "tps": 37.7,
+  "config": "pt-preciso",
+  "tarefa": "t5_agrupar",
+  "rodada": 1,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "def mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    \n    # Cria uma cópia para não alterar a lista original e ordena por início\n    sorted_intervals = sorted(intervalos, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    \n    for start, end in sorted_intervals[1:]:\n        last_start, last_end = merged[-1]\n        \n        # Se o intervalo atual encosta ou sobrepõe o anterior (start <= last_end + 1)\n        if start <= last_end + 1:\n            # Atualiza o fim do último intervalo para o maior dos dois\n            merged[-1] = [last_start, max(last_end, end)]\n        else:\n            # Adiciona um novo intervalo à lista\n            merged.append([start, end])\n    \n    return merged",
+  "segundos": 4.9,
+  "tokens": 190,
+  "tps": 38.9,
+  "config": "pt-preciso",
+  "tarefa": "t1_intervalos",
+  "rodada": 2,
+  "ok": false,
+  "motivo": "AssertionError: resultado errado para [[1, 4], [0, 0]]: [[0, 4]]"
+ },
+ {
+  "resposta": "def parse_duracao(texto):\n    if not texto:\n        raise ValueError(\"Texto vazio\")\n\n    partes = []\n    i = 0\n    while i < len(texto):\n        if texto[i].isdigit():\n            inicio = i\n            while i < len(texto) and texto[i].isdigit():\n                i += 1\n            valor = int(texto[inicio:i])\n            \n            # Verificar unidade imediatamente após os dígitos\n            if i < len(texto) and texto[i] in 'hms':\n                unidade = texto[i]\n                partes.append((unidade, valor))\n                i += 1\n            else:\n                raise ValueError(f\"Formato inválido: '{texto}' não possui unidade após o número\")\n        elif texto[i] in 'hms':\n            raise ValueError(f\"Formato inválido: '{texto}' começa com unidade sem número\")\n        else:\n            raise ValueError(f\"Caracter inválido em: '{texto}'\")\n    \n    if not partes:\n        raise ValueError(\"Pelo menos uma unidade deve aparecer\")\n\n    # Verificar repetição de unidades\n    unicas = [p[0] for p in partes]\n    if len(unicas) != len(set(unicas)):\n        raise ValueError(\"Cada unidade pode aparecer no máximo uma vez\")\n\n    segundos = 0\n    for unidade, valor in partes:\n        if unidade == 'h':\n            segundos += valor * 3600\n        elif unidade == 'm':\n            segundos += valor * 60\n        elif unidade == 's':\n            segundos += valor\n    \n    return int(segundos)",
+  "segundos": 9.8,
+  "tokens": 362,
+  "tps": 37.2,
+  "config": "pt-preciso",
+  "tarefa": "t2_duracao",
+  "rodada": 2,
+  "ok": false,
+  "motivo": "AssertionError: aceitou '1m2h' (deu 7260)"
+ },
+ {
+  "resposta": "Implementação da classe `CacheLRU` em Python:\n\n```python\nclass CacheLRU:\n    def __init__(self, capacidade):\n        self.capacidade = capacidade\n        self.cache = {}  # Dicionário para armazenar (chave, valor)\n        self.ordem_uso = []  # Lista para manter a ordem de acesso (FIFO sobre os usados)\n\n    def get(self, chave):\n        if chave not in self.cache:\n            return None\n        # Move para o final da lista (uso recente)\n        self.ordem_uso.remove(chave)\n        self.ordem_uso.append(chave)\n        return self.cache[chave]\n\n    def put(self, chave, valor):\n        if chave in self.cache:\n            # Atualiza valor e move para o final (uso recente)\n            self.cache[chave] = valor\n            self.ordem_uso.remove(chave)\n            self.ordem_uso.append(chave)\n        else:\n            if len(self.cache) >= self.capacidade and chave not in self.cache:\n                # Remove o item mais antigo (primeiro da lista)\n                item_velho = self.ordem_uso.pop(0)\n                del self.cache[item_velho]\n            self.cache[chave] = valor\n            self.ordem_uso.append(chave)\n```\n\nExplicação em uma frase: A classe mantém um dicionário para os dados e uma lista encadeada (simulada com lista Python) para rastrear a ordem de acesso, removendo automaticamente o elemento mais antigo quando a capacidade máxima é atingida.",
+  "segundos": 10.1,
+  "tokens": 356,
+  "tps": 35.6,
+  "config": "pt-preciso",
+  "tarefa": "t3_lru",
+  "rodada": 2,
+  "ok": true,
+  "motivo": ""
+ },
+ {
+  "resposta": "async function mapLimit(itens, limite, fn) {\n  const resultados = [];\n  const fila = [...itens];\n  const tarefas = new Set();\n\n  while (fila.length > 0 || tarefas.size > 0) {\n    if (tarefas.size < limite && fila.length > 0) {\n      const item = fila.shift();\n      const indice = itens.indexOf(item);\n      \n      const promessa = Promise.resolve(fn(item, indice)).then(\n        valor => {\n          resultados[indice] = valor;\n          tarefas.delete(promise);\n        }\n      ).catch(err => {\n        throw err;\n      });\n\n      tarefas.add(promise);\n    } else if (tarefas.size < limite) {\n      await Promise.race(tarefas.values());\n    } else {\n      await Promise.allSettled([...tarefas.values()]);\n    }\n  }\n\n  return resultados;\n}",
+  "segundos": 5.8,
+  "tokens": 203,
+  "tps": 35.5,
+  "config": "pt-preciso",
+  "tarefa": "t4_maplimit",
+  "rodada": 2,
+  "ok": false,
+  "motivo": "promise is not defined"
+ },
+ {
+  "resposta": "A função cria um novo `Map` que itera sobre os itens, calculando a chave para cada um e adicionando-o ao array correspondente na ordem de aparecimento, garantindo que tipos diferentes (como número e string) ou valores `NaN` sejam tratados como chaves distintas.\n\n```javascript\nfunction agruparPor(itens, fnChave) {\n  const mapa = new Map();\n  \n  for (const item of itens) {\n    const chave = fnChave(item);\n    \n    // Se a chave ainda não existe no mapa, cria um array vazio\n    if (!mapa.has(chave)) {\n      mapa.set(chave, []);\n    }\n    \n    // Adiciona o item ao array da chave correspondente\n    mapa.get(chave).push(item);\n  }\n  \n  return mapa;\n}\n```",
+  "segundos": 5.4,
+  "tokens": 183,
+  "tps": 33.9,
+  "config": "pt-preciso",
+  "tarefa": "t5_agrupar",
+  "rodada": 2,
+  "ok": true,
+  "motivo": ""
+ }
+]

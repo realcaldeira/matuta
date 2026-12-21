@@ -1,0 +1,24 @@
+$ ia "Qual é a capital da Austrália?"
+💭 Pensando...
+Certo, vou pensar em português do Brasil, passo a passo.
+
+Primeiro, o usuário pergunta qual é a capital da Austrália. Essa é uma informação geográfica geral e factual.
+
+Conhecimento básico: A capital da Austrália é Canberra, não Sydney nem Melbourne, como muitos pensam erroneamente. Canberra foi escolhida como compromisso entre Sydney e Melbourne durante a fundação do país.
+
+Preciso confirmar se essa informação é 100% correta de acordo com meu conhecimento interno (até minha data de corte). Sim, Canberra é amplamente conhecida como capital da Austrália.
+
+Segundo as regras:
+- Responda direto primeiro.
+- Não invente fontes ou detalhes além do necessário.
+- Em português do Brasil.
+
+Então, vou responder diretamente que a capital é Canberra e dar um contexto breve se for útil, mas sem exagerar na explicação, já que o usuário pode querer apenas o nome. Vou mencionar isso de forma concisa.
+
+Vou verificar: não há nada relacionado a notícias recentes ou cálculos, então segue como conhecimento estático.
+
+Conclusão: Capital é Canberra. Respondo direto.
+
+Resposta:
+A capital da Austrália é **Canberra**.
+(8 s · 30 tokens/s)
