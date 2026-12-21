@@ -9,6 +9,7 @@ import socket
 import sys
 import time
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -212,6 +213,24 @@ class Laco(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.laco([], exemplos=("dobro(2 -> 4",))
         self.assertEqual(self.pedidos, [])
+
+
+class Repeticao(unittest.TestCase):
+    """O Ollama responde 500 quando o modelo fica repetindo o mesmo trecho."""
+
+    def solicitar(self, status, erro):
+        falha = urllib.error.HTTPError("http://127.0.0.1", status, "erro", {}, io.BytesIO(erro.encode()))
+        with mock.patch.object(menu.urllib.request, "build_opener") as abrir:
+            abrir.return_value.open.side_effect = falha
+            return menu.solicitar([dict(role="user", content="oi")], False, {})
+
+    def test_repeticao_conta_como_resposta_cortada(self):
+        self.assertEqual(self.solicitar(500, '{"error":"prediction aborted, token repeat limit reached"}'), ("", True))
+
+    def test_outros_erros_continuam_aparecendo_com_o_motivo(self):
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            self.solicitar(500, '{"error":"out of memory"}')
+        self.assertIn(b"out of memory", e.exception.read())
 
 
 class Menu(unittest.TestCase):

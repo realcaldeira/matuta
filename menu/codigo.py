@@ -1,6 +1,7 @@
 """Consulta o Qwen local com trechos do projeto e saída opcional dos testes."""
 import argparse
 import functools
+import io
 import json
 import os
 from pathlib import Path
@@ -447,8 +448,14 @@ def solicitar(mensagens, pensar, opcoes):
     req = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(payload).encode(),
                                  {"Content-Type":"application/json"})
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with local.open(req, timeout=300) as fluxo:
-        obj = json.load(fluxo)
+    try:
+        with local.open(req, timeout=300) as fluxo:
+            obj = json.load(fluxo)
+    except urllib.error.HTTPError as e:
+        corpo = e.read()
+        if b"token repeat limit" in corpo:
+            return "", True  # o modelo ficou repetindo o mesmo trecho e o Ollama interrompeu
+        raise urllib.error.HTTPError(e.url, e.code, e.msg, e.headers, io.BytesIO(corpo)) from None
     if "error" in obj:
         raise ValueError(texto_seguro(obj["error"]))
     raciocinio = texto_seguro(obj["message"].get("thinking") or "").rstrip()
