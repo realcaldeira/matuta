@@ -25,6 +25,7 @@ MODELO = "qwen3.5:9b-q4_K_M"  # os mesmos pesos do perfil de programação
 URL = "http://127.0.0.1:11434/api/generate"
 CONTEXTO = 8192
 MAX_TURNOS = 10
+MAX_TOKENS = 4096  # teto por resposta, raciocínio incluído: sem ele, um laço de repetição não para
 SISTEMA = 'Você é um assistente brasileiro, útil, claro e direto. Pense e responda sempre em português do Brasil.\n\nRegras:\n- Responda primeiro o que foi perguntado, de forma direta. Detalhe só quando ajudar.\n- Honestidade acima de tudo: se não tiver certeza de um fato, nome, data ou número, diga que não tem certeza em vez de inventar. Se não conhecer um livro, pessoa, produto ou evento, diga que não conhece. Nunca invente fontes, links ou citações.\n- Você roda offline, sem internet. Não sabe notícias, preços, cotações ou acontecimentos recentes. Quando a pergunta depender disso, avise e diga onde a pessoa pode conferir.\n- Em contas, calcule passo a passo e confira o resultado antes de responder.\n- Use o padrão brasileiro: valores em R$ com vírgula decimal (R$ 1.234,56), datas dd/mm/aaaa e unidades métricas.'
 # O modelo continua o texto no idioma em que ele começa, por isso o pensamento já começa em português.
 INICIO_PENSAMENTO = "Certo, vou pensar em português do Brasil, passo a passo.\n\nPrimeiro,"
@@ -58,12 +59,12 @@ def sufixo_parcial(texto):
 def responder(pergunta):
     corpo = json.dumps({
         "model": MODELO, "raw": True, "stream": True, "prompt": montar_prompt(pergunta),
-        "keep_alive": "2m", "options": {"num_ctx": CONTEXTO, "stop": ["<|im_end|>", "<|im_start|>"]},
+        "keep_alive": "2m", "options": {"num_ctx": CONTEXTO, "num_predict": MAX_TOKENS, "stop": ["<|im_end|>", "<|im_start|>"]},
     }).encode()
     req = urllib.request.Request(URL, data=corpo, headers={"Content-Type": "application/json"})
 
     pensando = pensar
-    pendente, resposta = "", ""
+    pendente, resposta, cortada = "", "", False
     inicio = time.time()
     if pensando:
         sys.stdout.write(f"{CINZA}💭 Pensando...\n{INICIO_PENSAMENTO}")
@@ -100,6 +101,7 @@ def responder(pergunta):
                         pendente = ""
                 sys.stdout.flush()
                 if dado.get("done"):
+                    cortada = dado.get("done_reason") == "length"
                     n, dur = dado.get("eval_count", 0), dado.get("eval_duration", 0) / 1e9
                     vel = f" · {n / dur:.0f} tokens/s" if dur else ""
                     sys.stdout.write(f"\n{CINZA}({time.time() - inicio:.0f} s{vel}){FIM}\n")
@@ -107,6 +109,8 @@ def responder(pergunta):
         sys.stdout.write(f"{FIM}\n{CINZA}(interrompido){FIM}\n")
     if pensando:  # terminou sem fechar o pensamento
         sys.stdout.write(FIM + "\n")
+    if cortada:
+        print(f"{CINZA}(resposta cortada em {MAX_TOKENS} tokens. Tente de novo ou use /pensar para desligar o raciocínio){FIM}")
     if resposta.strip():
         historico.append((pergunta, resposta.strip()))
 

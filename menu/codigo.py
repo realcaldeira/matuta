@@ -1,11 +1,17 @@
 """Consulta o Qwen local com trechos do projeto e saída opcional dos testes."""
 import argparse
+import functools
 import json
 import os
 from pathlib import Path
 import re
+import resource
+import secrets
 import shlex
+import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 import urllib.error
 import urllib.request
@@ -72,15 +78,247 @@ def testar(comando):
     return f"Teste {shlex.join(argv)} (saída {proc.returncode}, trecho final)\n{saida}"
 
 
+# --- Exemplos: executa o código da resposta e devolve o erro ao modelo -----------------------------
+
+CERCAS = {"python": "py", "py": "py", "python3": "py", "javascript": "js", "js": "js", "jsx": "js", "mjs": "js",
+          "node": "js", "typescript": "ts", "ts": "ts"}
+SEM_FIM = {"py": "o programa terminou antes de conferir os exemplos"}
+SEM_FIM["js"] = SEM_FIM["ts"] = "o programa terminou sem resolver uma Promise que o exemplo esperava"
+
+# Roda dentro do processo separado. Lê a solução e os exemplos e imprime as falhas depois da marca.
+CONFERIR_PY = r'''
+import json, sys
+exemplos, marca = json.loads(sys.argv[1]), sys.argv[2]
+falhas, g = [], {"__name__": "__main__"}
+def nome(e):
+    linha = f" (linha {e.lineno})" if isinstance(e, SyntaxError) and e.lineno else ""
+    return f"{type(e).__name__}: {e.msg if isinstance(e, SyntaxError) else e}"[:300] + linha
+try:
+    exec(compile(open("solucao.py", encoding="utf-8").read(), "solucao.py", "exec"), g)
+except Exception as e:
+    falhas.append("ao carregar, o código lançou " + nome(e))
+else:
+    for tipo, a, b in exemplos:
+        try:
+            if tipo == "codigo":
+                exec(a, g)
+                continue
+            v = eval(a, g)
+        except Exception as e:
+            if tipo == "codigo":
+                falhas.append(f"{a} lançou {nome(e)}")
+            elif tipo == "valor":
+                falhas.append(f"{a} deveria dar {b}, mas lançou {nome(e)}")
+            elif b and b not in [c.__name__ for c in type(e).__mro__]:
+                falhas.append(f"{a} deveria lançar {b}, mas lançou {nome(e)}")
+            continue
+        if tipo == "erro":
+            falhas.append(f"{a} deveria lançar {b or 'um erro'}, mas deu {repr(v)[:200]}")
+        elif not v == eval(b, g):
+            falhas.append(f"{a} deveria dar {b}, mas deu {repr(v)[:200]}")
+print("\n" + marca + json.dumps(falhas))
+'''
+
+APOIO_JS = r'''
+;const __u = process.getBuiltinModule('util'), __falhas = [];
+const __ver = v => __u.inspect(v, {breakLength: Infinity, depth: 6}).slice(0, 200);
+const __nome = e => e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 300) : __ver(e);
+const __limpo = v => v && typeof v === 'object' && Object.getPrototypeOf(v) === null ? {...v} : v;
+const __valor = async (texto, f, esperado, g) => {
+  let v;
+  try { v = await f(); } catch (e) { __falhas.push(`${texto} deveria dar ${esperado}, mas lançou ${__nome(e)}`); return; }
+  if (!__u.isDeepStrictEqual(__limpo(v), await g())) __falhas.push(`${texto} deveria dar ${esperado}, mas deu ${__ver(v)}`);
+};
+const __erro = async (texto, f, tipo) => {
+  let v;
+  try { v = await f(); } catch (e) {
+    if (tipo && !(e && (e.name === tipo || e.constructor?.name === tipo))) __falhas.push(`${texto} deveria lançar ${tipo}, mas lançou ${__nome(e)}`);
+    return;
+  }
+  __falhas.push(`${texto} deveria lançar ${tipo || 'um erro'}, mas deu ${__ver(v)}`);
+};
+'''
+
+
+def extrair_codigo(texto):
+    """Devolve (código, linguagem) do maior bloco entre cercas. Sem cercas, a resposta inteira."""
+    blocos = re.findall(r"```([\w+#-]*)[^\n]*\n(.*?)(?:```|\Z)", texto, re.S)
+    if not blocos:
+        return texto, None
+    marca, codigo = max(blocos, key=lambda b: len(b[1]))
+    return codigo, CERCAS.get(marca.lower())
+
+
+def descobrir_linguagem(marca, pedido, foco):
+    if marca:
+        return marca
+    for nome, ling in (("typescript", "ts"), ("javascript", "js"), ("python", "py")):
+        if re.search(rf"\b{nome}\b", pedido, re.I):
+            return ling
+    return CERCAS.get(foco)
+
+
+def ler_exemplos(linhas, ling):
+    """Separa os exemplos em ("valor", expressão, esperado), ("erro", expressão, tipo) e ("codigo", texto, "")."""
+    itens = []
+    for linha in linhas:
+        expr, seta, esperado = linha.rpartition(" -> ")
+        if not seta:
+            if itens and itens[-1][0] == "codigo":
+                itens[-1][1] += "\n" + linha
+            elif linha.strip():
+                itens.append(["codigo", linha, ""])
+            continue
+        expr, esperado = expr.strip(), esperado.strip()
+        erro = re.fullmatch(r"erro(?:\s+(\w+))?", esperado)
+        itens.append(["erro", expr, erro.group(1) or ""] if erro else ["valor", expr, esperado])
+    if ling == "py":
+        for tipo, a, b in itens:
+            try:
+                compile(a, "exemplo", "exec" if tipo == "codigo" else "eval")
+                if tipo == "valor":
+                    compile(b, "exemplo", "eval")
+            except SyntaxError as e:
+                texto = a if tipo == "codigo" else f"{a} -> {b}"
+                raise ValueError(f"Exemplo com erro de sintaxe: {texto} ({e.msg})") from None
+    return itens
+
+
+def _conferir_js(itens):
+    """Trecho que confere os exemplos dentro de uma função async, para aceitar await e Promise."""
+    linhas = []
+    for tipo, a, b in itens:
+        if tipo == "codigo":
+            linhas.append(a)
+        elif tipo == "valor":
+            linhas.append(f"await __valor({json.dumps(a)}, async () => ({a}), {json.dumps(b)}, async () => ({b}));")
+        else:
+            linhas.append(f"await __erro({json.dumps(a)}, async () => ({a}), {json.dumps(b)});")
+    return "(async () => {\n" + "\n".join(linhas) + "\n})()"
+
+
+@functools.cache
+def isolamento_disponivel():
+    """O sandbox do macOS não existe em outros sistemas e não pode ser aplicado dentro de outro sandbox."""
+    try:
+        return subprocess.run(["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)", "/usr/bin/true"],
+                              capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def _rodar_isolado(argv, pasta, limite):
+    """Roda sem terminal, sem as variáveis de ambiente do usuário e com tempo e tamanho de saída limitados.
+
+    No macOS, também sem rede e sem poder escrever fora da pasta temporária.
+    """
+    if isolamento_disponivel():
+        regras = ('(version 1)(allow default)(deny network*)(deny file-write*)'
+                  '(allow file-write* (subpath (param "PASTA")) (literal "/dev/null"))')
+        argv = ["/usr/bin/sandbox-exec", "-D", "PASTA=" + os.path.realpath(pasta), "-p", regras, *argv]
+    def limitar():
+        resource.setrlimit(resource.RLIMIT_FSIZE, (10_000_000, 10_000_000))
+    with open(Path(pasta, "saida.txt"), "w+b") as saida, open(Path(pasta, "erros.txt"), "w+b") as erros:
+        proc = subprocess.Popen(argv, cwd=pasta, stdin=subprocess.DEVNULL, stdout=saida, stderr=erros,
+                                env={"PATH": "/usr/bin:/bin", "HOME": pasta, "TMPDIR": pasta, "LANG": "en_US.UTF-8"},
+                                start_new_session=True, preexec_fn=limitar)
+        try:
+            proc.wait(timeout=limite)
+            passou_do_tempo = False
+        except subprocess.TimeoutExpired:
+            passou_do_tempo = True
+        finally:
+            try:  # leva junto qualquer processo que o código tenha aberto
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            proc.wait()
+        textos = []
+        for f in (saida, erros):
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 200_000))
+            textos.append(f.read().decode(errors="replace"))
+    return passou_do_tempo, *textos
+
+
+def executar_exemplos(codigo, exemplos, ling, limite=10):
+    """Executa o código contra os exemplos e devolve a lista de falhas. Lista vazia quer dizer que passou."""
+    itens = ler_exemplos(exemplos, ling)
+    marca = "exemplos-" + secrets.token_hex(8) + ":"
+    with tempfile.TemporaryDirectory() as pasta:
+        if ling == "py":
+            Path(pasta, "solucao.py").write_text(codigo, encoding="utf-8")
+            Path(pasta, "conferir.py").write_text(CONFERIR_PY, encoding="utf-8")
+            argv = [sys.executable, "-IB", "conferir.py", json.dumps(itens), marca]
+        else:
+            node = shutil.which("node")
+            if not node:
+                raise ValueError("Para conferir JavaScript é preciso ter o Node instalado.")
+            conferir = _conferir_js(itens)
+            so_exemplos = Path(pasta, "exemplos.js")
+            so_exemplos.write_text(conferir, encoding="utf-8")
+            teste = subprocess.run([node, "--check", str(so_exemplos)], capture_output=True, text=True, timeout=20)
+            if teste.returncode:
+                motivo = re.findall(r"(?m)^SyntaxError: .*$", teste.stderr)
+                raise ValueError("Exemplo com erro de sintaxe. " + (motivo[-1] if motivo else ""))
+            corpo = re.sub(r"(?m)^\s*export\s+(default\s+)?(?=[\w({\[])", "", codigo)
+            fim = (f".catch(e => __falhas.push('ao preparar os exemplos: ' + __nome(e)))"
+                   f".then(() => console.log('\\n{marca}' + JSON.stringify(__falhas)));")
+            arq = Path(pasta, "solucao." + ling)
+            arq.write_text(corpo + "\n" + APOIO_JS + conferir + fim, encoding="utf-8")
+            argv = [node, "--no-warnings", str(arq)]
+        demorou, saida, erros = _rodar_isolado(argv, pasta, limite)
+    if marca in saida:
+        return json.loads(saida.rpartition(marca)[2].splitlines()[0])
+    if demorou:
+        return [f"o código passou de {limite} s e foi interrompido"]
+    motivo = re.findall(r"(?m)^(?:Uncaught )?(\w*(?:Error|Exception)\b.*)$", erros)
+    return ["ao carregar, o código lançou " + motivo[-1][:300]] if motivo else [SEM_FIM[ling]]
+
+
+def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar):
+    """Pede o código, executa contra os exemplos e devolve o erro ao modelo até passar ou esgotar.
+
+    `pedir(mensagens, tentativa)` devolve (resposta, cortada). `autorizar(código)` decide se ele pode rodar.
+    Em `falhas`, lista vazia quer dizer que passou e None que o código não foi executado.
+    """
+    inicial = dict(role="user", content=pedido + "\n\nO código tem de passar nestes exemplos:\n" + "\n".join(exemplos))
+    mensagens, melhor = [inicial], None
+    previsto = descobrir_linguagem(None, pedido, foco)
+    if previsto:
+        ler_exemplos(exemplos, previsto)  # um exemplo mal escrito aparece antes de gastar uma geração
+    for n in range(1, tentativas + 1):
+        resposta, cortada = pedir(mensagens, n)
+        atual = dict(resposta=resposta, cortada=cortada, tentativas=n, falhas=None)
+        if cortada or not resposta.strip():
+            mensagens = [inicial]  # um rascunho pela metade só ocuparia o contexto
+            melhor = melhor or atual
+            continue
+        codigo, marca = extrair_codigo(resposta)
+        ling = descobrir_linguagem(marca, pedido, foco)
+        if not ling or not autorizar(codigo):
+            return atual
+        atual["falhas"] = executar_exemplos(codigo, exemplos, ling)
+        if not atual["falhas"]:
+            return atual
+        if not melhor or melhor["falhas"] is None or len(atual["falhas"]) < len(melhor["falhas"]):
+            melhor = atual
+        mensagens = [inicial, dict(role="assistant", content=resposta), dict(role="user", content=(
+            "Executei esse código e ele falhou:\n" + "\n".join("- " + f for f in atual["falhas"][:5]) +
+            "\n\nAche a causa e corrija. Se a abordagem estiver errada, troque de abordagem. "
+            "Responda com o código completo corrigido, no formato do pedido original."))]
+    return dict(melhor, tentativas=tentativas)
+
+
 PASTA_MENU = Path.home() / "Library" / "Application Support" / "QwenPTCodigo"
 PREFS = (PASTA_MENU if (PASTA_MENU / "codigo.py").is_file() else Path(__file__).parent) / "preferencias-qwen.json"
 PADRAO = dict(idioma="pt-br", foco="geral", estilo="equilibrado", temperatura=0.6,
-              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42)
+              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42, tentativas=3)
 ESCOLHAS = dict(idioma=["pt-br","inglês","espanhol"], foco=["geral","javascript","typescript","python","sql"],
                 estilo=["equilibrado","curto","detalhado","só código"], pensar=["não","sim"],
-                contexto=[4096,8192,16384], revisao=["sim","não"], limite=[700,1024,2048,4096], semente=[42,73,-1])
+                contexto=[4096,8192,16384], revisao=["sim","não"], limite=[700,1024,2048,4096], semente=[42,73,-1], tentativas=[1,2,3,4])
 NOMES = dict(idioma="Idioma", foco="Foco", estilo="Estilo", pensar="Raciocínio",
-             temperatura="Temperatura", contexto="Contexto", revisao="Revisão de código", limite="Limite da resposta", semente="Semente")
+             temperatura="Temperatura", contexto="Contexto", revisao="Revisão de código", limite="Limite da resposta", semente="Semente", tentativas="Tentativas com exemplos")
 
 
 def validar(nome, valor):
@@ -139,6 +377,10 @@ def painel(prefs):
   /salvar    /aplicar    /padrao    /limpar    /sair
   /arquivo caminho   /buscar termo   /teste comando   /anexos   /descartar
   /bloco para colar várias linhas, /fim para enviar. /config reabre este painel.
+  /exemplos para dizer o que o código tem de dar, um por linha, e /fim para fechar:
+      slugify('Olá, Mundo!') -> 'ola-mundo'
+      slugify(None) -> erro TypeError
+  Na próxima pergunta o código é executado, com a sua autorização, e o erro volta para o modelo corrigir.
   /salvar lembra as opções no menu. /aplicar configura o perfil nativo.
   Arquivos e testes usam a pasta atual.""")
     print("  Pasta", Path.cwd(), "\n")
@@ -217,7 +459,35 @@ def solicitar(mensagens, pensar, opcoes):
     return texto_seguro(obj["message"]["content"]), obj.get("done_reason") == "length"
 
 
-def conversar(historico, pedido, prefs):
+def autorizacao():
+    """Mostra o código e pergunta antes de executar. "t" vale para todas as tentativas da mesma pergunta."""
+    liberado = False
+
+    def autorizar(codigo):
+        nonlocal liberado
+        if liberado:
+            return True
+        print("\n" + codigo.rstrip() + "\n")
+        print("Este código foi escrito pelo modelo. " + (
+            "Ele roda sem rede e só pode escrever em uma pasta temporária." if isolamento_disponivel()
+            else "Ele roda com as permissões do seu usuário, sem isolamento."))
+        r = input("Executar para conferir os exemplos? [s = sim, t = todas as tentativas, N = não] ").strip().lower()
+        liberado = r == "t"
+        return r in ("s", "t")
+    return autorizar
+
+
+def relatar(r):
+    if r["falhas"] is None:
+        print("O código não foi executado. Confira antes de usar.")
+    elif r["falhas"]:
+        print(f"O código NÃO passou nos exemplos em {r['tentativas']} tentativa(s). Esta é a que falhou menos:")
+        print("\n".join("  - " + texto_seguro(f) for f in r["falhas"][:5]))
+    else:
+        print(f"Passou nos exemplos na tentativa {r['tentativas']}.")
+
+
+def conversar(historico, pedido, prefs, exemplos=()):
     idioma = {"pt-br":"português brasileiro","inglês":"inglês","espanhol":"espanhol"}[prefs["idioma"]]
     extras = []
     if prefs["idioma"] != "pt-br":
@@ -244,8 +514,18 @@ def conversar(historico, pedido, prefs):
         opcoes["seed"] = prefs["semente"]
     user = dict(role="user",content=pedido)
     print("Gerando resposta local…", flush=True)
-    resposta, cortada = solicitar(mensagens + [user], pensar, opcoes)
-    if prefs["revisao"] == "sim":
+    if exemplos:
+        def pedir(tentativa, n):
+            if n > 1:
+                print(f"Tentativa {n} de {prefs['tentativas']}…", flush=True)
+            extra = {"seed": opcoes["seed"] + n - 1} if "seed" in opcoes else {}
+            return solicitar(mensagens + tentativa, pensar, dict(opcoes, **extra))
+        r = resolver_com_exemplos(pedir, pedido, exemplos, prefs["foco"], prefs["tentativas"], autorizacao())
+        resposta, cortada = r["resposta"], r["cortada"]
+        relatar(r)
+    else:
+        resposta, cortada = solicitar(mensagens + [user], pensar, opcoes)
+    if prefs["revisao"] == "sim" and not exemplos:
         etapa = pedido_de_revisao(pedido, resposta, cortada)
         if etapa:
             print("Revisando o código com o mesmo Qwen…", flush=True)
@@ -307,7 +587,7 @@ def chat():
     except ImportError:
         pass
     prefs = carregar()
-    historico, anexos = [], []
+    historico, anexos, exemplos = [], [], []
     painel(prefs)
     while True:
         try:
@@ -343,7 +623,14 @@ def chat():
                     elif cmd == "limpar":
                         historico.clear()
                         anexos.clear()
-                        print("Histórico e anexos da sessão apagados.")
+                        exemplos.clear()
+                        print("Histórico, anexos e exemplos da sessão apagados.")
+                    elif cmd == "exemplos":
+                        exemplos.clear()
+                        while (trecho := input("  ")).strip() != "/fim":
+                            if trecho.strip():
+                                exemplos.append(trecho)
+                        print(len(exemplos), "linha(s) de exemplo para a próxima pergunta.")
                     elif cmd == "arquivo":
                         anexos.append(arg + "\n" + ler(Path(arg)))
                         print("Arquivo anexado à próxima pergunta.")
@@ -361,7 +648,8 @@ def chat():
                         print(texto_seguro("\n\n".join(anexos)) or "Nenhum anexo.")
                     elif cmd == "descartar":
                         anexos.clear()
-                        print("Anexos descartados.")
+                        exemplos.clear()
+                        print("Anexos e exemplos descartados.")
                     else:
                         print("Comando desconhecido. Use /config.")
                     continue
@@ -370,8 +658,9 @@ def chat():
             if len(linha.encode()) > prefs["contexto"] * 2:
                 print("Entrada grande. Use /descartar e escolha um trecho menor.")
                 continue
-            conversar(historico, linha, prefs)
+            conversar(historico, linha, prefs, list(exemplos))
             anexos.clear()
+            exemplos.clear()
         except EOFError:
             return
         except KeyboardInterrupt:
@@ -386,7 +675,6 @@ def chat():
 
 
 def main():
-    import sys
     if len(sys.argv)==1 or sys.argv[1:]==["--chat"]:
         return chat()
     p = argparse.ArgumentParser(description=__doc__)

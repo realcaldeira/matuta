@@ -11,7 +11,10 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-from tarefas import TESTES
+import tarefas
+import tarefas_novas
+
+TESTES = {**tarefas.TESTES, **tarefas_novas.TESTES}
 
 
 def extrair(texto, ling):
@@ -31,6 +34,8 @@ def rodar(tid, resposta):
         return False, "sem resposta"
     with tempfile.TemporaryDirectory() as pasta:
         arq = Path(pasta, "x." + ling)
+        if ling == "js":  # em bloco próprio, para não colidir com nomes que a resposta declarou, como assert
+            teste = "\n;{" + teste + "}\n"
         arq.write_text(extrair(resposta, ling) + "\n" + teste, encoding="utf-8")
         cmd = [sys.executable, "-I", str(arq)] if ling == "py" else ["node", str(arq)]
         try:

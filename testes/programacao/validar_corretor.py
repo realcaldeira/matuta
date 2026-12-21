@@ -1,5 +1,13 @@
 """Confere o próprio corretor: soluções certas têm de passar e soluções com defeito têm de reprovar."""
-from testar import rodar
+import sys
+from pathlib import Path
+
+from exemplos import EXEMPLOS
+from tarefas_novas import DEFEITOS, GABARITO
+from testar import TESTES, rodar
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
+from codigo import executar_exemplos, extrair_codigo  # noqa: E402
 
 CERTAS = {
     "t1_intervalos": "def mesclar_intervalos(intervalos):\n    out = []\n    for a, b in sorted(intervalos):\n        if out and a <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], b)\n        else:\n            out.append([a, b])\n    return out\n",
@@ -24,6 +32,8 @@ COM_DEFEITO = {
     "t10_palavras": "function contarPalavras(texto) { const o = {}; for (const p of texto.toLowerCase().match(/\\w+/g) || []) o[p] = (o[p] || 0) + 1; return o; }",
 }
 
+CERTAS |= GABARITO
+
 falhou = False
 for tid, codigo in CERTAS.items():
     ok, motivo = rodar(tid, codigo)
@@ -33,4 +43,20 @@ for tid, codigo in COM_DEFEITO.items():
     ok, motivo = rodar(tid, codigo)
     print("com defeito", tid, "PASSOU" if ok else f"reprovou ({motivo})")
     falhou |= ok
+for tid, defeito, certo, trocado in DEFEITOS:
+    assert certo in GABARITO[tid], (tid, defeito)
+    ok, motivo = rodar(tid, GABARITO[tid].replace(certo, trocado))
+    print("com defeito", tid, f"PASSOU ({defeito})" if ok else f"reprovou ({defeito}: {motivo})")
+    falhou |= ok
+# Uma solução certa que traz os próprios testes declara `assert`, e isso não pode derrubar o corretor.
+for tid, codigo in CERTAS.items():
+    if TESTES[tid][0] == "js":
+        ok, motivo = rodar(tid, "const assert = require('assert');\n" + extrair_codigo(codigo)[0])
+        print("com assert ", tid, "passou" if ok else f"REPROVOU ({motivo})")
+        falhou |= not ok
+# Os exemplos do menu também têm de aceitar toda solução certa, senão o laço "corrige" o que está bom.
+for tid, codigo in CERTAS.items():
+    falhas = executar_exemplos(extrair_codigo(codigo)[0], EXEMPLOS[tid], TESTES[tid][0])
+    print("exemplos   ", tid, f"BARRARAM a certa ({falhas})" if falhas else "aceitaram")
+    falhou |= bool(falhas)
 raise SystemExit(1 if falhou else 0)
