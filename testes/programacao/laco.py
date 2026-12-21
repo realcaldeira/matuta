@@ -1,16 +1,23 @@
-"""Mede o laço de exemplos do menu: a mesma tarefa pedida sem exemplos e com exemplos.
+"""Mede o menu: a mesma tarefa pedida sem ajuda, com exemplos da pessoa e com casos sugeridos pelo modelo.
 
-Uso: python3 laco.py saida.json --rodadas 4 [--tarefas n1_romano ...] [--so com|sem]
-                              [--modelo qwen3.5-pt-codigo] [--nome "pt-codigo"]
+Uso: python3 laco.py saida.json --rodadas 4 [--tarefas n1_romano ...] [--so sem com casos]
+                              [--modelo qwen3.5-pt-codigo] [--nome "pt-codigo"] [--juntos 4] [--porta 11434]
 Depois: python3 testar.py saida.json
-As duas formas usam o mesmo perfil, os mesmos parâmetros e a mesma semente na primeira tentativa.
+  sem    só o pedido
+  com    o pedido e os exemplos da pessoa, com até 3 tentativas
+  casos  o modelo sugere os casos, valem os que o gabarito aprova (imita a pessoa que confirma só os certos)
+         e o código tem até 3 tentativas para passar neles
+Temperatura e penalidades são as do próprio perfil. A primeira tentativa usa a mesma semente em todas as formas.
+Com --juntos maior que 1 o tempo de cada resposta sobe, então o arquivo só serve para comparar acerto e tokens.
 Atenção: executa o código que o modelo escreveu, sem perguntar.
 """
 import argparse
 import json
 import sys
+import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import tarefas
@@ -22,31 +29,45 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
 import codigo as menu  # noqa: E402
 
 PEDIDOS = {**tarefas.PEDIDOS, **tarefas_novas.PEDIDOS, **tarefas_prova.PEDIDOS}
+GABARITO = {**tarefas.GABARITO, **tarefas_novas.GABARITO, **tarefas_prova.GABARITO}
+FORMAS = {"sem": "sem exemplos", "com": "com exemplos", "casos": "com casos sugeridos"}
 
 
-def pedir(mensagens, semente):
-    return menu.solicitar(mensagens, False, dict(temperature=0.6, num_ctx=8192, num_predict=2048, seed=semente))
+def so_os_certos(tid, casos):
+    codigo, marca = menu.extrair_codigo(GABARITO[tid])
+    ling = menu.descobrir_linguagem(marca, PEDIDOS[tid], "geral")
+    return [caso for caso in casos if not menu.executar_exemplos(codigo, caso, ling)]
 
 
 def medir(nome, forma, tid, rodada, tentativas):
-    base, textos, inicio = 1000 * rodada, [], time.time()
+    base, textos, tokens, inicio = 1000 * rodada, [], [], time.time()
+
+    def pedir(mensagens, semente, limite=2048):
+        r = menu.consultar(mensagens, False, dict(num_ctx=8192, num_predict=limite, seed=semente), 900)
+        tokens.append(r.get("eval_count") or 0)
+        return menu.texto_seguro(r["message"]["content"]), r.get("done_reason") == "length"
+
+    def tentar(mensagens, n):
+        resposta, cortada = pedir(mensagens, base + n)
+        textos.append(resposta)
+        return resposta, cortada
     if forma == "sem":
         resposta, _ = pedir([dict(role="user", content=PEDIDOS[tid])], base + 1)
         r = dict(resposta=resposta, tentativas=1)
     else:
-        def tentar(mensagens, n):
-            resposta, cortada = pedir(mensagens, base + n)
-            textos.append(resposta)
-            return resposta, cortada
-        r = menu.resolver_com_exemplos(tentar, PEDIDOS[tid], EXEMPLOS[tid], "geral", tentativas, lambda codigo: True)
-        r.update(todas=textos)
-    return dict(r, config=nome + " " + forma + " exemplos", tarefa=tid, rodada=rodada, segundos=round(time.time() - inicio, 1))
+        exemplos, extra = EXEMPLOS[tid] if forma == "com" else [], {}
+        if forma == "casos":
+            sugeridos = menu.propor_casos(lambda m: pedir(m, base, 900), PEDIDOS[tid], exemplos, "geral")
+            extra = dict(sugeridos=sugeridos, casos=so_os_certos(tid, sugeridos))
+        r = menu.resolver_com_exemplos(tentar, PEDIDOS[tid], exemplos, "geral", tentativas, lambda codigo: True, extra.get("casos", ()))
+        r.update(extra, todas=textos)
+    return dict(r, config=f"{nome} {FORMAS[forma]}", tarefa=tid, rodada=rodada, tokens=sum(tokens), segundos=round(time.time() - inicio, 1))
 
 
 def descarregar():
     """Solta o modelo entre as rodadas, porque o cache de prompts do Ollama cresce a cada pedido."""
     corpo = json.dumps(dict(model=menu.MODELO, keep_alive=0)).encode()
-    urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:11434/api/generate", corpo), timeout=60).read()
+    urllib.request.urlopen(urllib.request.Request(menu.OLLAMA + "/api/generate", corpo), timeout=60).read()
 
 
 def main():
@@ -55,25 +76,32 @@ def main():
     ap.add_argument("--rodadas", type=int, default=4)
     ap.add_argument("--tentativas", type=int, default=3)
     ap.add_argument("--tarefas", nargs="*", default=list(tarefas_novas.PEDIDOS))
-    ap.add_argument("--so", choices=["com", "sem"])
+    ap.add_argument("--so", nargs="*", choices=list(FORMAS), default=["sem", "com"])
     ap.add_argument("--modelo", default=menu.MODELO)
     ap.add_argument("--nome", help="nome da configuração no resultado (padrão: o do modelo)")
+    ap.add_argument("--juntos", type=int, default=1, help="pedidos ao mesmo tempo (o servidor precisa de OLLAMA_NUM_PARALLEL)")
+    ap.add_argument("--porta", type=int, default=11434)
     args = ap.parse_args()
-    menu.MODELO = args.modelo
+    menu.MODELO, menu.OLLAMA = args.modelo, f"http://127.0.0.1:{args.porta}"
     nome = args.nome or args.modelo
     res = json.loads(args.saida.read_text(encoding="utf-8")) if args.saida.exists() else []
-    feitas = {(r["config"], r["tarefa"], r["rodada"]) for r in res}
+    feitas, trava = {(r["config"], r["tarefa"], r["rodada"]) for r in res}, threading.Lock()
+
+    def uma(item):
+        tid, forma, rodada = item
+        r = medir(nome, forma, tid, rodada, args.tentativas)
+        with trava:
+            res.append(r)
+            args.saida.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"r{rodada} {tid:14} {r['config']:34} {r['segundos']:>6}s {r['tokens']:>5} tokens  {r['tentativas']} tentativa(s)  "
+                  f"{'' if forma == 'sem' else 'passou no que via' if r['falhas'] == [] else 'não passou'}", flush=True)
     for rodada in range(1, args.rodadas + 1):
-        for tid in args.tarefas:
-            for forma in [args.so] if args.so else ["sem", "com"]:
-                if (f"{nome} {forma} exemplos", tid, rodada) in feitas:
-                    continue
-                r = medir(nome, forma, tid, rodada, args.tentativas)
-                res.append(r)
-                args.saida.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-                print(f"r{rodada} {tid:14} {r['config']:28} {r['segundos']:>6}s  {r['tentativas']} tentativa(s)  "
-                      f"{'' if forma == 'sem' else 'passou nos exemplos' if r['falhas'] == [] else 'não passou'}", flush=True)
-        descarregar()
+        faltam = [(tid, forma, rodada) for tid in args.tarefas for forma in args.so
+                  if (f"{nome} {FORMAS[forma]}", tid, rodada) not in feitas]
+        if faltam:
+            with ThreadPoolExecutor(args.juntos) as fila:
+                list(fila.map(uma, faltam))
+            descarregar()
 
 
 if __name__ == "__main__":

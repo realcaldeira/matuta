@@ -19,6 +19,7 @@ import urllib.error
 import urllib.request
 
 MODELO = "qwen3.5-pt-codigo"
+OLLAMA = "http://127.0.0.1:11434"
 IGNORAR = {"build", "dist", "node_modules", "vendor", "venv", "target", "__pycache__", "Pods"}
 EXT = set(".py .js .jsx .ts .tsx .vue .svelte .go .rs .c .h .cpp .hpp .java .kt .rb .php .cs .swift .m .sql .sh .html .css .dart .scala .lua .md .ex .exs .zig .r .jl .pl".split())
 
@@ -285,7 +286,38 @@ def executar_exemplos(codigo, exemplos, ling, limite=10):
     return ["ao carregar, o código lançou " + motivo[-1][:300]] if motivo else [SEM_FIM[ling]]
 
 
-PEDIDO_DE_CASOS = """Não escreva a solução. Seu trabalho é achar os casos que uma solução descuidada erraria.
+def gravidade(falhas):
+    """Para comparar tentativas. Código que não carrega, trava ou sai antes é pior que um que roda e erra casos."""
+    nem_rodou = bool(falhas) and falhas[-1].startswith(("ao carregar, ", "o código passou de ", "o programa terminou "))
+    return nem_rodou, len(falhas)
+
+
+def executar_tudo(codigo, exemplos, casos, ling):
+    """Roda os exemplos em sequência, no mesmo programa, e depois cada caso do zero. Para se o código nem rodar."""
+    falhas = []
+    for grupo in ([exemplos] if exemplos else []) + list(casos):
+        falhas += executar_exemplos(codigo, grupo, ling)
+        if gravidade(falhas)[0]:
+            break
+    return falhas
+
+
+FORMATO_DOS_CASOS = """
+Formato:
+- A linha que confere é `expressão -> valor` ou `expressão -> erro Tipo`, como em {modelo}. A expressão chama o código pedido por inteiro, com os nomes do pedido.
+- Cada caso começa do zero. Se precisar de preparação, repita as linhas dela antes da linha que confere.
+- Deixe uma linha em branco entre um caso e outro.
+- Use só valores que dá para calcular com certeza pelo pedido.
+
+Responda somente com os casos, sem comentários."""
+CASOS_DO_PEDIDO = """Não escreva a solução. Seu trabalho é escrever os casos de teste que mostram se ela está certa.
+
+Pedido:
+{pedido}
+
+Primeiro escreva um caso para cada exemplo que o próprio pedido dá. Depois escreva casos que uma solução descuidada erraria, um para cada regra do pedido: ordem trocada, repetidos, valores vizinhos, zero, vazio, um só item, formato quase certo, erro esperado. No máximo 10 ao todo.
+""" + FORMATO_DOS_CASOS
+CASOS_ALEM_DOS_EXEMPLOS = """Não escreva a solução. Seu trabalho é achar os casos que uma solução descuidada erraria.
 
 Pedido:
 {pedido}
@@ -294,18 +326,17 @@ Casos que já tenho:
 {exemplos}
 
 Releia cada regra do pedido e escreva 8 casos novos. Cada um confere uma regra ou um limite que os casos acima não conferem: ordem trocada, repetidos, valores vizinhos, zero, um só item, combinação de regras, formato quase certo.
-
-Formato:
-- A linha que confere é `expressão -> valor` ou `expressão -> erro Tipo`. A expressão chama o código pedido por inteiro, como em `{chamada}`.
-- Cada caso começa do zero. Se precisar de preparação, repita as linhas dela antes da linha que confere.
-- Deixe uma linha em branco entre um caso e outro.
-- Use só valores que dá para calcular com certeza pelo pedido.
-
-Responda somente com os casos, sem comentários."""
+""" + FORMATO_DOS_CASOS
 
 
-def propor_casos(pedir, pedido, exemplos, foco, maximo=8):
-    """Pede ao modelo casos de borda que os exemplos não cobrem e devolve os que dá para executar.
+def pede_codigo(pedido):
+    """Só vale sugerir casos de teste quando o pedido é para escrever ou mudar uma função, classe ou método."""
+    return bool(re.search(r"(?i)\b(escrev|cri[ae]|implement|fa[çz]|ger[ae]|desenvolv|corrij|corrig|refator|write|creat|implement|fix)\w*", pedido)
+                and re.search(r"(?i)\b(fun[çc][ãa]o|fun[çc][õo]es|classes?|m[ée]todos?|functions?|class|methods?)\b", pedido))
+
+
+def propor_casos(pedir, pedido, exemplos, foco, maximo=10):
+    """Pede ao modelo casos de teste e devolve os que dá para executar. Com exemplos, pede os que eles não cobrem.
 
     `pedir(mensagens)` devolve (resposta, cortada). Cada caso é uma lista de linhas: a preparação, se houver,
     e a linha que confere. O valor esperado pode estar errado, então alguém precisa confirmar antes de usar.
@@ -314,16 +345,19 @@ def propor_casos(pedir, pedido, exemplos, foco, maximo=8):
     if not ling:
         return []
     node = None if ling == "py" else achar_node()
-    chamada = next((e.rpartition(" -> ")[0] for e in exemplos if re.search(r"\(.* -> ", e)), exemplos[0])
-    resposta, cortada = pedir([dict(role="user", content=PEDIDO_DE_CASOS.format(
-        pedido=pedido, exemplos="\n".join(exemplos), chamada=chamada.strip()))])
+    modelo = next((f"`{e.strip()}`" for e in exemplos if re.search(r"\(.* -> ", e)),
+                  "`soma(2, 3) -> 5` ou `soma('a', 1) -> erro TypeError`")
+    texto = CASOS_ALEM_DOS_EXEMPLOS if exemplos else CASOS_DO_PEDIDO
+    resposta, cortada = pedir([dict(role="user", content=texto.format(
+        pedido=pedido, exemplos="\n".join(exemplos), modelo=modelo))])
     propostos, casos = [], []
     for trecho in re.split(r"\n\s*\n", extrair_codigo(resposta)[0]):
         linhas = [x.rstrip() for x in textwrap.dedent(trecho).splitlines()
                   if x.strip() and not x.strip().startswith(("#", "//", "```"))]
         propostos += [[x] for x in linhas] if all(" -> " in x for x in linhas) else [linhas]
     for caso in propostos[:-1] if cortada else propostos:
-        if " -> " not in caso[-1] or caso in casos or "\n".join(caso) in "\n".join(exemplos):
+        repetido = caso in casos or caso == exemplos or (len(caso) == 1 and caso[0] in exemplos)
+        if repetido or " -> " not in caso[-1]:
             continue
         try:
             itens = ler_exemplos(caso, ling)
@@ -339,12 +373,14 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, 
     """Pede o código, executa contra os exemplos e devolve o erro ao modelo até passar ou esgotar.
 
     `pedir(mensagens, tentativa)` devolve (resposta, cortada). `autorizar(código)` decide se ele pode rodar.
-    Os exemplos rodam em sequência, no mesmo programa. Cada um dos `casos` roda sozinho, do zero.
     Em `falhas`, lista vazia quer dizer que passou e None que o código não foi executado.
     """
-    inicial = dict(role="user", content=pedido + "\n\nO código tem de passar nestes exemplos:\n" + "\n".join(exemplos))
+    inicial = dict(role="user", content=pedido)
+    if exemplos:
+        inicial["content"] += "\n\nO código tem de passar nestes exemplos:\n" + "\n".join(exemplos)
     if casos:
-        inicial["content"] += "\n\nE nestes casos, cada um começando do zero:\n" + "\n\n".join("\n".join(c) for c in casos)
+        inicial["content"] += ("\n\nE nestes casos" if exemplos else "\n\nO código tem de passar nestes casos") + \
+            ", cada um começando do zero:\n" + "\n\n".join("\n".join(c) for c in casos)
     mensagens, melhor = [inicial], None
     previsto = descobrir_linguagem(None, pedido, foco)
     if previsto:
@@ -360,10 +396,10 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, 
         ling = descobrir_linguagem(marca, pedido, foco)
         if not ling or not autorizar(codigo):
             return atual
-        atual["falhas"] = [f for grupo in (exemplos, *casos) for f in executar_exemplos(codigo, grupo, ling)]
+        atual["falhas"] = executar_tudo(codigo, exemplos, casos, ling)
         if not atual["falhas"]:
             return atual
-        if not melhor or melhor["falhas"] is None or len(atual["falhas"]) < len(melhor["falhas"]):
+        if not melhor or melhor["falhas"] is None or gravidade(atual["falhas"]) < gravidade(melhor["falhas"]):
             melhor = atual
         mensagens = [inicial, dict(role="assistant", content=resposta), dict(role="user", content=(
             "Executei esse código e ele falhou:\n" + "\n".join("- " + f for f in atual["falhas"][:5]) +
@@ -375,14 +411,14 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, 
 PASTA_MENU = Path.home() / "Library" / "Application Support" / "QwenPTCodigo"
 PREFS = (PASTA_MENU if (PASTA_MENU / "codigo.py").is_file() else Path(__file__).parent) / "preferencias-qwen.json"
 PADRAO = dict(idioma="pt-br", foco="geral", estilo="equilibrado", temperatura=0.6,
-              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42, tentativas=3, bordas="não")
+              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42, tentativas=3, casos="não")
 ESCOLHAS = dict(idioma=["pt-br","inglês","espanhol"], foco=["geral","javascript","typescript","python","sql"],
                 estilo=["equilibrado","curto","detalhado","só código"], pensar=["não","sim"],
                 contexto=[4096,8192,16384], revisao=["sim","não"], limite=[700,1024,2048,4096], semente=[42,73,-1], tentativas=[1,2,3,4],
-                bordas=["sim","não"])
+                casos=["sim","não"])
 NOMES = dict(idioma="Idioma", foco="Foco", estilo="Estilo", pensar="Raciocínio",
              temperatura="Temperatura", contexto="Contexto", revisao="Revisão de código", limite="Limite da resposta", semente="Semente", tentativas="Tentativas com exemplos",
-             bordas="Casos de borda")
+             casos="Sugerir casos de teste")
 
 
 def validar(nome, valor):
@@ -445,7 +481,7 @@ def painel(prefs):
       slugify('Olá, Mundo!') -> 'ola-mundo'
       slugify(None) -> erro TypeError
   Na próxima pergunta o código é executado, com a sua autorização, e o erro volta para o modelo corrigir.
-  Com /bordas sim o modelo sugere antes casos que os exemplos não cobrem, e você diz quais estão certos.
+  Com /casos sim nem precisa escrever exemplos: o modelo sugere os casos de teste e você diz quais estão certos.
   /salvar lembra as opções no menu. /aplicar configura o perfil nativo.
   Arquivos e testes usam a pasta atual.""")
     print("  Pasta", Path.cwd(), "\n")
@@ -506,22 +542,29 @@ def pedido_de_revisao(pedido, resposta, cortada):
     )
 
 
-def solicitar(mensagens, pensar, opcoes):
+def consultar(mensagens, pensar, opcoes, limite=300):
+    """Faz um pedido ao Ollama e devolve o objeto da resposta, com o texto e os contadores."""
     payload = dict(model=MODELO, messages=mensagens, stream=False, think=pensar,
                    keep_alive="2m", truncate=False, options=opcoes)
-    req = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(payload).encode(),
+    req = urllib.request.Request(OLLAMA + "/api/chat", json.dumps(payload).encode(),
                                  {"Content-Type":"application/json"})
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        with local.open(req, timeout=300) as fluxo:
+        with local.open(req, timeout=limite) as fluxo:
             obj = json.load(fluxo)
     except urllib.error.HTTPError as e:
-        corpo = e.read()
-        if b"token repeat limit" in corpo:
-            return "", True  # o modelo ficou repetindo o mesmo trecho e o Ollama interrompeu
+        with e:
+            corpo = e.read()
+        if b"token repeat limit" in corpo:  # o modelo ficou repetindo o mesmo trecho e o Ollama interrompeu
+            return dict(message=dict(content=""), done_reason="length")
         raise urllib.error.HTTPError(e.url, e.code, e.msg, e.headers, io.BytesIO(corpo)) from None
     if "error" in obj:
         raise ValueError(texto_seguro(obj["error"]))
+    return obj
+
+
+def solicitar(mensagens, pensar, opcoes):
+    obj = consultar(mensagens, pensar, opcoes)
     raciocinio = texto_seguro(obj["message"].get("thinking") or "").rstrip()
     if pensar and raciocinio.strip():
         # O perfil já abre o raciocínio com "Primeiro,", então o texto que chega continua dali.
@@ -551,9 +594,9 @@ def autorizacao():
 def escolher_casos(casos):
     """Mostra os casos sugeridos e devolve os que a pessoa disse que estão certos."""
     if not casos:
-        print("Nenhum caso novo. Seguindo com os seus exemplos.")
+        print("Nenhum caso novo que dê para executar. Seguindo sem sugestões.")
         return []
-    print("\nCasos que uma solução descuidada erraria. O modelo erra alguns, então confira o resultado de cada um:")
+    print("\nCasos de teste sugeridos. O modelo erra alguns, então confira o resultado de cada um:")
     for n, caso in enumerate(casos, 1):
         print(f"  {n}  " + "\n     ".join(caso))
     while True:
@@ -602,12 +645,13 @@ def conversar(historico, pedido, prefs, exemplos=()):
         opcoes["seed"] = prefs["semente"]
     user = dict(role="user",content=pedido)
     casos = []
-    if exemplos and prefs["bordas"] == "sim":
-        print("Procurando casos de borda…", flush=True)
+    if prefs["casos"] == "sim" and (exemplos or pede_codigo(pedido)):
+        print("Pensando em casos de teste…", flush=True)
         casos = escolher_casos(propor_casos(
             lambda m: solicitar(mensagens + m, False, dict(opcoes, num_predict=900)), pedido, exemplos, prefs["foco"]))
     print("Gerando resposta local…", flush=True)
-    if exemplos:
+    conferir = bool(exemplos or casos)
+    if conferir:
         def pedir(tentativa, n):
             if n > 1:
                 print(f"Tentativa {n} de {prefs['tentativas']}…", flush=True)
@@ -618,7 +662,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
         relatar(r)
     else:
         resposta, cortada = solicitar(mensagens + [user], pensar, opcoes)
-    if prefs["revisao"] == "sim" and not exemplos:
+    if prefs["revisao"] == "sim" and not conferir:
         etapa = pedido_de_revisao(pedido, resposta, cortada)
         if etapa:
             print("Revisando o código com o mesmo Qwen…", flush=True)
@@ -663,7 +707,7 @@ def aplicar(prefs):
     if input("Substituir a configuração deste perfil? [s/N] ").strip().lower() != "s":
         print("Cancelado.")
         return
-    ambiente = dict(os.environ, OLLAMA_HOST="http://127.0.0.1:11434")
+    ambiente = dict(os.environ, OLLAMA_HOST=OLLAMA)
     with tempfile.TemporaryDirectory() as pasta:
         arquivo = Path(pasta, "Modelfile")
         arquivo.write_text(perfil_nativo(prefs),encoding="utf-8")
@@ -800,8 +844,7 @@ def main():
                    think=args.pensar, stream=True, keep_alive="2m", truncate=False,
                    options={"num_ctx": 16384 if args.longo else 8192,
                             "num_predict": 4096 if args.pensar else 2048})
-    url = "http://127.0.0.1:11434/api/chat"
-    req = urllib.request.Request(url, json.dumps(payload).encode(), {"Content-Type": "application/json"})
+    req = urllib.request.Request(OLLAMA + "/api/chat", json.dumps(payload).encode(), {"Content-Type": "application/json"})
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with local.open(req, timeout=300) as resposta:
         for linha in resposta:
