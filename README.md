@@ -56,7 +56,7 @@ Os comandos principais do menu de programação:
 | `/arquivo caminho` | anexa um arquivo do projeto à próxima pergunta |
 | `/buscar termo` | anexa até cinco trechos onde o termo aparece |
 | `/teste comando` | roda o comando (pede confirmação) e anexa o final da saída |
-| `/revisao não` | desliga a segunda passada de revisão (veja os resultados abaixo) |
+| `/revisao sim` | liga uma segunda passada de revisão, que vem desligada (veja os resultados abaixo) |
 | `/config` | mostra todas as opções |
 
 ## Como funciona
@@ -111,7 +111,7 @@ Cinco tarefas pequenas, três em Python e duas em JavaScript, com correção aut
 O que dá para tirar disso:
 
 - **O perfil de programação ganha em memória, não em qualidade.** Ele ocupa 4,9 GB contra 8,6 GB e acerta o mesmo tanto que o `qwen3.5-pt-preciso` (6 de 10 cada). Em troca é mais lento, 25 contra 37 tokens por segundo, e pede mais 6,6 GB de disco.
-- **A revisão automática do menu não se pagou.** Ligada ou desligada, o menu aprovou as mesmas 2 tarefas de 5, e com ela cada resposta levou em média 2,6 vezes mais tempo. Em um caso ela declarou correto um cache LRU que estava errado e ainda devolveu o texto da explicação dentro do bloco de código.
+- **A revisão automática do menu não se pagou.** Ligada ou desligada, o menu aprovou as mesmas 2 tarefas de 5, e com ela cada resposta levou em média 2,6 vezes mais tempo. Em um caso ela declarou correto um cache LRU que estava errado e ainda devolveu o texto da explicação dentro do bloco de código. Por isso ela vem desligada por padrão.
 - **Ninguém resolveu a tarefa de limitar chamadas simultâneas.** Seis tentativas e nenhuma passou: disparar tudo de uma vez, nunca resolver a Promise, travar. Para esse tipo de código um modelo de 9B serve como rascunho, não como resposta.
 - **Regra de formato escapa.** Só uma tentativa em seis recusou `1m2h`, embora o enunciado peça as unidades em ordem.
 

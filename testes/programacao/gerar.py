@@ -44,7 +44,8 @@ def direto(modelo, pedido):
 
 
 def menu(pedido, revisar):
-    entrada = ("" if revisar else "/revisao não\n") + pedido + "\n/sair\n"
+    # A revisão vem desligada no menu, então o teste liga ou desliga de forma explícita.
+    entrada = f"/revisao {'sim' if revisar else 'não'}\n" + pedido + "\n/sair\n"
     inicio = time.time()
     with tempfile.TemporaryDirectory() as pasta:
         p = subprocess.run([sys.executable, "-IB", str(MENU), "--chat"], input=entrada, text=True,

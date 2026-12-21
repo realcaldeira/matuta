@@ -75,7 +75,7 @@ def testar(comando):
 PASTA_MENU = Path.home() / "Library" / "Application Support" / "QwenPTCodigo"
 PREFS = (PASTA_MENU if (PASTA_MENU / "codigo.py").is_file() else Path(__file__).parent) / "preferencias-qwen.json"
 PADRAO = dict(idioma="pt-br", foco="geral", estilo="equilibrado", temperatura=0.6,
-              contexto=8192, pensar="não", revisao="sim", limite=2048, semente=42)
+              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42)
 ESCOLHAS = dict(idioma=["pt-br","inglês","espanhol"], foco=["geral","javascript","typescript","python","sql"],
                 estilo=["equilibrado","curto","detalhado","só código"], pensar=["não","sim"],
                 contexto=[4096,8192,16384], revisao=["sim","não"], limite=[700,1024,2048,4096], semente=[42,73,-1])
