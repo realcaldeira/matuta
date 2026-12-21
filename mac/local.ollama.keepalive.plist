@@ -4,13 +4,13 @@
 <dict>
 	<key>Label</key>
 	<string>local.ollama.keepalive</string>
-	<!-- Ao entrar no Mac: o Ollama libera o modelo da memória 2 min depois do último uso. -->
+	<!-- Ao entrar no Mac: o Ollama libera o modelo da memória 2 min depois do último uso
+	     e guarda no máximo 512 MB de conversas anteriores (o padrão é 8 GB). -->
 	<key>ProgramArguments</key>
 	<array>
-		<string>/bin/launchctl</string>
-		<string>setenv</string>
-		<string>OLLAMA_KEEP_ALIVE</string>
-		<string>2m</string>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<string>/bin/launchctl setenv OLLAMA_KEEP_ALIVE 2m; /bin/launchctl setenv LLAMA_ARG_CACHE_RAM 512</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>

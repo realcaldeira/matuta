@@ -123,6 +123,8 @@ Os comandos principais do menu de programação:
 | `/arquivo caminho` | anexa um arquivo do projeto à próxima pergunta |
 | `/buscar termo` | anexa até cinco trechos onde o termo aparece |
 | `/teste comando` | roda o comando (pede confirmação) e anexa o final da saída |
+| `/exemplos` | recebe exemplos do resultado esperado, executa o código da resposta e devolve o erro ao modelo (veja abaixo) |
+| `/tentativas 3` | quantas vezes o modelo pode tentar com `/exemplos`, de 1 a 4 |
 | `/pensar sim` | liga o raciocínio, que aparece em português antes da resposta |
 | `/revisao sim` | liga uma segunda passada de revisão, que vem desligada (veja os resultados abaixo) |
 | `/config` | mostra todas as opções |
@@ -143,7 +145,18 @@ No Ollama isso esbarra em um detalhe: o `qwen3.5` vem com um montador de prompt 
 
 **Instrução de sistema.** A do perfil, no mesmo arquivo, pede que o modelo responda em português, mantenha identificadores e APIs como estão, confira cada requisito, simule o código com um exemplo normal e um contraexemplo, proponha a menor mudança que resolve e não invente arquivos nem bibliotecas. A do `ia` é geral: responder primeiro o que foi perguntado, dizer que não sabe em vez de inventar, lembrar que está offline e usar o padrão brasileiro para valores e datas.
 
-**Memória.** Por padrão o Ollama segura o modelo carregado por 5 minutos depois de cada uso. Em 16 GB isso pesa, então [`mac/local.ollama.keepalive.plist`](mac/local.ollama.keepalive.plist) baixa para 2 minutos a cada login. Para instalar:
+**Exemplos.** Com `/exemplos`, quem pede escreve o que o código tem de dar, uma linha por caso, e termina com `/fim`:
+
+```
+/exemplos
+parse_duracao('45m') -> 2700
+parse_duracao('5x') -> erro ValueError
+/fim
+```
+
+O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. Sem `/exemplos`, o menu funciona como antes.
+
+**Memória.** Dois ajustes pesam em 16 GB. Por padrão o Ollama segura o modelo carregado por 5 minutos depois de cada uso, e guarda até 8 GB de conversas anteriores para não reler o texto delas. O [`mac/local.ollama.keepalive.plist`](mac/local.ollama.keepalive.plist) baixa para 2 minutos e 512 MB a cada login. Medido com oito conversas de 5,4 mil tokens ([`testes/cache.py`](testes/cache.py)), o processo do modelo passou de 3,8 GB para 1,9 GB, sem contar os pesos. Em troca, voltar a uma conversa anterior custa uns 8 segundos de releitura. Na conversa atual nada muda. Para instalar:
 
 ```bash
 cp mac/local.ollama.keepalive.plist ~/Library/LaunchAgents/
@@ -161,7 +174,7 @@ A regra foi uma só: tudo medido nesta máquina, com as mesmas perguntas para to
 - **Perguntas gerais.** São 40, em quatro grupos de 10: fatos, contas, lógica e armadilhas (um livro que não existe, uma lei de 2031, o resultado do jogo de ontem). Raciocínio ligado, uma rodada, 15 minutos de limite por pergunta.
 - **Correção das perguntas gerais.** É automática, por critérios fixos que estão em [`testes/gerais/perguntas.py`](testes/gerais/perguntas.py): o que a resposta tem de trazer e o que ela não pode trazer. Só o conteúdo conta. Responder em inglês ou escrever 161.42 em vez de 161,42 não tira ponto, porque o idioma é medido em outra linha. Cada critério é testado com uma resposta certa e uma errada antes de valer ([`validar_criterios.py`](testes/gerais/validar_criterios.py)).
 - **Idioma.** O corretor conta as palavras comuns de português e de inglês que aparecem no texto, e o texto vale como português quando pelo menos 80% delas são portuguesas. Trechos de código ficam de fora da conta.
-- **Programação.** São 10 tarefas pequenas, 5 em Python e 5 em JavaScript, com o raciocínio desligado e seis rodadas por modelo, 60 tentativas ao todo. O código que o modelo escreve é executado contra testes que ele não vê. Comecei com duas rodadas e vi que não bastava: o mesmo perfil foi de 3 a 6 acertos em 10 de uma rodada para outra, e com duas rodadas a tabela dava 60% em Python para o Matuta e 10% para o `qwen3.5:9b`. Com seis, 47% e 13%. O corretor também é testado: 10 soluções certas têm de passar e 8 com defeito têm de falhar ([`validar_corretor.py`](testes/programacao/validar_corretor.py)).
+- **Programação.** São 10 tarefas pequenas, 5 em Python e 5 em JavaScript, com o raciocínio desligado e seis rodadas por modelo, 60 tentativas ao todo. O código que o modelo escreve é executado contra testes que ele não vê. Comecei com duas rodadas e vi que não bastava: o mesmo perfil foi de 3 a 6 acertos em 10 de uma rodada para outra, e com duas rodadas a tabela dava 60% em Python para o Matuta e 10% para o `qwen3.5:9b`. Com seis, 47% e 13%. O corretor também é testado: 20 soluções certas têm de passar e 19 com defeito têm de falhar, contando as tarefas do menu com exemplos ([`validar_corretor.py`](testes/programacao/validar_corretor.py)).
 - **Velocidade e memória.** Vêm dos contadores que o Ollama devolve em cada resposta e da lista de modelos carregados. A memória é o maior valor visto durante as perguntas gerais.
 - **Conferência à mão.** Li todas as respostas marcadas como erradas, todas as respostas das armadilhas e o trecho de cada resposta de conta e de lógica em que o resultado aparece. A leitura mudou uma regra: número dentro de bloco de código não conta como dado inventado, porque um perfil disse que não tinha a previsão do tempo e, em seguida, mostrou um programa de exemplo com "22.3°C" na saída. Nas tarefas de programação li cada falha e nenhum veredito mudou. Uma falha do Ornith merece nota: em dividir lista em blocos, em uma das rodadas, a função está certa, mas a resposta termina com chamadas de exemplo que lançam o próprio erro e interrompem a execução. Contou como falha pela regra que vale para todos: o código roda como foi entregue.
 
@@ -284,6 +297,23 @@ Até a versão anterior, o `qwen3.5-pt-codigo` respondia em português, mas raci
 
 São cinco tarefas e uma rodada, então o placar de 1 para 2 não prova melhora. O que mudou com segurança foi o idioma. Nos dois casos o raciocínio ligado atrapalha mais do que ajuda em código: sem ele o mesmo perfil passou em 29 de 60, em 19,6 segundos por resposta.
 
+### O menu com exemplos, antes e depois
+
+**Hipótese.** O perfil programa tão bem quanto a base, e trocar a instrução ou os parâmetros não ajudou. Executar o código e devolver o erro ao mesmo modelo deveria consertar parte das falhas.
+
+**Método.** Escrevi 10 tarefas novas antes de medir e usei só nesta prova. Cada uma foi pedida 4 vezes sem exemplos (antes) e 4 vezes com exemplos e até 3 tentativas (depois), com os mesmos parâmetros. Os exemplos trazem só o que o enunciado já diz. Quem decide se o código está certo são os testes ocultos de sempre. As 10 tarefas antigas serviram para ajustar o menu, em 2 rodadas, então o resultado delas tende a ser otimista.
+
+| Tarefas | Antes | Só com os exemplos | Depois | Tempo médio |
+|---|---|---|---|---|
+| Novas | 14 de 40 (35%) | 14 de 40 (35%) | **18 de 40 (45%)** | 20,8 s → 51,2 s |
+| Antigas | 29 de 60 (48%) | 8 de 20 (40%) | **16 de 20 (80%)** | 19,6 s → 44,0 s |
+
+"Só com os exemplos" é a primeira resposta, antes de qualquer correção. Mostrar os exemplos não ajudou. O que ajudou foi devolver o erro: nas tarefas novas consertou 4 respostas e não estragou nenhuma.
+
+**Limites do resultado.** O ganho nas tarefas novas é pequeno e pode ser acaso (teste exato de Fisher, p = 0,49). Ele veio de 2 das 10 tarefas, e 5 continuaram em zero. A causa mais comum está nos exemplos: 12 das 22 respostas erradas passaram neles e falharam nos testes ocultos. Em juntar números em faixas, por exemplo, nenhum exemplo tinha número repetido, e o erro era esse. O laço só conserta o que os exemplos mostram, então vale incluir os casos de borda. As respostas estão em `testes/programacao/laco-*.json`.
+
+O mesmo menu com o `ornith-1.5:9b` por baixo passou em 12 de 20 nas tarefas antigas, em 18,1 s por pedido, e não motivou trocar o modelo.
+
 ### Como reproduzir
 
 ```bash
@@ -303,12 +333,20 @@ python3 gerar.py && python3 testar.py                      # coleta as respostas
 cd ../.. && python3 docs/graficos.py && python3 docs/graficos.py --readme
 ```
 
-`testar.py` executa o código que o modelo escreveu, então rode em uma máquina em que isso não seja problema.
+O menu com exemplos tem uma medição à parte, de uns 50 minutos, e testes próprios:
+
+```bash
+cd testes/programacao
+python3 laco.py minha-medida.json --rodadas 4 --nome pt-codigo && python3 testar.py minha-medida.json
+cd ../.. && python3 -m unittest discover -s testes/menu
+```
+
+`laco.py` continua de onde parou se o arquivo já existir. `testar.py` e `laco.py` executam o código que o modelo escreveu, então rode em uma máquina em que isso não seja problema.
 
 ## Limites conhecidos
 
 - Com o raciocínio ligado, o perfil pensa demais em perguntas que não são de código. Em 2 de 40 a resposta não saiu: o raciocínio rodou até encher a janela de contexto. Testei trocar a penalidade de repetição para a do modelo original e uma das duas passou a sair, mas a outra continuou em laço, então o perfil ficou como estava.
-- O acerto em programação é o da base. Testei o mesmo perfil sobre o `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil atual nas mesmas rodadas.
+- O acerto em programação é o da base quando o pedido vai sem `/exemplos`. Testei o mesmo perfil sobre o `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil atual nas mesmas rodadas.
 - Os critérios de correção conferem só o fato pedido. Um detalhe a mais que a resposta traga, como uma altitude ou uma data, não é conferido.
 - O instalador mexe em arquivos internos do Ollama para tirar o montador de prompt. Funciona na versão 0.40.25, e uma atualização pode mudar o formato.
 - O `qwen3.5:9b` e o `ornith-1.5:9b` foram apagados deste Mac depois das medições. As fichas deles em `testes/ambiente.json` são as lidas enquanto estavam instalados.
@@ -320,7 +358,9 @@ cd ../.. && python3 docs/graficos.py && python3 docs/graficos.py --readme
 menu/                menu de programação, o Modelfile do perfil e o atalho do ollama run
 bin/ia               chat de terminal com pensamento em português
 scripts/instalar.py  cria o perfil e instala os comandos
-mac/                 ajuste de login que libera a memória em 2 minutos
+mac/                 ajuste de login que libera a memória em 2 minutos e limita o cache
+testes/menu/         testes do menu e do comando ia
+testes/cache.py      mede a memória do cache de conversas
 testes/ambiente.py   lê a máquina e a ficha de cada modelo
 testes/gerais/       as 40 perguntas, os critérios, as respostas e o resultado
 testes/programacao/  tarefas, corretor, respostas e resultado
