@@ -3,7 +3,7 @@
 Uso:
   python3 gerar.py                         roda tudo e grava respostas.json
   python3 gerar.py --tarefas t5_agrupar    roda só as tarefas indicadas
-  python3 gerar.py --configs original pt   roda só essas configurações e mantém as outras já gravadas
+  python3 gerar.py --configs original      roda só essas configurações e mantém as outras já gravadas
   python3 gerar.py --saida outro.json      grava em outro arquivo
 """
 import argparse
@@ -23,14 +23,13 @@ MENU = RAIZ / "menu" / "codigo.py"
 API = "http://127.0.0.1:11434"
 
 # (nome da configuração, como chamar, quantas rodadas)
-# O menu usa semente fixa, então uma rodada basta. As chamadas diretas variam, por isso duas.
+# O menu usa semente fixa, então uma rodada basta. As chamadas diretas variam de uma rodada para
+# outra (o mesmo modelo foi de 3 a 6 acertos em 10), por isso seis.
 PLANO = [
-    ("original", "qwen3.5:9b", 2),
-    ("original q4", "qwen3.5:9b-q4_K_M", 2),
-    ("ornith", "ornith-1.5:9b", 2),
-    ("pt", "qwen3.5-pt", 2),
-    ("pt-preciso", "qwen3.5-pt-preciso", 2),
-    ("codigo direto", "qwen3.5-pt-codigo", 2),
+    ("original", "qwen3.5:9b", 6),
+    ("original q4", "qwen3.5:9b-q4_K_M", 6),
+    ("ornith", "ornith-1.5:9b", 6),
+    ("codigo direto", "qwen3.5-pt-codigo", 6),
     ("menu sem revisão", "menu-sem-revisao", 1),
     ("menu com revisão", "menu", 1),
 ]

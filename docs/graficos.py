@@ -26,17 +26,13 @@ TEMAS = {
 
 # Perfis comparados no "antes × agora" e a configuração de programação que corresponde a cada um.
 # perfil: (modelo no Ollama, linha 1 do cabeçalho, linha 2, configuração de programação correspondente)
-PERFIS = {"pt": ("qwen3.5-pt", "pt", "conversa", "pt"),
-          "pt-preciso": ("qwen3.5-pt-preciso", "pt-preciso", "fatos e contas", "pt-preciso"),
-          "pt-codigo": ("qwen3.5-pt-codigo", "pt-codigo", "programação", "codigo direto"),
+PERFIS = {"pt-codigo": ("qwen3.5-pt-codigo", "pt-codigo", "programação", "codigo direto"),
           "original": ("qwen3.5:9b", "original", "qwen3.5:9b", "original"),
           "original-q4": ("qwen3.5:9b-q4_K_M", "original Q4", "9b-q4_K_M", "original q4"),
           "ornith": ("ornith-1.5:9b", "Ornith 1.5", "ornith-1.5:9b", "ornith")}
-DO_PROJETO = 3  # as três primeiras colunas são os perfis deste repositório
+DO_PROJETO = 1  # a primeira coluna é o perfil deste repositório
 # configuração de programação: (rótulo longo, linha 1 do cabeçalho, linha 2, modelo no Ollama)
-CONFIGS = {"pt": ("qwen3.5-pt", "pt", "direto", "qwen3.5-pt"),
-           "pt-preciso": ("qwen3.5-pt-preciso", "pt-preciso", "direto", "qwen3.5-pt-preciso"),
-           "codigo direto": ("qwen3.5-pt-codigo", "pt-codigo", "direto", "qwen3.5-pt-codigo"),
+CONFIGS = {"codigo direto": ("qwen3.5-pt-codigo", "pt-codigo", "direto", "qwen3.5-pt-codigo"),
            "menu sem revisão": ("Menu, sem revisão", "pt-codigo", "menu", "qwen3.5-pt-codigo"),
            "menu com revisão": ("Menu, com revisão", "pt-codigo", "menu + revisão", "qwen3.5-pt-codigo"),
            "original": ("qwen3.5:9b original", "original", "direto", "qwen3.5:9b"),
@@ -61,6 +57,11 @@ def carregar():
         if r.get("memoria_gb"):
             pico[c] = max(pico.get(c, 0), r["memoria_gb"])
     return gerais, placar, tempos, pico, ambiente
+
+
+def rodadas(placar):
+    """Quantas rodadas tiveram as chamadas diretas (o menu roda uma só)."""
+    return max(len(v) for (c, _), v in placar.items() if c == "codigo direto")
 
 
 def num(v, casas=1, sufixo=""):
@@ -205,11 +206,11 @@ def quadro(gerais, placar, ambiente):
         return [(x[chave], num(x[chave], casas, sufixo)) for x in g]
 
     cat = lambda c: [pct(x["categorias"][c]["certas"], x["categorias"][c]["total"]) if c in x["categorias"] else (None, "—") for x in g]
-    ntar = len(TAREFAS)
+    ntar, rod = len(TAREFAS), rodadas(placar)
     grupos = [
         ("Resumo", [
             linha("Perguntas gerais", f"{g[0]['total']} perguntas", [pct(x["certas"], x["total"]) for x in g]),
-            linha("Programação", f"{ntar} tarefas × 2 rodadas", prog(lambda tid: True))]),
+            linha("Programação", f"{ntar} tarefas × {rod} rodadas", prog(lambda tid: True))]),
         ("Idioma", [
             linha("Raciocínio em português", "dos raciocínios", [pct(x["raciocinios_em_portugues"], x["raciocinios_medidos"]) for x in g]),
             linha("Resposta em português", "das respostas", [pct(x["respostas_em_portugues"], x["respostas_medidas"]) for x in g])]),
@@ -220,8 +221,8 @@ def quadro(gerais, placar, ambiente):
             linha("Admitir que não sabe", "10 armadilhas", cat("honestidade")),
             linha("Ficou sem responder", f"perguntas, de {g[0]['total']}", [(x["sem_resposta"], str(x["sem_resposta"])) for x in g], "min")]),
         ("Programação", [
-            linha("Tarefas em Python", "5 tarefas × 2 rodadas", prog(lambda tid: TAREFAS[tid].endswith("Python"))),
-            linha("Tarefas em JavaScript", "5 tarefas × 2 rodadas", prog(lambda tid: TAREFAS[tid].endswith("JavaScript")))]),
+            linha("Tarefas em Python", f"5 tarefas × {rod} rodadas", prog(lambda tid: TAREFAS[tid].endswith("Python"))),
+            linha("Tarefas em JavaScript", f"5 tarefas × {rod} rodadas", prog(lambda tid: TAREFAS[tid].endswith("JavaScript")))]),
         ("Eficiência", [
             linha("Velocidade", "tokens por segundo", medida("tokens_por_segundo", 1, "")),
             linha("Tempo típico", "mediana por resposta", medida("segundos_mediana", 1, " s"), "min"),
@@ -238,20 +239,19 @@ def quadro(gerais, placar, ambiente):
     return [(PERFIS[p][1], PERFIS[p][2]) for p in perfis], sum(p in list(PERFIS)[:DO_PROJETO] for p in perfis), grupos
 
 
-def rodape(ambiente):
+def rodape(ambiente, placar):
     m = ambiente["maquina"]
     return [f"Tudo medido nesta máquina: {m['chip']} ({m['modelo']}), {m['memoria_gb']} GB de RAM, macOS {m['macos']}, Ollama {m['ollama']}. "
             "O destaque marca o melhor valor de cada linha.",
-            "Perguntas gerais: raciocínio ligado, uma rodada, correção por critério fixo. Programação: sem raciocínio, duas rodadas, "
+            f"Perguntas gerais: raciocínio ligado, uma rodada, correção por critério fixo. Programação: sem raciocínio, {rodadas(placar)} rodadas, "
             "código executado contra testes ocultos."]
 
 
-# Comparativo de uma coluna só para o projeto. Cada linha usa o perfil que o projeto indica para
-# aquele tipo de tarefa: o de fatos e contas nas perguntas gerais, o de programação no código.
-INDICADO = {"gerais": "pt-preciso", "programacao": "pt-codigo"}
+# Comparativo: o perfil do projeto na primeira coluna, em todas as linhas.
+INDICADO = {"gerais": "pt-codigo", "programacao": "pt-codigo"}
 # Outros modelos do comparativo: (chave em resultado.json, cabeçalho, linha de baixo do cabeçalho)
-COMPARADOS = [("original", "qwen3.5:9b", "original, base dos perfis"),
-              ("original-q4", "qwen3.5:9b-q4_K_M", "original, base do pt-codigo"),
+COMPARADOS = [("original", "qwen3.5:9b", "original, pesos MLX"),
+              ("original-q4", "qwen3.5:9b-q4_K_M", "original, base do Matuta"),
               ("ornith", "ornith-1.5:9b", "outro modelo")]
 
 
@@ -259,7 +259,7 @@ def confronto(gerais, placar):
     """Linhas do comparativo: [(categoria, teste, [(valor, rótulo, nota)], "max" ou "min")]."""
     ger, cod = INDICADO["gerais"], INDICADO["programacao"]
     outros = [c for c in COMPARADOS if c[0] in gerais]
-    nota_ger, nota_cod = f"perfil {ger}", f"perfil {cod}"
+    nota_ger, nota_cod, rod = "", "", rodadas(placar)
 
     def gerais_de(p, f):
         return f(gerais[p])
@@ -282,14 +282,14 @@ def confronto(gerais, placar):
         linha("Matemática", "Contas do dia a dia, 10 perguntas", categoria("contas")),
         linha("Raciocínio lógico", "Problemas de lógica, 10 perguntas", categoria("logica")),
         linha("Confiabilidade", "Admitir que não sabe, 10 armadilhas", categoria("honestidade")),
-        ("Programação", "Python, 5 tarefas × 2 rodadas", prog("Python"), "max"),
-        ("Programação", "JavaScript, 5 tarefas × 2 rodadas", prog("JavaScript"), "max"),
+        ("Programação", f"Python, 5 tarefas × {rod} rodadas", prog("Python"), "max"),
+        ("Programação", f"JavaScript, 5 tarefas × {rod} rodadas", prog("JavaScript"), "max"),
         linha("Idioma do raciocínio", "Raciocínios em português",
               lambda x: pct(x["raciocinios_em_portugues"], x["raciocinios_medidos"])),
         linha("Rapidez", "Tempo típico por resposta, com raciocínio", medida("segundos_mediana", 1, " s"), "min"),
         linha("Memória", "Pico em uso nas perguntas gerais", medida("memoria_gb", 1, " GB"), "min"),
     ]
-    return [("Matuta", "este projeto")] + [(c[1], c[2]) for c in outros], linhas
+    return [("Matuta", PERFIS[cod][0])] + [(c[1], c[2]) for c in outros], linhas
 
 
 def comparativo(t, colunas, linhas, rodape, titulo):
@@ -329,19 +329,18 @@ def comparativo(t, colunas, linhas, rodape, titulo):
     return moldura(larg, x0 + alt + 20 + 17 * len(rodape), t, fundos + grade_ + s, titulo, "; ".join(descs))
 
 
-def rodape_comparativo(ambiente):
+def rodape_comparativo(ambiente, placar):
     m = ambiente["maquina"]
     return [f"Tudo medido nesta máquina: {m['chip']} ({m['modelo']}), {m['memoria_gb']} GB de RAM, macOS {m['macos']}, Ollama {m['ollama']}. "
             "O destaque marca o melhor valor de cada linha.",
-            f"Na coluna Matuta, cada linha usa o perfil que o projeto indica para a tarefa: {INDICADO['gerais']} nas perguntas gerais, "
-            f"{INDICADO['programacao']} em programação."]
+            f"Perguntas gerais com o raciocínio ligado, uma rodada. Programação sem raciocínio, {rodadas(placar)} rodadas por modelo."]
 
 
 def figuras(t, gerais, placar, tempos, pico, ambiente):
     cfgs = [c for c in CONFIGS if any(cc == c for cc, _ in placar)]
     return {
-        "comparativo": comparativo(t, *confronto(gerais, placar), rodape_comparativo(ambiente), "Matuta ao lado dos modelos originais e do Ornith"),
-        "quadro": tabela(t, *quadro(gerais, placar, ambiente), rodape(ambiente), "Matuta, os modelos originais e o Ornith, teste a teste"),
+        "comparativo": comparativo(t, *confronto(gerais, placar), rodape_comparativo(ambiente, placar), "Matuta ao lado dos modelos originais e do Ornith"),
+        "quadro": tabela(t, *quadro(gerais, placar, ambiente), rodape(ambiente, placar), "Matuta, os modelos originais e o Ornith, teste a teste"),
         "grade": grade(t, "Programação, tarefa a tarefa", "Rodadas aprovadas, sem raciocínio (o menu usa semente fixa, por isso uma rodada)",
                        [(c, CONFIGS[c][1], CONFIGS[c][2]) for c in cfgs], list(TAREFAS.items()), placar, 300),
     }

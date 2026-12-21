@@ -1,4 +1,7 @@
-FROM qwen3.5-pt-leve
+# Matuta: o Qwen3.5 de 9B como assistente de programação, com o raciocínio em português.
+# Usa os pesos GGUF Q4_K_M (6,6 GB em disco, cerca de 5 GB de memória).
+# O menu lê este arquivo: a instrução (SYSTEM) tem de vir antes do TEMPLATE.
+FROM qwen3.5:9b-q4_K_M
 PARAMETER num_ctx 8192
 PARAMETER temperature 0.6
 PARAMETER top_p 0.95
@@ -6,6 +9,82 @@ PARAMETER top_k 20
 PARAMETER min_p 0
 PARAMETER presence_penalty 0
 PARAMETER repeat_penalty 1
+PARAMETER stop <|im_end|>
+PARAMETER stop <|im_start|>
+PARSER qwen3.5
 SYSTEM """Você é um engenheiro de software sênior. Responda em português brasileiro. Mantenha identificadores, APIs e o idioma do código. Siga exatamente o formato pedido.
 Antes de responder, verifique cada requisito em separado. Simule o código com um exemplo normal e um contraexemplo que quebra uma solução ingênua. Confira a complexidade, os estados após erros e a semântica da linguagem. Corrija inconsistências antes de entregar a solução mais simples e completa.
 Em diagnóstico, localize a causa e proponha uma mudança mínima. Quando pertinente, inclua um teste de regressão e como executá-lo. Não invente arquivos, bibliotecas nem resultados. Use as ferramentas disponíveis quando necessário. Se faltar um dado essencial, peça só esse dado."""
+
+# Monta o prompt no formato do Qwen3.5, com ferramentas, e já abre o raciocínio em português.
+# Só vale depois que o instalador tira o montador interno do perfil (scripts/instalar.py).
+TEMPLATE """{{- if or .System .Tools }}<|im_start|>system
+{{ if .Tools }}# Tools
+
+You have access to the following functions:
+
+<tools>
+{{- range .Tools }}
+{{ json . }}
+{{- end }}
+</tools>
+
+If you choose to call a function ONLY reply in the following format with NO suffix:
+
+<tool_call>
+<function=example_function_name>
+<parameter=example_parameter_1>
+value_1
+</parameter>
+<parameter=example_parameter_2>
+This is the value for the second parameter
+that can span
+multiple lines
+</parameter>
+</function>
+</tool_call>
+
+<IMPORTANT>
+Reminder:
+- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags
+- Required parameters MUST be specified
+- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after
+- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls
+</IMPORTANT>{{ if .System }}
+
+{{ end }}{{ end }}{{ .System }}<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 }}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ .Content }}
+{{- range .ToolCalls }}
+
+<tool_call>
+<function={{ .Function.Name }}>
+{{- range $k, $v := .Function.Arguments }}
+<parameter={{ $k }}>
+{{ if eq (printf "%T" $v) "string" }}{{ $v }}{{ else }}{{ json $v }}{{ end }}
+</parameter>
+{{- end }}
+</function>
+</tool_call>
+{{- end }}<|im_end|>
+{{ else if eq .Role "tool" }}<|im_start|>user
+<tool_response>
+{{ .Content }}
+</tool_response><|im_end|>
+{{ end }}
+{{- if and $last (ne .Role "assistant") }}<|im_start|>assistant
+{{ if and $.IsThinkSet (not $.Think) }}<think>
+
+</think>
+
+{{ else }}<think>
+Certo, vou pensar em português do Brasil, passo a passo.
+
+Primeiro,{{ end }}
+{{- end }}
+{{- end }}"""

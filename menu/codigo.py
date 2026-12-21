@@ -275,6 +275,8 @@ def perfil_nativo(prefs):
     if prefs["estilo"] != "equilibrado":
         sistema += "\nEstilo escolhido pelo usuário: " + prefs["estilo"] + "."
     params = original.split('SYSTEM """')[0]
+    # O perfil é recriado a partir dele mesmo, para manter o template com o raciocínio em português.
+    params = re.sub(r'(?m)^FROM .*$', 'FROM ' + MODELO, params)
     params = re.sub(r'(?m)^PARAMETER num_ctx .*$', f'PARAMETER num_ctx {prefs["contexto"]}', params)
     params = re.sub(r'(?m)^PARAMETER temperature .*$', f'PARAMETER temperature {prefs["temperatura"]}', params)
     return params + 'SYSTEM """' + sistema + '"""\n'

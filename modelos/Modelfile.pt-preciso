@@ -1,8 +1,0 @@
-FROM qwen3.5-pt
-
-# Mesmo perfil, com menos variação entre uma resposta e outra.
-PARAMETER temperature 0.6
-
-# Teto de tamanho por resposta, raciocínio incluído. Sem ele, um laço de repetição só para
-# quando alguém interrompe. A maior resposta do teste teve 1.011 tokens.
-PARAMETER num_predict 4096

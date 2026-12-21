@@ -21,7 +21,7 @@ try:
 except ImportError:
     pass
 
-MODELO = "qwen3.5:9b"
+MODELO = "qwen3.5:9b-q4_K_M"  # os mesmos pesos do perfil de programação
 URL = "http://127.0.0.1:11434/api/generate"
 CONTEXTO = 8192
 MAX_TURNOS = 10

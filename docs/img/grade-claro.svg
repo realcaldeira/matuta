@@ -1,295 +1,229 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Programação, tarefa a tarefa</title>
-<desc id="d">Mesclar intervalos · Python, pt direto: 1 de 2; Mesclar intervalos · Python, pt-preciso direto: 2 de 2; Mesclar intervalos · Python, pt-codigo direto: 2 de 2; Mesclar intervalos · Python, pt-codigo menu: 1 de 1; Mesclar intervalos · Python, pt-codigo menu + revisão: 1 de 1; Mesclar intervalos · Python, original direto: 0 de 2; Mesclar intervalos · Python, original Q4 direto: 1 de 2; Mesclar intervalos · Python, Ornith 1.5 direto: 2 de 2; Converter “1h30m” em segundos · Python, pt direto: 0 de 2; Converter “1h30m” em segundos · Python, pt-preciso direto: 0 de 2; Converter “1h30m” em segundos · Python, pt-codigo direto: 0 de 2; Converter “1h30m” em segundos · Python, pt-codigo menu: 0 de 1; Converter “1h30m” em segundos · Python, pt-codigo menu + revisão: 0 de 1; Converter “1h30m” em segundos · Python, original direto: 0 de 2; Converter “1h30m” em segundos · Python, original Q4 direto: 0 de 2; Converter “1h30m” em segundos · Python, Ornith 1.5 direto: 0 de 2; Cache LRU · Python, pt direto: 1 de 2; Cache LRU · Python, pt-preciso direto: 2 de 2; Cache LRU · Python, pt-codigo direto: 2 de 2; Cache LRU · Python, pt-codigo menu: 0 de 1; Cache LRU · Python, pt-codigo menu + revisão: 0 de 1; Cache LRU · Python, original direto: 1 de 2; Cache LRU · Python, original Q4 direto: 1 de 2; Cache LRU · Python, Ornith 1.5 direto: 1 de 2; Limitar chamadas simultâneas · JavaScript, pt direto: 0 de 2; Limitar chamadas simultâneas · JavaScript, pt-preciso direto: 0 de 2; Limitar chamadas simultâneas · JavaScript, pt-codigo direto: 0 de 2; Limitar chamadas simultâneas · JavaScript, pt-codigo menu: 0 de 1; Limitar chamadas simultâneas · JavaScript, pt-codigo menu + revisão: 0 de 1; Limitar chamadas simultâneas · JavaScript, original direto: 1 de 2; Limitar chamadas simultâneas · JavaScript, original Q4 direto: 0 de 2; Limitar chamadas simultâneas · JavaScript, Ornith 1.5 direto: 0 de 2; Agrupar em Map · JavaScript, pt direto: 0 de 2; Agrupar em Map · JavaScript, pt-preciso direto: 2 de 2; Agrupar em Map · JavaScript, pt-codigo direto: 2 de 2; Agrupar em Map · JavaScript, pt-codigo menu: 1 de 1; Agrupar em Map · JavaScript, pt-codigo menu + revisão: 1 de 1; Agrupar em Map · JavaScript, original direto: 2 de 2; Agrupar em Map · JavaScript, original Q4 direto: 1 de 2; Agrupar em Map · JavaScript, Ornith 1.5 direto: 1 de 2; Gerar slug sem acentos · Python, pt direto: 1 de 2; Gerar slug sem acentos · Python, pt-preciso direto: 0 de 2; Gerar slug sem acentos · Python, pt-codigo direto: 1 de 2; Gerar slug sem acentos · Python, pt-codigo menu: 0 de 1; Gerar slug sem acentos · Python, pt-codigo menu + revisão: 0 de 1; Gerar slug sem acentos · Python, original direto: 0 de 2; Gerar slug sem acentos · Python, original Q4 direto: 0 de 2; Gerar slug sem acentos · Python, Ornith 1.5 direto: 0 de 2; Formatar valor em reais · Python, pt direto: 0 de 2; Formatar valor em reais · Python, pt-preciso direto: 0 de 2; Formatar valor em reais · Python, pt-codigo direto: 1 de 2; Formatar valor em reais · Python, pt-codigo menu: 0 de 1; Formatar valor em reais · Python, pt-codigo menu + revisão: 0 de 1; Formatar valor em reais · Python, original direto: 0 de 2; Formatar valor em reais · Python, original Q4 direto: 1 de 2; Formatar valor em reais · Python, Ornith 1.5 direto: 0 de 2; Debounce com cancelar · JavaScript, pt direto: 0 de 2; Debounce com cancelar · JavaScript, pt-preciso direto: 0 de 2; Debounce com cancelar · JavaScript, pt-codigo direto: 0 de 2; Debounce com cancelar · JavaScript, pt-codigo menu: 0 de 1; Debounce com cancelar · JavaScript, pt-codigo menu + revisão: 0 de 1; Debounce com cancelar · JavaScript, original direto: 2 de 2; Debounce com cancelar · JavaScript, original Q4 direto: 0 de 2; Debounce com cancelar · JavaScript, Ornith 1.5 direto: 2 de 2; Dividir lista em blocos · JavaScript, pt direto: 2 de 2; Dividir lista em blocos · JavaScript, pt-preciso direto: 2 de 2; Dividir lista em blocos · JavaScript, pt-codigo direto: 2 de 2; Dividir lista em blocos · JavaScript, pt-codigo menu: 1 de 1; Dividir lista em blocos · JavaScript, pt-codigo menu + revisão: 1 de 1; Dividir lista em blocos · JavaScript, original direto: 2 de 2; Dividir lista em blocos · JavaScript, original Q4 direto: 2 de 2; Dividir lista em blocos · JavaScript, Ornith 1.5 direto: 1 de 2; Contar palavras com acento · JavaScript, pt direto: 0 de 2; Contar palavras com acento · JavaScript, pt-preciso direto: 2 de 2; Contar palavras com acento · JavaScript, pt-codigo direto: 2 de 2; Contar palavras com acento · JavaScript, pt-codigo menu: 1 de 1; Contar palavras com acento · JavaScript, pt-codigo menu + revisão: 1 de 1; Contar palavras com acento · JavaScript, original direto: 0 de 2; Contar palavras com acento · JavaScript, original Q4 direto: 2 de 2; Contar palavras com acento · JavaScript, Ornith 1.5 direto: 1 de 2</desc>
+<desc id="d">Mesclar intervalos · Python, pt-codigo direto: 4 de 6; Mesclar intervalos · Python, pt-codigo menu: 1 de 1; Mesclar intervalos · Python, pt-codigo menu + revisão: 1 de 1; Mesclar intervalos · Python, original direto: 0 de 6; Mesclar intervalos · Python, original Q4 direto: 3 de 6; Mesclar intervalos · Python, Ornith 1.5 direto: 6 de 6; Converter “1h30m” em segundos · Python, pt-codigo direto: 0 de 6; Converter “1h30m” em segundos · Python, pt-codigo menu: 0 de 1; Converter “1h30m” em segundos · Python, pt-codigo menu + revisão: 0 de 1; Converter “1h30m” em segundos · Python, original direto: 1 de 6; Converter “1h30m” em segundos · Python, original Q4 direto: 0 de 6; Converter “1h30m” em segundos · Python, Ornith 1.5 direto: 1 de 6; Cache LRU · Python, pt-codigo direto: 5 de 6; Cache LRU · Python, pt-codigo menu: 0 de 1; Cache LRU · Python, pt-codigo menu + revisão: 0 de 1; Cache LRU · Python, original direto: 3 de 6; Cache LRU · Python, original Q4 direto: 5 de 6; Cache LRU · Python, Ornith 1.5 direto: 5 de 6; Limitar chamadas simultâneas · JavaScript, pt-codigo direto: 0 de 6; Limitar chamadas simultâneas · JavaScript, pt-codigo menu: 0 de 1; Limitar chamadas simultâneas · JavaScript, pt-codigo menu + revisão: 0 de 1; Limitar chamadas simultâneas · JavaScript, original direto: 1 de 6; Limitar chamadas simultâneas · JavaScript, original Q4 direto: 0 de 6; Limitar chamadas simultâneas · JavaScript, Ornith 1.5 direto: 0 de 6; Agrupar em Map · JavaScript, pt-codigo direto: 6 de 6; Agrupar em Map · JavaScript, pt-codigo menu: 1 de 1; Agrupar em Map · JavaScript, pt-codigo menu + revisão: 1 de 1; Agrupar em Map · JavaScript, original direto: 4 de 6; Agrupar em Map · JavaScript, original Q4 direto: 5 de 6; Agrupar em Map · JavaScript, Ornith 1.5 direto: 4 de 6; Gerar slug sem acentos · Python, pt-codigo direto: 2 de 6; Gerar slug sem acentos · Python, pt-codigo menu: 0 de 1; Gerar slug sem acentos · Python, pt-codigo menu + revisão: 0 de 1; Gerar slug sem acentos · Python, original direto: 0 de 6; Gerar slug sem acentos · Python, original Q4 direto: 2 de 6; Gerar slug sem acentos · Python, Ornith 1.5 direto: 0 de 6; Formatar valor em reais · Python, pt-codigo direto: 3 de 6; Formatar valor em reais · Python, pt-codigo menu: 0 de 1; Formatar valor em reais · Python, pt-codigo menu + revisão: 0 de 1; Formatar valor em reais · Python, original direto: 0 de 6; Formatar valor em reais · Python, original Q4 direto: 1 de 6; Formatar valor em reais · Python, Ornith 1.5 direto: 0 de 6; Debounce com cancelar · JavaScript, pt-codigo direto: 0 de 6; Debounce com cancelar · JavaScript, pt-codigo menu: 0 de 1; Debounce com cancelar · JavaScript, pt-codigo menu + revisão: 0 de 1; Debounce com cancelar · JavaScript, original direto: 3 de 6; Debounce com cancelar · JavaScript, original Q4 direto: 1 de 6; Debounce com cancelar · JavaScript, Ornith 1.5 direto: 6 de 6; Dividir lista em blocos · JavaScript, pt-codigo direto: 6 de 6; Dividir lista em blocos · JavaScript, pt-codigo menu: 1 de 1; Dividir lista em blocos · JavaScript, pt-codigo menu + revisão: 1 de 1; Dividir lista em blocos · JavaScript, original direto: 6 de 6; Dividir lista em blocos · JavaScript, original Q4 direto: 6 de 6; Dividir lista em blocos · JavaScript, Ornith 1.5 direto: 5 de 6; Contar palavras com acento · JavaScript, pt-codigo direto: 3 de 6; Contar palavras com acento · JavaScript, pt-codigo menu: 1 de 1; Contar palavras com acento · JavaScript, pt-codigo menu + revisão: 1 de 1; Contar palavras com acento · JavaScript, original direto: 0 de 6; Contar palavras com acento · JavaScript, original Q4 direto: 5 de 6; Contar palavras com acento · JavaScript, Ornith 1.5 direto: 4 de 6</desc>
 <rect x="0.5" y="0.5" width="959" height="599" rx="10" fill="#ffffff" stroke="#e7e7e7"/>
 <text x="28" y="36" fill="#191919" font-size="16" font-weight="600" text-anchor="start" >Programação, tarefa a tarefa</text>
 <text x="28" y="57" fill="#666666" font-size="12.5" font-weight="400" text-anchor="start" >Rodadas aprovadas, sem raciocínio (o menu usa semente fixa, por isso uma rodada)</text>
-<text x="339.5" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >pt</text>
-<text x="339.5" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
-<text x="418.5" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >pt-preciso</text>
-<text x="418.5" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
-<text x="497.5" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
-<text x="497.5" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
-<text x="576.5" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
-<text x="576.5" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >menu</text>
-<text x="655.5" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
-<text x="655.5" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >menu + revisão</text>
-<text x="734.5" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >original</text>
-<text x="734.5" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
-<text x="813.5" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >original Q4</text>
-<text x="813.5" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
-<text x="892.5" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >Ornith 1.5</text>
-<text x="892.5" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<text x="352.6666666666667" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
+<text x="352.6666666666667" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<text x="458.0" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
+<text x="458.0" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >menu</text>
+<text x="563.3333333333333" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >pt-codigo</text>
+<text x="563.3333333333333" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >menu + revisão</text>
+<text x="668.6666666666666" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >original</text>
+<text x="668.6666666666666" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<text x="773.9999999999999" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >original Q4</text>
+<text x="773.9999999999999" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
+<text x="879.3333333333333" y="98" fill="#191919" font-size="12.5" font-weight="600" text-anchor="middle" >Ornith 1.5</text>
+<text x="879.3333333333333" y="114" fill="#666666" font-size="11.5" font-weight="400" text-anchor="middle" >direto</text>
 <line x1="28" y1="131" x2="932" y2="131" stroke="#e7e7e7"/>
 <text x="28" y="156" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Mesclar intervalos · Python</text>
-<rect x="305.0" y="138" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M316.5,151.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="155.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="384.0" y="138" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M395.5,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="463.0" y="138" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M474.5,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="542.0" y="138" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M553.5,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="621.0" y="138" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M632.5,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="700.0" y="138" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M712.2,147.2 l7.6,7.6 M719.8,147.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="779.0" y="138" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M790.5,151.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="155.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="858.0" y="138" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M869.5,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="308.6666666666667" y="138" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M320.1666666666667,151.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="155.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >4 de 6</text>
+<rect x="414.0" y="138" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M425.5,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="519.3333333333333" y="138" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M530.8333333333333,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="624.6666666666666" y="138" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M636.8666666666667,147.2 l7.6,7.6 M644.4666666666666,147.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="729.9999999999999" y="138" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M741.4999999999999,151.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="155.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >3 de 6</text>
+<rect x="835.3333333333333" y="138" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M846.8333333333333,151.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="155.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >6 de 6</text>
 <line x1="28" y1="171" x2="932" y2="171" stroke="#e7e7e7"/>
 <text x="28" y="196" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Converter “1h30m” em segundos · Python</text>
-<rect x="305.0" y="178" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M317.2,187.2 l7.6,7.6 M324.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="384.0" y="178" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M396.2,187.2 l7.6,7.6 M403.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="463.0" y="178" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M475.2,187.2 l7.6,7.6 M482.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="542.0" y="178" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M554.2,187.2 l7.6,7.6 M561.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="621.0" y="178" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M633.2,187.2 l7.6,7.6 M640.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="700.0" y="178" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M712.2,187.2 l7.6,7.6 M719.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="779.0" y="178" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M791.2,187.2 l7.6,7.6 M798.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="858.0" y="178" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M870.2,187.2 l7.6,7.6 M877.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="308.6666666666667" y="178" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M320.8666666666667,187.2 l7.6,7.6 M328.4666666666667,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="414.0" y="178" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M426.2,187.2 l7.6,7.6 M433.8,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="519.3333333333333" y="178" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M531.5333333333333,187.2 l7.6,7.6 M539.1333333333332,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="624.6666666666666" y="178" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M636.1666666666666,191.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="195.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 6</text>
+<rect x="729.9999999999999" y="178" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M742.1999999999999,187.2 l7.6,7.6 M749.7999999999998,187.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="195.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="835.3333333333333" y="178" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M846.8333333333333,191.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="195.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 6</text>
 <line x1="28" y1="211" x2="932" y2="211" stroke="#e7e7e7"/>
 <text x="28" y="236" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Cache LRU · Python</text>
-<rect x="305.0" y="218" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M316.5,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="384.0" y="218" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M395.5,231.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="463.0" y="218" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M474.5,231.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="542.0" y="218" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M554.2,227.2 l7.6,7.6 M561.8,227.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="621.0" y="218" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M633.2,227.2 l7.6,7.6 M640.8,227.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="700.0" y="218" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M711.5,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="779.0" y="218" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M790.5,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="858.0" y="218" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M869.5,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="308.6666666666667" y="218" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M320.1666666666667,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >5 de 6</text>
+<rect x="414.0" y="218" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M426.2,227.2 l7.6,7.6 M433.8,227.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="519.3333333333333" y="218" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M531.5333333333333,227.2 l7.6,7.6 M539.1333333333332,227.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="235.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="624.6666666666666" y="218" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M636.1666666666666,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >3 de 6</text>
+<rect x="729.9999999999999" y="218" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M741.4999999999999,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >5 de 6</text>
+<rect x="835.3333333333333" y="218" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M846.8333333333333,231.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="235.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >5 de 6</text>
 <line x1="28" y1="251" x2="932" y2="251" stroke="#e7e7e7"/>
 <text x="28" y="276" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Limitar chamadas simultâneas · JavaScript</text>
-<rect x="305.0" y="258" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M317.2,267.2 l7.6,7.6 M324.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="384.0" y="258" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M396.2,267.2 l7.6,7.6 M403.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="463.0" y="258" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M475.2,267.2 l7.6,7.6 M482.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="542.0" y="258" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M554.2,267.2 l7.6,7.6 M561.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="621.0" y="258" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M633.2,267.2 l7.6,7.6 M640.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="700.0" y="258" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M711.5,271.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="275.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="779.0" y="258" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M791.2,267.2 l7.6,7.6 M798.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="858.0" y="258" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M870.2,267.2 l7.6,7.6 M877.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="308.6666666666667" y="258" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M320.8666666666667,267.2 l7.6,7.6 M328.4666666666667,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="414.0" y="258" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M426.2,267.2 l7.6,7.6 M433.8,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="519.3333333333333" y="258" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M531.5333333333333,267.2 l7.6,7.6 M539.1333333333332,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="624.6666666666666" y="258" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M636.1666666666666,271.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="275.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 6</text>
+<rect x="729.9999999999999" y="258" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M742.1999999999999,267.2 l7.6,7.6 M749.7999999999998,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="835.3333333333333" y="258" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M847.5333333333333,267.2 l7.6,7.6 M855.1333333333332,267.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="275.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
 <line x1="28" y1="291" x2="932" y2="291" stroke="#e7e7e7"/>
 <text x="28" y="316" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Agrupar em Map · JavaScript</text>
-<rect x="305.0" y="298" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M317.2,307.2 l7.6,7.6 M324.8,307.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="384.0" y="298" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M395.5,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="463.0" y="298" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M474.5,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="542.0" y="298" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M553.5,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="621.0" y="298" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M632.5,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="700.0" y="298" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M711.5,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="779.0" y="298" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M790.5,311.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="315.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="858.0" y="298" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M869.5,311.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="315.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="308.6666666666667" y="298" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M320.1666666666667,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >6 de 6</text>
+<rect x="414.0" y="298" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M425.5,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="519.3333333333333" y="298" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M530.8333333333333,311.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="315.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="624.6666666666666" y="298" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M636.1666666666666,311.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="315.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >4 de 6</text>
+<rect x="729.9999999999999" y="298" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M741.4999999999999,311.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="315.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >5 de 6</text>
+<rect x="835.3333333333333" y="298" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M846.8333333333333,311.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="315.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >4 de 6</text>
 <line x1="28" y1="331" x2="932" y2="331" stroke="#e7e7e7"/>
 <text x="28" y="356" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Gerar slug sem acentos · Python</text>
-<rect x="305.0" y="338" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M316.5,351.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="355.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="384.0" y="338" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M396.2,347.2 l7.6,7.6 M403.8,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="463.0" y="338" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M474.5,351.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="355.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="542.0" y="338" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M554.2,347.2 l7.6,7.6 M561.8,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="621.0" y="338" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M633.2,347.2 l7.6,7.6 M640.8,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="700.0" y="338" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M712.2,347.2 l7.6,7.6 M719.8,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="779.0" y="338" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M791.2,347.2 l7.6,7.6 M798.8,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="858.0" y="338" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M870.2,347.2 l7.6,7.6 M877.8,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="308.6666666666667" y="338" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M320.1666666666667,351.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="355.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >2 de 6</text>
+<rect x="414.0" y="338" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M426.2,347.2 l7.6,7.6 M433.8,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="519.3333333333333" y="338" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M531.5333333333333,347.2 l7.6,7.6 M539.1333333333332,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="624.6666666666666" y="338" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M636.8666666666667,347.2 l7.6,7.6 M644.4666666666666,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="729.9999999999999" y="338" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M741.4999999999999,351.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="355.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >2 de 6</text>
+<rect x="835.3333333333333" y="338" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M847.5333333333333,347.2 l7.6,7.6 M855.1333333333332,347.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="355.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
 <line x1="28" y1="371" x2="932" y2="371" stroke="#e7e7e7"/>
 <text x="28" y="396" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Formatar valor em reais · Python</text>
-<rect x="305.0" y="378" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M317.2,387.2 l7.6,7.6 M324.8,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="384.0" y="378" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M396.2,387.2 l7.6,7.6 M403.8,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="463.0" y="378" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M474.5,391.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="395.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="542.0" y="378" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M554.2,387.2 l7.6,7.6 M561.8,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="621.0" y="378" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M633.2,387.2 l7.6,7.6 M640.8,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="700.0" y="378" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M712.2,387.2 l7.6,7.6 M719.8,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="779.0" y="378" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M790.5,391.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="395.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
-<rect x="858.0" y="378" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M870.2,387.2 l7.6,7.6 M877.8,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
+<rect x="308.6666666666667" y="378" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M320.1666666666667,391.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="395.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >3 de 6</text>
+<rect x="414.0" y="378" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M426.2,387.2 l7.6,7.6 M433.8,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="519.3333333333333" y="378" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M531.5333333333333,387.2 l7.6,7.6 M539.1333333333332,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="624.6666666666666" y="378" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M636.8666666666667,387.2 l7.6,7.6 M644.4666666666666,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="729.9999999999999" y="378" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M741.4999999999999,391.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="395.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 6</text>
+<rect x="835.3333333333333" y="378" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M847.5333333333333,387.2 l7.6,7.6 M855.1333333333332,387.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="395.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
 <line x1="28" y1="411" x2="932" y2="411" stroke="#e7e7e7"/>
 <text x="28" y="436" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Debounce com cancelar · JavaScript</text>
-<rect x="305.0" y="418" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M317.2,427.2 l7.6,7.6 M324.8,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="384.0" y="418" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M396.2,427.2 l7.6,7.6 M403.8,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="463.0" y="418" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M475.2,427.2 l7.6,7.6 M482.8,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="542.0" y="418" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M554.2,427.2 l7.6,7.6 M561.8,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="621.0" y="418" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M633.2,427.2 l7.6,7.6 M640.8,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
-<rect x="700.0" y="418" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M711.5,431.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="779.0" y="418" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M791.2,427.2 l7.6,7.6 M798.8,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="858.0" y="418" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M869.5,431.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
+<rect x="308.6666666666667" y="418" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M320.8666666666667,427.2 l7.6,7.6 M328.4666666666667,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="414.0" y="418" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M426.2,427.2 l7.6,7.6 M433.8,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="519.3333333333333" y="418" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M531.5333333333333,427.2 l7.6,7.6 M539.1333333333332,427.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 1</text>
+<rect x="624.6666666666666" y="418" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M636.1666666666666,431.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="435.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >3 de 6</text>
+<rect x="729.9999999999999" y="418" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M741.4999999999999,431.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="435.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 6</text>
+<rect x="835.3333333333333" y="418" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M846.8333333333333,431.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="435.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >6 de 6</text>
 <line x1="28" y1="451" x2="932" y2="451" stroke="#e7e7e7"/>
 <text x="28" y="476" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Dividir lista em blocos · JavaScript</text>
-<rect x="305.0" y="458" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M316.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="384.0" y="458" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M395.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="463.0" y="458" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M474.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="542.0" y="458" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M553.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="621.0" y="458" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M632.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="700.0" y="458" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M711.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="779.0" y="458" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M790.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="858.0" y="458" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M869.5,471.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="475.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="308.6666666666667" y="458" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M320.1666666666667,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >6 de 6</text>
+<rect x="414.0" y="458" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M425.5,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="519.3333333333333" y="458" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M530.8333333333333,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="624.6666666666666" y="458" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M636.1666666666666,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >6 de 6</text>
+<rect x="729.9999999999999" y="458" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M741.4999999999999,471.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="475.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >6 de 6</text>
+<rect x="835.3333333333333" y="458" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M846.8333333333333,471.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="475.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >5 de 6</text>
 <line x1="28" y1="491" x2="932" y2="491" stroke="#e7e7e7"/>
 <text x="28" y="516" fill="#191919" font-size="13" font-weight="400" text-anchor="start" >Contar palavras com acento · JavaScript</text>
-<rect x="305.0" y="498" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M317.2,507.2 l7.6,7.6 M324.8,507.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="333.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="384.0" y="498" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M395.5,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="412.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="463.0" y="498" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M474.5,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="491.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="542.0" y="498" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M553.5,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="621.0" y="498" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M632.5,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="649.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
-<rect x="700.0" y="498" width="69.0" height="26" rx="13" fill="#dc3c3d"/>
-<path d="M712.2,507.2 l7.6,7.6 M719.8,507.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="728.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 2</text>
-<rect x="779.0" y="498" width="69.0" height="26" rx="13" fill="#0aac23"/>
-<path d="M790.5,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="807.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >2 de 2</text>
-<rect x="858.0" y="498" width="69.0" height="26" rx="13" fill="#fbb315"/>
-<path d="M869.5,511.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="886.0" y="515.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >1 de 2</text>
+<rect x="308.6666666666667" y="498" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M320.1666666666667,511.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.6666666666667" y="515.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >3 de 6</text>
+<rect x="414.0" y="498" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M425.5,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442.0" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="519.3333333333333" y="498" width="88" height="26" rx="13" fill="#0aac23"/>
+<path d="M530.8333333333333,511.0 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.3333333333333" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >1 de 1</text>
+<rect x="624.6666666666666" y="498" width="88" height="26" rx="13" fill="#dc3c3d"/>
+<path d="M636.8666666666667,507.2 l7.6,7.6 M644.4666666666666,507.2 l-7.6,7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="652.6666666666666" y="515.5" fill="#ffffff" font-size="12.5" font-weight="600" text-anchor="start" >0 de 6</text>
+<rect x="729.9999999999999" y="498" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M741.4999999999999,511.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="757.9999999999999" y="515.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >5 de 6</text>
+<rect x="835.3333333333333" y="498" width="88" height="26" rx="13" fill="#fbb315"/>
+<path d="M846.8333333333333,511.0 h9" fill="none" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="863.3333333333333" y="515.5" fill="#0b0b0b" font-size="12.5" font-weight="600" text-anchor="start" >4 de 6</text>
 <line x1="28" y1="531" x2="932" y2="531" stroke="#c2c2c2"/>
 <text x="28" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="start" >Total</text>
-<text x="339.5" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >5 de 20</text>
-<text x="418.5" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >10 de 20</text>
-<text x="497.5" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >12 de 20</text>
-<text x="576.5" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >4 de 10</text>
-<text x="655.5" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >4 de 10</text>
-<text x="734.5" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >8 de 20</text>
-<text x="813.5" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >8 de 20</text>
-<text x="892.5" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >8 de 20</text>
+<text x="352.6666666666667" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >29 de 60</text>
+<text x="458.0" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >4 de 10</text>
+<text x="563.3333333333333" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >4 de 10</text>
+<text x="668.6666666666666" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >18 de 60</text>
+<text x="773.9999999999999" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >28 de 60</text>
+<text x="879.3333333333333" y="554" fill="#191919" font-size="13" font-weight="600" text-anchor="middle" >31 de 60</text>
 <rect x="28" y="569" width="22" height="14" rx="7" fill="#0aac23"/>
 <path d="M34.5,576 l3,3.2 l6,-6.6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="57" y="580" fill="#666666" font-size="12" font-weight="400" text-anchor="start" >passou em todas as rodadas</text>
