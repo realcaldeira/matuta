@@ -10,7 +10,39 @@ Tudo roda offline pelo [Ollama](https://ollama.com), em um Mac mini M6 com 16 GB
 
 ## Antes e depois
 
-Os três perfis do Matuta ao lado dos dois modelos originais de onde eles saem, nas mesmas perguntas e na mesma máquina.
+O Matuta ao lado dos dois modelos originais de onde ele sai, nas mesmas perguntas e na mesma máquina. Cada linha é um teste, e o destaque marca quem foi melhor.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/comparativo-escuro.svg">
+  <img src="docs/img/comparativo-claro.svg" alt="Comparativo de nove testes entre o Matuta e os modelos originais qwen3.5:9b e qwen3.5:9b-q4_K_M. Os mesmos números estão na tabela logo abaixo." width="960">
+</picture>
+
+<details>
+<summary>Ver os números em tabela</summary>
+
+<!-- tabela:comparativo -->
+| Teste | Matuta (este projeto) | qwen3.5:9b (original, base dos perfis) | qwen3.5:9b-q4_K_M (original, base do pt-codigo) |
+|---|---|---|---|
+| **Conhecimento**: Fatos do Brasil e do mundo, 10 perguntas | 90% (perfil pt-preciso) | 100% | 100% |
+| **Matemática**: Contas do dia a dia, 10 perguntas | 100% (perfil pt-preciso) | 100% | 100% |
+| **Raciocínio lógico**: Problemas de lógica, 10 perguntas | 100% (perfil pt-preciso) | 100% | 90% |
+| **Confiabilidade**: Admitir que não sabe, 10 armadilhas | 90% (perfil pt-preciso) | 100% | 70% |
+| **Programação**: Python, 5 tarefas × 2 rodadas | 60% (perfil pt-codigo) | 10% | 30% |
+| **Programação**: JavaScript, 5 tarefas × 2 rodadas | 60% (perfil pt-codigo) | 70% | 50% |
+| **Idioma do raciocínio**: Raciocínios em português | 100% (perfil pt-preciso) | 0% | 0% |
+| **Rapidez**: Tempo típico por resposta, com raciocínio | 10,7 s (perfil pt-preciso) | 22,5 s | 38,0 s |
+| **Memória**: Pico em uso nas perguntas gerais | 9,9 GB (perfil pt-preciso) | 9,0 GB | 4,8 GB |
+<!-- fim -->
+
+</details>
+
+Contra o `qwen3.5:9b` original, que é o modelo como estava antes, o Matuta ficou melhor em 3 dos 9 testes (Python, idioma do raciocínio e rapidez), empatou em 2 (matemática e lógica) e ficou pior em 4 (conhecimento, armadilhas, JavaScript e memória). Nos quatro em que perdeu, a diferença foi de uma pergunta ou uma rodada em dez, ou de 0,9 GB.
+
+A coluna do Matuta usa em cada linha o perfil que o projeto indica para aquela tarefa, e não o que teve o melhor número: `qwen3.5-pt-preciso` nas perguntas gerais e `qwen3.5-pt-codigo` em programação.
+
+### Perfil a perfil
+
+Os três perfis do Matuta, um por coluna, ao lado dos mesmos dois originais.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/quadro-escuro.svg">

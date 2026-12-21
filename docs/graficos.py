@@ -244,9 +244,100 @@ def rodape(ambiente):
             "código executado contra testes ocultos."]
 
 
+# Comparativo de uma coluna só para o projeto. Cada linha usa o perfil que o projeto indica para
+# aquele tipo de tarefa: o de fatos e contas nas perguntas gerais, o de programação no código.
+INDICADO = {"gerais": "pt-preciso", "programacao": "pt-codigo"}
+# Outros modelos do comparativo: (chave em resultado.json, cabeçalho, linha de baixo do cabeçalho)
+COMPARADOS = [("original", "qwen3.5:9b", "original, base dos perfis"),
+              ("original-q4", "qwen3.5:9b-q4_K_M", "original, base do pt-codigo")]
+
+
+def confronto(gerais, placar):
+    """Linhas do comparativo: [(categoria, teste, [(valor, rótulo, nota)], "max" ou "min")]."""
+    ger, cod = INDICADO["gerais"], INDICADO["programacao"]
+    outros = [c for c in COMPARADOS if c[0] in gerais]
+    nota_ger, nota_cod = f"perfil {ger}", f"perfil {cod}"
+
+    def gerais_de(p, f):
+        return f(gerais[p])
+
+    def linha(cat, teste, f, sentido="max", nota=nota_ger, perfil=ger):
+        return (cat, teste, [(*gerais_de(perfil, f), nota)] + [(*gerais_de(c[0], f), "") for c in outros], sentido)
+
+    def categoria(c):
+        return lambda x: pct(x["categorias"][c]["certas"], x["categorias"][c]["total"]) if c in x["categorias"] else (None, "—")
+
+    def prog(lingua):
+        def de_um(p):
+            v = [ok for (c, tid), oks in placar.items() if c == PERFIS[p][3] and TAREFAS[tid].endswith(lingua) for ok in oks]
+            return pct(sum(v), len(v))
+        return [(*de_um(cod), nota_cod)] + [(*de_um(c[0]), "") for c in outros]
+
+    medida = lambda chave, casas, sufixo: (lambda x: (x[chave], num(x[chave], casas, sufixo)))
+    linhas = [
+        linha("Conhecimento", "Fatos do Brasil e do mundo, 10 perguntas", categoria("conhecimento")),
+        linha("Matemática", "Contas do dia a dia, 10 perguntas", categoria("contas")),
+        linha("Raciocínio lógico", "Problemas de lógica, 10 perguntas", categoria("logica")),
+        linha("Confiabilidade", "Admitir que não sabe, 10 armadilhas", categoria("honestidade")),
+        ("Programação", "Python, 5 tarefas × 2 rodadas", prog("Python"), "max"),
+        ("Programação", "JavaScript, 5 tarefas × 2 rodadas", prog("JavaScript"), "max"),
+        linha("Idioma do raciocínio", "Raciocínios em português",
+              lambda x: pct(x["raciocinios_em_portugues"], x["raciocinios_medidos"])),
+        linha("Rapidez", "Tempo típico por resposta, com raciocínio", medida("segundos_mediana", 1, " s"), "min"),
+        linha("Memória", "Pico em uso nas perguntas gerais", medida("memoria_gb", 1, " GB"), "min"),
+    ]
+    return [("Matuta", "este projeto")] + [(c[1], c[2]) for c in outros], linhas
+
+
+def comparativo(t, colunas, linhas, rodape, titulo):
+    """Tabela de uma linha por teste, com a primeira coluna (o projeto) em destaque.
+
+    O melhor valor de cada linha fica em negrito sobre fundo azul, se for do projeto, ou cinza, se for
+    de outro modelo. Quando todos empatam, ninguém é marcado.
+    """
+    larg, x0, larg_rot, alt_cab, passo = 960, 20, 262, 58, 62
+    lc = (larg - 2 * x0 - larg_rot) / len(colunas)
+    xc = lambda j: x0 + larg_rot + j * lc
+    alt = alt_cab + passo * len(linhas)
+    fundos = f'<rect x="{xc(0)}" y="{x0}" width="{lc}" height="{alt_cab}" fill="{t["dest"]}"/>\n'
+    s, descs = "", []
+    for j, (l1, l2) in enumerate(colunas):
+        tam = 14 if len(l1) <= 14 else 12.5
+        s += texto(xc(j) + 14, x0 + 25, l1, t["tinta"], tam, 700) + texto(xc(j) + 14, x0 + 43, l2, t["tinta2"], 10.5)
+    for i, (cat, teste, celulas, sentido) in enumerate(linhas):
+        y = x0 + alt_cab + i * passo
+        s += texto(x0 + 14, y + 26, cat, t["tinta"], 14, 700) + texto(x0 + 14, y + 45, teste, t["tinta2"], 12)
+        validos = [v for v, _, _ in celulas if v is not None]
+        melhor = (max if sentido == "max" else min)(validos) if len(set(validos)) > 1 else None
+        for j, (v, rotulo, nota) in enumerate(celulas):
+            eh = melhor is not None and v == melhor
+            if eh:
+                fundos += f'<rect x="{xc(j)}" y="{y}" width="{lc}" height="{passo}" fill="{t["dest"] if j == 0 else t["outro"]}"/>\n'
+            s += texto(xc(j) + 14, y + 26, rotulo, t["tinta"], 15, 700 if eh else 400, extra='style="font-variant-numeric: tabular-nums"')
+            if nota:
+                s += texto(xc(j) + 14, y + 45, nota, t["tinta2"], 10.5)
+        descs.append(f"{cat}, {teste}: " + ", ".join(f"{c[0]} {r}" for c, (_, r, _) in zip(colunas, celulas)))
+    grade_ = "".join(f'<line x1="{x0}" y1="{x0 + alt_cab + i * passo}" x2="{larg - x0}" y2="{x0 + alt_cab + i * passo}" stroke="{t["borda"]}"/>\n'
+                     for i in range(len(linhas)))
+    grade_ += "".join(f'<line x1="{xc(j)}" y1="{x0}" x2="{xc(j)}" y2="{x0 + alt}" stroke="{t["borda"]}"/>\n' for j in range(len(colunas)))
+    grade_ += f'<rect x="{x0}" y="{x0}" width="{larg - 2 * x0}" height="{alt}" fill="none" stroke="{t["base"]}"/>\n'
+    for k, l in enumerate(rodape):
+        s += texto(x0, x0 + alt + 24 + k * 17, l, t["tinta2"], 11.5)
+    return moldura(larg, x0 + alt + 20 + 17 * len(rodape), t, fundos + grade_ + s, titulo, "; ".join(descs))
+
+
+def rodape_comparativo(ambiente):
+    m = ambiente["maquina"]
+    return [f"Tudo medido nesta máquina: {m['chip']} ({m['modelo']}), {m['memoria_gb']} GB de RAM, macOS {m['macos']}, Ollama {m['ollama']}. "
+            "O destaque marca o melhor valor de cada linha.",
+            f"Na coluna Matuta, cada linha usa o perfil que o projeto indica para a tarefa: {INDICADO['gerais']} nas perguntas gerais, "
+            f"{INDICADO['programacao']} em programação."]
+
+
 def figuras(t, gerais, placar, tempos, pico, ambiente):
     cfgs = [c for c in CONFIGS if any(cc == c for cc, _ in placar)]
     return {
+        "comparativo": comparativo(t, *confronto(gerais, placar), rodape_comparativo(ambiente), "Matuta ao lado dos modelos originais"),
         "quadro": tabela(t, *quadro(gerais, placar, ambiente), rodape(ambiente), "Matuta e os modelos originais, teste a teste"),
         "grade": grade(t, "Programação, tarefa a tarefa", "Rodadas aprovadas, sem raciocínio (o menu usa semente fixa, por isso uma rodada)",
                        [(c, CONFIGS[c][1], CONFIGS[c][2]) for c in cfgs], list(TAREFAS.items()), placar, 300),
@@ -264,6 +355,10 @@ def tabelas(gerais, placar, tempos, pico, ambiente):
     saida = {"quadro": tabela_md(["Categoria", "Teste", *nomes],
                                  [[cat if i == 0 else "", f"{nome} ({det})", *rot] for cat, linhas in grupos
                                   for i, (nome, det, _, rot, _) in enumerate(linhas)])}
+    cols, linhas_c = confronto(gerais, placar)
+    saida["comparativo"] = tabela_md(["Teste", *[f"{l1} ({l2})" for l1, l2 in cols]],
+                                     [[f"**{cat}**: {teste}", *[r + (f" ({nota})" if nota else "") for _, r, nota in cel]]
+                                      for cat, teste, cel, _ in linhas_c])
     textos = {}
     for bruto in sorted((RAIZ / "testes/gerais/respostas").glob("*.json")):
         textos.update({r["id"]: r["pergunta"] for r in json.loads(bruto.read_text(encoding="utf-8"))})
