@@ -62,7 +62,7 @@ Todos os números saíram deste Mac. Não há resultado copiado de site, de arti
 | Perfil | Serve para | Base | Memória em uso | Velocidade |
 |---|---|---|---|---|
 | `qwen3.5-pt` | conversa, textos, ideias | `qwen3.5:9b` (MLX) | 7,8 a 9,4 GB | cerca de 35 tokens/s |
-| `qwen3.5-pt-preciso` | fatos e contas (temperatura 0,6) | `qwen3.5:9b` (MLX) | 7,8 a 9,9 GB | cerca de 37 tokens/s |
+| `qwen3.5-pt-preciso` | fatos e contas (temperatura 0,6, teto de 4.096 tokens por resposta) | `qwen3.5:9b` (MLX) | 7,8 a 9,9 GB | cerca de 37 tokens/s |
 | `qwen3.5-pt-codigo` | programação | `qwen3.5:9b-q4_K_M` (GGUF) | 5,7 GB | cerca de 25 tokens/s |
 | `qwen3.5-pt-leve` | base do perfil de programação, com a instrução geral | `qwen3.5:9b-q4_K_M` (GGUF) | não medi à parte: usa os mesmos pesos do perfil de programação | |
 
@@ -209,7 +209,7 @@ Passar na armadilha não é o mesmo que não inventar nada. Na pergunta sobre o 
 
 Na linha de idioma, respostas curtas demais para medir ficam de fora: "A capital da Austrália é Canberra" não tem palavras suficientes para dizer em que língua está.
 
-As respostas completas, com o raciocínio de cada uma, estão em [`testes/gerais/respostas/`](testes/gerais/respostas).
+As respostas completas, com o raciocínio de cada uma, estão em [`testes/gerais/respostas/`](testes/gerais/respostas). Depois da coleta troquei cinco palavras nesses arquivos: um prenome abreviado em três lugares e dois nomes próprios substituídos por `[removido]`. O resto está como os modelos escreveram, e a correção deu o mesmo resultado antes e depois.
 
 ### Programação, tarefa a tarefa
 
@@ -287,7 +287,7 @@ cd ../.. && python3 docs/graficos.py && python3 docs/graficos.py --readme
 
 ## Limites conhecidos
 
-- O `qwen3.5-pt-preciso` pode entrar em laço com o raciocínio ligado. Aconteceu uma vez em 40 perguntas: ele gerou texto por 15 minutos, até o teste cortar. No `ollama run`, Ctrl+C interrompe.
+- O `qwen3.5-pt-preciso` pode entrar em laço com o raciocínio ligado. Aconteceu uma vez em 40 perguntas: ele gerou texto por 15 minutos, até o teste cortar. Depois do benchmark o perfil ganhou um teto de 4.096 tokens por resposta, raciocínio incluído, para que um laço pare sozinho. Os números da tabela são de antes do teto. Repeti a mesma pergunta já com o teto e a resposta saiu em 26 segundos, então o laço não acontece sempre.
 - O `qwen3.5-pt-codigo` com o raciocínio ligado pensa demais em perguntas que não são de código. Em 2 de 40 a resposta não saiu, e várias vieram com código e testes que ninguém pediu. Para perguntas gerais, o perfil certo é o `qwen3.5-pt`.
 - Os critérios de correção conferem só o fato pedido. Um detalhe a mais que a resposta traga, como uma altitude ou uma data, não é conferido.
 - O instalador mexe em arquivos internos do Ollama para tirar o montador de prompt. Funciona na versão 0.40.25, e uma atualização pode mudar o formato.
