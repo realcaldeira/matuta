@@ -13,8 +13,9 @@ from pathlib import Path
 
 import tarefas
 import tarefas_novas
+import tarefas_prova
 
-TESTES = {**tarefas.TESTES, **tarefas_novas.TESTES}
+TESTES = {**tarefas.TESTES, **tarefas_novas.TESTES, **tarefas_prova.TESTES}
 
 
 def extrair(texto, ling):

@@ -3,6 +3,8 @@
 Só entra aqui o que já está escrito no enunciado. Os testes ocultos de TESTES conferem mais coisas.
 """
 
+import tarefas_prova
+
 EXEMPLOS = {
     "t1_intervalos": ["lista = [[2, 3], [1, 2]]", "[list(p) for p in mesclar_intervalos(lista)] -> [[1, 3]]", "lista -> [[2, 3], [1, 2]]", "mesclar_intervalos([]) -> []"],
     "t2_duracao": ["parse_duracao('1h30m15s') -> 5415", "parse_duracao('45m') -> 2700", "parse_duracao('2h') -> 7200", "parse_duracao('90s') -> 90",
@@ -34,3 +36,5 @@ EXEMPLOS = {
     "n9_tempo": ["formatarTempo(3725) -> '1h2m5s'", "formatarTempo(3600) -> '1h'", "formatarTempo(61) -> '1m1s'", "formatarTempo(0) -> '0s'", "formatarTempo(-1) -> erro RangeError"],
     "n10_memoizar": ["let n = 0;", "const f = memoizar((...a) => { n++; });", "f(1); f(1);", "n -> 1", "f('1'); f(1, 2); f(12);", "n -> 4"],
 }
+
+EXEMPLOS |= tarefas_prova.EXEMPLOS

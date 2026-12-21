@@ -3,12 +3,15 @@ import sys
 from pathlib import Path
 
 from exemplos import EXEMPLOS
-from tarefas_novas import DEFEITOS, GABARITO
+import tarefas_novas
+import tarefas_prova
 from testar import TESTES, rodar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
 from codigo import executar_exemplos, extrair_codigo  # noqa: E402
 
+GABARITO = tarefas_novas.GABARITO | tarefas_prova.GABARITO
+DEFEITOS = tarefas_novas.DEFEITOS + tarefas_prova.DEFEITOS
 CERTAS = {
     "t1_intervalos": "def mesclar_intervalos(intervalos):\n    out = []\n    for a, b in sorted(intervalos):\n        if out and a <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], b)\n        else:\n            out.append([a, b])\n    return out\n",
     "t2_duracao": "import re\ndef parse_duracao(texto):\n    m = re.fullmatch(r'(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?', texto)\n    if not m or not any(m.groups()):\n        raise ValueError(texto)\n    h, mi, s = (int(x or 0) for x in m.groups())\n    return h*3600 + mi*60 + s\n",
