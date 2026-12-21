@@ -14,6 +14,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import textwrap
 import urllib.error
 import urllib.request
 
@@ -185,7 +186,7 @@ def ler_exemplos(linhas, ling):
     return itens
 
 
-def _conferir_js(itens):
+def _conferir_js(itens, node):
     """Trecho que confere os exemplos dentro de uma função async, para aceitar await e Promise."""
     linhas = []
     for tipo, a, b in itens:
@@ -195,7 +196,22 @@ def _conferir_js(itens):
             linhas.append(f"await __valor({json.dumps(a)}, async () => ({a}), {json.dumps(b)}, async () => ({b}));")
         else:
             linhas.append(f"await __erro({json.dumps(a)}, async () => ({a}), {json.dumps(b)});")
-    return "(async () => {\n" + "\n".join(linhas) + "\n})()"
+    trecho = "(async () => {\n" + "\n".join(linhas) + "\n})()"
+    with tempfile.TemporaryDirectory() as pasta:
+        arq = Path(pasta, "exemplos.js")
+        arq.write_text(trecho, encoding="utf-8")
+        teste = subprocess.run([node, "--check", str(arq)], capture_output=True, text=True, timeout=20)
+    if teste.returncode:
+        motivo = re.findall(r"(?m)^SyntaxError: .*$", teste.stderr)
+        raise ValueError("Exemplo com erro de sintaxe. " + (motivo[-1] if motivo else ""))
+    return trecho
+
+
+def achar_node():
+    node = shutil.which("node")
+    if not node:
+        raise ValueError("Para conferir JavaScript é preciso ter o Node instalado.")
+    return node
 
 
 @functools.cache
@@ -252,16 +268,8 @@ def executar_exemplos(codigo, exemplos, ling, limite=10):
             Path(pasta, "conferir.py").write_text(CONFERIR_PY, encoding="utf-8")
             argv = [sys.executable, "-IB", "conferir.py", json.dumps(itens), marca]
         else:
-            node = shutil.which("node")
-            if not node:
-                raise ValueError("Para conferir JavaScript é preciso ter o Node instalado.")
-            conferir = _conferir_js(itens)
-            so_exemplos = Path(pasta, "exemplos.js")
-            so_exemplos.write_text(conferir, encoding="utf-8")
-            teste = subprocess.run([node, "--check", str(so_exemplos)], capture_output=True, text=True, timeout=20)
-            if teste.returncode:
-                motivo = re.findall(r"(?m)^SyntaxError: .*$", teste.stderr)
-                raise ValueError("Exemplo com erro de sintaxe. " + (motivo[-1] if motivo else ""))
+            node = achar_node()
+            conferir = _conferir_js(itens, node)
             corpo = re.sub(r"(?m)^\s*export\s+(default\s+)?(?=[\w({\[])", "", codigo)
             fim = (f".catch(e => __falhas.push('ao preparar os exemplos: ' + __nome(e)))"
                    f".then(() => console.log('\\n{marca}' + JSON.stringify(__falhas)));")
@@ -277,13 +285,66 @@ def executar_exemplos(codigo, exemplos, ling, limite=10):
     return ["ao carregar, o código lançou " + motivo[-1][:300]] if motivo else [SEM_FIM[ling]]
 
 
-def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar):
+PEDIDO_DE_CASOS = """Não escreva a solução. Seu trabalho é achar os casos que uma solução descuidada erraria.
+
+Pedido:
+{pedido}
+
+Casos que já tenho:
+{exemplos}
+
+Releia cada regra do pedido e escreva 8 casos novos. Cada um confere uma regra ou um limite que os casos acima não conferem: ordem trocada, repetidos, valores vizinhos, zero, um só item, combinação de regras, formato quase certo.
+
+Formato:
+- A linha que confere é `expressão -> valor` ou `expressão -> erro Tipo`. A expressão chama o código pedido por inteiro, como em `{chamada}`.
+- Cada caso começa do zero. Se precisar de preparação, repita as linhas dela antes da linha que confere.
+- Deixe uma linha em branco entre um caso e outro.
+- Use só valores que dá para calcular com certeza pelo pedido.
+
+Responda somente com os casos, sem comentários."""
+
+
+def propor_casos(pedir, pedido, exemplos, foco, maximo=8):
+    """Pede ao modelo casos de borda que os exemplos não cobrem e devolve os que dá para executar.
+
+    `pedir(mensagens)` devolve (resposta, cortada). Cada caso é uma lista de linhas: a preparação, se houver,
+    e a linha que confere. O valor esperado pode estar errado, então alguém precisa confirmar antes de usar.
+    """
+    ling = descobrir_linguagem(None, pedido, foco)
+    if not ling:
+        return []
+    node = None if ling == "py" else achar_node()
+    chamada = next((e.rpartition(" -> ")[0] for e in exemplos if re.search(r"\(.* -> ", e)), exemplos[0])
+    resposta, cortada = pedir([dict(role="user", content=PEDIDO_DE_CASOS.format(
+        pedido=pedido, exemplos="\n".join(exemplos), chamada=chamada.strip()))])
+    propostos, casos = [], []
+    for trecho in re.split(r"\n\s*\n", extrair_codigo(resposta)[0]):
+        linhas = [x.rstrip() for x in textwrap.dedent(trecho).splitlines()
+                  if x.strip() and not x.strip().startswith(("#", "//", "```"))]
+        propostos += [[x] for x in linhas] if all(" -> " in x for x in linhas) else [linhas]
+    for caso in propostos[:-1] if cortada else propostos:
+        if " -> " not in caso[-1] or caso in casos or "\n".join(caso) in "\n".join(exemplos):
+            continue
+        try:
+            itens = ler_exemplos(caso, ling)
+            if node:
+                _conferir_js(itens, node)
+        except ValueError:
+            continue
+        casos.append(caso)
+    return casos[:maximo]
+
+
+def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, casos=()):
     """Pede o código, executa contra os exemplos e devolve o erro ao modelo até passar ou esgotar.
 
     `pedir(mensagens, tentativa)` devolve (resposta, cortada). `autorizar(código)` decide se ele pode rodar.
+    Os exemplos rodam em sequência, no mesmo programa. Cada um dos `casos` roda sozinho, do zero.
     Em `falhas`, lista vazia quer dizer que passou e None que o código não foi executado.
     """
     inicial = dict(role="user", content=pedido + "\n\nO código tem de passar nestes exemplos:\n" + "\n".join(exemplos))
+    if casos:
+        inicial["content"] += "\n\nE nestes casos, cada um começando do zero:\n" + "\n\n".join("\n".join(c) for c in casos)
     mensagens, melhor = [inicial], None
     previsto = descobrir_linguagem(None, pedido, foco)
     if previsto:
@@ -299,7 +360,7 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar):
         ling = descobrir_linguagem(marca, pedido, foco)
         if not ling or not autorizar(codigo):
             return atual
-        atual["falhas"] = executar_exemplos(codigo, exemplos, ling)
+        atual["falhas"] = [f for grupo in (exemplos, *casos) for f in executar_exemplos(codigo, grupo, ling)]
         if not atual["falhas"]:
             return atual
         if not melhor or melhor["falhas"] is None or len(atual["falhas"]) < len(melhor["falhas"]):
@@ -314,12 +375,14 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar):
 PASTA_MENU = Path.home() / "Library" / "Application Support" / "QwenPTCodigo"
 PREFS = (PASTA_MENU if (PASTA_MENU / "codigo.py").is_file() else Path(__file__).parent) / "preferencias-qwen.json"
 PADRAO = dict(idioma="pt-br", foco="geral", estilo="equilibrado", temperatura=0.6,
-              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42, tentativas=3)
+              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42, tentativas=3, bordas="não")
 ESCOLHAS = dict(idioma=["pt-br","inglês","espanhol"], foco=["geral","javascript","typescript","python","sql"],
                 estilo=["equilibrado","curto","detalhado","só código"], pensar=["não","sim"],
-                contexto=[4096,8192,16384], revisao=["sim","não"], limite=[700,1024,2048,4096], semente=[42,73,-1], tentativas=[1,2,3,4])
+                contexto=[4096,8192,16384], revisao=["sim","não"], limite=[700,1024,2048,4096], semente=[42,73,-1], tentativas=[1,2,3,4],
+                bordas=["sim","não"])
 NOMES = dict(idioma="Idioma", foco="Foco", estilo="Estilo", pensar="Raciocínio",
-             temperatura="Temperatura", contexto="Contexto", revisao="Revisão de código", limite="Limite da resposta", semente="Semente", tentativas="Tentativas com exemplos")
+             temperatura="Temperatura", contexto="Contexto", revisao="Revisão de código", limite="Limite da resposta", semente="Semente", tentativas="Tentativas com exemplos",
+             bordas="Casos de borda")
 
 
 def validar(nome, valor):
@@ -382,6 +445,7 @@ def painel(prefs):
       slugify('Olá, Mundo!') -> 'ola-mundo'
       slugify(None) -> erro TypeError
   Na próxima pergunta o código é executado, com a sua autorização, e o erro volta para o modelo corrigir.
+  Com /bordas sim o modelo sugere antes casos que os exemplos não cobrem, e você diz quais estão certos.
   /salvar lembra as opções no menu. /aplicar configura o perfil nativo.
   Arquivos e testes usam a pasta atual.""")
     print("  Pasta", Path.cwd(), "\n")
@@ -484,6 +548,23 @@ def autorizacao():
     return autorizar
 
 
+def escolher_casos(casos):
+    """Mostra os casos sugeridos e devolve os que a pessoa disse que estão certos."""
+    if not casos:
+        print("Nenhum caso novo. Seguindo com os seus exemplos.")
+        return []
+    print("\nCasos que uma solução descuidada erraria. O modelo erra alguns, então confira o resultado de cada um:")
+    for n, caso in enumerate(casos, 1):
+        print(f"  {n}  " + "\n     ".join(caso))
+    while True:
+        r = input("Quais estão certos? [números, t = todos, Enter = nenhum] ").lower().replace(",", " ").split()
+        if r == ["t"]:
+            return casos
+        if all(x.isdecimal() and 1 <= int(x) <= len(casos) for x in r):
+            return [casos[n - 1] for n in sorted({int(x) for x in r})]
+        print(f"Use números de 1 a {len(casos)}, separados por espaço.")
+
+
 def relatar(r):
     if r["falhas"] is None:
         print("O código não foi executado. Confira antes de usar.")
@@ -520,6 +601,11 @@ def conversar(historico, pedido, prefs, exemplos=()):
     if prefs["semente"] != -1:
         opcoes["seed"] = prefs["semente"]
     user = dict(role="user",content=pedido)
+    casos = []
+    if exemplos and prefs["bordas"] == "sim":
+        print("Procurando casos de borda…", flush=True)
+        casos = escolher_casos(propor_casos(
+            lambda m: solicitar(mensagens + m, False, dict(opcoes, num_predict=900)), pedido, exemplos, prefs["foco"]))
     print("Gerando resposta local…", flush=True)
     if exemplos:
         def pedir(tentativa, n):
@@ -527,7 +613,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
                 print(f"Tentativa {n} de {prefs['tentativas']}…", flush=True)
             extra = {"seed": opcoes["seed"] + n - 1} if "seed" in opcoes else {}
             return solicitar(mensagens + tentativa, pensar, dict(opcoes, **extra))
-        r = resolver_com_exemplos(pedir, pedido, exemplos, prefs["foco"], prefs["tentativas"], autorizacao())
+        r = resolver_com_exemplos(pedir, pedido, exemplos, prefs["foco"], prefs["tentativas"], autorizacao(), casos)
         resposta, cortada = r["resposta"], r["cortada"]
         relatar(r)
     else:

@@ -15,12 +15,13 @@ from pathlib import Path
 
 import tarefas
 import tarefas_novas
+import tarefas_prova
 from exemplos import EXEMPLOS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
 import codigo as menu  # noqa: E402
 
-PEDIDOS = {**tarefas.PEDIDOS, **tarefas_novas.PEDIDOS}
+PEDIDOS = {**tarefas.PEDIDOS, **tarefas_novas.PEDIDOS, **tarefas_prova.PEDIDOS}
 
 
 def pedir(mensagens, semente):

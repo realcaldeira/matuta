@@ -164,7 +164,7 @@ class Isolamento(unittest.TestCase):
 
 
 class Laco(unittest.TestCase):
-    def laco(self, respostas, tentativas=3, autorizar=lambda codigo: True, exemplos=("dobro(3) -> 6",)):
+    def laco(self, respostas, tentativas=3, autorizar=lambda codigo: True, exemplos=("dobro(3) -> 6",), casos=()):
         self.pedidos = []
         fila = iter(respostas)
 
@@ -173,7 +173,7 @@ class Laco(unittest.TestCase):
             r = next(fila)
             return r if isinstance(r, tuple) else (r, False)
         return menu.resolver_com_exemplos(pedir, "Escreva em Python dobro(x)", list(exemplos), "geral",
-                                          tentativas, autorizar)
+                                          tentativas, autorizar, casos)
 
     def test_para_na_primeira_que_passa(self):
         r = self.laco([PY_CERTO])
@@ -213,6 +213,60 @@ class Laco(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.laco([], exemplos=("dobro(2 -> 4",))
         self.assertEqual(self.pedidos, [])
+
+    def test_caso_confirmado_vai_no_pedido_e_reprova_o_codigo(self):
+        r = self.laco([PY_ERRADO, PY_CERTO], exemplos=("dobro(2) -> 4",), casos=[["x = 5", "dobro(x) -> 10"]])
+        self.assertIn("x = 5\ndobro(x) -> 10", self.pedidos[0][-1]["content"])
+        self.assertIn("dobro(x) deveria dar 10, mas deu 7", self.pedidos[1][-1]["content"])
+        self.assertEqual((r["resposta"], r["falhas"]), (PY_CERTO, []))
+
+    def test_cada_caso_comeca_do_zero(self):
+        codigo = "```js\nconst dobro = x => x * 2;\n```"
+        r = self.laco([codigo], casos=[["const n = 1;", "dobro(n) -> 2"], ["const n = 2;", "dobro(n) -> 4"]])
+        self.assertEqual((r["tentativas"], r["falhas"]), (1, []))
+
+
+class CasosDeBorda(unittest.TestCase):
+    """O modelo sugere casos, o menu joga fora os que não dá para usar e a pessoa diz quais estão certos."""
+
+    def propor(self, resposta, exemplos=("dobro(3) -> 6",), pedido="Escreva em Python dobro(x)", cortada=False):
+        self.mensagens = []
+
+        def pedir(mensagens):
+            self.mensagens = mensagens
+            return resposta, cortada
+        return menu.propor_casos(pedir, pedido, list(exemplos), "geral")
+
+    def test_pedido_leva_o_enunciado_os_exemplos_e_uma_chamada_de_modelo(self):
+        self.propor("")
+        texto = self.mensagens[-1]["content"]
+        self.assertIn("Escreva em Python dobro(x)", texto)
+        self.assertIn("dobro(3) -> 6", texto)
+        self.assertIn("como em `dobro(3)`", texto)
+
+    def test_separa_por_linha_em_branco_e_guarda_a_preparacao(self):
+        casos = self.propor("dobro(0) -> 0\n\nx = -1\ndobro(x) -> -2\n")
+        self.assertEqual(casos, [["dobro(0) -> 0"], ["x = -1", "dobro(x) -> -2"]])
+
+    def test_linhas_seguidas_so_com_resultado_sao_casos_separados(self):
+        self.assertEqual(self.propor("dobro(0) -> 0\ndobro(1) -> 2"), [["dobro(0) -> 0"], ["dobro(1) -> 2"]])
+
+    def test_aceita_bloco_de_codigo_e_ignora_comentarios(self):
+        self.assertEqual(self.propor("```python\n# zero\ndobro(0) -> 0\n```"), [["dobro(0) -> 0"]])
+
+    def test_descarta_repetido_sem_resultado_e_com_erro_de_sintaxe(self):
+        casos = self.propor("dobro(3) -> 6\n\ndobro(0) -> 0\n\ndobro(0) -> 0\n\nx = 1\n\ndobro(2 -> 4")
+        self.assertEqual(casos, [["dobro(0) -> 0"]])
+
+    def test_sintaxe_de_javascript_tambem_e_conferida(self):
+        casos = self.propor("dobro(2 -> 4\n\nconst n = 1;\ndobro(n) -> 2", pedido="Escreva em JavaScript dobro(x)")
+        self.assertEqual(casos, [["const n = 1;", "dobro(n) -> 2"]])
+
+    def test_no_maximo_oito(self):
+        self.assertEqual(len(self.propor("\n\n".join(f"dobro({n}) -> {2 * n}" for n in range(10, 30)))), 8)
+
+    def test_sugestao_cortada_perde_so_o_ultimo_caso(self):
+        self.assertEqual(self.propor("dobro(0) -> 0\n\ndobro(1) -> 2", cortada=True), [["dobro(0) -> 0"]])
 
 
 class Repeticao(unittest.TestCase):
@@ -285,6 +339,37 @@ class Menu(unittest.TestCase):
         self.assertEqual([m["role"] for m in mensagens], ["user", "assistant", "user"])
         self.assertEqual(mensagens[1]["content"], PY_CERTO)
         self.assertEqual(mensagens[2]["content"], "E triplo(x)?")
+
+    CASOS = "dobro(0) -> 0\n\ndobro(4) -> 9\n\ndobro('a') -> 'aa'"
+
+    def test_bordas_so_confere_o_caso_que_a_pessoa_confirmou(self):
+        saida = self.abrir(["/bordas sim"] + self.EXEMPLOS + ["1 3", "t"], [self.CASOS, PY_ERRADO, PY_CERTO])
+        self.assertIn("2  dobro(4) -> 9", saida)
+        pedido = self.chamadas[1][0][-1]["content"]
+        self.assertIn("dobro('a') -> 'aa'", pedido)
+        self.assertNotIn("dobro(4) -> 9", pedido)
+        self.assertIn("Passou nos exemplos na tentativa 2", saida)
+
+    def test_bordas_enter_segue_so_com_os_exemplos(self):
+        self.abrir(["/bordas sim"] + self.EXEMPLOS + ["", "t"], [self.CASOS, PY_CERTO])
+        pedido = self.chamadas[1][0][-1]["content"]
+        self.assertIn("dobro(3) -> 6", pedido)
+        self.assertNotIn("dobro(0)", pedido)
+
+    def test_bordas_resposta_que_nao_da_para_entender_pergunta_de_novo(self):
+        saida = self.abrir(["/bordas sim"] + self.EXEMPLOS + ["9", "x", "1", "t"], [self.CASOS, PY_CERTO])
+        self.assertEqual(saida.count("Quais estão certos?"), 3)
+        self.assertIn("dobro(0) -> 0", self.chamadas[1][0][-1]["content"])
+
+    def test_bordas_sem_sugestao_util_segue_adiante(self):
+        saida = self.abrir(["/bordas sim"] + self.EXEMPLOS + ["t"], ["não sei", PY_CERTO])
+        self.assertIn("Nenhum caso novo", saida)
+        self.assertIn("Passou nos exemplos na tentativa 1", saida)
+
+    def test_bordas_desligadas_nao_gastam_uma_geracao(self):
+        saida = self.abrir(["/bordas não"] + self.EXEMPLOS + ["t"], [PY_CERTO])
+        self.assertNotIn("Comando desconhecido", saida)
+        self.assertEqual(len(self.chamadas), 1)
 
     def test_sem_exemplos_nada_muda(self):
         saida = self.abrir(["Escreva em Python dobro(x)"], [PY_ERRADO])
