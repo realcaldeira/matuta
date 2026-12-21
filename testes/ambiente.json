@@ -62,6 +62,17 @@
    "temperatura": 1.0,
    "num_ctx": null,
    "contexto_em_uso": 4096
+  },
+  "ornith-1.5:9b": {
+   "formato": "gguf",
+   "quantizacao": "Q4_K_M",
+   "executor": null,
+   "parametros": "9.0B",
+   "tamanho_gb": 6.6,
+   "id": "e5df7dcdd8a2",
+   "temperatura": null,
+   "num_ctx": null,
+   "contexto_em_uso": 4096
   }
  }
 }

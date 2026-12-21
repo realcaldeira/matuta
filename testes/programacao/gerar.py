@@ -27,6 +27,7 @@ API = "http://127.0.0.1:11434"
 PLANO = [
     ("original", "qwen3.5:9b", 2),
     ("original q4", "qwen3.5:9b-q4_K_M", 2),
+    ("ornith", "ornith-1.5:9b", 2),
     ("pt", "qwen3.5-pt", 2),
     ("pt-preciso", "qwen3.5-pt-preciso", 2),
     ("codigo direto", "qwen3.5-pt-codigo", 2),

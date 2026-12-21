@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 API = "http://127.0.0.1:11434"
-MODELOS = ["qwen3.5-pt", "qwen3.5-pt-preciso", "qwen3.5-pt-codigo", "qwen3.5:9b", "qwen3.5:9b-q4_K_M"]
+MODELOS = ["qwen3.5-pt", "qwen3.5-pt-preciso", "qwen3.5-pt-codigo", "qwen3.5:9b", "qwen3.5:9b-q4_K_M", "ornith-1.5:9b"]
 
 
 def cmd(*args):

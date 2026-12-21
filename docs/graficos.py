@@ -30,7 +30,8 @@ PERFIS = {"pt": ("qwen3.5-pt", "pt", "conversa", "pt"),
           "pt-preciso": ("qwen3.5-pt-preciso", "pt-preciso", "fatos e contas", "pt-preciso"),
           "pt-codigo": ("qwen3.5-pt-codigo", "pt-codigo", "programação", "codigo direto"),
           "original": ("qwen3.5:9b", "original", "qwen3.5:9b", "original"),
-          "original-q4": ("qwen3.5:9b-q4_K_M", "original Q4", "qwen3.5:9b-q4_K_M", "original q4")}
+          "original-q4": ("qwen3.5:9b-q4_K_M", "original Q4", "9b-q4_K_M", "original q4"),
+          "ornith": ("ornith-1.5:9b", "Ornith 1.5", "ornith-1.5:9b", "ornith")}
 DO_PROJETO = 3  # as três primeiras colunas são os perfis deste repositório
 # configuração de programação: (rótulo longo, linha 1 do cabeçalho, linha 2, modelo no Ollama)
 CONFIGS = {"pt": ("qwen3.5-pt", "pt", "direto", "qwen3.5-pt"),
@@ -39,7 +40,8 @@ CONFIGS = {"pt": ("qwen3.5-pt", "pt", "direto", "qwen3.5-pt"),
            "menu sem revisão": ("Menu, sem revisão", "pt-codigo", "menu", "qwen3.5-pt-codigo"),
            "menu com revisão": ("Menu, com revisão", "pt-codigo", "menu + revisão", "qwen3.5-pt-codigo"),
            "original": ("qwen3.5:9b original", "original", "direto", "qwen3.5:9b"),
-           "original q4": ("qwen3.5:9b-q4_K_M original", "original Q4", "direto", "qwen3.5:9b-q4_K_M")}
+           "original q4": ("qwen3.5:9b-q4_K_M original", "original Q4", "direto", "qwen3.5:9b-q4_K_M"),
+           "ornith": ("ornith-1.5:9b", "Ornith 1.5", "direto", "ornith-1.5:9b")}
 TAREFAS = {"t1_intervalos": "Mesclar intervalos · Python", "t2_duracao": "Converter “1h30m” em segundos · Python",
            "t3_lru": "Cache LRU · Python", "t4_maplimit": "Limitar chamadas simultâneas · JavaScript",
            "t5_agrupar": "Agrupar em Map · JavaScript", "t6_slug": "Gerar slug sem acentos · Python",
@@ -162,7 +164,7 @@ def tabela(t, colunas, destaque, grupos, rodape, titulo):
             s += texto(x_cols - 14, y + 27, detalhe, t["tinta2"], 11.5, 400, "end")
             validos = [v for v in valores if v is not None]
             melhor = (max if sentido == "max" else min)(validos) if sentido and len(set(validos)) > 1 else None
-            tam = 15 if max(map(len, rotulos)) <= 8 else 12.5
+            tam = 15 if max(map(len, rotulos)) <= 8 else (12.5 if len(colunas) <= 5 else 11)
             for j, (v, r) in enumerate(zip(valores, rotulos)):
                 eh = melhor is not None and v == melhor
                 if eh:
@@ -249,7 +251,8 @@ def rodape(ambiente):
 INDICADO = {"gerais": "pt-preciso", "programacao": "pt-codigo"}
 # Outros modelos do comparativo: (chave em resultado.json, cabeçalho, linha de baixo do cabeçalho)
 COMPARADOS = [("original", "qwen3.5:9b", "original, base dos perfis"),
-              ("original-q4", "qwen3.5:9b-q4_K_M", "original, base do pt-codigo")]
+              ("original-q4", "qwen3.5:9b-q4_K_M", "original, base do pt-codigo"),
+              ("ornith", "ornith-1.5:9b", "outro modelo")]
 
 
 def confronto(gerais, placar):
@@ -337,8 +340,8 @@ def rodape_comparativo(ambiente):
 def figuras(t, gerais, placar, tempos, pico, ambiente):
     cfgs = [c for c in CONFIGS if any(cc == c for cc, _ in placar)]
     return {
-        "comparativo": comparativo(t, *confronto(gerais, placar), rodape_comparativo(ambiente), "Matuta ao lado dos modelos originais"),
-        "quadro": tabela(t, *quadro(gerais, placar, ambiente), rodape(ambiente), "Matuta e os modelos originais, teste a teste"),
+        "comparativo": comparativo(t, *confronto(gerais, placar), rodape_comparativo(ambiente), "Matuta ao lado dos modelos originais e do Ornith"),
+        "quadro": tabela(t, *quadro(gerais, placar, ambiente), rodape(ambiente), "Matuta, os modelos originais e o Ornith, teste a teste"),
         "grade": grade(t, "Programação, tarefa a tarefa", "Rodadas aprovadas, sem raciocínio (o menu usa semente fixa, por isso uma rodada)",
                        [(c, CONFIGS[c][1], CONFIGS[c][2]) for c in cfgs], list(TAREFAS.items()), placar, 300),
     }

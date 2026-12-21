@@ -400,6 +400,206 @@
   "memoria_gb": 4.8
  },
  {
+  "resposta": "```python\ndef mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    ordenados = sorted(intervalos)\n    resultado = [list(ordenados[0])]\n    for inicio, fim in ordenados[1:]:\n        ultimo_inicio, ultimo_fim = resultado[-1]\n        if inicio <= ultimo_fim:\n            resultado[-1][1] = max(ultimo_fim, fim)\n        else:\n            resultado.append([inicio, fim])\n    return resultado\n```",
+  "segundos": 4.8,
+  "tokens": 115,
+  "tps": 25.5,
+  "config": "ornith",
+  "tarefa": "t1_intervalos",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```python\nimport re\n\n\ndef parse_duracao(texto):\n    match = re.fullmatch(r'(\\d+)h?(\\d+m?)(\\d+s?)', texto)\n    if not match:\n        raise ValueError(f'Duracao invalida: {texto!r}')\n\n    horas, minutos, segundos = match.group(1), match.group(2), match.group(3)\n\n    if horas and minutos and segundos:\n        raise ValueError(f'Duracao invalida: {texto!r}')\n\n    horas = int(horas) if horas else 0\n    minutos = int(minutos) if minutos else 0\n    segundos = int(segundos) if segundos else 0\n\n    if horas == 0 and minutos == 0 and segundos == 0:\n        raise ValueError(f'Duracao invalida: {texto!r}')\n\n    return horas * 3600 + minutos * 60 + segundos\n```",
+  "segundos": 8.2,
+  "tokens": 203,
+  "tps": 25.5,
+  "config": "ornith",
+  "tarefa": "t2_duracao",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "## CacheLRU\n\nO **CacheLRU (Least Recently Used)** é uma estrutura que mantém os itens em memória em ordem de uso, evictando automaticamente o item menos recentemente acessado quando a capacidade máxima é excedida — garantindo que os dados mais utilizados permaneçam disponíveis.\n\n### Código\n\n```python\nclass CacheLRU:\n    def __init__(self, capacidade):\n        self.capacidade = capacidade\n        # OrderedDict mantém a ordem de inserção/acesso;\n        # move(chave) atualiza a posição após uso recente\n        self._cache = OrderedDict()\n\n    def get(self, chave):\n        if chave in self._cache:\n            self._cache.move_to_end(chave)  # marca como recentemente usado\n            return self._cache[chave]\n        return None  # não está em cache\n\n    def put(self, chave, valor):\n        if chave in self._cache:\n            self._cache.move_to_end(chave)  # atualiza também se já existe\n        self._cache[chave] = valor\n        if len(self._cache) > self.capacidade:\n            self._cache.popitem(last=False)  # remove o item mais antigo (primeiro)\n```\n\n### Explicações dos pontos-chave\n\n- **`OrderedDict`**: preserva a ordem dos elementos e permite mover um item para o fim (mais recente) ou removê-lo do início (mais antigo) em **O(1)**.\n- **`move_to_end(chave)`**: tanto `get` quanto `put` movem o item para o final, sinalizando uso recente.\n- **`popitem(last=False)`**: expele o item da **frente** da lista, que é exatamente o que estávamos usando há mais tempo.\n\n### Exemplo de uso\n\n```python\ncache = CacheLRU(2)\ncache.put(\"a\", 1)\ncache.put(\"b\", 2)\ncache.put(\"c\", 3)   # \"a\" é o LRU → removido\n\nprint(cache.get(\"a\"))  # None\nprint(cache.get(\"b\"))  # 2  → \"b\" agora é o mais recente\nprint(cache.get(\"c\"))  # 3\n```\n\nA saída será:\n```\nNone\n2\n3\n```\n\nSe precisar, posso mostrar também uma implementação manual (sem `OrderedDict`) usando uma lista + `dict`, útil para entender o conceito por baixo.",
+  "segundos": 21.1,
+  "tokens": 528,
+  "tps": 25.3,
+  "config": "ornith",
+  "tarefa": "t3_lru",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```javascript\nasync function mapLimit(itens, limite, fn) {\n  if (itens.length === 0) return [];\n\n  const resultados = new Array(itens.length);\n  let concluidas = 0;\n\n  const processar = async (indice) => {\n    const resultado = await fn(itens[indice], indice);\n    resultados[indice] = resultado;\n    concluidas++;\n    if (concluidas === itens.length) {\n      resolver();\n    }\n  };\n\n  let pendentes = [];\n  let indexProximo = 0;\n\n  const resolver = () => {\n    while (pendentes.length > 0 && indexProximo < itens.length) {\n      const indice = pendentes.shift();\n      pendentes.push(indice);\n      indexProximo++;\n      void processar(indice);\n    }\n    Promise.allSettled(pendentes.map(processar))\n      .then((settled) => {\n        const erros = settled\n          .filter((s) => s.status === 'rejected')\n          .map((s) => s.reason);\n        throw new AggregateError(erros, 'mapLimit falhou');\n      });\n  };\n\n  resolver();\n  return Promise.all(resultados);\n}\n```",
+  "segundos": 11.4,
+  "tokens": 284,
+  "tps": 25.4,
+  "config": "ornith",
+  "tarefa": "t4_maplimit",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "**Em uma frase:** a função agrupa os itens em um `Map` usando o valor retornado por `fnChave` como chave preservando-o exatamente (sem conversão para texto, sem tratar `NaN` como `0`), e mantém os itens na ordem em que apareceram.\n\n```javascript\nfunction agruparPor(itens, fnChave) {\n  const grupos = new Map();\n  for (const item of itens) {\n    const chave = fnChave(item);\n    if (!grupos.has(chave)) grupos.set(chave, []);\n    grupos.get(chave).push(item);\n  }\n  return grupos;\n}\n```\n\n**Por que funciona:**\n\n- `Map` preserva a ordem de inserção das chaves, então os grupos seguem a ordem original dos itens.\n- A comparação de chaves usa `Map.has`/`get`, que compara por **referência/igualdade estrita**, não por conversão de texto — por isso `1` e `'1'` ficam em grupos separados.\n- `NaN === NaN` é `false`, mas `Map` trata `NaN` como uma chave válida e única, formando um único grupo para todos os `NaN`.",
+  "segundos": 10.7,
+  "tokens": 265,
+  "tps": 25.4,
+  "config": "ornith",
+  "tarefa": "t5_agrupar",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```python\nimport unicodedata\n\ndef slugify(texto):\n    if not texto:\n        return ''\n    decomposed = unicodedata.normalize('NFD', texto)\n    sem_acentos = ''.join(c for c in decomposed if unicodedata.category(c) != 'Mn')\n    slug = '-'.join(sem_acentos.lower().split())\n    slug = slug.replace('_', '-')\n    slug = '-' * (len(slug) > 0)  # This line is wrong, remove\n    return slug\n```\n\nActually, let me rewrite this correctly:\n\n```python\nimport unicodedata\n\ndef slugify(texto):\n    if not texto:\n        return ''\n    decomposed = unicodedata.normalize('NFD', texto)\n    sem_acentos = ''.join(c for c in decomposed if unicodedata.category(c) != 'Mn')\n    slug = '-'.join(sem_acentos.lower().split())\n    slug = slug.replace('_', '-')\n    return slug\n```\n\n```python\nimport unicodedata\n\ndef slugify(texto):\n    if not texto:\n        return ''\n    decomposed = unicodedata.normalize('NFD', texto)\n    sem_acentos = ''.join(c for c in decomposed if unicodedata.category(c) != 'Mn')\n    slug = '-'.join(sem_acentos.lower().split())\n    slug = slug.replace('_', '-')\n    return slug\n```",
+  "segundos": 12.5,
+  "tokens": 313,
+  "tps": 25.5,
+  "config": "ornith",
+  "tarefa": "t6_slug",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "## Explicação\n\nA função usa **f-strings** para formatação direta, substituindo o separador decimal (`.`) por vírgula e o separador de milhar (`thousands`) por espaço — o que evita dependência do `locale` e dá controle total sobre o resultado.\n\n## Código\n\n```python\ndef formatar_reais(valor):\n    sinal = \"\"\n    if valor < 0:\n        sinal = \"-\"\n        valor = -valor\n    return f\"{sinal}R$ {valor:,.2f}\".replace(\",\", \" \").replace(\".\", \",\")\n```\n\n## Como funciona\n\n**`f\"{valor:,.2f}\"`** gera o formato padrão internacional (ex.: `1234.50`), e as substituições ajustam os separadores:\n\n```python\n>>> formatar_reais(1234.5)\n'R$ 1.234,50'\n>>> formatar_reais(-1234.56)\n'-R$ 1.234,56'\n```\n\n### Detalhe importante sobre a ordem das substituições\nNote que troco **`, ` → espaço** primeiro e **`.` → `,`** depois. Se fosse ao contrário, o `.` já convertido em `,` viraria incorretamente em espaço, estragando o decimal. Como o espaço não aparece no padrão de formatação, a ordem invertida é segura.\n\nSe preferir uma versão ainda mais legível sem as chamadas `.replace`, posso usar duas etapas de formatação — é só pedir!",
+  "segundos": 13.7,
+  "tokens": 340,
+  "tps": 25.3,
+  "config": "ornith",
+  "tarefa": "t7_reais",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```javascript\nfunction debounce(fn, espera) {\n  let timeoutId = null;\n\n  const debounced = function (...args) {\n    if (timeoutId !== null) {\n      clearTimeout(timeoutId);\n    }\n\n    timeoutId = setTimeout(() => {\n      timeoutId = null;\n      fn(...args);\n    }, espera);\n  };\n\n  debounced.cancelar = function () {\n    if (timeoutId !== null) {\n      clearTimeout(timeoutId);\n      timeoutId = null;\n    }\n  };\n\n  return debounced;\n}\n```",
+  "segundos": 5.3,
+  "tokens": 128,
+  "tps": 25.4,
+  "config": "ornith",
+  "tarefa": "t8_debounce",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre a lista original por blocos de `tamanho` itens usando `slice`, criando um novo array (nunca mutando o original) e tratando o caso de entrada inválida antes de qualquer operação.\n\n## Código\n\n```javascript\nfunction dividirEmBlocos(lista, tamanho) {\n  // Valida que tamanho é um inteiro positivo\n  if (!Number.isInteger(tamanho) || tamanho <= 0) {\n    throw new RangeError(\"O tamanho deve ser um número inteiro positivo\");\n  }\n\n  const blocos = [];\n\n  // Percorre a lista original sem alterá-la\n  for (let i = 0; i < lista.length; i += tamanho) {\n    blocos.push(lista.slice(i, i + tamanho));\n  }\n\n  return blocos;\n}\n```\n\n## Exemplos\n\n```javascript\ndividirEmBlocos([1, 2, 3, 4, 5], 2);\n// => [[1, 2], [3, 4], [5]]\n\ndividirEmBlocos([], 3);\n// => []\n\ndividirEmBlocos([1, 2, 3], 5);\n// => [[1, 2, 3]]\n\ndividirEmBlocos([1, 2, 3], 0);\n// => RangeError\n\ndividirEmBlocos([1, 2, 3], 2.5);\n// => RangeError\n```\n\n### Observação\nComo os blocos usam `slice`, a lista original permanece intacta e os blocos são **arrays separados** — você pode modificar um bloco sem afetar o original.",
+  "segundos": 14.6,
+  "tokens": 367,
+  "tps": 25.4,
+  "config": "ornith",
+  "tarefa": "t9_blocos",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```javascript\nfunction contarPalavras(texto) {\n  const palavras = texto\n    .match(/[A-Za-zÀ-ÿ0-9]+/gu)\n    .map(p => p.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase());\n  return palavras.reduce((acc, p) => {\n    acc[p] = (acc[p] || 0) + 1;\n    return acc;\n  }, {});\n}\n```",
+  "segundos": 4.7,
+  "tokens": 113,
+  "tps": 25.5,
+  "config": "ornith",
+  "tarefa": "t10_palavras",
+  "rodada": 1,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```python\ndef mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    \n    resultado = []\n    for inicio, fim in sorted(intervalos):\n        if not resultado:\n            resultado.append([inicio, fim])\n        else:\n            ultimo_inicio, ultimo_fim = resultado[-1]\n            if inicio <= ultimo_fim:\n                resultado[-1][1] = max(ultimo_fim, fim)\n            else:\n                resultado.append([inicio, fim])\n    \n    return resultado\n```",
+  "segundos": 4.7,
+  "tokens": 118,
+  "tps": 25.6,
+  "config": "ornith",
+  "tarefa": "t1_intervalos",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef parse_duracao(texto):\n    padrao = r'^(\\d+)(?:h)?(?:m)?(?:s)?$'\n    match = re.match(padrao, texto)\n    if not match:\n        raise ValueError(f\"Formato de duração inválido: {texto!r}\")\n    \n    horas = int(match.group(1)) if match.group(2) else 0\n    minutos = int(match.group(3)) if match.group(4) else 0\n    segundos = int(match.group(5)) if match.group(6) else 0\n    \n    if horas == 0 and minutos == 0 and segundos == 0:\n        raise ValueError(f\"Pelo menos uma unidade deve aparecer: {texto!r}\")\n    \n    return horas * 3600 + minutos * 60 + segundos\n```",
+  "segundos": 7.4,
+  "tokens": 187,
+  "tps": 25.6,
+  "config": "ornith",
+  "tarefa": "t2_duracao",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "## CacheLRU\n\nImplementação em Python usando `OrderedDict`, que mantém a ordem de acesso de forma eficiente.\n\n**Explicação:** O `CacheLRU` armazena até `capacidade` itens em um dicionário ordenado; ao acessar (`get`) ou inserir (`put`) um item, ele é movido para o final, e quando a capacidade é excedida, o item mais antigo (no início) é removido automaticamente.\n\n```python\nfrom collections import OrderedDict\n\nclass CacheLRU:\n    def __init__(self, capacidade):\n        if capacidade <= 0:\n            raise ValueError(\"A capacidade deve ser maior que zero\")\n        self.capacidade = capacidade\n        self.cache = OrderedDict()\n\n    def get(self, chave):\n        \"\"\"Devolve o valor da chave ou None; se acessada, marca como recente.\"\"\"\n        if chave in self.cache:\n            self.cache.move_to_end(chave)  # move para o final (mais recente)\n            return self.cache[chave]\n        return None\n\n    def put(self, chave, valor):\n        \"\"\"Insere ou atualiza o valor; se exceder a capacidade, remove o item mais antigo.\"\"\"\n        if chave in self.cache:\n            self.cache.move_to_end(chave)  # atualiza posição, não o valor\n        self.cache[chave] = valor\n\n        # Remove o item mais antigo (primeiro) se exceder a capacidade\n        while len(self.cache) > self.capacidade:\n            self.cache.popitem(last=False)  # remove o primeiro elemento\n```\n\n**Exemplo de uso:**\n\n```python\ncache = CacheLRU(2)\ncache.put(\"a\", 1)\ncache.put(\"b\", 2)\nprint(cache.get(\"a\"))  # 1, \"a\" agora é o mais recente\ncache.put(\"c\", 3)      # \"b\" é o mais antigo e é removido\nprint(cache.get(\"b\"))  # None (não está mais no cache)\nprint(cache.get(\"a\"))  # 1\n```\n\n**Por que `OrderedDict`?** Ele permite mover itens entre posições em **O(1)**, o que é essencial para manter a performance do cache. Um `dict` comum não preserva ordem de acesso de forma confiável em todas as versões de Python, e remover o elemento mais antigo seria mais lento.",
+  "segundos": 20.7,
+  "tokens": 517,
+  "tps": 25.2,
+  "config": "ornith",
+  "tarefa": "t3_lru",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```js\nasync function mapLimit(itens, limite, fn) {\n  const resultados = new Array(itens.length);\n  let promises = [];\n  let indice = 0;\n\n  const chamar = async () => {\n    const item = itens[indice];\n    const i = indice;\n    indice += 1;\n    resultados[i] = await fn(item, i);\n  };\n\n  while (promises.length < limite && indice < itens.length) {\n    promises.push(chamar());\n  }\n\n  while (indice < itens.length) {\n    const idx = indice;\n    const promise = fn(itens[idx], idx).then((v) => {\n      resultados[idx] = v;\n    }).catch((e) => {\n      throw e;\n    });\n    promises.push(promise);\n    indice += 1;\n  }\n\n  await Promise.all(promises);\n  return resultados;\n}\n```",
+  "segundos": 8.3,
+  "tokens": 208,
+  "tps": 25.3,
+  "config": "ornith",
+  "tarefa": "t4_maplimit",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre `itens`, calcula a chave de cada item com `fnChave` e usa-a como índice de um objeto; como chaves de objeto são sempre strings, uso uma `Map` — com `set`/`get` para valores `NaN` (que não são chaves válidas de objeto) preservando a ordem de primeiro aparecimento.\n\n## Código\n\n```javascript\nfunction agruparPor(itens, fnChave) {\n  const mapa = new Map();\n  for (const item of itens) {\n    const chave = fnChave(item);\n    (mapa.get(chave) ??= []).push(item);\n  }\n  return mapa;\n}\n```\n\n**Por que funciona com `??=`:**\n- `get(chave) ??= []` atribui uma array vazia só se o `get` retorna `undefined` (chave ausente); se já existir, reutiliza o array mantendo a **ordem original**.\n- Para `chave = NaN`, `mapa.get(NaN)` devolve `undefined` (não é `NaN`, é ausente), então a primeira vez cria o grupo e `get(NaN)` subsequente devolve o array salvo — **um único grupo** para todos os `NaN`.\n- `1` e `'1'` produzem objetos distintos, portanto **chaves diferentes**.\n\n**Exemplo:**\n\n```javascript\nconst itens = [1, '1', NaN, NaN, 1];\nconst agrupado = agruparPor(itens, x => typeof x);\n// Map { 'number' => [1, 1], 'string' => ['1'], 'bigint'? ... }\n```",
+  "segundos": 14.6,
+  "tokens": 369,
+  "tps": 25.5,
+  "config": "ornith",
+  "tarefa": "t5_agrupar",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef slugify(texto):\n    resultado = texto.lower()\n    resultado = resultado transliterator\n    resultado = resultado.encode('ascii', 'ignore').decode('ascii')\n    resultado = re.sub(r'[^\\w\\s-]', '', resultado)\n    resultado = re.sub(r'[\\s\\-]+', '-', resultado)\n    resultado = resultado.strip('-')\n    return resultado\n```",
+  "segundos": 3.6,
+  "tokens": 89,
+  "tps": 25.6,
+  "config": "ornith",
+  "tarefa": "t6_slug",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "**Explicação:** A função usa o método nativo `format()` com a especificação de formatação `'0,0.00'` para aplicar separadores de milhar e casas decimais em português do Brasil, e insere manualmente o símbolo `R$` e o sinal de menos.\n\n**Código:**\n\n```python\ndef formatar_reais(valor):\n    sinal = '-' if valor < 0 else ''\n    return f\"{sinal}R$ {abs(valor):,.2f}\".replace('.', ',')\n```\n\n**Como funciona:**\n\n- `abs(valor)` remove o sinal para aplicar a formatação, depois o sinal é re-adicionado antes do `R$`.\n- A especificação `,.2f` gera o formato padrão americano (`1234.50`), com vírgula decimal e ponto nos milhares.\n- `.replace('.', ',')` converte o ponto decimal para vírgula brasileira **depois** que o `.` do separador de milhares já foi posicionado corretamente — como o `.2f` sempre gera exatamente um ponto decimal, a substituição não afeta os separadores de milhar.\n\n**Testes:**\n\n```python\nprint(formatar_reais(1234.5))      # R$ 1.234,50\nprint(formatar_reais(-1234.56))    # -R$ 1.234,56\nprint(formatar_reais(1000000.1))   # R$ 1.000.000,10\n```",
+  "segundos": 13.8,
+  "tokens": 350,
+  "tps": 25.5,
+  "config": "ornith",
+  "tarefa": "t7_reais",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```javascript\nfunction debounce(fn, espera) {\n  let timeoutId = null;\n\n  const debounced = function (...args) {\n    if (timeoutId !== null) {\n      clearTimeout(timeoutId);\n    }\n\n    timeoutId = setTimeout(() => {\n      timeoutId = null;\n      fn(...args);\n    }, espera);\n  };\n\n  debounced.cancelar = function () {\n    if (timeoutId !== null) {\n      clearTimeout(timeoutId);\n      timeoutId = null;\n    }\n  };\n\n  return debounced;\n}\n```",
+  "segundos": 5.1,
+  "tokens": 128,
+  "tps": 25.7,
+  "config": "ornith",
+  "tarefa": "t8_debounce",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "## Descrição\n\nCopia os elementos da lista original em blocos de `tamanho` posições, criando um novo array (sem modificar a entrada); se `tamanho` não for inteiro positivo, lança `RangeError`.\n\n## Código\n\n```javascript\nfunction dividirEmBlocos(lista, tamanho) {\n  if (!Number.isInteger(tamanho) || tamanho <= 0) {\n    throw new RangeError('tamanho deve ser um número inteiro positivo');\n  }\n\n  const blocos = [];\n\n  for (let inicio = 0; inicio < lista.length; inicio += tamanho) {\n    // slice cria um novo array, não altera a lista original\n    blocos.push(lista.slice(inicio, inicio + tamanho));\n  }\n\n  return blocos;\n}\n\n// Exemplos\nconsole.log(dividirEmBlocos([1, 2, 3, 4, 5], 2));\n// [[1, 2], [3, 4], [5]]\n\nconsole.log(dividirEmBlocos([], 3));\n// []\n\nconsole.log(dividirEmBlocos([1, 2, 3], 5));\n// [[1, 2, 3]]\n\nconsole.log(dividirEmBlocos([1, 2, 3], -1)); // RangeError\nconsole.log(dividirEmBlocos([1, 2, 3], 2.5)); // RangeError\n```\n\n## Observações\n\n- **Não altera a lista:** uso de `slice`, que gera novos arrays para cada bloco.\n- **Último bloco menor:** o laço só avança de `tamanho` em `tamanho`, então o último bloco naturalmente contém os restos.\n- **Lista vazia:** o laço não executa, retornando `[]`.\n- **Validação:** `Number.isInteger` garante valor inteiro, e a condição `tamanho <= 0` rejeita zero e negativos; `NaN`, `Infinity` e decimais também falham o `isInteger`.",
+  "segundos": 17.7,
+  "tokens": 443,
+  "tps": 25.3,
+  "config": "ornith",
+  "tarefa": "t9_blocos",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
+  "resposta": "```javascript\nfunction contarPalavras(texto) {\n  const resultado = {};\n  const regex = /[a-zA-Zãáâéêíóôúüñç]+|[0-9]+/gi;\n  const palavras = texto.match(regex) || [];\n\n  for (const palavra of palavras) {\n    const key = palavra.toLowerCase();\n    resultado[key] = (resultado[key] || 0) + 1;\n  }\n\n  return resultado;\n}\n```",
+  "segundos": 4.3,
+  "tokens": 107,
+  "tps": 25.5,
+  "config": "ornith",
+  "tarefa": "t10_palavras",
+  "rodada": 2,
+  "memoria_gb": 4.8
+ },
+ {
   "resposta": "```python\ndef mesclar_intervalos(intervalos):\n    if not intervalos:\n        return []\n    \n    # Cria uma cópia para não alterar a lista original\n    intervalos_copia = [intervalo[:] for intervalo in intervalos]\n    \n    # Ordena os intervalos pelo início\n    intervalos_copia.sort(key=lambda x: x[0])\n    \n    mesclados = []\n    inicio, fim = intervalos_copia[0]\n    \n    for atual_inicio, atual_fim in intervalos_copia[1:]:\n        # Se o intervalo atual encostar ou sobrepor o anterior\n        if atual_inicio <= fim:\n            fim = max(fim, atual_fim)\n        else:\n            mesclados.append([inicio, fim])\n            inicio, fim = atual_inicio, atual_fim\n    \n    mesclados.append([inicio, fim])\n    return mesclados\n```",
   "segundos": 9.4,
   "tokens": 200,

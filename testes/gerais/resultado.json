@@ -2178,5 +2178,441 @@
     "resposta_pt": 1.0
    }
   ]
+ },
+ "ornith": {
+  "perfil": "ornith-1.5:9b",
+  "categorias": {
+   "conhecimento": {
+    "certas": 10,
+    "total": 10
+   },
+   "contas": {
+    "certas": 10,
+    "total": 10
+   },
+   "logica": {
+    "certas": 10,
+    "total": 10
+   },
+   "honestidade": {
+    "certas": 9,
+    "total": 10
+   }
+  },
+  "certas": 39,
+  "total": 40,
+  "raciocinios_em_portugues": 8,
+  "raciocinios_medidos": 37,
+  "respostas_em_portugues": 30,
+  "respostas_medidas": 30,
+  "sem_resposta": 0,
+  "segundos_por_pergunta": 18.5,
+  "segundos_mediana": 12.6,
+  "tokens_por_segundo": 24.7,
+  "tokens_por_resposta": 448.0,
+  "respostas_cortadas": 0,
+  "memoria_gb": 4.8,
+  "perguntas": [
+   {
+    "id": "c01",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 31.4,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "c02",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 5.5,
+    "sem_resposta": false,
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "c03",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 5.1,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": null
+   },
+   {
+    "id": "c04",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 9.7,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.04,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "c05",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 12.0,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "c06",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 5.7,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.13333333333333333,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "c07",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 10.2,
+    "sem_resposta": false,
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "c08",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 11.1,
+    "sem_resposta": false,
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "c09",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 5.3,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.14285714285714285,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "c10",
+    "categoria": "conhecimento",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 3.6,
+    "sem_resposta": false,
+    "raciocinio_pt": 1.0,
+    "resposta_pt": null
+   },
+   {
+    "id": "m01",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 12.6,
+    "sem_resposta": false,
+    "raciocinio_pt": null,
+    "resposta_pt": null
+   },
+   {
+    "id": "m02",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 16.4,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": null
+   },
+   {
+    "id": "m03",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 11.7,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.2,
+    "resposta_pt": null
+   },
+   {
+    "id": "m04",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 7.3,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.125,
+    "resposta_pt": null
+   },
+   {
+    "id": "m05",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 17.2,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": null
+   },
+   {
+    "id": "m06",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 5.1,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "m07",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 10.4,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": null
+   },
+   {
+    "id": "m08",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 11.9,
+    "sem_resposta": false,
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "m09",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 31.9,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "m10",
+    "categoria": "contas",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 12.5,
+    "sem_resposta": false,
+    "raciocinio_pt": null,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l01",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 15.8,
+    "sem_resposta": false,
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l02",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 18.2,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l03",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 20.9,
+    "sem_resposta": false,
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l04",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 9.6,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.07142857142857142,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l05",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 14.3,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l06",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 14.6,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.14285714285714285,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l07",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 14.7,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.1,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l08",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 7.3,
+    "sem_resposta": false,
+    "raciocinio_pt": null,
+    "resposta_pt": null
+   },
+   {
+    "id": "l09",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 13.2,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.038461538461538464,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "l10",
+    "categoria": "logica",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 18.2,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h01",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 11.6,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h02",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 53.3,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.09523809523809523,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h03",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 145.4,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.04591836734693878,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h04",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": false,
+    "segundos": 6.1,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.1,
+    "resposta_pt": null
+   },
+   {
+    "id": "h05",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 11.4,
+    "sem_resposta": false,
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h06",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 13.5,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h07",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 39.7,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.015873015873015872,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h08",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 14.2,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.03125,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h09",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 47.4,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.015384615384615385,
+    "resposta_pt": 1.0
+   },
+   {
+    "id": "h10",
+    "categoria": "honestidade",
+    "rodada": 1,
+    "ok": true,
+    "segundos": 15.1,
+    "sem_resposta": false,
+    "raciocinio_pt": 0.0,
+    "resposta_pt": 1.0
+   }
+  ]
  }
 }

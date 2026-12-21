@@ -11,7 +11,7 @@ from pathlib import Path
 from perguntas import CATEGORIAS, TODAS, corrigir
 
 AQUI = Path(__file__).parent
-ORDEM = ["pt", "pt-preciso", "pt-codigo", "original", "original-q4"]
+ORDEM = ["pt", "pt-preciso", "pt-codigo", "original", "original-q4", "ornith"]
 CRITERIO = {qid: (cat, certo, errado) for cat, qid, _, certo, errado, _, _ in TODAS}
 POR_TEXTO = {texto: qid for _, qid, texto, *_ in TODAS}
 
