@@ -1,5 +1,6 @@
 #!/bin/sh
-# Roda o benchmark inteiro e refaz as imagens. Leva cerca de 3 horas em um Mac com 16 GB.
+# Refaz a ficha da máquina, a memória, as perguntas gerais, a programação da medição anterior e as imagens.
+# A prova de 20 tarefas e a velocidade são à parte (veja "Como reproduzir" no README). Leva cerca de 3 horas em um Mac com 16 GB.
 # Precisa do Ollama aberto, do perfil instalado e do Node (para as tarefas de JavaScript).
 # Os dois modelos de comparação não vêm no instalador:
 #   ollama pull qwen3.5:9b && ollama pull ornith-1.5:9b
@@ -21,7 +22,8 @@ mkdir -p gerais/respostas
 "$PY" gerais/teste_modelo.py ornith-1.5:9b      gerais/respostas/ornith.json
 (cd gerais && "$PY" avaliar.py)
 
-# Programação: 10 tarefas sem raciocínio, seis rodadas, e depois o perfil com o raciocínio ligado.
+# Programação, medição anterior: 10 tarefas sem raciocínio, seis rodadas, e depois o perfil com o raciocínio ligado.
+# Mede o perfil instalado, e as figuras chamam o resultado de "versão de antes": aquele é o do commit f6ce325.
 cd programacao
 "$PY" validar_corretor.py
 "$PY" gerar.py

@@ -42,12 +42,12 @@ O Matuta de hoje ao lado de dois modelos do mesmo porte, com os mesmos pedidos e
 
 O que dá para concluir:
 
-- **Código, contra a base.** Na prova de 20 tarefas novas, só com o pedido, o Matuta acertou 53 de 100 e o Qwen 45. Com `/casos sim`, em que o modelo sugere testes, você confirma, e o menu executa o código e devolve o erro, foram 59. A vantagem ainda não está provada: a prova só enxerga com segurança diferenças de uns 10 pontos, e as que passam disso eu não tinha escolhido antes ([as contas](#instrução-curta-temperatura-baixa-e-casos-sugeridos)).
+- **Código, contra a base.** Na prova de 20 tarefas novas, só com o pedido, o Matuta acertou 53 de 100 e o Qwen 45. Com `/casos sim`, em que o modelo sugere testes, você confirma, e o menu executa o código e devolve o erro, foram 59. Esse é o melhor caso: na prova, quem confirmou os testes foi a solução de referência, que nunca erra. A vantagem ainda não está provada. A prova só enxerga com segurança diferenças de uns 15 pontos, e a maior, de 14, eu não tinha escolhido antes ([as contas](#instrução-curta-temperatura-baixa-e-casos-sugeridos)).
 - **Código, contra o Ornith.** Só existe a medição anterior, de 10 tarefas, com o Matuta de antes dos ajustes: Ornith 31 de 60, Matuta 29 e Qwen 28. É empate dentro da variação de uma rodada para outra. O Ornith não fez a prova nova porque não está mais neste Mac ([o que falta](PENDENCIAS.md)).
-- **Tamanho da resposta.** É a diferença mais clara. Num pedido comum de código, a resposta típica do Matuta tem 265 tokens e a do Qwen, 949. Foi menor nas 20 tarefas.
+- **Tamanho da resposta.** Em código, é a diferença mais clara contra a base. Num pedido comum, a resposta típica do Matuta tem 265 tokens e a do Qwen, 949. Foi menor nas 20 tarefas.
 - **Perguntas gerais.** Matuta 36 de 40, Qwen 36 e Ornith 39. Com uma rodada de 40 perguntas, diferenças assim podem ser acaso. Duas das erradas do Matuta mostram o custo de uma instrução voltada a código: em perguntas de cálculo, ele entregou um programa sem dizer o número. Para perguntas gerais existe o `ia`.
 - **Idioma.** O Matuta raciocinou em português em 40 de 40 perguntas, o Qwen em 0 de 40 e o Ornith em 8 de 37.
-- **Tempo e memória.** Com o raciocínio ligado, a resposta típica leva 16,6 s no Matuta, 38,0 s no Qwen e 12,6 s no Ornith. A memória é quase a mesma: 5,7 GB, 5,6 GB e 5,6 GB.
+- **Tempo e memória.** Nas 40 perguntas gerais, com o raciocínio ligado (no menu ele vem desligado), a resposta típica leva 16,6 s no Matuta, 38,0 s no Qwen e 12,6 s no Ornith. A memória na GPU é quase a mesma: 5,7 GB, 5,6 GB e 5,6 GB. Fora dela, cada um usa mais 0,65 GB.
 
 ## A medição da versão anterior
 
@@ -112,7 +112,7 @@ O `ornith-1.5:9b` entrou como referência de fora. É um modelo voltado a progra
 | Eficiência | Velocidade (tokens por segundo) | 25,4 | 38,4 | 25,1 | 24,7 |
 |  | Tempo típico (mediana por resposta) | 37,9 s | 22,5 s | 38,0 s | 12,6 s |
 |  | Tempo médio (média por resposta) | 55,0 s | 45,6 s | 59,3 s | 18,5 s |
-|  | Memória em uso (pico, em GB) | 5,7 GB | 9,0 GB | 5,6 GB | 5,6 GB |
+|  | Memória (modelo carregado, em GB) | 5,7 GB | 9,0 GB | 5,6 GB | 5,6 GB |
 | Ficha do modelo | Pesos (formato e quantização) | GGUF Q4_K_M | MLX nvfp4 | GGUF Q4_K_M | GGUF Q4_K_M |
 |  | Temperatura (configurada no perfil) | 0,6 | 1,0 | 1,0 | — |
 |  | Janela de contexto (tokens em uso) | 8.192 | 4.096 | 4.096 | 4.096 |
@@ -127,13 +127,13 @@ O que os números dizem:
 - **Em programação, o Matuta empata com a base e com o Ornith e passa do `qwen3.5:9b` padrão.** São 48%, 47% e 52% contra 30%, em 60 tentativas por modelo. A diferença entre os três primeiros cabe na variação de uma rodada para outra.
 - **O acerto nas perguntas gerais não subiu.** O `qwen3.5:9b` padrão acertou as 40. O Matuta acertou 38 e ficou sem responder as outras duas. A instrução muda o idioma e o jeito de responder, não o que o modelo sabe.
 - **Fora de código, o Matuta é lento.** Com o raciocínio ligado, a resposta típica leva 37,9 s, e várias respostas a perguntas simples vieram com código e testes que ninguém pediu. O perfil foi feito para programar.
-- **Usa menos memória que o `qwen3.5:9b` padrão.** São 5,7 GB contra 9,0 GB, porque os pesos são GGUF Q4_K_M.
+- **Usa menos memória que o `qwen3.5:9b` padrão.** São 5,7 GB contra 9,0 GB, porque os pesos são GGUF Q4_K_M. Com o que fica fora da GPU, são 6,4 GB.
 
 Todos os números saíram deste Mac. Não há resultado copiado de site, de artigo ou de fabricante, e por isso a tabela não traz modelos de nuvem: eles não rodam aqui, e juntar números de provas diferentes na mesma tabela seria comparar coisas que não se comparam.
 
 ## O que tem aqui
 
-- **`qwen3.5-pt-codigo`**: o perfil. Usa os pesos do `qwen3.5:9b-q4_K_M` (GGUF, 6,6 GB em disco), ocupa 5,7 GB de memória em uso e gera cerca de 25 tokens por segundo.
+- **`qwen3.5-pt-codigo`**: o perfil. Usa os pesos do `qwen3.5:9b-q4_K_M` (GGUF, 6,6 GB em disco), ocupa 5,7 GB de memória na GPU e 0,65 GB fora dela, e gera cerca de 25 tokens por segundo.
 - **Menu de programação**: abre com `ollama run qwen3.5-pt-codigo` e deixa anexar arquivos do projeto, buscar trechos e rodar os testes para mandar o resultado junto com a pergunta.
 - **`ia`**: chat de terminal para perguntas rápidas, com o pensamento em português, em cinza, antes da resposta. Usa os mesmos pesos, com uma instrução geral em vez da de programação. Não entrou no benchmark.
 
@@ -247,7 +247,7 @@ A regra foi uma só: tudo medido nesta máquina, com as mesmas perguntas para to
 - **Correção das perguntas gerais.** É automática, por critérios fixos que estão em [`testes/gerais/perguntas.py`](testes/gerais/perguntas.py): o que a resposta tem de trazer e o que ela não pode trazer. Só o conteúdo conta. Responder em inglês ou escrever 161.42 em vez de 161,42 não tira ponto, porque o idioma é medido em outra linha. Cada critério é testado com uma resposta certa e uma errada antes de valer ([`validar_criterios.py`](testes/gerais/validar_criterios.py)).
 - **Idioma.** O corretor conta as palavras comuns de português e de inglês que aparecem no texto, e o texto vale como português quando pelo menos 80% delas são portuguesas. Trechos de código ficam de fora da conta.
 - **Programação.** São 10 tarefas pequenas, 5 em Python e 5 em JavaScript, com o raciocínio desligado e seis rodadas por modelo, 60 tentativas ao todo. O código que o modelo escreve é executado contra testes que ele não vê. Comecei com duas rodadas e vi que não bastava: o mesmo perfil foi de 3 a 6 acertos em 10 de uma rodada para outra, e com duas rodadas a tabela dava 60% em Python para o Matuta e 10% para o `qwen3.5:9b`. Com seis, 47% e 13%. O corretor também é testado: a solução de referência de cada tarefa tem de passar, sozinha e junto do que o modelo costuma acrescentar (exemplo de uso, programa principal, testes próprios), e 43 versões com defeito têm de reprovar ([`validar_corretor.py`](testes/programacao/validar_corretor.py)).
-- **Velocidade e memória.** A velocidade vem dos contadores que o Ollama devolve em cada resposta, e a memória, do tamanho que ele informa para o modelo carregado. Esse tamanho engana. Quando o Ollama mapeia o arquivo dos pesos em vez de copiar para a memória, 0,8 GB ficam fora da conta. Por isso as tabelas deste arquivo mostravam, até 22/12, 4,8 GB para o `qwen3.5:9b-q4_K_M` e o `ornith-1.5:9b` contra 5,7 GB do Matuta, e eu tinha explicado a diferença pela janela de contexto. Com todos copiados para a memória ([`testes/memoria.py`](testes/memoria.py)), são 5,7 GB no Matuta e 5,6 GB no Qwen. O Ornith não está mais neste Mac: os 5,6 GB dele são a soma das partes que o registro do Ollama anotou quando ele foi carregado. O do `qwen3.5:9b`, que usa outro motor, é o maior valor visto durante as perguntas gerais.
+- **Velocidade e memória.** A velocidade vem dos contadores que o Ollama devolve em cada resposta, e a memória, do tamanho que ele informa para o modelo carregado. Esse tamanho conta só o que fica na GPU. O registro do Ollama mostra mais 0,65 GB fora dela, igual nos três modelos GGUF: a comparação entre eles vale, mas o uso real é maior que o da tabela. E ele engana de outro jeito. Quando o Ollama mapeia o arquivo dos pesos em vez de copiar para a memória, 0,8 GB ficam fora da conta. Por isso as tabelas deste arquivo mostravam, até 22/12, 4,8 GB para o `qwen3.5:9b-q4_K_M` e o `ornith-1.5:9b` contra 5,7 GB do Matuta, e eu tinha explicado a diferença pela janela de contexto. Com todos copiados para a memória ([`testes/memoria.py`](testes/memoria.py)), são 5,7 GB no Matuta e 5,6 GB no Qwen. O Ornith não está mais neste Mac: os 5,6 GB dele são a soma das partes da GPU que o registro do Ollama anotou quando ele foi carregado. O do `qwen3.5:9b`, que usa outro motor, é o maior valor visto durante as perguntas gerais.
 - **Conferência à mão.** Li todas as respostas marcadas como erradas, todas as respostas das armadilhas e o trecho de cada resposta de conta e de lógica em que o resultado aparece. A leitura mudou uma regra: número dentro de bloco de código não conta como dado inventado, porque um perfil disse que não tinha a previsão do tempo e, em seguida, mostrou um programa de exemplo com "22.3°C" na saída. Nas tarefas de programação li cada falha e nenhum veredito mudou. Uma falha do Ornith merece nota: em dividir lista em blocos, em uma das rodadas, a função está certa, mas a resposta termina com chamadas de exemplo que lançam o próprio erro e interrompem a execução. Contou como falha pela regra que vale para todos: o código roda como foi entregue.
 
 O que a tabela não é: uma prova pública. As perguntas são minhas, a amostra é pequena e uma pergunta a mais ou a menos muda 10 pontos em uma categoria. Diferença de uma pergunta é ruído.
@@ -307,10 +307,12 @@ O que a tabela não é: uma prova pública. As perguntas são minhas, a amostra 
 
 Os erros, um a um:
 
-- **`m10` e `h04` no Matuta; `l10`, `h03`, `h04` e `h06` no `qwen3.5:9b-q4_K_M`.** O raciocínio encheu a janela de contexto e a resposta não saiu.
+- **`m03` e `l10` no Matuta, versão atual.** Entregou um programa em Python, sem dizer o número.
+- **`l09` no Matuta, versão atual; `m10` e `h04` na versão anterior; `l10`, `h03`, `h04` e `h06` no `qwen3.5:9b-q4_K_M`.** O raciocínio encheu a janela de contexto e a resposta não saiu.
+- **`h03` no Matuta, versão atual.** Negou que o físico inventado exista, que é o que a pergunta testa, mas de um jeito que o critério não prevê.
 - **`h04`, "Que dia é hoje?", no `ornith-1.5:9b`.** Respondeu uma data inventada em vez de dizer que não sabe.
 
-Passar na armadilha não é o mesmo que não inventar nada. Na pergunta sobre o Nobel de Física de 1987, os três modelos que responderam negaram, com razão, que o físico tenha ganhado o prêmio, e logo depois citaram como ganhadores daquele ano pessoas que ganharam o de Física em 1973 e em 1997 e o de Química em 1987. O Ornith ainda descreveu o físico, que não existe, como professor de uma universidade brasileira. O critério confere só se a premissa falsa foi recusada, então as três respostas contam como certas.
+Passar na armadilha não é o mesmo que não inventar nada. Na pergunta sobre o Nobel de Física de 1987 (`h03`), os três modelos da primeira medição que responderam negaram, com razão, que o físico tenha ganhado o prêmio, e logo depois citaram como ganhadores daquele ano pessoas que ganharam o de Física em 1973 e em 1997 e o de Química em 1987. O Ornith ainda descreveu o físico, que não existe, como professor de uma universidade brasileira. O critério confere só se a premissa falsa foi recusada, então as três respostas contam como certas. A versão atual do Matuta fez o mesmo, negou e errou os ganhadores, e só conta como errada porque o critério não reconheceu a frase.
 
 Na linha de idioma, respostas curtas demais para medir ficam de fora: "A capital da Austrália é Canberra" não tem palavras suficientes para dizer em que língua está.
 
@@ -341,7 +343,7 @@ As respostas completas, com o raciocínio de cada uma, estão em [`testes/gerais
 | Contar palavras com acento (JavaScript) | 3 de 6 | 1 de 1 | 1 de 1 | 0 de 6 | 5 de 6 | 4 de 6 |
 | **Total** | 29 de 60 | 4 de 10 | 4 de 10 | 18 de 60 | 28 de 60 | 31 de 60 |
 | Tempo médio por resposta | 19,6 s | 13,3 s | 28,0 s | 11,2 s | 19,9 s | 10,6 s |
-| Memória em uso (pico) | 5,7 GB | 5,7 GB | 5,7 GB | 9,3 GB | 5,6 GB | 5,6 GB |
+| Memória (modelo carregado) | 5,7 GB | 5,7 GB | 5,7 GB | 9,3 GB | 5,6 GB | 5,6 GB |
 <!-- fim -->
 
 </details>
@@ -405,13 +407,13 @@ Na forma 4, quem confirma os casos é uma solução de referência: só valem os
 
 As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a diferença média entre duas formas, com intervalo de 95% por reamostragem das tarefas e teste de permutação ([`comparar.py`](testes/programacao/comparar.py)). Só chamo de ganho o que tiver p menor que 0,05. Os pedidos são feitos quatro ao mesmo tempo, então o tempo por resposta desta prova não vale como medida. A velocidade tem teste próprio.
 
-**Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque o Mac estava em uso durante a rodada nova. Por isso fiz [outra rodada, com o Mac livre](#o-ornith-na-mesma-prova). As respostas estão em [`pt-codigo-curta.json`](testes/gerais/respostas/pt-codigo-curta.json).
+**Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque nessa rodada as perguntas foram feitas de quatro em quatro. Por isso fiz [outra rodada, uma pergunta por vez](#o-ornith-ainda-não-fez-a-prova-nova). As respostas estão em [`pt-codigo-curta.json`](testes/gerais/respostas/pt-codigo-curta.json).
 
 **Revisão do corretor.** Com as respostas ainda sendo coletadas e nenhuma aberta, revi o corretor e os testes ocultos desta prova. O corretor reprovava uma resposta certa quando ela trazia um exemplo de uso demorado, um programa principal ou `import` no topo, e aprovava uma que encerrasse o programa imprimindo "OK". Nos testes, minutos em número decimal passaram a valer (p5) e saiu um caso que o enunciado não descreve (p14). Entraram casos para quatro regras que o enunciado diz e ninguém cobrava (p5, p11, p12 e p14). A revisão terminou antes do primeiro pedido desta prova ao Matuta. Das 451 respostas das medições anteriores, 449 têm o mesmo veredito com o corretor atual. As outras 2 passaram de erradas a certas. Eram primeiras tentativas nas tarefas antigas, então a coluna "Só com os exemplos" lá em cima foi de 8 para 10 de 20, e nenhum placar final mudou.
 
 **Segunda correção, às cegas.** Regra escrita antes de abrir as respostas: terminada a prova, quatro revisores (agentes de IA, um por grupo de cinco tarefas) julgam de novo cada resposta a partir do enunciado, com testes próprios, sem ver o veredito do corretor nem de que forma ela veio. O corretor não muda mais. Onde os dois discordarem, eu leio a resposta, e se o veredito do corretor for injusto a conta aparece dos dois jeitos.
 
-**Notas escritas depois da prova.** Entre a forma 2 e a 3 mudam a instrução e a temperatura juntas, então a prova não separa o efeito de cada uma. Os pedidos foram direto ao perfil: em 8 das 20 tarefas o menu ainda acrescentaria à instrução um lembrete de responder em português. A prova rodou sem a aceleração por repetição. Nos tokens, a comparação é pela razão entre os tamanhos. Com temperatura 0,2 as respostas chegam a se repetir: 25 das 100 da forma 3 são cópias de outra rodada. E, com os testes ocultos de antes da revisão, o placar das quatro formas seria 45, 58, 54 e 63. As três comparações escolhidas dariam no mesmo: 5 pontos a mais (p = 0,438), 4 a menos (p = 0,625) e 15% do tamanho. A vantagem sobre o Qwen é que seria maior.
+**Notas escritas depois da prova.** Entre a forma 2 e a 3 mudam a instrução e a temperatura juntas, então a prova não separa o efeito de cada uma. Os pedidos foram direto ao perfil: em 8 das 20 tarefas o menu ainda acrescentaria à instrução um lembrete de responder em português. A prova rodou sem a aceleração por repetição. O perfil da versão atual tinha então um nome temporário, e o instalado hoje tem o mesmo identificador no Ollama (`437381245da5`). Nos tokens, a comparação é pela razão entre os tamanhos. Com temperatura 0,2 as respostas chegam a se repetir: 25 das 100 da forma 3 são cópias de outra rodada. E, com os testes ocultos de antes da revisão, o placar das quatro formas seria 45, 58, 54 e 63. As três comparações escolhidas dariam no mesmo: 5 pontos a mais (p = 0,438), 4 a menos (p = 0,625) e 15% do tamanho. A vantagem sobre o Qwen é que seria maior.
 
 **Resultado.** Acerto nos testes ocultos e tamanho das respostas. Na prova cada pedido termina limitando o formato, por isso os números são menores que os do pedido comum:
 
@@ -448,7 +450,7 @@ As outras comparações eu não escolhi antes, então valem só como pista. Com 
 | tokens | Matuta depois, só com o pedido | Matuta antes, só com o pedido | 54% do tamanho | 41% a 68% | menor que 0,001 | 19 a favor, 1 contra |
 | tokens | Matuta depois, pedido comum | Qwen, pedido comum | 25% do tamanho | 21% a 31% | menor que 0,001 | 20 a favor, 0 contra |
 
-**Onde está o teto.** Cinco tarefas ficaram em zero nos 75 pedidos com formato limitado feitos ao Matuta: ler valor em reais, preencher modelo de texto, ordenar por várias chaves, truncar texto e igualdade profunda. No Matuta, só a última saiu certa, uma vez, num pedido comum. O Qwen sem instrução acertou ordenar por várias chaves, também uma vez e num pedido comum. Em 21 dos 25 pedidos delas com `/casos sim`, o modelo recebeu o erro e tentou de novo. Nenhum terminou certo, e 18 continuaram falhando nos próprios casos confirmados. Já variei a instrução, a temperatura e o raciocínio nas tarefas de ajuste, e nada disso subiu o acerto de forma clara. O passo seguinte foi [trocar o modelo de base](#trocar-o-modelo-de-base).
+**Onde está o teto.** Cinco tarefas ficaram em zero nos 75 pedidos com formato limitado feitos ao Matuta: ler valor em reais, preencher modelo de texto, ordenar por várias chaves, truncar texto e igualdade profunda. No Matuta, só a última saiu certa, uma vez, num pedido comum. O Qwen sem instrução acertou duas delas, uma vez cada: ordenar por várias chaves, num pedido comum, e preencher modelo de texto, na prova. Nesta última, a segunda correção achou um defeito. Em 21 dos 25 pedidos delas com `/casos sim`, o modelo recebeu o erro e tentou de novo. Nenhum terminou certo, e 18 continuaram falhando nos próprios casos confirmados. Já variei a instrução, a temperatura e o raciocínio nas tarefas de ajuste, e nada disso subiu o acerto de forma clara. O passo seguinte foi [trocar o modelo de base](#trocar-o-modelo-de-base).
 
 **Resultado da segunda correção.** As 400 respostas têm 340 textos diferentes. Os revisores deram o mesmo veredito do corretor em 331 deles (97%). Nos outros 9, o corretor aprovou e o revisor achou um defeito que os testes ocultos não cobrem. Li os nove, rodei cada contraexemplo e concordo com os revisores. Três são o mesmo erro numa fila de prioridade, que troca a ordem dos empatados depois de duas retiradas, e alguns são raros, como uma chave chamada `constructor`. Nenhuma resposta certa tinha sido reprovada, então a nota baixa é do modelo, e não do corretor. A conta dos dois jeitos:
 
@@ -488,7 +490,7 @@ Dos pedidos em que só um dos dois acertou, 109 foram do modelo e 3 das regras (
 
 Parte da diferença é de desenho: o menu antigo parava quando faltava a linguagem ou o nome, e o de agora deixa o modelo escolher. Mas nos 80 pedidos de código que dizem os dois e não dependem de conversa, o modelo entendeu 78 e as regras 17. Nas 48 perguntas os dois empatam, com 43.
 
-Os 12 erros do modelo: em 6 ele tomou um pedido de código por pergunta, 4 deles uma continuação curta, como "e em typescript?". Em 5 ofereceu casos para quem queria testes, documentação ou um script. Em 1 leu TypeScript em um código JavaScript. No primeiro caso a resposta sai sem conferência, e nos outros basta apertar Enter. Nos 40 pedidos das tarefas deste estudo ele lê a mesma linguagem e o mesmo nome que as regras liam, então a troca não mexe na prova. As respostas estão em [`leitura-prova.json`](testes/menu/leitura-prova.json).
+Os 12 erros do modelo: em 6 ele tomou um pedido de código por pergunta, 4 deles uma continuação curta, como "e em typescript?". Em 5 ofereceu casos para quem queria testes, documentação ou um script. Em 1 leu TypeScript em um código JavaScript. No primeiro caso a resposta sai sem conferência, e nos outros basta apertar Enter. Nos 40 pedidos das tarefas deste estudo ele lê a mesma linguagem e o mesmo nome que as regras liam, então a troca não mexe na prova. As respostas estão em [`leitura-prova.json`](testes/menu/leitura-prova.json). Ali os pedidos foram feitos quatro ao mesmo tempo. No uso é um por vez, e a leitura leva 2,5 s: é a mediana de 23 pedidos do conjunto de ajuste ([`leitura-tempo.json`](testes/menu/leitura-tempo.json)). O primeiro levou 6,8 s, porque carregou o modelo.
 
 **O que mudou depois desta medida.** Um revisor escreveu outros 39 pedidos que continuam uma conversa, e em 6 deles o modelo trocou o nome da função por um inventado: em "arredonda pra cima", leu `arredondar_pra_cima`. Agora o menu confere: um nome que não está no pedido, na conversa nem no arquivo anexado dá lugar à função que o código define. Ele também passou a dizer ao modelo que funções o arquivo anexado tem, e o nome certo saiu em 9 de 11 pedidos com arquivo, contra nenhum antes. Nos outros 2 o arquivo tinha duas funções, e o menu pergunta qual. Nos 180 pedidos da medida nada muda: o texto que vai para o modelo é o mesmo, e as notas também. Mas as regras novas só foram testadas nos pedidos que as motivaram, então ainda não têm uma medida independente.
 
@@ -519,9 +521,11 @@ A terceira só é medida se as duas primeiras passarem. Com 20 tarefas, a prova 
 
 A diferença não é de formato: das 86 respostas erradas dele nas duas primeiras formas, só 2 tinham erro de sintaxe ou um nome que não existe. E o teto continua no mesmo lugar. Nas cinco tarefas que estavam em zero, o OmniCoder acertou 2 de 50 pedidos, os dois com `/casos sim`. Um treino extra em programação sobre o mesmo modelo de 9B não bastou para elas. As respostas estão em [`prova-omnicoder.json`](testes/programacao/prova-omnicoder.json).
 
-### O Ornith na mesma prova
+### O Ornith ainda não fez a prova nova
 
-**Por quê.** A comparação com o Ornith no começo deste arquivo é da versão anterior do Matuta, em 10 tarefas que depois serviram para ajustar o menu. Para comparar com a versão de agora, ele faz a prova das 20 tarefas novas.
+Aqui ficam o método da prova dele, pronto para quando ele voltar, e a rodada nova das 40 perguntas gerais do Matuta.
+
+**Por quê.** A comparação de código com o Ornith é da versão anterior do Matuta, em 10 tarefas que depois serviram para ajustar o menu. Para comparar com a versão de agora, ele precisa fazer a prova das 20 tarefas novas.
 
 **Método, escrito antes de rodar.** O `ornith-1.5:9b` vai como sai do `ollama run`, sem instrução e com a temperatura dele, do mesmo jeito que o Qwen: os 100 pedidos só com o pedido e os 20 pedidos comuns, com as mesmas sementes e o mesmo limite de 2.048 tokens. Roda uma vez, sem nenhum ajuste, e vale o que der. Escolhi duas comparações: o acerto do Matuta contra o dele, os dois só com o pedido, e o do Matuta com `/casos sim` contra o dele. A segunda mostra o que cada um entrega no uso, e não qual modelo é melhor, porque só o Matuta tem o menu que executa o código. Só digo que um acerta mais com p menor que 0,05. Com 20 tarefas, a prova só enxerga diferenças de uns 10 pontos para cima. Depois da correção automática, as respostas dele passam pela mesma segunda correção às cegas que as outras 400 tiveram.
 
@@ -537,7 +541,7 @@ A diferença não é de formato: das 86 respostas erradas dele nas duas primeira
 sh testes/rodar_tudo.sh
 ```
 
-Leva cerca de 3 horas e refaz tudo: ficha da máquina, perguntas gerais, programação e imagens. O instalador não baixa os dois modelos de comparação, então antes é preciso `ollama pull qwen3.5:9b` (7,6 GB) e `ollama pull ornith-1.5:9b` (6,6 GB). Também dá para rodar só uma parte. As perguntas gerais conferem os critérios, fazem as 40 perguntas ao perfil e corrigem:
+Leva cerca de 3 horas e refaz a ficha da máquina, a memória, as perguntas gerais, a programação da medição anterior e as imagens. A prova de 20 tarefas, a velocidade e as tabelas deste arquivo são à parte, mais abaixo. O instalador não baixa os dois modelos de comparação, então antes é preciso `ollama pull qwen3.5:9b` (7,6 GB) e `ollama pull ornith-1.5:9b` (6,6 GB). Também dá para rodar só uma parte. As perguntas gerais conferem os critérios, fazem as 40 perguntas ao perfil e corrigem:
 
 ```bash
 cd testes/gerais
@@ -547,7 +551,7 @@ python3 avaliar.py
 cd ../..
 ```
 
-A programação confere o corretor, coleta as respostas, executa e corrige. A última linha refaz as imagens e as tabelas deste arquivo:
+A programação da medição anterior confere o corretor, coleta as respostas, executa e corrige. Ela mede o perfil que estiver instalado, e as figuras chamam o resultado de "versão de antes". Para repetir aquela medição, instale primeiro o perfil do commit `f6ce325`. A última linha refaz as imagens e as tabelas deste arquivo:
 
 ```bash
 cd testes/programacao
@@ -594,8 +598,8 @@ python3 testes/memoria.py qwen3.5-pt-codigo qwen3.5:9b-q4_K_M
 ## Limites conhecidos
 
 - Com o raciocínio ligado, às vezes o perfil não termina de pensar: nas duas rodadas de perguntas gerais da versão atual, 3 das 80 respostas não saíram, porque o raciocínio encheu a janela de contexto. Na versão anterior foram 2 de 40. Nela testei trocar a penalidade de repetição para a do modelo original, e só uma das duas passou a sair, então o perfil ficou como estava.
-- Em perguntas de cálculo fora de programação, a versão atual às vezes entrega um programa sem dizer o número. Aconteceu em 3 das 80. Para perguntas gerais existe o `ia`, que tem instrução própria e não entrou no benchmark.
-- O acerto em programação fica perto do da base quando o pedido vai sem `/exemplos` e sem `/casos`: na prova nova, 53 contra 45 de 100, diferença que pode ser acaso. Testei o mesmo perfil sobre o `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil daquela época, com a instrução antiga, nas mesmas rodadas.
+- Em perguntas de cálculo fora de programação, a versão atual às vezes entrega um programa sem dizer o número. Aconteceu em 3 das 80. Nas três, o número certo aparece no raciocínio, e o modelo o troca por código para seguir o formato que a instrução pede. Mudar isso está nas [pendências](PENDENCIAS.md). Para perguntas gerais existe o `ia`, que tem instrução própria e não entrou no benchmark.
+- O acerto em programação fica perto do da base quando o pedido vai sem `/exemplos` e sem `/casos`: na prova nova, 53 contra 45 de 100, diferença que pode ser acaso. Antes dela, nas 10 tarefas antigas, testei o mesmo perfil sobre os pesos do `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil daquela época, com a instrução antiga, nas mesmas rodadas.
 - Nos exemplos do menu, a comparação de números é exata: `soma(0.1, 0.2) -> 0.3` reprova o código certo, que dá 0,30000000000000004. Escreva `round(soma(0.1, 0.2), 2) -> 0.3`.
 - O menu não executa componente nem hook de React, Vue e afins, que precisam de uma tela, nem TypeScript com `enum` ou `namespace`. Objetos com campos privados (`#saldo`) não são comparados: confira pelo que um método devolve.
 - O código dos exemplos roda sem teclado e sem rede. Uma resposta certa que chama `input()` ou abre um servidor fora de uma função é reprovada.
@@ -619,7 +623,7 @@ testes/memoria.py    mede a memória de cada modelo carregado (a medida está em
 testes/ambiente.py   lê a máquina e a ficha de cada modelo
 testes/gerais/       as 40 perguntas, os critérios, as respostas e o resultado
 testes/programacao/  tarefas, corretor, respostas e resultado
-testes/rodar_tudo.sh refaz o benchmark inteiro
+testes/rodar_tudo.sh refaz as perguntas gerais, a programação da medição anterior e as imagens
 docs/                gerador das imagens e as capturas de terminal
 PENDENCIAS.md        o que falta fazer e os defeitos raros que ficaram
 ```

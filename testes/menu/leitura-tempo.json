@@ -1,0 +1,347 @@
+[
+ {
+  "pedido": "Crie uma função em Python chamada calcular_media que receba uma lista de notas e devolva a média com duas casas decimais.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "calcular_media",
+  "lido": [
+   "py",
+   "calcular_media",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.84
+ },
+ {
+  "pedido": "typescript, função agruparPor, recebe um array e uma função que diz a chave e devolve um Record com os grupos. tipagem estrita, sem any",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "agruparPor",
+  "lido": [
+   "ts",
+   "agruparPor",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.41
+ },
+ {
+  "pedido": "Hola, ¿me ayudas? Quiero una función llamada calcularEdad, en JavaScript, que reciba la fecha de nacimiento y devuelva los años cumplidos.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "calcularEdad",
+  "lido": [
+   "js",
+   "calcularEdad",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.48
+ },
+ {
+  "pedido": "Bom dia! Estou migrando um sistema legado em PHP para Node e preciso reescrever a função gerarBoleto. Ela monta a linha digitável a partir do código do banco, do valor e da data de vencimento. Pode fazer a versão nova, por favor? Não precisa se preocupar com o PDF agora.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "gerarBoleto",
+  "lido": [
+   "js",
+   "gerarBoleto",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.68
+ },
+ {
+  "pedido": "Exercício 4 - Faça uma função que receba uma string e diga se ela é um palíndromo. Não pode usar nada pronto do Python para inverter.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "lido": [
+   "py",
+   "eh_palindromo",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.43
+ },
+ {
+  "pedido": "Preciso que a ValidadorDeSenha exija pelo menos um caractere especial e no mínimo 10 caracteres. Hoje ela só confere se tem número.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "ValidadorDeSenha",
+  "lido": [
+   "py",
+   "ValidadorDeSenha",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.45
+ },
+ {
+  "pedido": "function to check if two strings are anagrams. javascript. keep it under 10 lines",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "livre",
+  "lido": [
+   "js",
+   "checkAnagrams",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.5
+ },
+ {
+  "pedido": "Escreva uma função TypeScript que receba um objeto aninhado e devolva um objeto plano com as chaves separadas por ponto. Nome sugerido: achatarObjeto.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "achatarObjeto",
+  "lido": [
+   "ts",
+   "achatarObjeto",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.5
+ },
+ {
+  "pedido": "cara, eu desisto. três horas olhando pra torre de hanói e a recursão não entra na minha cabeça",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "livre",
+  "nome": "livre",
+  "lido": [
+   "py",
+   "resolver_torre_de_hanoi",
+   false
+  ],
+  "nota": "certo",
+  "segundos": 2.54
+ },
+ {
+  "pedido": "A gente precisa de uma função de retry com backoff exponencial no serviço de pagamentos, com limite de tentativas e um pouco de jitter. É Node com TypeScript. Você faz?",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "livre",
+  "lido": [
+   "ts",
+   "retryWithExponentialBackoff",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.56
+ },
+ {
+  "pedido": "to rodando meu script python e aparece isso, o que quer dizer?\n\nTraceback (most recent call last):\n  File \"importa.py\", line 22, in <module>\n    total = soma_vendas(linhas)\n  File \"importa.py\", line 9, in soma_vendas\n    total += linha['valor']\nTypeError: unsupported operand type(s) for +=: 'int' and 'str'",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "lido": [
+   "py",
+   "soma_vendas",
+   false
+  ],
+  "nota": "certo",
+  "segundos": 2.69
+ },
+ {
+  "pedido": "traduz esse erro pra português de gente: error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.",
+  "historico": [],
+  "foco": "typescript",
+  "pede": false,
+  "linguagem": "ts",
+  "nome": "livre",
+  "lido": [
+   null,
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 2.31
+ },
+ {
+  "pedido": "Será que você consegue criar uma function no Postgres chamada fn_atualiza_saldo, que recebe o id da conta e recalcula o saldo a partir dos lançamentos?",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "fn_atualiza_saldo",
+  "lido": [
+   "outra",
+   "fn_atualiza_saldo",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.61
+ },
+ {
+  "pedido": "ainda não escreve código. primeiro me diz como você montaria uma classe de cache com expiração: quais métodos, o que guardar, se precisa de lock",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "livre",
+  "nome": "livre",
+  "lido": [
+   "py",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 2.23
+ },
+ {
+  "pedido": "Estou montando um controle de gastos em Node, só para uso pessoal. Leio o extrato do banco em CSV e cada linha vira um objeto com data, descricao e valor. O que falta é separar por categoria: se a descrição tiver \"uber\" ou \"99\" é transporte, \"ifood\" é alimentação, e o resto cai em outros. Pensei numa função categorizarGasto que recebesse a descrição e devolvesse a categoria. Você consegue escrever?",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "categorizarGasto",
+  "lido": [
+   "js",
+   "categorizarGasto",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.55
+ },
+ {
+  "pedido": "converte de typescript pra python:\n\nexport function agruparPor<T>(itens: T[], chave: keyof T): Record<string, T[]> {\n  return itens.reduce((acc, item) => {\n    const k = String(item[chave]);\n    (acc[k] ||= []).push(item);\n    return acc;\n  }, {} as Record<string, T[]>);\n}",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "agruparPor",
+  "lido": [
+   "py",
+   "agrupar_por",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.41
+ },
+ {
+  "pedido": "pq esse componente fica em loop infinito??\n\nfunction Contador() {\n  const [n, setN] = useState(0);\n  useEffect(() => {\n    setN(n + 1);\n  });\n  return <p>{n}</p>;\n}",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "lido": [
+   "js",
+   "Contador",
+   true
+  ],
+  "nota": "sugeriu numa pergunta",
+  "segundos": 2.38
+ },
+ {
+  "pedido": "class Fila {\n  constructor() {\n    this.itens = [];\n  }\n  entrar(x) {\n    this.itens.push(x);\n  }\n  sair() {\n    return this.itens.pop();\n  }\n}\n\nmodule.exports = Fila; o sair ta tirando do fim em vez do começo, corrige pf",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "Fila",
+  "lido": [
+   "js",
+   "Fila",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.5
+ },
+ {
+  "pedido": "IndentationError: expected an indented block after 'for' statement on line 8\n\noq é isso",
+  "historico": [],
+  "foco": "python",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "lido": [
+   "py",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 2.35
+ },
+ {
+  "pedido": "function ehPrimo(n){ for(let i=2;i*i<=n;i++){ if(n%i===0) return false } return n>1 } isso em python",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "ehPrimo",
+  "lido": [
+   "py",
+   "eh_primo",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.42
+ },
+ {
+  "pedido": "tira o typescript disso e deixa em javascript puro:\n\ntype Filtro = (x: number) => boolean;\n\nexport function filtrarNumeros(xs: number[], f: Filtro): number[] {\n  return xs.filter(f);\n}",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "filtrarNumeros",
+  "lido": [
+   "js",
+   "filtrarNumeros",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.7
+ },
+ {
+  "pedido": "func distancia(a, b Ponto) float64 {\n\treturn math.Hypot(a.X-b.X, a.Y-b.Y)\n}\n\nusando essa, escreve outra que recebe um ponto e uma lista e retorna o ponto mais próximo",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "livre",
+  "lido": [
+   "outra",
+   "DistanciaMaisProxima",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.56
+ },
+ {
+  "pedido": "tenho isto em python e preciso no node\n\nimport hashlib\n\ndef gerar_hash(texto: str) -> str:\n    return hashlib.sha256(texto.encode()).hexdigest()",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "gerar_hash",
+  "lido": [
+   "js",
+   "gerarHash",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 2.48
+ }
+]

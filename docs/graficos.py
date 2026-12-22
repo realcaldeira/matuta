@@ -235,7 +235,7 @@ def quadro(gerais, placar, ambiente):
             linha("Velocidade", "tokens por segundo", medida("tokens_por_segundo", 1, "")),
             linha("Tempo típico", "mediana por resposta", medida("segundos_mediana", 1, " s"), "min"),
             linha("Tempo médio", "média por resposta", medida("segundos_por_pergunta", 1, " s"), "min"),
-            linha("Memória em uso", "pico, em GB", medida("memoria_gb", 1, " GB"), "min")]),
+            linha("Memória", "modelo carregado, em GB", medida("memoria_gb", 1, " GB"), "min")]),
     ]
     fichas = [ambiente["modelos"][PERFIS[p][0]] for p in perfis]
     grupos.append(("Ficha do modelo", [
@@ -439,7 +439,7 @@ def tabelas(gerais, placar, tempos, pico, ambiente, prova):
           [[nome.replace(" · ", " (") + ")", *[de(placar[(c, tid)]) for c in cfgs]] for tid, nome in TAREFAS.items()]
           + [["**Total**", *[de(aprov[c]) for c in cfgs]],
              ["Tempo médio por resposta", *[num(sum(tempos[c]) / len(tempos[c]), 1, " s") for c in cfgs]],
-             ["Memória em uso (pico)", *[num(pico.get(c), 1, " GB") for c in cfgs]]])
+             ["Memória (modelo carregado)", *[num(pico.get(c), 1, " GB") for c in cfgs]]])
     return saida
 
 

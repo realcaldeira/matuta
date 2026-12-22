@@ -1,8 +1,10 @@
 """Mede a memória de cada modelo no Ollama, com todos carregados do mesmo jeito.
 
-O Ollama informa o tamanho do modelo carregado em /api/ps. Quando ele mapeia o arquivo dos pesos em vez de
-copiar para a memória, esse número deixa uma parte dos pesos de fora. O mesmo perfil aparecia ora com 5,7 GB,
-ora com 4,9 GB. Aqui cada modelo é carregado dos dois jeitos, e o que vale é o copiado, que conta tudo.
+O Ollama informa o tamanho do modelo carregado em /api/ps, e conta só o que fica na GPU. Quando ele mapeia
+o arquivo dos pesos em vez de copiar para a memória, esse número deixa uma parte dos pesos de fora. O mesmo
+perfil aparecia ora com 5,7 GB, ora com 4,9 GB. Aqui cada modelo é carregado dos dois jeitos, e o que vale é
+o copiado, que conta tudo o que está na GPU. O resto, 0,65 GB nestes modelos, só aparece no registro do
+Ollama, nas linhas "CPU ... buffer size".
 
 Uso: python3 memoria.py modelo [modelo ...] [--porta 11434]
 Grava memoria.json. Cada modelo usa a janela de contexto que tem no dia a dia.
