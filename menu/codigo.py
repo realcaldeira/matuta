@@ -14,6 +14,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import termios
 import textwrap
 import urllib.error
 import urllib.request
@@ -25,7 +26,25 @@ EXT = set(".py .js .jsx .ts .tsx .vue .svelte .go .rs .c .h .cpp .hpp .java .kt 
 
 
 def texto_seguro(s):
-    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", s)
+    """Tira o que comanda o terminal e o que faria a tela mostrar uma coisa e o código ser outra.
+
+    U+2028 e U+2029 quebram a linha para o JavaScript e não para o terminal. Os demais invertem a direção do texto.
+    """
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]", "", s)
+
+
+def perguntar(aviso):
+    """Pergunta e só aceita o que for digitado depois. Uma tecla apertada enquanto o modelo escrevia não vale como resposta."""
+    if sys.stdin.isatty():
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)
+    return input(aviso)
+
+
+def motivo(e):
+    """O texto de um erro para a tela."""
+    if isinstance(e, urllib.error.HTTPError):
+        return texto_seguro(f"Ollama {e.code} — {e.read().decode(errors='replace')[:300]}")
+    return texto_seguro(f"Não foi possível concluir — {e}")
 
 
 def ler(p):
@@ -71,7 +90,7 @@ def testar(comando):
         raise ValueError("Informe um comando de teste.")
     print("Execute apenas testes confiáveis. O comando roda com as permissões do seu usuário.")
     print("Pasta", Path.cwd(), "\nComando", texto_seguro(shlex.join(argv)))
-    if input("Executar e incluir o resultado no pedido local? [s/N] ").strip().lower() != "s":
+    if perguntar("Executar e incluir o resultado no pedido local? [s/N] ").strip().lower() != "s":
         raise SystemExit("Cancelado.")
     with tempfile.TemporaryFile() as log:
         proc = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=log, stderr=log, timeout=120)
@@ -90,7 +109,7 @@ SEM_FIM["js"] = SEM_FIM["ts"] = "o programa terminou sem resolver uma Promise qu
 
 # Roda dentro do processo separado. Lê a solução e os exemplos e imprime as falhas depois da marca.
 CONFERIR_PY = r'''
-import json, sys
+import json, os, sys
 exemplos, marca = json.loads(sys.argv[1]), sys.argv[2]
 falhas, g = [], {"__name__": "__main__"}
 def nome(e):
@@ -119,7 +138,8 @@ else:
             falhas.append(f"{a} deveria lançar {b or 'um erro'}, mas deu {repr(v)[:200]}")
         elif not v == eval(b, g):
             falhas.append(f"{a} deveria dar {b}, mas deu {repr(v)[:200]}")
-print("\n" + marca + json.dumps(falhas))
+print("\n" + marca + json.dumps(falhas), flush=True)
+os._exit(0)  # sem esperar temporizadores e threads que o código deixou ligados
 '''
 
 APOIO_JS = r'''
@@ -166,6 +186,7 @@ def extrair_codigo(texto, nome=None):
 def descobrir_linguagem(marca, pedido, foco):
     if marca:
         return marca
+    pedido = pedido.split(AVISO_DOS_ANEXOS)[0]
     for nome, ling in (("typescript", "ts"), ("javascript", "js"), ("python", "py")):
         if re.search(rf"\b{nome}\b", pedido, re.I):
             return ling
@@ -230,11 +251,19 @@ def achar_node():
     return node
 
 
+# Sem rede, sem gravar fora da pasta, sem encerrar processos de fora, sem abrir apps, arquivos ou sites, sem comandar
+# outros programas, sem mudar preferências, sem deixar tarefas agendadas e sem ler a área de transferência.
+REGRAS = ('(version 1)(allow default)(deny network*)(deny file-write*)'
+          '(allow file-write* (subpath (param "PASTA")) (literal "/dev/null"))'
+          '(deny signal)(allow signal (target same-sandbox))(deny lsopen)(deny appleevent-send)'
+          '(deny user-preference-write)(deny job-creation)(deny mach-lookup (global-name "com.apple.pasteboard.1"))')
+
+
 @functools.cache
 def isolamento_disponivel():
     """O sandbox do macOS não existe em outros sistemas e não pode ser aplicado dentro de outro sandbox."""
     try:
-        return subprocess.run(["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)", "/usr/bin/true"],
+        return subprocess.run(["/usr/bin/sandbox-exec", "-D", "PASTA=/var/empty", "-p", REGRAS, "/usr/bin/true"],
                               capture_output=True, timeout=10).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False
@@ -243,14 +272,14 @@ def isolamento_disponivel():
 def _rodar_isolado(argv, pasta, limite):
     """Roda sem terminal, sem as variáveis de ambiente do usuário e com tempo e tamanho de saída limitados.
 
-    No macOS, também sem rede e sem poder escrever fora da pasta temporária.
+    No macOS, também com as proibições de REGRAS.
     """
     if isolamento_disponivel():
-        regras = ('(version 1)(allow default)(deny network*)(deny file-write*)'
-                  '(allow file-write* (subpath (param "PASTA")) (literal "/dev/null"))')
-        argv = ["/usr/bin/sandbox-exec", "-D", "PASTA=" + os.path.realpath(pasta), "-p", regras, *argv]
+        argv = ["/usr/bin/sandbox-exec", "-D", "PASTA=" + os.path.realpath(pasta), "-p", REGRAS, *argv]
     def limitar():
         resource.setrlimit(resource.RLIMIT_FSIZE, (10_000_000, 10_000_000))
+        # vale também para o que escapar do encerramento, como quando a pessoa fecha a janela no meio da execução
+        resource.setrlimit(resource.RLIMIT_CPU, (3 * limite, 3 * limite))
     with open(Path(pasta, "saida.txt"), "w+b") as saida, open(Path(pasta, "erros.txt"), "w+b") as erros:
         proc = subprocess.Popen(argv, cwd=pasta, stdin=subprocess.DEVNULL, stdout=saida, stderr=erros,
                                 env={"PATH": "/usr/bin:/bin", "HOME": pasta, "TMPDIR": pasta, "LANG": "en_US.UTF-8"},
@@ -288,13 +317,14 @@ def executar_exemplos(codigo, exemplos, ling, limite=10):
             conferir = _conferir_js(itens, node)
             corpo = re.sub(r"(?m)^\s*export\s+(default\s+)?(?=[\w({\[])", "", codigo)
             fim = (f".catch(e => __falhas.push('ao preparar os exemplos: ' + __nome(e)))"
-                   f".then(() => console.log('\\n{marca}' + JSON.stringify(__falhas)));")
+                   f".then(() => {{ console.log('\\n{marca}' + JSON.stringify(__falhas)); process.exit(); }});")
             arq = Path(pasta, "solucao." + ling)
             arq.write_text(corpo + "\n" + APOIO_JS + conferir + fim, encoding="utf-8")
             argv = [node, "--no-warnings", str(arq)]
         demorou, saida, erros = _rodar_isolado(argv, pasta, limite)
     if marca in saida:
-        return json.loads(saida.rpartition(marca)[2].splitlines()[0])
+        falhas = json.loads(saida.rpartition(marca)[2].split("\n", 1)[0])
+        return [f.encode("utf-8", "replace").decode() for f in falhas]  # metade de um emoji não dá para mostrar
     if demorou:
         return [f"o código passou de {limite} s e foi interrompido"]
     motivo = re.findall(r"(?m)^(?:Uncaught )?(\w*(?:Error|Exception)\b.*)$", erros)
@@ -686,9 +716,9 @@ def autorizacao():
             return True
         print("\n" + codigo.rstrip() + "\n")
         print("Este código foi escrito pelo modelo. " + (
-            "Ele roda sem rede e só pode escrever em uma pasta temporária." if isolamento_disponivel()
+            "Ele roda sem rede, não mexe em outros programas e só grava em uma pasta temporária." if isolamento_disponivel()
             else "Ele roda com as permissões do seu usuário, sem isolamento."))
-        r = input("Executar para conferir os exemplos? [s = sim, t = todas as tentativas, N = não] ").strip().lower()
+        r = perguntar("Executar para conferir os exemplos? [s = sim, t = todas as tentativas, N = não] ").strip().lower()
         liberado = r == "t"
         return r in ("s", "t")
     return autorizar
@@ -703,7 +733,7 @@ def escolher_casos(casos):
     for n, caso in enumerate(casos, 1):
         print(f"  {n}  " + "\n     ".join(caso))
     while True:
-        r = input("Quais estão certos? [números, t = todos, Enter = nenhum] ").lower().replace(",", " ").split()
+        r = perguntar("Quais estão certos? [números, t = todos, Enter = nenhum] ").lower().replace(",", " ").split()
         if r == ["t"]:
             return casos
         if all(x.isdecimal() and 1 <= int(x) <= len(casos) for x in r):
@@ -814,7 +844,7 @@ def aplicar(prefs):
     print("Idioma, foco, estilo, contexto e temperatura serão aplicados. As outras opções ficam no menu.")
     print("Perfil", MODELO, "·", prefs["idioma"], "·", prefs["foco"], "·", prefs["estilo"],
           "·", prefs["contexto"], "·", prefs["temperatura"])
-    if input("Substituir a configuração deste perfil? [s/N] ").strip().lower() != "s":
+    if perguntar("Substituir a configuração deste perfil? [s/N] ").strip().lower() != "s":
         print("Cancelado.")
         return
     ambiente = dict(os.environ, OLLAMA_HOST=OLLAMA)
@@ -960,7 +990,7 @@ def main():
         for linha in resposta:
             parte = json.loads(linha)
             if "error" in parte:
-                raise ValueError(parte["error"])
+                raise ValueError(texto_seguro(parte["error"]))
             print(texto_seguro(parte.get("message", {}).get("content", "")), end="", flush=True)
             if parte.get("done"):
                 print()
@@ -973,7 +1003,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"Ollama {e.code} — {e.read().decode(errors='replace')[:300]}")
     except (OSError, ValueError, subprocess.TimeoutExpired, EOFError) as e:
-        raise SystemExit(f"Não foi possível concluir — {e}")
+        raise SystemExit(motivo(e))

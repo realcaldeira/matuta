@@ -102,7 +102,9 @@ def main():
         r = medir(nome, forma, tid, rodada, args.tentativas, opcoes)
         with trava:
             res.append(r)
-            args.saida.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+            nova = args.saida.with_name(args.saida.name + ".nova")  # troca no fim, para uma falha não apagar o que já foi medido
+            nova.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8", errors="replace")
+            nova.replace(args.saida)
             print(f"r{rodada} {tid:14} {r['config']:34} {r['segundos']:>6}s {r['tokens']:>5} tokens  {r['tentativas']} tentativa(s)  "
                   f"{'' if 'falhas' not in r else 'passou no que via' if r['falhas'] == [] else 'não passou'}", flush=True)
     for rodada in range(1, args.rodadas + 1):

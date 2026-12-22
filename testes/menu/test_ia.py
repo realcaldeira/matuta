@@ -46,6 +46,11 @@ class Ia(unittest.TestCase):
         self.assertNotIn("cortada", saida)
         self.assertEqual(ia.historico, [("oi", "b")])
 
+    def test_texto_do_modelo_nao_comanda_o_terminal(self):
+        _, saida = self.perguntar([{"response": "a\x1b[2J</think>b\x1b]0;x\x07"}, {"response": "", "done": True, "done_reason": "stop"}])
+        self.assertNotIn("\x1b", saida)
+        self.assertNotIn("\x07", saida)
+
 
 if __name__ == "__main__":
     unittest.main()

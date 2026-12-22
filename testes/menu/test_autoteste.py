@@ -8,9 +8,12 @@ import functools
 import io
 import json
 import os
+import pty
 import socket
+import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 import urllib.error
@@ -59,6 +62,10 @@ class DescobrirLinguagem(unittest.TestCase):
 
     def test_foco_decide_quando_o_pedido_nao_diz(self):
         self.assertEqual(menu.descobrir_linguagem(None, "Escreva a função f", "typescript"), "ts")
+
+    def test_arquivo_anexado_nao_troca_a_linguagem_do_pedido(self):
+        pedido = "Escreva em Python a função titulo(html)" + menu.AVISO_DOS_ANEXOS + '<script type="text/javascript">'
+        self.assertEqual(menu.descobrir_linguagem(None, pedido, "geral"), "py")
 
     def test_sem_pista_devolve_none(self):
         self.assertIsNone(menu.descobrir_linguagem(None, "Escreva a função f", "geral"))
@@ -115,6 +122,65 @@ class ExecutarPython(unittest.TestCase):
         os.environ["MATUTA_SEGREDO"] = "x"
         self.addCleanup(os.environ.pop, "MATUTA_SEGREDO")
         self.assertEqual(self.rodar("import os", "os.environ.get('MATUTA_SEGREDO') -> None"), [])
+
+
+class Encerramento(unittest.TestCase):
+    """O resultado sai assim que os exemplos terminam, e o que o código deixou para trás tem limite."""
+
+    def test_temporizador_ligado_nao_segura_o_resultado(self):
+        for ling, codigo in (("py", "import threading\ndef f():\n    threading.Timer(30, print).start()\n    return 1"),
+                             ("js", "const f = () => { setInterval(() => {}, 50); return 1; };")):
+            with self.subTest(ling):
+                inicio = time.time()
+                self.assertEqual(menu.executar_exemplos(codigo, ["f() -> 1"], ling, limite=4), [])
+                self.assertLess(time.time() - inicio, 3)
+
+    def test_processo_que_escapa_tem_teto_de_processador(self):
+        codigo = "import resource\ndef f(): return resource.getrlimit(resource.RLIMIT_CPU)[0]"
+        self.assertEqual(menu.executar_exemplos(codigo, ["f() -> 12"], "py", limite=4), [])
+
+    def test_caractere_raro_no_resultado_vira_falha_comum(self):
+        for ling, codigo in (("js", "const f = () => 'a\\u2028b';"), ("js", "const f = () => { throw new RangeError('\\ud83d'); };"),
+                             ("py", "def f(): raise ValueError('\\ud83d')")):
+            with self.subTest(codigo):
+                falhas = menu.executar_exemplos(codigo, ["f() -> 1"], ling)
+                self.assertEqual(len(falhas), 1)
+                "".join(falhas).encode("utf-8")
+
+
+class Perguntas(unittest.TestCase):
+    """O que foi digitado enquanto o modelo escrevia não responde a uma pergunta que ainda não tinha aparecido."""
+
+    def digitar(self, antes, depois, perguntar):
+        try:
+            mestre, escravo = pty.openpty()
+        except OSError:
+            self.skipTest("sem pseudoterminal aqui")
+        self.addCleanup(os.close, mestre)
+        os.write(mestre, antes)
+        time.sleep(0.05)
+        relogio = threading.Timer(0.3, os.write, (mestre, depois))
+        self.addCleanup(relogio.join)
+        with open(escravo) as teclado, mock.patch.object(sys, "stdin", teclado), contextlib.redirect_stdout(io.StringIO()):
+            relogio.start()
+            return perguntar()
+
+    def test_tecla_adiantada_nao_autoriza_executar(self):
+        self.assertFalse(self.digitar(b"t\n", b"n\n", lambda: menu.autorizacao()("x = 1")))
+
+    def test_enter_adiantado_nao_descarta_os_casos(self):
+        casos = [["dobro(1) -> 2"]]
+        self.assertEqual(self.digitar(b"\n", b"1\n", lambda: menu.escolher_casos(casos)), casos)
+
+
+class TextoSeguro(unittest.TestCase):
+    def test_tira_quebras_que_so_o_javascript_ve_e_controles_de_direcao(self):
+        self.assertEqual(menu.texto_seguro("// nota\u2028rm()\u2029 a\u202eb\u2066c\x1b[2J\tok\n"), "// notarm() abc[2J\tok\n")
+
+    def test_erro_do_ollama_na_linha_de_comando_sai_limpo(self):
+        self.assertEqual(menu.motivo(ValueError("falhou\x1b]0;x\x07")), "Não foi possível concluir — falhou]0;x")
+        erro = urllib.error.HTTPError("u", 500, "m", {}, io.BytesIO(b"falhou\x1b[2J"))
+        self.assertEqual(menu.motivo(erro), "Ollama 500 — falhou[2J")
 
 
 class ExecutarJavaScript(unittest.TestCase):
@@ -177,6 +243,23 @@ class Isolamento(unittest.TestCase):
             porta = servidor.getsockname()[1]
             codigo = f"import socket\ndef f(): socket.create_connection(('127.0.0.1', {porta}), 2)"
             self.assertEqual(menu.executar_exemplos(codigo, ["f() -> erro PermissionError"], "py"), [])
+
+    def test_nao_encerra_programas_de_fora(self):
+        fora = subprocess.Popen(["/bin/sleep", "30"])
+        self.addCleanup(fora.wait)
+        self.addCleanup(fora.kill)
+        falhas = menu.executar_exemplos(f"import os\ndef f(): os.kill({fora.pid}, 15)", ["f() -> erro PermissionError"], "py")
+        self.assertEqual((falhas, fora.poll()), ([], None))
+
+    def test_encerra_os_programas_que_ele_mesmo_abriu(self):
+        codigo = "import subprocess\ndef f():\n    p = subprocess.Popen(['/bin/sleep', '30'])\n    p.terminate()\n    return p.wait()"
+        self.assertEqual(menu.executar_exemplos(codigo, ["f() -> -15"], "py"), [])
+
+    def test_nao_abre_apps_nem_muda_preferencias(self):
+        codigo = ("import ctypes, os\nlib = ctypes.CDLL('/usr/lib/libSystem.B.dylib')\n"
+                  "def negado(acao): return lib.sandbox_check(os.getpid(), acao.encode(), 0)")
+        acoes = ("lsopen", "appleevent-send", "user-preference-write", "job-creation")
+        self.assertEqual(menu.executar_exemplos(codigo, [f"negado({a!r}) -> 1" for a in acoes], "py"), [])
 
     def test_node_tambem_roda_isolado(self):
         codigo = "const f = () => require('fs').writeFileSync('/Users/Shared/matuta-teste.txt', 'x');"

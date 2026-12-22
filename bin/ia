@@ -11,6 +11,7 @@ No chat:
   /sair     fecha (ou Ctrl+D). Ctrl+C interrompe uma resposta.
 """
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -48,6 +49,11 @@ def montar_prompt(pergunta):
     return p
 
 
+def texto_seguro(s):
+    """Tira os caracteres que comandam o terminal, que um texto colado na conversa pode trazer de volta."""
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]", "", s)
+
+
 def sufixo_parcial(texto):
     """Quantos caracteres do fim podem ser o começo de </think> (não imprime ainda)."""
     for i in range(len(TAG_FIM) - 1, 0, -1):
@@ -79,8 +85,8 @@ def responder(pergunta):
                     continue
                 dado = json.loads(linha)
                 if "error" in dado:
-                    raise RuntimeError(dado["error"])
-                pendente += dado.get("response", "")
+                    raise RuntimeError(texto_seguro(dado["error"]))
+                pendente += texto_seguro(dado.get("response", ""))
                 if pensando:
                     if TAG_FIM in pendente:
                         antes, depois = pendente.split(TAG_FIM, 1)
