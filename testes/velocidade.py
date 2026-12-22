@@ -2,7 +2,10 @@
 
 Uso: python3 testes/velocidade.py [saida.json] [--modos normal ngram-simple] [--modelo qwen3.5-pt-codigo]
 O motor do Ollama sabe propor de uma vez um trecho que já apareceu na conversa e só conferir se é o que o modelo
-escreveria. O texto sai igual, mais depressa quando há repetição. São dois usos, com pedidos de verdade do menu:
+escreveria, o que é mais rápido quando há repetição. O texto nem sempre sai igual: conferir vários tokens juntos muda
+o arredondamento das contas, e uma palavra diferente leva a resposta por outro caminho. Por isso o relatório conta
+também as respostas iguais às do modo normal e as que passam nos testes ocultos. São dois usos, com pedidos de verdade
+do menu, na temperatura do menu:
   do zero    escrever uma função nova
   corrigir   o menu devolve o erro e o modelo reescreve o código com a correção
 Feche os modelos carregados antes (ollama stop). O Ollama aberto no Mac não é tocado.
@@ -20,11 +23,14 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI / "programacao"), str(AQUI.parent / "menu")]
 import codigo as menu  # noqa: E402
+import tarefas  # noqa: E402
 import tarefas_novas  # noqa: E402
+import testar  # noqa: E402
 from exemplos import EXEMPLOS  # noqa: E402
 
 PORTA = 11501
 OLLAMA = "/Applications/Ollama.app/Contents/Resources/ollama"
+PEDIDOS = {**tarefas.PEDIDOS, **tarefas_novas.PEDIDOS}
 DO_ZERO = ["n3_faixas", "n7_mesclar"]
 
 
@@ -34,9 +40,10 @@ def primeiras_erradas():
     As muito longas ficam de fora: bateram no limite, e nesse caso o menu recomeça em vez de corrigir.
     """
     achadas = {}
-    for r in json.loads((AQUI / "programacao" / "laco-novas.json").read_text(encoding="utf-8")):
-        if len(r.get("todas") or []) > 1 and 300 < len(r["todas"][0]) < 4500:
-            achadas.setdefault(r["tarefa"], r["todas"][0])
+    for arquivo in ("laco-antigas.json", "laco-novas.json"):
+        for r in json.loads((AQUI / "programacao" / arquivo).read_text(encoding="utf-8")):
+            if len(r.get("todas") or []) > 1 and 300 < len(r["todas"][0]) < 4500:
+                achadas.setdefault(r["tarefa"], r["todas"][0])
     return achadas
 
 
@@ -52,7 +59,7 @@ def medir(modo, modelo, erradas):
     def pedir(mensagens, n):
         if n == 1:
             return atual["errada"], False
-        r = menu.consultar(mensagens, False, dict(num_ctx=8192, num_predict=1500, seed=n))
+        r = menu.consultar(mensagens, False, dict(temperature=menu.AUTO[False], num_ctx=8192, num_predict=1500, seed=n))
         medidas.append(dict(uso=atual["uso"], tarefa=atual["tarefa"], tokens=r["eval_count"],
                             segundos=r["eval_duration"] / 1e9, texto=r["message"]["content"]))
         return r["message"]["content"], False
@@ -68,10 +75,10 @@ def medir(modo, modelo, erradas):
             menu.consultar([dict(role="user", content="oi")], False, dict(num_ctx=8192, num_predict=4))
             for tid in DO_ZERO:
                 atual.update(uso="do zero", tarefa=tid)
-                pedir([dict(role="user", content=tarefas_novas.PEDIDOS[tid])], 2)
+                pedir([dict(role="user", content=PEDIDOS[tid])], 2)
             for tid, errada in erradas.items():
                 atual.update(uso="corrigir", tarefa=tid, errada=errada)
-                menu.resolver_com_exemplos(pedir, tarefas_novas.PEDIDOS[tid], EXEMPLOS[tid], "geral", 2, lambda codigo: True)
+                menu.resolver_com_exemplos(pedir, PEDIDOS[tid], EXEMPLOS[tid], "geral", 2, lambda codigo: True)
         finally:
             servidor.terminate()
             servidor.wait(20)
@@ -90,8 +97,11 @@ def main():
         for uso in ("do zero", "corrigir"):
             m = [x for x in res[modo] if x["uso"] == uso]
             iguais = sum(x["texto"] == y["texto"] for x, y in zip(res[modo], res[args.modos[0]]) if x["uso"] == uso)
+            certas = sum(testar.rodar(x["tarefa"], x["texto"])[0] for x in m)
+            ritmos = sorted(x["tokens"] / x["segundos"] for x in m)
             print(f"{modo:14} {uso:9} {sum(x['tokens'] for x in m) / sum(x['segundos'] for x in m):6.1f} tokens/s em {len(m)} respostas"
-                  f"  (texto igual ao modo {args.modos[0]} em {iguais})", flush=True)
+                  f" (de {ritmos[0]:.1f} a {ritmos[-1]:.1f}), {sum(x['segundos'] for x in m):.0f} s de escrita, {certas} certas,"
+                  f" texto igual ao modo {args.modos[0]} em {iguais}", flush=True)
         if args.saida:
             args.saida.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 
