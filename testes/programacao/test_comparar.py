@@ -67,6 +67,32 @@ class PorTarefa(unittest.TestCase):
         with self.assertRaises(ValueError):
             comparar.diferencas(linhas, "b", "a")
 
+    def test_juntar_formas_da_o_mesmo_peso_a_cada_uma(self):
+        # t1: 4 de 4 num jeito de pedir e 0 de 1 no outro. Juntos valem a média dos dois (50%), e não 4 de 5
+        linhas = ([self.linha("a", "t1", True, 1)] * 4 + [self.linha("a casos", "t1", False, 1)]
+                  + [self.linha("b", "t1", False, 1), self.linha("b casos", "t1", False, 1)])
+        self.assertEqual(comparar.diferencas(linhas, ("a", "a casos"), ("b", "b casos")), [0.5])
+
+    def test_tarefa_que_falta_em_uma_das_formas_juntas_e_erro(self):
+        linhas = [self.linha("a", t, True, 1) for t in ("t1", "t2")] + [self.linha("a casos", "t1", True, 1)] \
+            + [self.linha(f, t, True, 1) for f in ("b", "b casos") for t in ("t1", "t2")]
+        with self.assertRaises(ValueError):
+            comparar.diferencas(linhas, ("a", "a casos"), ("b", "b casos"))
+
+    def test_avisa_quando_faltam_rodadas(self):
+        linhas = [self.linha("a", "t1", True, 1)] * 5 + [self.linha("a", "t2", True, 1)] * 4
+        self.assertEqual(comparar.incompletas(linhas), {"a": ["t2"]})
+        self.assertEqual(comparar.incompletas(linhas + [self.linha("a", "t2", True, 1)]), {})
+
+
+class Arredondar(unittest.TestCase):
+    def test_meio_sobe_como_na_pagina_de_resultados(self):
+        # o formato do Python arredonda 264,5 para 264 e 229,5 para 230, o par mais perto
+        self.assertEqual([comparar.inteiro(x) for x in (264.5, 229.5, 948.5, 174.8, 155)], [265, 230, 949, 175, 155])
+
+    def test_diferenca_zero_nao_ganha_sinal_de_menos(self):
+        self.assertEqual([comparar.pontos(x) for x in (-1e-17, 0.055, -0.1)], ["0", "+6", "-10"])
+
 
 if __name__ == "__main__":
     unittest.main()

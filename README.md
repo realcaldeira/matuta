@@ -14,7 +14,7 @@ As primeiras versões tinham também perfis de conversa (`qwen3.5-pt` e `qwen3.5
 
 O Matuta ao lado de três modelos, nas mesmas perguntas e na mesma máquina: o `qwen3.5:9b-q4_K_M`, que é a base dele, o `qwen3.5:9b` padrão, com pesos MLX, e o Ornith 1.5, um modelo de fora do projeto com o mesmo porte. Cada linha é um teste, e o destaque marca quem foi melhor.
 
-**Os números desta seção são da versão anterior do perfil**, com a instrução longa e temperatura 0,6. A versão atual foi comparada com ela e com a base em [uma prova de 20 tarefas](#instrução-curta-temperatura-baixa-e-casos-sugeridos).
+**Os números desta seção são da versão anterior do perfil**, com a instrução longa e temperatura 0,6. A versão atual foi comparada com ela e com a base em [uma prova de 20 tarefas novas](#instrução-curta-temperatura-baixa-e-casos-sugeridos). A resposta típica a um pedido comum caiu de 1.826 para 265 tokens. O acerto ficou em 53 de 100 nas duas versões, com margem de 10 pontos para mais ou para menos, e com `/casos sim` foi a 59, diferença que ainda pode ser acaso.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/comparativo-escuro.svg">
@@ -113,16 +113,19 @@ O instalador baixa o `qwen3.5:9b-q4_K_M` (6,6 GB), cria o perfil, copia o menu p
 ## Uso
 
 ```bash
-ollama run qwen3.5-pt-codigo     # menu de programação
-ia                               # chat rápido, pensamento em cinza
-ia "Quanto é 15% de 80?"         # uma pergunta só
+ollama run qwen3.5-pt-codigo
+ia
+ia "Quanto é 15% de 80?"
 ```
 
-Os comandos principais do menu de programação:
+A primeira linha abre o menu de programação. A segunda abre o chat rápido, com o pensamento em cinza. A terceira faz uma pergunta só.
+
+No menu, um erro de várias linhas colado de uma vez vale como uma pergunta só. Os comandos principais:
 
 | Comando | O que faz |
 |---|---|
-| `/arquivo caminho` | anexa um arquivo do projeto à próxima pergunta |
+| `/arquivo caminho` | anexa um arquivo do projeto à próxima pergunta (dá para arrastar o arquivo do Finder) |
+| `/bloco` | recebe uma pergunta de várias linhas digitada à mão, até a linha `/fim` |
 | `/buscar termo` | anexa até cinco trechos onde o termo aparece |
 | `/teste comando` | roda o comando (pede confirmação) e anexa o final da saída |
 | `/exemplos` | recebe exemplos do resultado esperado, executa o código da resposta e devolve o erro ao modelo (veja abaixo) |
@@ -146,7 +149,7 @@ No Ollama isso esbarra em um detalhe: o `qwen3.5` vem com um montador de prompt 
 
 **Perfil de programação.** O menu pode regravar o `qwen3.5-pt-codigo` com as opções escolhidas, e nessa hora só a instrução e os parâmetros mudam. Para o raciocínio em português sobreviver a isso, o perfil é recriado a partir dele mesmo, o que mantém o formato do prompt. Esse formato está em [`menu/Modelfile.codigo`](menu/Modelfile.codigo) e reproduz o do Qwen3.5, incluindo as chamadas de ferramenta.
 
-**Instrução de sistema.** A do perfil, no mesmo arquivo, pede que o modelo responda em português, mantenha identificadores e APIs como estão, siga o formato pedido, responda a um pedido de código com o código e uma ou duas frases de explicação, proponha a menor mudança que resolve um defeito e não invente arquivos nem bibliotecas. A versão anterior mandava também conferir cada requisito, simular o código e, quando coubesse, juntar um teste de regressão. Isso alongava as respostas várias vezes sem aumentar o acerto ([veja a medição](#instrução-curta-temperatura-baixa-e-casos-sugeridos)). Testes e exemplos de uso agora só vêm quando você pede. A do `ia` é geral: responder primeiro o que foi perguntado, dizer que não sabe em vez de inventar, lembrar que está offline e usar o padrão brasileiro para valores e datas.
+**Instrução de sistema.** A do perfil, no mesmo arquivo, pede que o modelo responda em português, mantenha identificadores e APIs como estão, siga o formato pedido, responda a um pedido de código com o código e uma ou duas frases de explicação, proponha a menor mudança que resolve um defeito e não invente arquivos nem bibliotecas. A versão anterior mandava também conferir cada requisito, simular o código e, quando coubesse, juntar um teste de regressão. Num pedido comum, o perfil com aquela instrução e temperatura 0,6 escrevia sete vezes mais do que o atual, sem acerto maior ([veja a medição](#instrução-curta-temperatura-baixa-e-casos-sugeridos)). Testes e exemplos de uso agora só vêm quando você pede. A do `ia` é geral: responder primeiro o que foi perguntado, dizer que não sabe em vez de inventar, lembrar que está offline e usar o padrão brasileiro para valores e datas.
 
 **Exemplos.** Com `/exemplos`, quem pede escreve o que o código tem de dar, uma linha por caso, e termina com `/fim`:
 
@@ -157,9 +160,9 @@ parse_duracao('5x') -> erro ValueError
 /fim
 ```
 
-O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Também não abre sites nem outros apps e não encerra o que já está aberto. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. A pergunta só aceita o que você digitar depois que ela aparece. Sem `/exemplos`, o menu funciona como antes.
+O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Também não abre sites nem outros apps e não encerra o que já está aberto. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. A pergunta só aceita o que você digitar depois que ela aparece. Um texto sem aspas, como em `romano(4) -> IV`, também vale. Se a resposta parar no limite de tamanho, os exemplos ficam guardados para você repetir a pergunta.
 
-**Casos sugeridos.** Com `/casos sim` você nem precisa escrever exemplos. O modelo lê o pedido e propõe até 10 casos, e o menu joga fora os que têm erro de sintaxe e os que não chamam a função pedida. O resto aparece numerado, e você diz quais estão certos:
+**Casos sugeridos.** Com `/casos sim` você nem precisa escrever exemplos. O modelo lê o pedido e propõe até 10 casos. O menu joga fora os que têm erro de sintaxe e os que não chamam a função pedida. O resto aparece numerado, e você diz quais estão certos:
 
 ```
 /casos sim
@@ -171,11 +174,11 @@ Escreva em Python a função dobro(x), que devolve o dobro de um número.
 Quais estão certos? [números, t = todos, Enter = nenhum] 1 2
 ```
 
-Só os confirmados entram no pedido e valem no laço. A confirmação não é enfeite: o modelo erra parte dos resultados esperados, e um caso errado faria o laço "corrigir" código que estava certo. O pedido precisa dizer a linguagem e o nome da função ou da classe. Sem isso, o menu avisa e segue sem casos.
+Só os confirmados entram no pedido e valem no laço. A confirmação não é enfeite: o modelo erra parte dos resultados esperados, e um caso errado faria o laço "corrigir" código que estava certo. O pedido precisa dizer a linguagem e o nome da função ou da classe. Sem isso, o menu segue sem casos, e avisa quando o pedido fala em função ou classe. Ele só sabe executar Python, JavaScript e TypeScript: em outra linguagem a resposta sai normalmente, sem conferência.
 
 **Temperatura.** Com `/temperatura auto`, que é o padrão, o menu usa 0,2 com o raciocínio desligado e 0,6 com ele ligado, que é a do perfil. Um número escolhido por você vale nos dois casos. O pedido feito direto na linha de comando segue a mesma regra. Para sugerir casos de teste o menu usa sempre 0,6 e uma penalidade de presença de 1, porque com temperatura baixa o modelo repetia o mesmo caso. Para corrigir o código depois de um erro a temperatura não fez diferença: nas tarefas de ajuste, 0,2 e 0,6 consertaram 8 de 21 respostas cada uma. Ficou 0,2, que escreve um pouco menos.
 
-**Resposta ao vivo.** O menu mostra o texto enquanto o modelo escreve, então a leitura começa em segundos e dá para interromper com Ctrl+C uma resposta que tomou o caminho errado. A pergunta e o trecho que já saiu continuam na conversa, então basta dizer o que mudar. Com `/exemplos`, `/casos sim` ou `/revisao sim` a resposta só aparece pronta, porque até o fim ela ainda pode mudar.
+**Resposta ao vivo.** O menu mostra o texto enquanto o modelo escreve, então a leitura começa em segundos e dá para interromper com Ctrl+C uma resposta que tomou o caminho errado. A pergunta e o trecho que já saiu continuam na conversa, então basta dizer o que mudar. Uma resposta que para no limite de tamanho também fica: peça para continuar. Com `/exemplos`, `/casos sim` ou `/revisao sim` a resposta só aparece pronta, porque até o fim ela ainda pode mudar.
 
 **Memória e velocidade.** Dois ajustes pesam em 16 GB. Por padrão o Ollama segura o modelo carregado por 5 minutos depois de cada uso, e guarda até 8 GB de conversas anteriores para não reler o texto delas. O [`mac/local.ollama.keepalive.plist`](mac/local.ollama.keepalive.plist) baixa para 2 minutos e 512 MB a cada login. Medido com oito conversas de 5,4 mil tokens ([`testes/cache.py`](testes/cache.py)), o processo do modelo passou de 3,8 GB para 1,9 GB, sem contar os pesos. Em troca, voltar a uma conversa anterior custa uns 8 segundos de releitura. Na conversa atual nada muda.
 
@@ -183,11 +186,11 @@ O mesmo arquivo liga a aceleração por repetição do motor do Ollama (`LLAMA_A
 
 ```bash
 cp mac/local.ollama.keepalive.plist ~/Library/LaunchAgents/
-launchctl bootout gui/$(id -u)/local.ollama.keepalive 2>/dev/null   # se uma versão anterior já estava instalada
+launchctl bootout gui/$(id -u)/local.ollama.keepalive 2>/dev/null
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.ollama.keepalive.plist
 ```
 
-Depois é só fechar e abrir o Ollama. Se um dia uma versão nova dele não carregar modelo nenhum, a causa pode ser essa opção de velocidade ter mudado de nome. Para desfazer tudo, rode as linhas abaixo e abra o Ollama de novo:
+A segunda linha tira a versão anterior, se houver uma. Depois é só fechar e abrir o Ollama. Se um dia uma versão nova dele não carregar modelo nenhum, a causa pode ser essa opção de velocidade ter mudado de nome. Para desfazer tudo, rode as linhas abaixo e abra o Ollama de novo:
 
 ```bash
 launchctl bootout gui/$(id -u)/local.ollama.keepalive
@@ -331,12 +334,12 @@ São cinco tarefas e uma rodada, então o placar de 1 para 2 não prova melhora.
 
 **Hipótese.** O perfil programa tão bem quanto a base, e trocar a instrução ou os parâmetros não ajudou. Executar o código e devolver o erro ao mesmo modelo deveria consertar parte das falhas.
 
-**Método.** Escrevi 10 tarefas novas antes de medir e usei só nesta prova. Cada uma foi pedida 4 vezes sem exemplos (antes) e 4 vezes com exemplos e até 3 tentativas (depois), com os mesmos parâmetros. Os exemplos trazem só o que o enunciado já diz. Quem decide se o código está certo são os testes ocultos de sempre. As 10 tarefas antigas serviram para ajustar o menu, em 2 rodadas, então o resultado delas tende a ser otimista.
+**Método.** Escrevi 10 tarefas novas antes desta medição. Depois dela, elas serviram para ajustar a versão atual. Cada uma foi pedida 4 vezes sem exemplos (antes) e 4 vezes com exemplos e até 3 tentativas (depois), com os mesmos parâmetros. Os exemplos trazem só o que o enunciado já diz. Quem decide se o código está certo são os testes ocultos de sempre. As 10 tarefas antigas serviram para ajustar o menu, em 2 rodadas, então o resultado delas tende a ser otimista.
 
 | Tarefas | Antes | Só com os exemplos | Depois | Tempo médio |
 |---|---|---|---|---|
 | Novas | 14 de 40 (35%) | 14 de 40 (35%) | **18 de 40 (45%)** | 20,8 s → 51,2 s |
-| Antigas | 29 de 60 (48%) | 8 de 20 (40%) | **16 de 20 (80%)** | 19,6 s → 44,0 s |
+| Antigas | 29 de 60 (48%) | 10 de 20 (50%) | **16 de 20 (80%)** | 19,6 s → 44,0 s |
 
 "Só com os exemplos" é a primeira resposta, antes de qualquer correção. Mostrar os exemplos não ajudou. O que ajudou foi devolver o erro: nas tarefas novas consertou 4 respostas e não estragou nenhuma.
 
@@ -365,9 +368,75 @@ As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a d
 
 **Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque o Mac estava em uso durante a rodada nova. As respostas estão em [`pt-codigo-curta.json`](testes/gerais/respostas/pt-codigo-curta.json).
 
-**Revisão do corretor.** Com as respostas ainda sendo coletadas e nenhuma aberta, revi o corretor e os testes ocultos desta prova. O corretor reprovava uma resposta certa quando ela trazia um exemplo de uso demorado, um programa principal ou `import` no topo, e aprovava uma que encerrasse o programa imprimindo "OK". Nos testes, minutos em número decimal passaram a valer (p5) e saiu um caso que o enunciado não descreve (p14). Entraram quatro casos para regras que o enunciado diz e ninguém cobrava (p5, p11, p12 e p14). As 451 respostas das medições anteriores receberam o mesmo veredito com o corretor novo.
+**Revisão do corretor.** Com as respostas ainda sendo coletadas e nenhuma aberta, revi o corretor e os testes ocultos desta prova. O corretor reprovava uma resposta certa quando ela trazia um exemplo de uso demorado, um programa principal ou `import` no topo, e aprovava uma que encerrasse o programa imprimindo "OK". Nos testes, minutos em número decimal passaram a valer (p5) e saiu um caso que o enunciado não descreve (p14). Entraram casos para quatro regras que o enunciado diz e ninguém cobrava (p5, p11, p12 e p14). A revisão terminou antes do primeiro pedido desta prova ao Matuta. Das 451 respostas das medições anteriores, 449 têm o mesmo veredito com o corretor atual. As outras 2 passaram de erradas a certas. Eram primeiras tentativas nas tarefas antigas, então a coluna "Só com os exemplos" lá em cima foi de 8 para 10 de 20, e nenhum placar final mudou.
 
 **Segunda correção, às cegas.** Regra escrita antes de abrir as respostas: terminada a prova, quatro revisores (agentes de IA, um por grupo de cinco tarefas) julgam de novo cada resposta a partir do enunciado, com testes próprios, sem ver o veredito do corretor nem de que forma ela veio. O corretor não muda mais. Onde os dois discordarem, eu leio a resposta, e se o veredito do corretor for injusto a conta aparece dos dois jeitos.
+
+**Notas escritas depois da prova.** Entre a forma 2 e a 3 mudam a instrução e a temperatura juntas, então a prova não separa o efeito de cada uma. Os pedidos foram direto ao perfil: em 8 das 20 tarefas o menu ainda acrescentaria à instrução um lembrete de responder em português. A prova rodou sem a aceleração por repetição. Nos tokens, a comparação é pela razão entre os tamanhos. Com temperatura 0,2 as respostas chegam a se repetir: 25 das 100 da forma 3 são cópias de outra rodada. E, com os testes ocultos de antes da revisão, o placar das quatro formas seria 45, 58, 54 e 63. As três comparações escolhidas dariam no mesmo: 5 pontos a mais (p = 0,438), 4 a menos (p = 0,625) e 15% do tamanho. A vantagem sobre o Qwen é que seria maior.
+
+**Resultado.** Acerto nos testes ocultos e tamanho das respostas. Na prova cada pedido termina limitando o formato, por isso os números são menores que os do pedido comum:
+
+| Forma | Certas | Python | JavaScript | Tokens, mediana | Tokens, média |
+|---|---|---|---|---|---|
+| Qwen, só com o pedido | 45 de 100 (45%) | 28 de 50 | 17 de 50 | 230 | 383 |
+| Matuta antes, só com o pedido | 53 de 100 (53%) | 30 de 50 | 23 de 50 | 258 | 416 |
+| Matuta depois, só com o pedido | 53 de 100 (53%) | 34 de 50 | 19 de 50 | 155 | 175 |
+| Matuta depois, com `/casos sim` | 59 de 100 (59%) | 37 de 50 | 22 de 50 | 463 | 699 |
+| Qwen, pedido comum | 8 de 20 (40%) | 5 de 10 | 3 de 10 | 949 | 1074 |
+| Matuta antes, pedido comum | 11 de 20 (55%) | 8 de 10 | 3 de 10 | 1826 | 1720 |
+| Matuta depois, pedido comum | 12 de 20 (60%) | 7 de 10 | 5 de 10 | 265 | 288 |
+
+As três comparações escolhidas antes de rodar:
+
+| Medida | Forma | Contra | Diferença | Intervalo de 95% | p | Tarefas |
+|---|---|---|---|---|---|---|
+| acerto | Matuta depois, com `/casos sim` | Matuta antes, só com o pedido | +6 pontos | -3 a +16 | 0,328 | 5 a favor, 2 contra |
+| acerto | Matuta depois, só com o pedido | Matuta antes, só com o pedido | 0 pontos | -10 a +10 | 1,000 | 3 a favor, 2 contra |
+| tokens | Matuta depois, pedido comum | Matuta antes, pedido comum | 15% do tamanho | 13% a 18% | menor que 0,001 | 20 a favor, 0 contra |
+
+- **Hipótese 3, confirmada.** Num pedido comum, a resposta típica caiu de 1.826 para 265 tokens, e foi menor nas 20 tarefas. O perfil antigo escrevia mais do que o próprio Qwen (949), e 7 das 20 respostas dele batiam no limite antes de terminar, então a diferença real é ainda maior. Agora nenhuma bate.
+- **Hipótese 1, em aberto no acerto.** Foram 53 de 100 nas duas versões (Python foi de 30 para 34 de 50, e JavaScript de 23 para 19), mas o intervalo vai de 10 pontos a menos a 10 a mais. A prova não mostra perda nem garante que não haja. Quando o pedido já limita o formato, o perfil novo escreveu 54% do que o antigo escrevia. Essa conta eu não tinha escolhido antes, então é só pista: o que confirma que ele escreve menos é o pedido comum, acima.
+- **Hipótese 2, não confirmada.** Com `/casos sim` o acerto chegou a 59 de 100, 6 pontos acima, e isso ainda pode ser acaso (p = 0,328). Contra o mesmo perfil sem os casos, o que isola o efeito deles, também são 6 pontos (p = 0,375). E é o melhor cenário, com alguém que nunca confirma um caso errado. O modelo sugeriu 892 casos, e 768 estavam certos (86%). Em 33 pedidos o código falhou em algum caso confirmado e voltou para o modelo. Seis desses terminaram certos, e nenhuma resposta certa foi estragada. Das 41 erradas, 16 passaram em todos os casos confirmados.
+
+As outras comparações eu não escolhi antes, então valem só como pista. Com seis delas, uma com p de 0,037 não basta para dizer que o Matuta com `/casos sim` programa melhor que o Qwen:
+
+| Medida | Forma | Contra | Diferença | Intervalo de 95% | p | Tarefas |
+|---|---|---|---|---|---|---|
+| acerto | Matuta depois, com `/casos sim` | Qwen, só com o pedido | +14 pontos | +4 a +26 | 0,037 | 8 a favor, 2 contra |
+| acerto | Matuta depois, só com o pedido | Qwen, só com o pedido | +8 pontos | -1 a +19 | 0,199 | 7 a favor, 3 contra |
+| acerto | Matuta antes, só com o pedido | Qwen, só com o pedido | +8 pontos | +2 a +14 | 0,056 | 9 a favor, 2 contra |
+| acerto | Matuta depois, com `/casos sim` | Matuta depois, só com o pedido | +6 pontos | -4 a +17 | 0,375 | 5 a favor, 2 contra |
+| tokens | Matuta depois, só com o pedido | Matuta antes, só com o pedido | 54% do tamanho | 41% a 68% | menor que 0,001 | 19 a favor, 1 contra |
+| tokens | Matuta depois, pedido comum | Qwen, pedido comum | 25% do tamanho | 21% a 31% | menor que 0,001 | 20 a favor, 0 contra |
+
+**Onde está o teto.** Cinco tarefas ficaram em zero nos 75 pedidos com formato limitado feitos ao Matuta: ler valor em reais, preencher modelo de texto, ordenar por várias chaves, truncar texto e igualdade profunda. No Matuta, só a última saiu certa, uma vez, num pedido comum. O Qwen sem instrução acertou ordenar por várias chaves, também uma vez e num pedido comum. Em 21 dos 25 pedidos delas com `/casos sim`, o modelo recebeu o erro e tentou de novo. Nenhum terminou certo, e 18 continuaram falhando nos próprios casos confirmados. Já variei a instrução, a temperatura e o raciocínio nas tarefas de ajuste, e nada disso subiu o acerto de forma clara. O próximo passo que faz sentido é trocar o modelo de base e repetir esta prova com tarefas novas, porque estas já foram abertas.
+
+**Resultado da segunda correção.** As 400 respostas têm 340 textos diferentes. Os revisores deram o mesmo veredito do corretor em 331 deles (97%). Nos outros 9, o corretor aprovou e o revisor achou um defeito que os testes ocultos não cobrem. Li os nove, rodei cada contraexemplo e concordo com os revisores. Três são o mesmo erro numa fila de prioridade, que troca a ordem dos empatados depois de duas retiradas, e alguns são raros, como uma chave chamada `constructor`. Nenhuma resposta certa tinha sido reprovada, então a nota baixa é do modelo, e não do corretor. A conta dos dois jeitos:
+
+| Forma | Pelo corretor | Pelos revisores |
+|---|---|---|
+| Qwen, só com o pedido | 45 de 100 | 44 de 100 |
+| Matuta antes, só com o pedido | 53 de 100 | 50 de 100 |
+| Matuta depois, só com o pedido | 53 de 100 | 51 de 100 |
+| Matuta depois, com `/casos sim` | 59 de 100 | 56 de 100 |
+
+As conclusões são as mesmas: com os vereditos dos revisores, `/casos sim` contra o Matuta antes dá 6 pontos (p = 0,305), e o depois contra o antes dá 1 (p = 1,000). A pista contra o Qwen enfraquece, com 12 pontos e p de 0,078. Os revisores são agentes de IA, e não pessoas.
+
+**O que mudou no menu depois da prova.** Ela mediu o menu do commit `26e66b3`. Depois disso, agentes de IA usaram o menu como uma pessoa usaria, em duas revisões. A primeira achou 17 defeitos: `romano(4) -> IV`, sem aspas, reprovava código certo, "sim" por extenso contava como não, um erro colado virava várias perguntas, um pedido em Go podia ser executado como Python. A segunda achou outros 27, e parte deles vinha dos consertos da primeira, como uma colagem grande que chegava embaralhada. Corrigi com teste. Passei as sugestões gravadas da prova pelo menu novo, e os casos confirmados continuam os mesmos 768.
+
+### Trocar o modelo de base
+
+**Hipótese.** Cinco das 20 tarefas da prova ficaram em zero com qualquer instrução, então o limite parece ser do modelo. O [OmniCoder-9B](https://huggingface.co/Tesslate/OmniCoder-9B) é o mesmo Qwen3.5 de 9B com treino extra em programação. Com ele no lugar da base e o resto do perfil igual, o acerto em código sobe.
+
+**Método, escrito antes de rodar.** A prova é a mesma, sem mudar nada: tarefas, testes ocultos, instrução, temperatura de 0,2, sementes e os dois jeitos de pedir, só com o pedido e com `/casos sim`. No Modelfile só muda a linha `FROM`, com os pesos no mesmo formato, Q4_K_M. O OmniCoder roda uma vez, sem nenhum ajuste para ele, e vale o que der.
+
+**Regra.** A base só muda se as três condições valerem:
+
+1. O acerto sobe, com p menor que 0,05. A conta junta os dois jeitos de pedir: em cada tarefa, a parte certa dos 10 pedidos com o OmniCoder contra a dos 10 com a base de hoje.
+2. A resposta típica a um pedido comum não passa de 1,5 vez a de hoje, que tem 265 tokens.
+3. Nas 40 perguntas gerais, acerta pelo menos 34 e raciocina em português em pelo menos 38.
+
+A terceira só é medida se as duas primeiras passarem. Com 20 tarefas, a prova só enxerga ganhos de uns 10 pontos para cima. Abaixo disso o resultado é "não deu para ver", e não "não há ganho".
 
 ### Como reproduzir
 
@@ -375,16 +444,22 @@ As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a d
 sh testes/rodar_tudo.sh
 ```
 
-Leva cerca de 3 horas e refaz tudo: ficha da máquina, perguntas gerais, programação e imagens. O instalador não baixa os dois modelos de comparação, então antes é preciso `ollama pull qwen3.5:9b` (7,6 GB) e `ollama pull ornith-1.5:9b` (6,6 GB). Para rodar só uma parte:
+Leva cerca de 3 horas e refaz tudo: ficha da máquina, perguntas gerais, programação e imagens. O instalador não baixa os dois modelos de comparação, então antes é preciso `ollama pull qwen3.5:9b` (7,6 GB) e `ollama pull ornith-1.5:9b` (6,6 GB). Também dá para rodar só uma parte. As perguntas gerais conferem os critérios, fazem as 40 perguntas ao perfil e corrigem:
 
 ```bash
 cd testes/gerais
-python3 validar_criterios.py                               # confere os critérios de correção
-python3 teste_modelo.py qwen3.5-pt-codigo respostas/pt-codigo.json   # faz as 40 perguntas ao perfil
-python3 avaliar.py                                         # corrige e grava resultado.json
-cd ../programacao
-python3 validar_corretor.py                                # confere o corretor
-python3 gerar.py && python3 testar.py                      # coleta as respostas, executa e corrige
+python3 validar_criterios.py
+python3 teste_modelo.py qwen3.5-pt-codigo respostas/pt-codigo.json
+python3 avaliar.py
+cd ../..
+```
+
+A programação confere o corretor, coleta as respostas, executa e corrige. A última linha refaz as imagens e as tabelas deste arquivo:
+
+```bash
+cd testes/programacao
+python3 validar_corretor.py
+python3 gerar.py && python3 testar.py
 cd ../.. && python3 docs/graficos.py && python3 docs/graficos.py --readme
 ```
 
@@ -400,19 +475,27 @@ A prova de 20 tarefas usa o mesmo programa. Com um servidor que atenda quatro pe
 
 ```bash
 cd testes/programacao
-python3 laco.py prova.json --tarefas prova --rodadas 5 --so sem --modelo qwen3.5:9b-q4_K_M --nome "Qwen original" --juntos 4
-python3 laco.py prova.json --tarefas prova --rodadas 5 --so sem casos --temperatura 0.2 --nome "Matuta depois" --juntos 4
-python3 laco.py prova.json --tarefas prova --rodadas 1 --so livre --temperatura 0.2 --nome "Matuta depois" --juntos 4   # pedido comum
-python3 comparar.py prova.json                    # corrige e imprime as tabelas da prova
-cd ../.. && python3 testes/velocidade.py          # tokens por segundo, com e sem a aceleração
+python3 laco.py minha-prova.json --tarefas prova --rodadas 5 --so sem --modelo qwen3.5:9b-q4_K_M --nome "Qwen original" --juntos 4
+python3 laco.py minha-prova.json --tarefas prova --rodadas 5 --so sem casos --temperatura 0.2 --nome "Matuta depois" --juntos 4
+python3 laco.py minha-prova.json --tarefas prova --rodadas 1 --so livre --temperatura 0.2 --nome "Matuta depois" --juntos 4
+python3 comparar.py minha-prova.json
+cd ../..
 ```
 
-`laco.py` continua de onde parou se o arquivo já existir. `testar.py` e `laco.py` executam o código que o modelo escreveu, então rode em uma máquina em que isso não seja problema.
+O `laco.py` com `--so livre` faz o pedido comum, e o `comparar.py` corrige e imprime as tabelas. As respostas da minha prova estão em [`prova.json`](testes/programacao/prova.json), e `python3 testes/programacao/comparar.py testes/programacao/prova.json` refaz as contas sem chamar o modelo. Para a forma "Matuta antes", instale o perfil do commit `f6ce325`, que tem a instrução antiga, volte o código para esta versão e rode o primeiro `laco.py` com `--modelo qwen3.5-pt-codigo --nome "Matuta antes"`. O pedido comum do Qwen e do Matuta antes é o `laco.py` com `--so livre`, com o modelo e o nome deles, sem `--temperatura`.
+
+A velocidade, com e sem a aceleração por repetição, tem um programa próprio, de uns 8 minutos com o Mac parado:
+
+```bash
+python3 testes/velocidade.py
+```
+
+`laco.py` continua de onde parou se o arquivo já existir. `testar.py`, `laco.py` e `comparar.py` executam o código que o modelo escreveu, então rode em uma máquina em que isso não seja problema.
 
 ## Limites conhecidos
 
 - Com o raciocínio ligado, o perfil pensa demais em perguntas que não são de código. Em 2 de 40 a resposta não saiu: o raciocínio rodou até encher a janela de contexto. Testei trocar a penalidade de repetição para a do modelo original e uma das duas passou a sair, mas a outra continuou em laço, então o perfil ficou como estava.
-- O acerto em programação é o da base quando o pedido vai sem `/exemplos`. Testei o mesmo perfil sobre o `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil atual nas mesmas rodadas.
+- O acerto em programação fica perto do da base quando o pedido vai sem `/exemplos` e sem `/casos`: na prova nova, 53 contra 45 de 100, diferença que pode ser acaso. Testei o mesmo perfil sobre o `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil daquela época, com a instrução antiga, nas mesmas rodadas.
 - Os critérios de correção conferem só o fato pedido. Um detalhe a mais que a resposta traga, como uma altitude ou uma data, não é conferido.
 - O instalador mexe em arquivos internos do Ollama para tirar o montador de prompt. Funciona na versão 0.40.25, e uma atualização pode mudar o formato.
 - O `qwen3.5:9b` e o `ornith-1.5:9b` foram apagados deste Mac depois das medições. As fichas deles em `testes/ambiente.json` são as lidas enquanto estavam instalados.

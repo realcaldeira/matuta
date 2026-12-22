@@ -1,10 +1,10 @@
 """Compara as formas da prova de 20 tarefas e imprime as tabelas que estão no README.
 
-Uso: python3 comparar.py prova.json
+Uso: python3 comparar.py prova.json [prova-omnicoder.json]
 
 As respostas à mesma tarefa se parecem, então a unidade da conta é a tarefa, e não a resposta. Para cada par de formas:
   diferença  a média, entre as tarefas, da diferença de acerto. Nos tokens é a razão entre os tamanhos (média geométrica)
-  intervalo  de 95%, sorteando as tarefas de novo, com reposição, 10 mil vezes
+  intervalo  de 95%, sorteando as tarefas de novo, com reposição, 200 mil vezes
   p          teste de permutação: se as duas formas fossem iguais, o sinal da diferença em cada tarefa seria um cara ou
              coroa. O p é a parte das combinações de sinais que dá uma diferença pelo menos tão grande quanto a medida
 """
@@ -17,15 +17,32 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-QWEN, ANTES, DEPOIS = "Qwen original", "Matuta antes", "Matuta depois"
-SO, LIVRE, CASOS = " sem exemplos", " sem limite de formato", DEPOIS + " com casos sugeridos"
+QWEN, ANTES, DEPOIS, OMNI = "Qwen original", "Matuta antes", "Matuta depois", "Matuta sobre o OmniCoder"
+SO, LIVRE, CASOS, OMNI_CASOS = " sem exemplos", " sem limite de formato", DEPOIS + " com casos sugeridos", OMNI + " com casos sugeridos"
+JUNTAS, OMNI_JUNTAS = (DEPOIS + SO, CASOS), (OMNI + SO, OMNI_CASOS)  # os dois jeitos de pedir com o formato limitado
 NOMES = {QWEN + SO: "Qwen, só com o pedido", ANTES + SO: "Matuta antes, só com o pedido",
          DEPOIS + SO: "Matuta depois, só com o pedido", CASOS: "Matuta depois, com `/casos sim`",
-         QWEN + LIVRE: "Qwen, pedido comum", ANTES + LIVRE: "Matuta antes, pedido comum", DEPOIS + LIVRE: "Matuta depois, pedido comum"}
+         QWEN + LIVRE: "Qwen, pedido comum", ANTES + LIVRE: "Matuta antes, pedido comum", DEPOIS + LIVRE: "Matuta depois, pedido comum",
+         OMNI + SO: "OmniCoder, só com o pedido", OMNI_CASOS: "OmniCoder, com `/casos sim`", OMNI + LIVRE: "OmniCoder, pedido comum",
+         JUNTAS: "Matuta depois, sem e com `/casos`", OMNI_JUNTAS: "OmniCoder, sem e com `/casos`"}
 # (o que se compara, forma, contra qual). As três primeiras foram escolhidas antes de a prova rodar.
 ESCOLHIDAS = [("acerto", CASOS, ANTES + SO), ("acerto", DEPOIS + SO, ANTES + SO), ("tokens", DEPOIS + LIVRE, ANTES + LIVRE)]
 OUTRAS = [("acerto", CASOS, QWEN + SO), ("acerto", DEPOIS + SO, QWEN + SO), ("acerto", ANTES + SO, QWEN + SO), ("acerto", CASOS, DEPOIS + SO),
           ("tokens", DEPOIS + SO, ANTES + SO), ("tokens", DEPOIS + LIVRE, QWEN + LIVRE)]
+# A troca do modelo de base. A primeira decide, e foi escolhida antes de o OmniCoder rodar.
+BASE = [("acerto", OMNI_JUNTAS, JUNTAS)]
+BASE_OUTRAS = [("acerto", OMNI + SO, DEPOIS + SO), ("acerto", OMNI_CASOS, CASOS), ("tokens", OMNI + SO, DEPOIS + SO), ("tokens", OMNI + LIVRE, DEPOIS + LIVRE)]
+
+
+def inteiro(x):
+    """Arredonda com o meio para cima, como a página de resultados."""
+    return math.floor(x + 0.5)
+
+
+def pontos(diferenca):
+    """A diferença de acerto em pontos percentuais, com sinal. Zero vai sem sinal."""
+    n = int(math.copysign(inteiro(abs(100 * diferenca)), diferenca))
+    return f"{n:+d}" if n else "0"
 
 
 def permutacao(diferencas, limite=20):
@@ -41,19 +58,38 @@ def permutacao(diferencas, limite=20):
     return sum(abs(s) >= medida for s in somas) / len(somas)
 
 
-def intervalo(diferencas, vezes=10_000):
+def intervalo(diferencas, vezes=200_000):
     """As pontas do intervalo de 95% da média, sorteando as tarefas de novo com reposição."""
     sorteio = random.Random(1)
     medias = sorted(st.fmean(sorteio.choices(diferencas, k=len(diferencas))) for _ in range(vezes))
     return medias[int(vezes * 0.025)], medias[int(vezes * 0.975) - 1]
 
 
+def formas_de(forma):
+    return (forma,) if isinstance(forma, str) else forma
+
+
 def por_tarefa(linhas, forma, campo):
-    grupos = defaultdict(list)
+    """A média de cada tarefa. Com várias formas juntas, cada uma pesa o mesmo."""
+    medias = []
+    for uma in formas_de(forma):
+        grupos = defaultdict(list)
+        for x in linhas:
+            if x["config"] == uma:
+                grupos[x["tarefa"]].append(x[campo])
+        medias.append({t: st.fmean(v) for t, v in grupos.items()})
+    if any(set(m) != set(medias[0]) for m in medias):
+        raise ValueError(f"{forma} não têm as mesmas tarefas")
+    return {t: st.fmean(m[t] for m in medias) for t in medias[0]}
+
+
+def incompletas(linhas):
+    """As tarefas com menos respostas do que as outras da mesma forma: a coleta não terminou."""
+    contas = defaultdict(Counter)
     for x in linhas:
-        if x["config"] == forma:
-            grupos[x["tarefa"]].append(x[campo])
-    return {t: st.fmean(v) for t, v in grupos.items()}
+        contas[x["config"]][x["tarefa"]] += 1
+    faltam = {forma: sorted(t for t, n in c.items() if n < max(c.values())) for forma, c in contas.items()}
+    return {forma: ts for forma, ts in faltam.items() if ts}
 
 
 def pares(linhas, forma, base, campo):
@@ -77,7 +113,7 @@ def comparacao(linhas, tipo, forma, base):
     d = (diferencas if tipo == "acerto" else razoes)(linhas, forma, base)
     media, (a, b), p = st.fmean(d), intervalo(d), permutacao(d)
     if tipo == "acerto":
-        valor, faixa = f"{100 * media:+.0f} pontos", f"{100 * a:+.0f} a {100 * b:+.0f}"
+        valor, faixa = f"{pontos(media)} pontos", f"{pontos(a)} a {pontos(b)}"
     else:
         valor, faixa = f"{100 * math.exp(media):.0f}% do tamanho", f"{100 * math.exp(a):.0f}% a {100 * math.exp(b):.0f}%"
     favor, contra = sum(x > 0 for x in d), sum(x < 0 for x in d)
@@ -90,37 +126,44 @@ def comparacao(linhas, tipo, forma, base):
 def main():
     sys.path[:0] = [str(Path(__file__).resolve().parent)]
     from testar import TESTES, rodar
-    linhas = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    linhas = [x for arquivo in sys.argv[1:] for x in json.loads(Path(arquivo).read_text(encoding="utf-8"))]
     with ThreadPoolExecutor(5) as ex:
         vereditos = list(ex.map(lambda x: rodar(x["tarefa"], x["resposta"])[0], linhas))
         primeiras = list(ex.map(lambda x: rodar(x["tarefa"], x["todas"][0])[0] if x.get("todas") else None, linhas))
     linhas = [dict(x, passou=ok, passou_primeira=pri) for x, ok, pri in zip(linhas, vereditos, primeiras)]
 
-    print("| Forma | Certas | Python | JavaScript | Tokens, pedido típico | Tokens, média |\n|---|---|---|---|---|---|")
+    print("| Forma | Certas | Python | JavaScript | Tokens, mediana | Tokens, média |\n|---|---|---|---|---|---|")
     for forma, nome in NOMES.items():
-        r = [x for x in linhas if x["config"] == forma]
+        r = [x for x in linhas if x["config"] == forma]  # as formas juntas não têm linha própria
         if not r:
             continue
         conta = {ling: [x["passou"] for x in r if TESTES[x["tarefa"]][0] == ling] for ling in ("py", "js")}
         print(f"| {nome} | {sum(x['passou'] for x in r)} de {len(r)} ({100 * st.fmean(x['passou'] for x in r):.0f}%)"
               + "".join(f" | {sum(v)} de {len(v)}" for v in conta.values())
-              + f" | {st.median(x['tokens'] for x in r):.0f} | {st.fmean(x['tokens'] for x in r):.0f} |")
+              + f" | {inteiro(st.median(x['tokens'] for x in r))} | {inteiro(st.fmean(x['tokens'] for x in r))} |")
     presentes = {x["config"] for x in linhas}
-    for titulo, lista in (("Escolhidas antes da prova", ESCOLHIDAS), ("As outras, só como pista", OUTRAS)):
+    for titulo, lista in (("Escolhidas antes da prova", ESCOLHIDAS), ("As outras, só como pista", OUTRAS),
+                          ("Troca do modelo de base: a que decide", BASE), ("Troca do modelo de base: as outras, só como pista", BASE_OUTRAS)):
+        lista = [x for x in lista if {*formas_de(x[1]), *formas_de(x[2])} <= presentes]
+        if not lista:
+            continue
         print(f"\n{titulo}:\n\n| Medida | Forma | Contra | Diferença | Intervalo de 95% | p | Tarefas |\n|---|---|---|---|---|---|---|")
         for tipo, forma, base in lista:
-            if {forma, base} <= presentes:
-                print(comparacao(linhas, tipo, forma, base))
-    r = [x for x in linhas if x["config"] == CASOS]
-    if r:
+            print(comparacao(linhas, tipo, forma, base))
+    for forma in (CASOS, OMNI_CASOS):
+        r = [x for x in linhas if x["config"] == forma]
+        if not r:
+            continue
         sugeridos, certos = sum(len(x["sugeridos"]) for x in r), sum(len(x["casos"]) for x in r)
         erradas = [x for x in r if not x["passou"]]
-        print(f"\nCasos sugeridos: {certos} certos de {sugeridos}. Pedidos sem nenhum caso certo: {sum(not x['casos'] for x in r)}."
+        print(f"\n{NOMES[forma]}\nCasos sugeridos: {certos} certos de {sugeridos}. Pedidos sem nenhum caso certo: {sum(not x['casos'] for x in r)}."
               f"\nCertas de primeira: {sum(x['passou_primeira'] for x in r)}. No fim: {sum(x['passou'] for x in r)}."
               f" O laço consertou {sum(x['passou'] and not x['passou_primeira'] for x in r)}"
               f" e estragou {sum(x['passou_primeira'] and not x['passou'] for x in r)}."
               f"\nErradas que passaram em todos os casos confirmados: {sum(bool(x['casos']) and x['falhas'] == [] for x in erradas)} de {len(erradas)}."
               f"\nTentativas: {dict(sorted(Counter(x['tentativas'] for x in r).items()))}")
+    for forma, tarefas in incompletas(linhas).items():
+        print(f"\nAtenção: faltam rodadas em {forma}: {', '.join(tarefas)}.")
     for forma, n in Counter(x["config"] for x in linhas if not x["resposta"].strip()).items():
         print(f"\nAtenção: {n} respostas vazias em {forma}. Os tokens delas são o limite, e não uma medida.")
 
