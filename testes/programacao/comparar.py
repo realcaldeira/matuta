@@ -1,4 +1,4 @@
-"""Compara as formas da prova de 20 tarefas e imprime as tabelas que estão no README.
+"""Compara as formas da prova de 20 tarefas e imprime as tabelas que estão em docs/estudo.md.
 
 Uso: python3 comparar.py prova.json [prova-omnicoder.json] [prova-ornith.json] [--placar placar-prova.json]
 Com --placar, grava também os acertos e os tokens de cada forma, que docs/graficos.py usa no quadro dos três modelos.

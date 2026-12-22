@@ -1,6 +1,6 @@
 #!/bin/sh
 # Refaz a ficha da máquina, a memória, as perguntas gerais, a programação da medição anterior e as imagens.
-# A prova de 20 tarefas e a velocidade são à parte (veja "Como reproduzir" no README). Leva cerca de 3 horas em um Mac com 16 GB.
+# A prova de 20 tarefas e a velocidade são à parte (veja docs/reproduzir.md). Leva cerca de 3 horas em um Mac com 16 GB.
 # Precisa do Ollama aberto, do perfil instalado e do Node (para as tarefas de JavaScript).
 # Os dois modelos de comparação não vêm no instalador:
 #   ollama pull qwen3.5:9b && ollama pull ornith-1.5:9b

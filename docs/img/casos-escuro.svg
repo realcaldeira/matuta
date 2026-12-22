@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">O caminho de um pedido com /casos sim</title>
+<desc id="d">Você confirma os testes que o modelo sugeriu: dobro(3) -&gt; 6 e dobro(-1) -&gt; -2 estão certos, dobro(0) -&gt; 1 não. O modelo escreve o código. O menu executa, se você autorizar. Se passa, a resposta sai. Se falha, o erro volta para o modelo, até 3 tentativas.</desc>
+<rect width="760" height="270" fill="#0d1117"/>
+<text x="0" y="24" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >Você confirma</text>
+<text x="0" y="50" fill="#9198a1" font-size="17" font-weight="400" text-anchor="start" >os testes que ele sugeriu</text>
+<text x="270" y="24" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >O modelo escreve</text>
+<text x="270" y="50" fill="#9198a1" font-size="17" font-weight="400" text-anchor="start" >o código, com os testes</text>
+<text x="552" y="24" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >O menu executa</text>
+<text x="552" y="50" fill="#9198a1" font-size="17" font-weight="400" text-anchor="start" >se você autorizar</text>
+<path d="M174.0 17.0L239.0 17.0" fill="none" stroke="#f7c948" stroke-width="5.0" stroke-linejoin="round"/>
+<path d="M238.0 27.0L252.0 17.0L238.0 7.0Z" fill="#f7c948"/>
+<path d="M460.0 17.0L525.0 17.0" fill="none" stroke="#f7c948" stroke-width="5.0" stroke-linejoin="round"/>
+<path d="M524.0 27.0L538.0 17.0L524.0 7.0Z" fill="#f7c948"/>
+<circle cx="11" cy="98" r="11" fill="#f7c948"/>
+<path d="M6.5,98 l3,3.2 l6,-6.6" fill="none" stroke="#17130a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="104" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve" >dobro(3) -&gt; 6</text>
+<circle cx="11" cy="129" r="11" fill="#f7c948"/>
+<path d="M6.5,129 l3,3.2 l6,-6.6" fill="none" stroke="#17130a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="135" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve" >dobro(-1) -&gt; -2</text>
+<circle cx="11" cy="160" r="11" fill="#2a3038"/>
+<path d="M7.2,156.2 l7.6,7.6 M14.8,156.2 l-7.6,7.6" fill="none" stroke="#9198a1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="166" fill="#9198a1" font-size="16.5" font-weight="400" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve" text-decoration="line-through">dobro(0) -&gt; 1</text>
+<circle cx="563" cy="98" r="11" fill="#f7c948"/>
+<path d="M558.5,98 l3,3.2 l6,-6.6" fill="none" stroke="#17130a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="584" y="104" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve" >dobro(3) -&gt; 6</text>
+<circle cx="563" cy="129" r="11" fill="#f7c948"/>
+<path d="M558.5,129 l3,3.2 l6,-6.6" fill="none" stroke="#17130a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="584" y="135" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve" >dobro(-1) -&gt; -2</text>
+<text x="270" y="104" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve" >def dobro(x):</text>
+<text x="270" y="135" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve" >    return x * 2</text>
+<path d="M563.0 158.0L563.0 200.0L332.0 200.0L332.0 169.0" fill="none" stroke="#f7c948" stroke-width="5.0" stroke-linejoin="round"/>
+<path d="M342.0 170.0L332.0 156.0L322.0 170.0Z" fill="#f7c948"/>
+<path d="M644.0 158.0L644.0 191.0" fill="none" stroke="#f7c948" stroke-width="5.0" stroke-linejoin="round"/>
+<path d="M634.0 190.0L644.0 204.0L654.0 190.0Z" fill="#f7c948"/>
+<text x="332" y="230" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Falhou</text>
+<text x="332" y="253" fill="#9198a1" font-size="17" font-weight="400" text-anchor="start" >o erro volta, até 3 tentativas</text>
+<text x="634" y="230" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Passou</text>
+<text x="634" y="253" fill="#9198a1" font-size="17" font-weight="400" text-anchor="start" >a resposta sai</text>
+</svg>

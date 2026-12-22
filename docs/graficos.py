@@ -1,8 +1,8 @@
-"""Gera as imagens do README a partir dos resultados em testes/.
+"""Gera as imagens do README e de docs/ a partir dos resultados em testes/.
 
-Uso: python3 docs/graficos.py            grava docs/img/*.svg, uma versão clara e uma escura de cada figura
-     python3 docs/graficos.py --tabelas  mostra os mesmos números em tabelas Markdown
-     python3 docs/graficos.py --readme   atualiza essas tabelas dentro do README.md
+Uso: python3 docs/graficos.py               grava docs/img/*.svg, uma versão clara e uma escura de cada figura
+     python3 docs/graficos.py --tabelas     mostra os mesmos números em tabelas Markdown
+     python3 docs/graficos.py --resultados  atualiza essas tabelas dentro de docs/resultados.md
 """
 import json
 import re
@@ -12,17 +12,11 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
+import vitrine
+from desenho import FONTE, MONO, TEMAS, icone, moldura, texto
+
 RAIZ = Path(__file__).resolve().parents[1]
 IMG = RAIZ / "docs" / "img"
-FONTE = 'system-ui, -apple-system, "Segoe UI", sans-serif'
-MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-
-TEMAS = {
-    "claro": dict(fundo="#ffffff", borda="#e7e7e7", tinta="#191919", tinta2="#666666", base="#c2c2c2",
-                  barra="#257de0", bom="#0aac23", parcial="#fbb315", ruim="#dc3c3d", dest="#cfe4fc", outro="#e6e7ea"),
-    "escuro": dict(fundo="#191919", borda="#303030", tinta="#efefef", tinta2="#9c9c9c", base="#474747",
-                   barra="#338ced", bom="#0aac23", parcial="#fbb315", ruim="#dc3c3d", dest="#1c3f68", outro="#35373b"),
-}
 
 # Perfis comparados no "antes × agora" e a configuração de programação que corresponde a cada um.
 # perfil: (modelo no Ollama, linha 1 do cabeçalho, linha 2, configuração de programação correspondente)
@@ -80,29 +74,6 @@ def de(acertos):
     return f"{sum(acertos)} de {len(acertos)}"
 
 
-def moldura(larg, alt, t, corpo, titulo, desc):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {larg} {alt}" width="{larg}" height="{alt}" '
-            f'role="img" aria-labelledby="t d" font-family=\'{FONTE}\'>\n'
-            f'<title id="t">{escape(titulo)}</title>\n<desc id="d">{escape(desc)}</desc>\n'
-            f'<rect x="0.5" y="0.5" width="{larg - 1}" height="{alt - 1}" rx="10" fill="{t["fundo"]}" stroke="{t["borda"]}"/>\n'
-            f'{corpo}</svg>\n')
-
-
-def texto(x, y, s, cor, tam=12, peso=400, ancora="start", extra=""):
-    return (f'<text x="{x}" y="{y}" fill="{cor}" font-size="{tam}" font-weight="{peso}" '
-            f'text-anchor="{ancora}" {extra}>{escape(s)}</text>\n')
-
-
-def icone(cx, cy, tipo, cor):
-    if tipo == "bom":
-        d = f"M{cx - 4.5},{cy} l3,3.2 l6,-6.6"
-    elif tipo == "ruim":
-        d = f"M{cx - 3.8},{cy - 3.8} l7.6,7.6 M{cx + 3.8},{cy - 3.8} l-7.6,7.6"
-    else:
-        d = f"M{cx - 4.5},{cy} h9"
-    return f'<path d="{d}" fill="none" stroke="{cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n'
-
-
 def grade(t, titulo, sub, colunas, linhas, celulas, x_cols):
     """Grade de acertos. colunas: [(chave, linha 1, linha 2)], linhas: [(chave, nome)], celulas[(coluna, linha)]: [bool]."""
     larg, col0, passo = 960, 28, 40
@@ -138,7 +109,7 @@ def grade(t, titulo, sub, colunas, linhas, celulas, x_cols):
     ly, lx = y + 42, col0
     for tipo, nome in (("bom", "passou em todas as rodadas"), ("parcial", "passou em parte"), ("ruim", "não passou")):
         s += f'<rect x="{lx}" y="{ly - 11}" width="22" height="14" rx="7" fill="{t[tipo]}"/>\n'
-        s += icone(lx + 11, ly - 4, tipo, "#0b0b0b" if tipo == "parcial" else "#ffffff").replace('stroke-width="2"', 'stroke-width="1.6"')
+        s += icone(lx + 11, ly - 4, tipo, "#0b0b0b" if tipo == "parcial" else "#ffffff", 1.6)
         s += texto(lx + 29, ly, nome, t["tinta2"], 12)
         lx += 44 + 6.6 * len(nome)
     desc = "; ".join(f"{nome}, {' '.join(filter(None, (l1, l2)))}: {de(celulas[(cid, lid)])}"
@@ -151,7 +122,7 @@ def tabela(t, colunas, destaque, grupos, rodape, titulo):
 
     colunas: [(linha 1, linha 2)]. As `destaque` primeiras são os perfis do projeto e ficam dentro da moldura.
     grupos: [(categoria, [(teste, detalhe, valores, rótulos, "max" ou "min")])].
-    O melhor valor é marcado em azul quando é de um perfil do projeto e em cinza quando é de outro modelo.
+    O melhor valor é marcado em amarelo quando é de um perfil do projeto e em cinza quando é de outro modelo.
     Linha em que todos empatam fica sem marca.
     """
     larg, x_cat, x_nome, x_cols, alt_cab, passo = 960, 24, 128, 424, 86, 44
@@ -185,7 +156,7 @@ def tabela(t, colunas, destaque, grupos, rodape, titulo):
             y += passo
     s += f'<line x1="20" y1="{y}" x2="{larg - 20}" y2="{y}" stroke="{t["base"]}"/>\n'
     moldura_dest = (f'<rect x="{x_cols}" y="35" width="{destaque * lc}" height="{y - 35}" fill="none" '
-                    f'stroke="{t["barra"]}" stroke-width="2"/>\n')
+                    f'stroke="{t["traco"]}" stroke-width="2"/>\n')
     for k, linha in enumerate(rodape):
         s += texto(20, y + 26 + k * 17, linha, t["tinta2"], 11.5)
     return moldura(larg, y + 22 + 17 * len(rodape), t, fundos + s + moldura_dest, titulo, "; ".join(descs))
@@ -349,7 +320,7 @@ def confronto_atual(gerais, prova, placar):
 def comparativo(t, colunas, linhas, rodape, titulo):
     """Tabela de uma linha por teste, com a primeira coluna (o projeto) em destaque.
 
-    O melhor valor de cada linha fica em negrito sobre fundo azul, se for do projeto, ou cinza, se for
+    O melhor valor de cada linha fica em negrito sobre fundo amarelo, se for do projeto, ou cinza, se for
     de outro modelo. Quando todos empatam, ninguém é marcado.
     """
     larg, x0, larg_rot, alt_cab, passo = 960, 20, 262, 58, 62
@@ -443,14 +414,14 @@ def tabelas(gerais, placar, tempos, pico, ambiente, prova):
     return saida
 
 
-def atualizar_readme(tabs):
-    """Troca, no README, o que está entre <!-- tabela:NOME --> e <!-- fim --> pela tabela de mesmo nome."""
-    caminho = RAIZ / "README.md"
+def atualizar_resultados(tabs):
+    """Troca, em docs/resultados.md, o que está entre <!-- tabela:NOME --> e <!-- fim --> pela tabela de mesmo nome."""
+    caminho = RAIZ / "docs" / "resultados.md"
     texto = caminho.read_text(encoding="utf-8")
     for nome, tab in tabs.items():
         bloco = f"<!-- tabela:{nome} -->\n{tab}\n<!-- fim -->"
         texto, n = re.subn(rf"<!-- tabela:{nome} -->\n.*?<!-- fim -->", lambda m: bloco, texto, flags=re.S)
-        print(f"README: tabela {nome}", "atualizada" if n else "sem marcador")
+        print(f"resultados.md: tabela {nome}", "atualizada" if n else "sem marcador")
     caminho.write_text(texto, encoding="utf-8")
 
 
@@ -498,11 +469,11 @@ def main():
     resultados = carregar()
     if "--tabelas" in sys.argv:
         return print("\n\n".join(f"{nome.upper()}\n{tab}" for nome, tab in tabelas(*resultados).items()))
-    if "--readme" in sys.argv:
-        return atualizar_readme(tabelas(*resultados))
+    if "--resultados" in sys.argv:
+        return atualizar_resultados(tabelas(*resultados))
     IMG.mkdir(parents=True, exist_ok=True)
     for nome, t in TEMAS.items():
-        for figura, svg in figuras(t, *resultados).items():
+        for figura, svg in (figuras(t, *resultados) | vitrine.figuras(t, RAIZ, resultados[0], resultados[-1])).items():
             (IMG / f"{figura}-{nome}.svg").write_text(svg, encoding="utf-8")
     captura = RAIZ / "docs" / "captura-ia.txt"
     if captura.exists():
