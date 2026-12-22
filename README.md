@@ -160,7 +160,7 @@ parse_duracao('5x') -> erro ValueError
 /fim
 ```
 
-O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Também não abre sites nem outros apps e não encerra o que já está aberto. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. A pergunta só aceita o que você digitar depois que ela aparece. Um texto sem aspas, como em `romano(4) -> IV`, também vale. Se a resposta parar no limite de tamanho, os exemplos ficam guardados para você repetir a pergunta.
+O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Também não abre sites nem outros apps e não encerra o que já está aberto. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. A pergunta só aceita o que você digitar depois que ela aparece. Um texto sem aspas, como em `romano(4) -> IV`, também vale, e `media([7, 8]) -> 7,5`, com vírgula, vale como número. Se a resposta parar no limite de tamanho, os exemplos ficam guardados para você repetir a pergunta.
 
 **Casos sugeridos.** Com `/casos sim` você nem precisa escrever exemplos. O modelo lê o pedido e propõe até 10 casos. O menu joga fora os que têm erro de sintaxe e os que não chamam a função pedida. O resto aparece numerado, e você diz quais estão certos:
 
@@ -424,6 +424,16 @@ As conclusões são as mesmas: com os vereditos dos revisores, `/casos sim` cont
 
 **O que mudou no menu depois da prova.** Ela mediu o menu do commit `26e66b3`. Depois disso, agentes de IA usaram o menu como uma pessoa usaria, em duas revisões. A primeira achou 17 defeitos: `romano(4) -> IV`, sem aspas, reprovava código certo, "sim" por extenso contava como não, um erro colado virava várias perguntas, um pedido em Go podia ser executado como Python. A segunda achou outros 27, e parte deles vinha dos consertos da primeira, como uma colagem grande que chegava embaralhada. Corrigi com teste. Passei as sugestões gravadas da prova pelo menu novo, e os casos confirmados continuam os mesmos 768.
 
+### Ler o pedido com o modelo
+
+**Problema.** Para sugerir casos de teste, o menu precisa saber três coisas do pedido: se ele quer código, em que linguagem e com que nome. As regras escritas à mão eram umas 300 linhas de expressões regulares. Elas acertavam os 217 pedidos usados para escrevê-las, e a cada revisão apareciam jeitos de pedir que elas não alcançavam.
+
+**Hipótese.** Uma pergunta curta ao próprio Matuta, com a resposta em um JSON de formato fixo e temperatura zero, lê melhor que as regras.
+
+**Método, escrito antes de ver o resultado.** O texto da pergunta foi ajustado em 221 pedidos ([`pedidos-ajuste.json`](testes/menu/pedidos-ajuste.json)). A medida vale em outros 180 ([`pedidos-prova.json`](testes/menu/pedidos-prova.json)), escritos por quatro agentes de IA que não viram o projeto, cada um no papel de uma pessoa: quem estuda à noite, quem trabalha com front-end, quem trabalha com back-end e quem analisa dados. Outros quatro agentes rotularam tudo de novo sem ver os primeiros rótulos, e os dois concordaram nos 180. Em 32 deles o pedido continua uma conversa, que as regras não viam. As regras já foram medidas nesses 180 e entenderam 62 (34%). O modelo lê o conjunto uma vez só, pelo mesmo caminho do menu ([`medir_leitura.py`](testes/menu/medir_leitura.py)). A conta é pareada: dos pedidos em que só um dos dois acertou, quantos foram do modelo, com o teste exato do sinal. Ele só fica no lugar das regras se ganhar com p menor que 0,05.
+
+**Uma ressalva, também escrita antes.** Conferindo o conjunto, li o texto de uns 27 pedidos do grupo de quem estuda à noite antes de fechar a pergunta. Por isso o resultado sai também sem esse grupo, com os outros 135.
+
 ### Trocar o modelo de base
 
 **Hipótese.** Cinco das 20 tarefas da prova ficaram em zero com qualquer instrução, então o limite parece ser do modelo. O [OmniCoder-9B](https://huggingface.co/Tesslate/OmniCoder-9B) é o mesmo Qwen3.5 de 9B com treino extra em programação. Com ele no lugar da base e o resto do perfil igual, o acerto em código sobe.
@@ -509,6 +519,8 @@ python3 testes/velocidade.py
 
 - Com o raciocínio ligado, o perfil pensa demais em perguntas que não são de código. Em 2 de 40 a resposta não saiu: o raciocínio rodou até encher a janela de contexto. Testei trocar a penalidade de repetição para a do modelo original e uma das duas passou a sair, mas a outra continuou em laço, então o perfil ficou como estava.
 - O acerto em programação fica perto do da base quando o pedido vai sem `/exemplos` e sem `/casos`: na prova nova, 53 contra 45 de 100, diferença que pode ser acaso. Testei o mesmo perfil sobre o `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil daquela época, com a instrução antiga, nas mesmas rodadas.
+- Nos exemplos do menu, a comparação de números é exata: `soma(0.1, 0.2) -> 0.3` reprova o código certo, que dá 0,30000000000000004. Escreva `round(soma(0.1, 0.2), 2) -> 0.3`.
+- O menu não executa componente nem hook de React, Vue e afins, que precisam de uma tela, nem TypeScript com `enum` ou `namespace`. Objetos com campos privados (`#saldo`) não são comparados: confira pelo que um método devolve.
 - Os critérios de correção conferem só o fato pedido. Um detalhe a mais que a resposta traga, como uma altitude ou uma data, não é conferido.
 - O instalador mexe em arquivos internos do Ollama para tirar o montador de prompt. Funciona na versão 0.40.25, e uma atualização pode mudar o formato.
 - O `qwen3.5:9b` e o `ornith-1.5:9b` foram apagados deste Mac depois das medições. As fichas deles em `testes/ambiente.json` são as lidas enquanto estavam instalados.
