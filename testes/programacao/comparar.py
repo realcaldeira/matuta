@@ -1,6 +1,6 @@
 """Compara as formas da prova de 20 tarefas e imprime as tabelas que estão no README.
 
-Uso: python3 comparar.py prova.json [prova-omnicoder.json]
+Uso: python3 comparar.py prova.json [prova-omnicoder.json] [prova-ornith.json]
 
 As respostas à mesma tarefa se parecem, então a unidade da conta é a tarefa, e não a resposta. Para cada par de formas:
   diferença  a média, entre as tarefas, da diferença de acerto. Nos tokens é a razão entre os tamanhos (média geométrica)
@@ -17,13 +17,14 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-QWEN, ANTES, DEPOIS, OMNI = "Qwen original", "Matuta antes", "Matuta depois", "Matuta sobre o OmniCoder"
+QWEN, ANTES, DEPOIS, OMNI, ORNITH = "Qwen original", "Matuta antes", "Matuta depois", "Matuta sobre o OmniCoder", "Ornith"
 SO, LIVRE, CASOS, OMNI_CASOS = " sem exemplos", " sem limite de formato", DEPOIS + " com casos sugeridos", OMNI + " com casos sugeridos"
 JUNTAS, OMNI_JUNTAS = (DEPOIS + SO, CASOS), (OMNI + SO, OMNI_CASOS)  # os dois jeitos de pedir com o formato limitado
 NOMES = {QWEN + SO: "Qwen, só com o pedido", ANTES + SO: "Matuta antes, só com o pedido",
          DEPOIS + SO: "Matuta depois, só com o pedido", CASOS: "Matuta depois, com `/casos sim`",
          QWEN + LIVRE: "Qwen, pedido comum", ANTES + LIVRE: "Matuta antes, pedido comum", DEPOIS + LIVRE: "Matuta depois, pedido comum",
          OMNI + SO: "OmniCoder, só com o pedido", OMNI_CASOS: "OmniCoder, com `/casos sim`", OMNI + LIVRE: "OmniCoder, pedido comum",
+         ORNITH + SO: "Ornith, só com o pedido", ORNITH + LIVRE: "Ornith, pedido comum",
          JUNTAS: "Matuta depois, sem e com `/casos`", OMNI_JUNTAS: "OmniCoder, sem e com `/casos`"}
 # (o que se compara, forma, contra qual). As três primeiras foram escolhidas antes de a prova rodar.
 ESCOLHIDAS = [("acerto", CASOS, ANTES + SO), ("acerto", DEPOIS + SO, ANTES + SO), ("tokens", DEPOIS + LIVRE, ANTES + LIVRE)]
@@ -32,6 +33,9 @@ OUTRAS = [("acerto", CASOS, QWEN + SO), ("acerto", DEPOIS + SO, QWEN + SO), ("ac
 # A troca do modelo de base. A primeira decide, e foi escolhida antes de o OmniCoder rodar.
 BASE = [("acerto", OMNI_JUNTAS, JUNTAS)]
 BASE_OUTRAS = [("acerto", OMNI + SO, DEPOIS + SO), ("acerto", OMNI_CASOS, CASOS), ("tokens", OMNI + SO, DEPOIS + SO), ("tokens", OMNI + LIVRE, DEPOIS + LIVRE)]
+# O Ornith, um modelo de fora do projeto. As duas primeiras foram escolhidas antes de ele rodar.
+FORA = [("acerto", DEPOIS + SO, ORNITH + SO), ("acerto", CASOS, ORNITH + SO)]
+FORA_OUTRAS = [("acerto", ORNITH + SO, QWEN + SO), ("tokens", DEPOIS + SO, ORNITH + SO), ("tokens", DEPOIS + LIVRE, ORNITH + LIVRE)]
 
 
 def inteiro(x):
@@ -143,7 +147,8 @@ def main():
               + f" | {inteiro(st.median(x['tokens'] for x in r))} | {inteiro(st.fmean(x['tokens'] for x in r))} |")
     presentes = {x["config"] for x in linhas}
     for titulo, lista in (("Escolhidas antes da prova", ESCOLHIDAS), ("As outras, só como pista", OUTRAS),
-                          ("Troca do modelo de base: a que decide", BASE), ("Troca do modelo de base: as outras, só como pista", BASE_OUTRAS)):
+                          ("Troca do modelo de base: a que decide", BASE), ("Troca do modelo de base: as outras, só como pista", BASE_OUTRAS),
+                          ("Contra o Ornith: as escolhidas antes de ele rodar", FORA), ("Contra o Ornith: as outras, só como pista", FORA_OUTRAS)):
         lista = [x for x in lista if {*formas_de(x[1]), *formas_de(x[2])} <= presentes]
         if not lista:
             continue

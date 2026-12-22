@@ -461,6 +461,12 @@ A terceira só é medida se as duas primeiras passarem. Com 20 tarefas, a prova 
 
 A diferença não é de formato: das 86 respostas erradas dele nas duas primeiras formas, só 2 tinham erro de sintaxe ou um nome que não existe. E o teto continua no mesmo lugar. Nas cinco tarefas que estavam em zero, o OmniCoder acertou 2 de 50 pedidos, os dois com `/casos sim`. Um treino extra em programação sobre o mesmo modelo de 9B não bastou para elas. As respostas estão em [`prova-omnicoder.json`](testes/programacao/prova-omnicoder.json).
 
+### O Ornith na mesma prova
+
+**Por quê.** A comparação com o Ornith no começo deste arquivo é da versão anterior do Matuta, em 10 tarefas que depois serviram para ajustar o menu. Para comparar com a versão de agora, ele faz a prova das 20 tarefas novas.
+
+**Método, escrito antes de rodar.** O `ornith-1.5:9b` vai como sai do `ollama run`, sem instrução e com a temperatura dele, do mesmo jeito que o Qwen: os 100 pedidos só com o pedido e os 20 pedidos comuns, com as mesmas sementes e o mesmo limite de 2.048 tokens. Roda uma vez, sem nenhum ajuste, e vale o que der. Escolhi duas comparações: o acerto do Matuta contra o dele, os dois só com o pedido, e o do Matuta com `/casos sim` contra o dele. A segunda mostra o que cada um entrega no uso, e não qual modelo é melhor, porque só o Matuta tem o menu que executa o código. Só digo que um acerta mais com p menor que 0,05. Com 20 tarefas, a prova só enxerga diferenças de uns 10 pontos para cima.
+
 ### Como reproduzir
 
 ```bash
