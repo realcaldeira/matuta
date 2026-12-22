@@ -609,12 +609,12 @@ def juntar_trechos(fluxo, ao_vivo):
         if "error" in obj:
             return obj
         for tipo in juntos:
-            trecho = obj["message"].get(tipo)
+            trecho = (obj.get("message") or {}).get(tipo)
             if trecho:
                 juntos[tipo] += trecho
                 ao_vivo(tipo, trecho)
         if obj.get("done"):
-            return dict(obj, message=dict(obj["message"], **juntos))
+            return dict(obj, message=juntos)
     raise ValueError("O Ollama parou no meio da resposta. Tente de novo.")
 
 

@@ -460,6 +460,9 @@ class AoVivo(unittest.TestCase):
         self.assertEqual(self.pedir(self.trecho("a"), dict(self.FIM, done_reason="length"))[0], ("a", True))
         self.assertEqual(self.pedir(self.trecho("a"), dict(error="prediction aborted, token repeat limit reached"))[0], ("", True))
 
+    def test_linha_sem_mensagem_nao_derruba_o_menu(self):
+        self.assertEqual(self.pedir(self.trecho("a"), dict(done=False), dict(done=True, done_reason="stop"))[0], ("a", False))
+
     def test_erro_no_meio_e_conexao_que_cai(self):
         r, saida = self.pedir(self.trecho("a"), dict(error="out of memory"))
         self.assertEqual((r, saida), ("out of memory", "Qwen › a\n"))
