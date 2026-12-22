@@ -335,7 +335,7 @@ O mesmo menu com o `ornith-1.5:9b` por baixo passou em 12 de 20 nas tarefas anti
 
 ### Instrução curta, temperatura baixa e casos sugeridos
 
-**Hipóteses.** (1) Com uma instrução mais curta e temperatura 0,2, o perfil escreve menos e acerta pelo menos o mesmo. (2) Se o modelo sugerir os casos de teste, a pessoa confirmar os certos e o erro voltar para ele, o acerto sobe.
+**Hipóteses.** (1) Com uma instrução mais curta e temperatura 0,2, o perfil escreve menos e acerta pelo menos o mesmo. (2) Se o modelo sugerir os casos de teste, a pessoa confirmar os certos e o erro voltar para ele, o acerto sobe. (3) Num pedido comum, que não limita o formato da resposta, o perfil escreve várias vezes menos, porque a instrução nova não pede simulação nem testes.
 
 **Método, escrito antes de rodar a prova.** São 20 tarefas inéditas, 10 em Python e 10 em JavaScript ([`tarefas_prova.py`](testes/programacao/tarefas_prova.py)), pedidas 5 vezes cada, com o raciocínio desligado e limite de 2.048 tokens. Tudo o que foi ajustado usou só as 20 tarefas anteriores. São quatro formas:
 
@@ -343,6 +343,10 @@ O mesmo menu com o `ornith-1.5:9b` por baixo passou em 12 de 20 nas tarefas anti
 2. Matuta antes: a instrução antiga e temperatura 0,6, só com o pedido.
 3. Matuta depois: a instrução curta e temperatura 0,2, só com o pedido.
 4. Matuta depois com `/casos sim`: até 10 casos sugeridos e até 3 tentativas.
+
+Para a terceira hipótese, os mesmos 20 pedidos vão uma vez ao Qwen, ao Matuta antes e ao Matuta depois sem a frase final que limita o formato ("Responda somente o código, sem explicações", por exemplo). Aqui o que conta são os tokens.
+
+Três comparações foram escolhidas antes: o acerto da forma 4 contra a 2, o acerto da 3 contra a 2, e os tokens do pedido comum, depois contra antes.
 
 Na forma 4, quem confirma os casos é uma solução de referência: só valem os que ela aprova. É o melhor cenário, o de uma pessoa que nunca confirma um caso errado. Na prática o ganho tende a ser menor.
 
