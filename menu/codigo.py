@@ -378,6 +378,9 @@ def propor_casos(pedir, pedido, exemplos, foco, maximo=10):
     else:
         linha = (f"A linha que confere chama `{nome}` com valores de verdade, sem nomes soltos, e termina no resultado: "
                  f"`{nome}(...) -> valor` ou `{nome}(...) -> erro Tipo`.")
+    if ling != "py":
+        linha += ("\n- Escreva só código que roda, sem `console.log` e sem função em volta. Se o resultado for uma Promise, "
+                  "escreva o valor com que ela resolve. Map e Set se escrevem `new Map([['a', 1]])` e `new Set([1])`.")
     texto = CASOS_ALEM_DOS_EXEMPLOS if exemplos else CASOS_DO_PEDIDO
     resposta, cortada = pedir([dict(role="user", content=texto.format(
         pedido=pedido, exemplos="\n".join(exemplos), linha=linha))])

@@ -310,6 +310,21 @@ class CasosDeBorda(unittest.TestCase):
         self.propor("", exemplos=(), pedido="Escreva em Python a classe Pilha com empilhar(x)")
         self.assertIn("cria o seu `Pilha`", self.mensagens[-1]["content"])
 
+    def test_javascript_explica_como_escrever_promise_e_map(self):
+        for exemplos in ((), ("dobro(3) -> 6",)):
+            self.propor("", exemplos=exemplos, pedido="Escreva em JavaScript a função dobro(x)")
+            self.assertIn("Promise", self.mensagens[-1]["content"])
+            self.propor("", exemplos=exemplos, pedido="Escreva em Python a função dobro(x)")
+            self.assertNotIn("Promise", self.mensagens[-1]["content"])
+
+    def test_valor_de_promise_e_map_da_para_conferir(self):
+        pedido = "Escreva em JavaScript a função agrupar(itens)"
+        casos = self.propor("agrupar([1, 1]) -> new Map([[1, [1, 1]]])", exemplos=(), pedido=pedido)
+        certo = "function agrupar(itens) { const m = new Map(); for (const i of itens) m.set(i, [...(m.get(i) || []), i]); return m; }"
+        self.assertEqual(menu.executar_exemplos(certo, casos[0], "js"), [])
+        self.assertEqual(menu.executar_exemplos("async " + certo, casos[0], "js"), [])
+        self.assertEqual(len(menu.executar_exemplos("function agrupar() { return new Map(); }", casos[0], "js")), 1)
+
     def test_caso_que_nao_usa_o_nome_pedido_sai(self):
         casos = self.propor("3 -> 6\n\ndobrar(3) -> 6\n\ndobro(3) -> 6", exemplos=())
         self.assertEqual(casos, [["dobro(3) -> 6"]])
