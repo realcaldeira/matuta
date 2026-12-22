@@ -253,6 +253,30 @@ class Laco(unittest.TestCase):
         self.assertEqual(r["resposta"], erra_dois)
 
 
+class NomePedido(unittest.TestCase):
+    """Sem exemplos, o nome da função tem de sair do pedido, senão o modelo escreve casos que não chamam nada."""
+
+    def test_funcao_com_parametros(self):
+        self.assertEqual(menu.nome_pedido("Escreva em Python a função para_romano(n), que converte um int."), "para_romano")
+        self.assertEqual(menu.nome_pedido("Escreva em JavaScript a função assíncrona mapLimit(itens, limite, fn). fn(item) devolve"), "mapLimit")
+
+    def test_classe_vale_mais_que_os_metodos(self):
+        self.assertEqual(menu.nome_pedido("Escreva a classe Emissor com os métodos on(evento, fn) e off(evento, fn)"), "Emissor")
+        self.assertEqual(menu.nome_pedido("Crie uma classe em Python chamada `Pilha`"), "Pilha")
+
+    def test_nome_sem_parenteses(self):
+        self.assertEqual(menu.nome_pedido("Crie uma função chamada soma que recebe a e b"), "soma")
+        self.assertEqual(menu.nome_pedido("Crie em Python a função `media` da lista"), "media")
+        self.assertEqual(menu.nome_pedido("Write a function called slugify"), "slugify")
+
+    def test_plural_entre_parenteses_nao_e_nome(self):
+        self.assertIsNone(menu.nome_pedido("Escreva a(s) função(ões) para ler o(s) arquivo(s)"))
+
+    def test_sem_nome(self):
+        self.assertIsNone(menu.nome_pedido("Escreva uma função em Python que soma dois números"))
+        self.assertIsNone(menu.nome_pedido("Crie uma classe para guardar contatos"))
+
+
 class CasosDeBorda(unittest.TestCase):
     """O modelo sugere casos, o menu joga fora os que não dá para usar e a pessoa diz quais estão certos."""
 
@@ -277,6 +301,25 @@ class CasosDeBorda(unittest.TestCase):
         texto = self.mensagens[-1]["content"]
         self.assertIn("Escreva em Python dobro(x)", texto)
         self.assertNotIn("Casos que já tenho", texto)
+
+    def test_sem_exemplos_o_nome_pedido_entra_no_formato(self):
+        self.propor("", exemplos=(), pedido="Escreva em Python a função dobro(x)")
+        self.assertIn("`dobro(...) -> valor`", self.mensagens[-1]["content"])
+        self.propor("", exemplos=(), pedido="Escreva em Python a classe Pilha com empilhar(x)")
+        self.assertIn("cria o seu `Pilha`", self.mensagens[-1]["content"])
+
+    def test_caso_que_nao_usa_o_nome_pedido_sai(self):
+        casos = self.propor("3 -> 6\n\ndobrar(3) -> 6\n\ndobro(3) -> 6", exemplos=())
+        self.assertEqual(casos, [["dobro(3) -> 6"]])
+        casos = self.propor("p = Pilha()\np.topo() -> None\n\ntopo() -> None", exemplos=(), pedido="Escreva em Python a classe Pilha com topo()")
+        self.assertEqual(casos, [["p = Pilha()", "p.topo() -> None"]])
+
+    def test_sem_exemplos_e_sem_nome_nem_pergunta_ao_modelo(self):
+        self.assertEqual(self.propor("dobro(0) -> 0", exemplos=(), pedido="Escreva em Python uma função que dobra um número"), [])
+        self.assertEqual(self.mensagens, [])
+
+    def test_nome_que_nao_esta_nos_exemplos_nao_filtra(self):
+        self.assertEqual(self.propor("dobro(0) -> 0", pedido="Escreva em Python uma função que use calcular(x)"), [["dobro(0) -> 0"]])
 
     def test_separa_por_linha_em_branco_e_guarda_a_preparacao(self):
         casos = self.propor("dobro(0) -> 0\n\nx = -1\ndobro(x) -> -2\n")
@@ -409,6 +452,13 @@ class Menu(unittest.TestCase):
         saida = self.abrir(["/casos sim", "Escreva em Python a função dobro(x)", "1", "t"], [self.CASOS, PY_ERRADO, PY_CERTO])
         self.assertIn("dobro(0) -> 0", self.chamadas[1][0][-1]["content"])
         self.assertIn("return x * 2", saida.split("Qwen ›")[1])
+        self.assertIn("Passou nos casos na tentativa 2", saida)
+
+    def test_casos_sem_exemplos_e_sem_nome_explica_o_que_falta(self):
+        saida = self.abrir(["/casos sim", "Escreva em Python uma função que dobra um número"], [PY_CERTO])
+        self.assertIn("nome da função", saida)
+        self.assertNotIn("Pensando em casos", saida)
+        self.assertEqual(len(self.chamadas), 1)
 
     def test_casos_sem_nenhum_confirmado_responde_como_sempre(self):
         saida = self.abrir(["/casos sim", "Escreva em Python a função dobro(x)", ""], [self.CASOS, PY_CERTO])

@@ -304,7 +304,7 @@ def executar_tudo(codigo, exemplos, casos, ling):
 
 FORMATO_DOS_CASOS = """
 Formato:
-- A linha que confere é `expressão -> valor` ou `expressão -> erro Tipo`, como em {modelo}. A expressão chama o código pedido por inteiro, com os nomes do pedido.
+- {linha}
 - Cada caso começa do zero. Se precisar de preparação, repita as linhas dela antes da linha que confere.
 - Deixe uma linha em branco entre um caso e outro.
 - Use só valores que dá para calcular com certeza pelo pedido.
@@ -329,6 +329,20 @@ Releia cada regra do pedido e escreva 8 casos novos. Cada um confere uma regra o
 """ + FORMATO_DOS_CASOS
 
 
+def nome_pedido(pedido):
+    """O nome da função ou da classe que o pedido manda escrever, ou None quando ele não diz."""
+    nome = r"`?([A-Za-z_$][\w$]*)`?"
+    for padrao in (r"\b(?:[Cc]lasse|[Cc]lass)\b[^.\n]{0,40}?\b(?:chamada|called|named)\s+" + nome,
+                   r"\b(?:[Cc]lasse|[Cc]lass)\s+`?([A-Z][\w$]*)`?",
+                   nome + r"\((?!(?:s|es|ns|is|as|os|ões|ais|eis)\))",
+                   r"(?i)\b(?:fun[çc][ãa]o|function|m[ée]todo|method)\b[^.\n]{0,40}?\b(?:chamad[ao]|called|named)\s+" + nome,
+                   r"(?i)\b(?:fun[çc][ãa]o|function|m[ée]todo|method)\s+`([A-Za-z_$][\w$]*)`"):
+        achado = re.search(padrao, pedido)
+        if achado:
+            return achado[1]
+    return None
+
+
 def pede_codigo(pedido):
     """Só vale sugerir casos de teste quando o pedido é para escrever ou mudar uma função, classe ou método."""
     return bool(re.search(r"(?i)\b(escrev|cri[ae]|implement|fa[çz]|ger[ae]|desenvolv|corrij|corrig|refator|write|creat|implement|fix)\w*", pedido)
@@ -345,11 +359,23 @@ def propor_casos(pedir, pedido, exemplos, foco, maximo=10):
     if not ling:
         return []
     node = None if ling == "py" else achar_node()
-    modelo = next((f"`{e.strip()}`" for e in exemplos if re.search(r"\(.* -> ", e)),
-                  "`soma(2, 3) -> 5` ou `soma('a', 1) -> erro TypeError`")
+    nome = nome_pedido(pedido)
+    if exemplos:
+        modelo = next((e.strip() for e in exemplos if re.search(r"\(.* -> ", e)), "soma(2, 3) -> 5")
+        linha = (f"A linha que confere é `expressão -> valor` ou `expressão -> erro Tipo`, como em `{modelo}`. "
+                 "A expressão chama o código pedido por inteiro, com os nomes do pedido.")
+        nome = nome if nome and nome in "\n".join(exemplos) else ""
+    elif not nome:
+        return []  # sem exemplo e sem nome não há como dizer ao modelo o que chamar
+    elif nome[0].isupper():
+        linha = (f"Cada caso cria o seu `{nome}` e termina na linha que confere, `expressão -> valor` ou "
+                 "`expressão -> erro Tipo`, em que a expressão chama um método dele.")
+    else:
+        linha = (f"A linha que confere chama `{nome}` com valores de verdade, sem nomes soltos, e termina no resultado: "
+                 f"`{nome}(...) -> valor` ou `{nome}(...) -> erro Tipo`.")
     texto = CASOS_ALEM_DOS_EXEMPLOS if exemplos else CASOS_DO_PEDIDO
     resposta, cortada = pedir([dict(role="user", content=texto.format(
-        pedido=pedido, exemplos="\n".join(exemplos), modelo=modelo))])
+        pedido=pedido, exemplos="\n".join(exemplos), linha=linha))])
     propostos, casos = [], []
     for trecho in re.split(r"\n\s*\n", extrair_codigo(resposta)[0]):
         linhas = [x.rstrip() for x in textwrap.dedent(trecho).splitlines()
@@ -357,7 +383,7 @@ def propor_casos(pedir, pedido, exemplos, foco, maximo=10):
         propostos += [[x] for x in linhas] if all(" -> " in x for x in linhas) else [linhas]
     for caso in propostos[:-1] if cortada else propostos:
         repetido = caso in casos or caso == exemplos or (len(caso) == 1 and caso[0] in exemplos)
-        if repetido or " -> " not in caso[-1]:
+        if repetido or " -> " not in caso[-1] or nome not in "\n".join(caso):
             continue
         try:
             itens = ler_exemplos(caso, ling)
@@ -608,14 +634,14 @@ def escolher_casos(casos):
         print(f"Use números de 1 a {len(casos)}, separados por espaço.")
 
 
-def relatar(r):
+def relatar(r, nome="exemplos"):
     if r["falhas"] is None:
         print("O código não foi executado. Confira antes de usar.")
     elif r["falhas"]:
-        print(f"O código NÃO passou nos exemplos em {r['tentativas']} tentativa(s). Esta é a que falhou menos:")
+        print(f"O código NÃO passou nos {nome} em {r['tentativas']} tentativa(s). Esta é a que falhou menos:")
         print("\n".join("  - " + texto_seguro(f) for f in r["falhas"][:5]))
     else:
-        print(f"Passou nos exemplos na tentativa {r['tentativas']}.")
+        print(f"Passou nos {nome} na tentativa {r['tentativas']}.")
 
 
 def conversar(historico, pedido, prefs, exemplos=()):
@@ -645,7 +671,10 @@ def conversar(historico, pedido, prefs, exemplos=()):
         opcoes["seed"] = prefs["semente"]
     user = dict(role="user",content=pedido)
     casos = []
-    if prefs["casos"] == "sim" and (exemplos or pede_codigo(pedido)):
+    sugerir = prefs["casos"] == "sim" and (exemplos or pede_codigo(pedido))
+    if sugerir and not exemplos and not nome_pedido(pedido):
+        print("Para eu sugerir casos de teste, diga no pedido o nome da função, como em soma(a, b).")
+    elif sugerir:
         print("Pensando em casos de teste…", flush=True)
         casos = escolher_casos(propor_casos(
             lambda m: solicitar(mensagens + m, False, dict(opcoes, num_predict=900)), pedido, exemplos, prefs["foco"]))
@@ -659,7 +688,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
             return solicitar(mensagens + tentativa, pensar, dict(opcoes, **extra))
         r = resolver_com_exemplos(pedir, pedido, exemplos, prefs["foco"], prefs["tentativas"], autorizacao(), casos)
         resposta, cortada = r["resposta"], r["cortada"]
-        relatar(r)
+        relatar(r, "exemplos" if exemplos else "casos")
     else:
         resposta, cortada = solicitar(mensagens + [user], pensar, opcoes)
     if prefs["revisao"] == "sim" and not conferir:
