@@ -143,6 +143,12 @@ const __erro = async (texto, f, tipo) => {
 '''
 
 
+def define(codigo, nome):
+    """O código declara a função ou a classe `nome`?"""
+    return bool(re.search(r"(?m)^[ \t]*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:def|class|function\*?|const|let|var)\s+"
+                          + re.escape(nome) + r"(?![\w$])", codigo))
+
+
 def extrair_codigo(texto, nome=None):
     """Devolve (código, linguagem) do maior bloco entre cercas. Sem cercas, a resposta inteira.
 
@@ -152,8 +158,7 @@ def extrair_codigo(texto, nome=None):
     blocos = re.findall(r"```([\w+#-]*)[^\n]*\n(.*?)(?:```|\Z)", texto, re.S)
     if not blocos:
         return texto, None
-    define = r"(?m)^[ \t]*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:def|class|function\*?|const|let|var)\s+%s(?![\w$])"
-    definem = [b for b in blocos if nome and re.search(define % re.escape(nome), b[1])]
+    definem = [b for b in blocos if nome and define(b[1], nome)]
     marca, codigo = max(definem or blocos, key=lambda b: len(b[1]))
     return codigo, CERCAS.get(marca.lower())
 

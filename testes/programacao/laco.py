@@ -1,10 +1,11 @@
 """Mede o menu: a mesma tarefa pedida sem ajuda, com exemplos da pessoa e com casos sugeridos pelo modelo.
 
-Uso: python3 laco.py saida.json --rodadas 4 [--tarefas prova | novas | antigas | n1_romano ...] [--so sem com casos]
+Uso: python3 laco.py saida.json --rodadas 4 [--tarefas prova | novas | antigas | n1_romano ...] [--so sem livre com casos]
                               [--modelo qwen3.5-pt-codigo] [--nome "pt-codigo"] [--temperatura 0.2]
                               [--juntos 4] [--porta 11434]
 Depois: python3 testar.py saida.json
   sem    só o pedido
+  livre  só o pedido, sem a frase final que limita o formato, para medir o tamanho da resposta no uso comum
   com    o pedido e os exemplos da pessoa, com até 3 tentativas
   casos  o modelo sugere os casos, valem os que o gabarito aprova (imita a pessoa que confirma só os certos)
          e o código tem até 3 tentativas para passar neles
@@ -15,6 +16,7 @@ Atenção: executa o código que o modelo escreveu, sem perguntar.
 """
 import argparse
 import json
+import re
 import sys
 import threading
 import time
@@ -33,7 +35,8 @@ import codigo as menu  # noqa: E402
 GRUPOS = dict(antigas=list(tarefas.PEDIDOS), novas=list(tarefas_novas.PEDIDOS), prova=list(tarefas_prova.PEDIDOS))
 PEDIDOS = {**tarefas.PEDIDOS, **tarefas_novas.PEDIDOS, **tarefas_prova.PEDIDOS}
 GABARITO = {**tarefas.GABARITO, **tarefas_novas.GABARITO, **tarefas_prova.GABARITO}
-FORMAS = {"sem": "sem exemplos", "com": "com exemplos", "casos": "com casos sugeridos"}
+FORMATO = re.compile(r"\s*(Responda somente o código, sem explicações|Explique em uma frase e mostre o código)\.$")
+FORMAS = {"sem": "sem exemplos", "livre": "sem limite de formato", "com": "com exemplos", "casos": "com casos sugeridos"}
 
 
 def so_os_certos(tid, casos):
@@ -54,8 +57,9 @@ def medir(nome, forma, tid, rodada, tentativas, opcoes):
         resposta, cortada = pedir(mensagens, base + n)
         textos.append(resposta)
         return resposta, cortada
-    if forma == "sem":
-        resposta, _ = pedir([dict(role="user", content=PEDIDOS[tid])], base + 1)
+    if forma in ("sem", "livre"):
+        pedido = PEDIDOS[tid] if forma == "sem" else FORMATO.sub("", PEDIDOS[tid])
+        resposta, _ = pedir([dict(role="user", content=pedido)], base + 1)
         r = dict(resposta=resposta, tentativas=1)
     else:
         exemplos, extra = EXEMPLOS[tid] if forma == "com" else [], {}
@@ -100,7 +104,7 @@ def main():
             res.append(r)
             args.saida.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
             print(f"r{rodada} {tid:14} {r['config']:34} {r['segundos']:>6}s {r['tokens']:>5} tokens  {r['tentativas']} tentativa(s)  "
-                  f"{'' if forma == 'sem' else 'passou no que via' if r['falhas'] == [] else 'não passou'}", flush=True)
+                  f"{'' if 'falhas' not in r else 'passou no que via' if r['falhas'] == [] else 'não passou'}", flush=True)
     for rodada in range(1, args.rodadas + 1):
         faltam = [(tid, forma, rodada) for tid in escolhidas for forma in args.so
                   if (f"{nome} {FORMAS[forma]}", tid, rodada) not in feitas]

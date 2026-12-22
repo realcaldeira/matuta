@@ -15,14 +15,19 @@ import tarefas
 import tarefas_novas
 import tarefas_prova
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
+from codigo import define, nome_pedido  # noqa: E402
+
 TESTES = {**tarefas.TESTES, **tarefas_novas.TESTES, **tarefas_prova.TESTES}
+NOMES = {tid: nome_pedido(p) for tid, p in {**tarefas.PEDIDOS, **tarefas_novas.PEDIDOS, **tarefas_prova.PEDIDOS}.items()}
 
 
-def extrair(texto, ling):
-    """Pega o maior bloco entre cercas ```; sem cercas, usa a resposta inteira."""
+def extrair(texto, ling, nome=None):
+    """Pega o maior bloco entre cercas ``` que define `nome` ou, se nenhum define, o maior. Sem cercas, a resposta inteira."""
     blocos = re.findall(r"```[a-zA-Z+]*\n(.*?)```", texto, re.S)
     if texto.count("```") % 2:  # cerca aberta e nunca fechada: o bloco vai até o fim da resposta
         blocos.append(re.split(r"```[a-zA-Z+]*\n?", texto)[-1])
+    blocos = [b for b in blocos if nome and define(b, nome)] or blocos
     codigo = max(blocos, key=len) if blocos and max(map(len, blocos)) else texto
     if ling == "js":
         codigo = re.sub(r"(?m)^\s*export\s+(default\s+)?", "", codigo)
@@ -37,7 +42,7 @@ def rodar(tid, resposta):
         arq = Path(pasta, "x." + ling)
         if ling == "js":  # em bloco próprio, para não colidir com nomes que a resposta declarou, como assert
             teste = "\n;{" + teste + "}\n"
-        arq.write_text(extrair(resposta, ling) + "\n" + teste, encoding="utf-8")
+        arq.write_text(extrair(resposta, ling, NOMES[tid]) + "\n" + teste, encoding="utf-8")
         cmd = [sys.executable, "-I", str(arq)] if ling == "py" else ["node", str(arq)]
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=20, cwd=pasta)
