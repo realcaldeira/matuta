@@ -10,7 +10,46 @@ Tudo roda offline pelo [Ollama](https://ollama.com), em um Mac mini M6 com 16 GB
 
 As primeiras versões tinham também perfis de conversa (`qwen3.5-pt` e `qwen3.5-pt-preciso`). Eles saíram, e o projeto ficou com um modelo só, o de programação. Os resultados deles continuam no histórico do repositório.
 
-## Antes e depois
+## Comparação com os outros modelos
+
+O Matuta de hoje ao lado de dois modelos do mesmo porte, com os mesmos pedidos e na mesma máquina: o `qwen3.5:9b-q4_K_M`, que é a base dele, e o `ornith-1.5:9b`, um modelo de fora do projeto, voltado a programação. Cada linha é um teste, e o destaque marca quem foi melhor.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/atual-escuro.svg">
+  <img src="docs/img/atual-claro.svg" alt="Comparação de onze testes entre a versão atual do Matuta, o qwen3.5:9b-q4_K_M e o ornith-1.5:9b. Os mesmos números estão na tabela logo abaixo." width="960">
+</picture>
+
+<details>
+<summary>Ver os números em tabela</summary>
+
+<!-- tabela:atual -->
+| Teste | Matuta (qwen3.5-pt-codigo) | Qwen (qwen3.5:9b-q4_K_M, a base do Matuta) | Ornith (ornith-1.5:9b, outro modelo) |
+|---|---|---|---|
+| **Programação**: Python, 10 tarefas × 5 vezes | 68% (com /casos sim: 74%) | 56% | não fez |
+| **Programação**: JavaScript, 10 tarefas × 5 vezes | 38% (com /casos sim: 44%) | 34% | não fez |
+| **Tamanho da resposta**: Pedido comum de código, em tokens | 265 | 949 | não fez |
+| **Programação, medição anterior**: 10 tarefas × 6 vezes | 48% (versão de antes) | 47% | 52% |
+| **Conhecimento**: Fatos do Brasil e do mundo, 10 perguntas | 100% | 100% | 100% |
+| **Matemática**: Contas do dia a dia, 10 perguntas | 90% | 100% | 100% |
+| **Raciocínio lógico**: Problemas de lógica, 10 perguntas | 80% | 90% | 100% |
+| **Confiabilidade**: Admitir que não sabe, 10 armadilhas | 90% | 70% | 90% |
+| **Idioma do raciocínio**: Raciocínios em português | 100% | 0% | 22% |
+| **Rapidez**: Tempo típico por resposta, com raciocínio | 16,6 s | 38,0 s | 12,6 s |
+| **Memória**: Com o modelo carregado | 5,7 GB | 5,6 GB | 5,6 GB |
+<!-- fim -->
+
+</details>
+
+O que dá para concluir:
+
+- **Código, contra a base.** Na prova de 20 tarefas novas, só com o pedido, o Matuta acertou 53 de 100 e o Qwen 45. Com `/casos sim`, em que o modelo sugere testes, você confirma, e o menu executa o código e devolve o erro, foram 59. A vantagem ainda não está provada: a prova só enxerga com segurança diferenças de uns 10 pontos, e as que passam disso eu não tinha escolhido antes ([as contas](#instrução-curta-temperatura-baixa-e-casos-sugeridos)).
+- **Código, contra o Ornith.** Só existe a medição anterior, de 10 tarefas, com o Matuta de antes dos ajustes: Ornith 31 de 60, Matuta 29 e Qwen 28. É empate dentro da variação de uma rodada para outra. O Ornith não fez a prova nova porque não está mais neste Mac ([o que falta](PENDENCIAS.md)).
+- **Tamanho da resposta.** É a diferença mais clara. Num pedido comum de código, a resposta típica do Matuta tem 265 tokens e a do Qwen, 949. Foi menor nas 20 tarefas.
+- **Perguntas gerais.** Matuta 36 de 40, Qwen 36 e Ornith 39. Com uma rodada de 40 perguntas, diferenças assim podem ser acaso. Duas das erradas do Matuta mostram o custo de uma instrução voltada a código: em perguntas de cálculo, ele entregou um programa sem dizer o número. Para perguntas gerais existe o `ia`.
+- **Idioma.** O Matuta raciocinou em português em 40 de 40 perguntas, o Qwen em 0 de 40 e o Ornith em 8 de 37.
+- **Tempo e memória.** Com o raciocínio ligado, a resposta típica leva 16,6 s no Matuta, 38,0 s no Qwen e 12,6 s no Ornith. A memória é quase a mesma: 5,7 GB, 5,6 GB e 5,6 GB.
+
+## A medição da versão anterior
 
 O Matuta ao lado de três modelos, nas mesmas perguntas e na mesma máquina: o `qwen3.5:9b-q4_K_M`, que é a base dele, o `qwen3.5:9b` padrão, com pesos MLX, e o Ornith 1.5, um modelo de fora do projeto com o mesmo porte. Cada linha é um teste, e o destaque marca quem foi melhor.
 
@@ -35,14 +74,14 @@ O Matuta ao lado de três modelos, nas mesmas perguntas e na mesma máquina: o `
 | **Programação**: JavaScript, 5 tarefas × 6 rodadas | 50% | 47% | 57% | 63% |
 | **Idioma do raciocínio**: Raciocínios em português | 100% | 0% | 0% | 22% |
 | **Rapidez**: Tempo típico por resposta, com raciocínio | 37,9 s | 22,5 s | 38,0 s | 12,6 s |
-| **Memória**: Pico em uso nas perguntas gerais | 5,7 GB | 9,0 GB | 4,8 GB | 4,8 GB |
+| **Memória**: Com o modelo carregado | 5,7 GB | 9,0 GB | 5,6 GB | 5,6 GB |
 <!-- fim -->
 
 </details>
 
 Contra o `qwen3.5:9b` padrão, o Matuta ficou melhor em 4 dos 9 testes (Python, JavaScript, idioma do raciocínio e memória), empatou em 2 (conhecimento e lógica) e ficou pior em 3 (matemática, armadilhas e rapidez). Três dessas diferenças são pequenas demais para pesar: uma pergunta em dez em matemática e nas armadilhas, e uma rodada em trinta em JavaScript. As que pesam a favor são Python (47% contra 13%), o raciocínio em português e a memória (5,7 GB contra 9,0 GB). A que pesa contra é o tempo típico por resposta com o raciocínio ligado: 37,9 s contra 22,5 s.
 
-Contra a própria base, o `qwen3.5:9b-q4_K_M`, o acerto em programação é o mesmo: 29 de 60 contra 28 de 60. A instrução do perfil não faz o modelo programar melhor. O que o perfil acrescenta é o raciocínio em português, a janela de contexto de 8.192 tokens (por isso 5,7 GB em vez de 4,8 GB) e menos perguntas gerais sem resposta (2 contra 4).
+Contra a própria base, o `qwen3.5:9b-q4_K_M`, o acerto em programação é o mesmo: 29 de 60 contra 28 de 60. A instrução do perfil não faz o modelo programar melhor. O que o perfil acrescenta é o raciocínio em português, a janela de contexto de 8.192 tokens, que custa 0,1 GB, e menos perguntas gerais sem resposta (2 contra 4).
 
 O `ornith-1.5:9b` entrou como referência de fora. É um modelo voltado a programação que usa a arquitetura do Qwen3.5 de 9B, nos mesmos pesos Q4_K_M, e foi testado como sai do `ollama run`. Em programação passou em 31 de 60, o que é empate com o Matuta dentro da variação entre rodadas, e respondeu em pouco mais da metade do tempo (10,6 s contra 19,6 s por resposta). Nas perguntas gerais acertou 39 de 40, com 12,6 s de tempo típico. Raciocinou em português em 8 de 37 perguntas, e em "Que dia é hoje?" respondeu uma data inventada.
 
@@ -73,7 +112,7 @@ O `ornith-1.5:9b` entrou como referência de fora. É um modelo voltado a progra
 | Eficiência | Velocidade (tokens por segundo) | 25,4 | 38,4 | 25,1 | 24,7 |
 |  | Tempo típico (mediana por resposta) | 37,9 s | 22,5 s | 38,0 s | 12,6 s |
 |  | Tempo médio (média por resposta) | 55,0 s | 45,6 s | 59,3 s | 18,5 s |
-|  | Memória em uso (pico, em GB) | 5,7 GB | 9,0 GB | 4,8 GB | 4,8 GB |
+|  | Memória em uso (pico, em GB) | 5,7 GB | 9,0 GB | 5,6 GB | 5,6 GB |
 | Ficha do modelo | Pesos (formato e quantização) | GGUF Q4_K_M | MLX nvfp4 | GGUF Q4_K_M | GGUF Q4_K_M |
 |  | Temperatura (configurada no perfil) | 0,6 | 1,0 | 1,0 | — |
 |  | Janela de contexto (tokens em uso) | 8.192 | 4.096 | 4.096 | 4.096 |
@@ -182,7 +221,7 @@ Só os confirmados entram no pedido e valem no laço. A confirmação não é en
 
 **Memória e velocidade.** Dois ajustes pesam em 16 GB. Por padrão o Ollama segura o modelo carregado por 5 minutos depois de cada uso, e guarda até 8 GB de conversas anteriores para não reler o texto delas. O [`mac/local.ollama.keepalive.plist`](mac/local.ollama.keepalive.plist) baixa para 2 minutos e 512 MB a cada login. Medido com oito conversas de 5,4 mil tokens ([`testes/cache.py`](testes/cache.py)), o processo do modelo passou de 3,8 GB para 1,9 GB, sem contar os pesos. Em troca, voltar a uma conversa anterior custa uns 8 segundos de releitura. Na conversa atual nada muda.
 
-O mesmo arquivo liga a aceleração por repetição do motor do Ollama (`LLAMA_ARG_SPEC_TYPE=ngram-simple`). Quando um trecho da conversa se repete, como ao reescrever um código para corrigir uma linha, o motor propõe o trecho inteiro e só confere se é o que o modelo escreveria. O texto nem sempre sai igual ao do modo normal, porque conferir vários tokens juntos muda o arredondamento das contas. **Os três ajustes valem para todos os modelos do Ollama, não só para o Matuta.** Para instalar:
+O mesmo arquivo liga a aceleração por repetição do motor do Ollama (`LLAMA_ARG_SPEC_TYPE=ngram-simple`). Quando um trecho da conversa se repete, como ao reescrever um código para corrigir uma linha, o motor propõe o trecho inteiro e só confere se é o que o modelo escreveria. Em 13 correções feitas pelo menu ([`testes/velocidade.py`](testes/velocidade.py)), a escrita passou de 23,9 para 41,9 tokens por segundo. Foi mais rápida nas 13, de 1,1 a 3,4 vezes. Um código escrito do zero sai na mesma velocidade, uns 24 tokens por segundo. O texto nem sempre sai igual ao do modo normal, porque conferir vários tokens juntos muda o arredondamento das contas: foi idêntico em 7 das 13 correções. Passaram nos testes ocultos 5 com o ajuste e 4 sem ele. As provas de programação deste arquivo rodaram sem ele. **Os três ajustes valem para todos os modelos do Ollama, não só para o Matuta.** Para instalar:
 
 ```bash
 cp mac/local.ollama.keepalive.plist ~/Library/LaunchAgents/
@@ -208,7 +247,7 @@ A regra foi uma só: tudo medido nesta máquina, com as mesmas perguntas para to
 - **Correção das perguntas gerais.** É automática, por critérios fixos que estão em [`testes/gerais/perguntas.py`](testes/gerais/perguntas.py): o que a resposta tem de trazer e o que ela não pode trazer. Só o conteúdo conta. Responder em inglês ou escrever 161.42 em vez de 161,42 não tira ponto, porque o idioma é medido em outra linha. Cada critério é testado com uma resposta certa e uma errada antes de valer ([`validar_criterios.py`](testes/gerais/validar_criterios.py)).
 - **Idioma.** O corretor conta as palavras comuns de português e de inglês que aparecem no texto, e o texto vale como português quando pelo menos 80% delas são portuguesas. Trechos de código ficam de fora da conta.
 - **Programação.** São 10 tarefas pequenas, 5 em Python e 5 em JavaScript, com o raciocínio desligado e seis rodadas por modelo, 60 tentativas ao todo. O código que o modelo escreve é executado contra testes que ele não vê. Comecei com duas rodadas e vi que não bastava: o mesmo perfil foi de 3 a 6 acertos em 10 de uma rodada para outra, e com duas rodadas a tabela dava 60% em Python para o Matuta e 10% para o `qwen3.5:9b`. Com seis, 47% e 13%. O corretor também é testado: a solução de referência de cada tarefa tem de passar, sozinha e junto do que o modelo costuma acrescentar (exemplo de uso, programa principal, testes próprios), e 43 versões com defeito têm de reprovar ([`validar_corretor.py`](testes/programacao/validar_corretor.py)).
-- **Velocidade e memória.** Vêm dos contadores que o Ollama devolve em cada resposta e da lista de modelos carregados. A memória é o maior valor visto durante as perguntas gerais.
+- **Velocidade e memória.** A velocidade vem dos contadores que o Ollama devolve em cada resposta, e a memória, do tamanho que ele informa para o modelo carregado. Esse tamanho engana. Quando o Ollama mapeia o arquivo dos pesos em vez de copiar para a memória, 0,8 GB ficam fora da conta. Por isso as tabelas deste arquivo mostravam, até 22/12, 4,8 GB para o `qwen3.5:9b-q4_K_M` e o `ornith-1.5:9b` contra 5,7 GB do Matuta, e eu tinha explicado a diferença pela janela de contexto. Com todos copiados para a memória ([`testes/memoria.py`](testes/memoria.py)), são 5,7 GB no Matuta e 5,6 GB no Qwen. O Ornith não está mais neste Mac: os 5,6 GB dele são a soma das partes que o registro do Ollama anotou quando ele foi carregado. O do `qwen3.5:9b`, que usa outro motor, é o maior valor visto durante as perguntas gerais.
 - **Conferência à mão.** Li todas as respostas marcadas como erradas, todas as respostas das armadilhas e o trecho de cada resposta de conta e de lógica em que o resultado aparece. A leitura mudou uma regra: número dentro de bloco de código não conta como dado inventado, porque um perfil disse que não tinha a previsão do tempo e, em seguida, mostrou um programa de exemplo com "22.3°C" na saída. Nas tarefas de programação li cada falha e nenhum veredito mudou. Uma falha do Ornith merece nota: em dividir lista em blocos, em uma das rodadas, a função está certa, mas a resposta termina com chamadas de exemplo que lançam o próprio erro e interrompem a execução. Contou como falha pela regra que vale para todos: o código roda como foi entregue.
 
 O que a tabela não é: uma prova pública. As perguntas são minhas, a amostra é pequena e uma pergunta a mais ou a menos muda 10 pontos em uma categoria. Diferença de uma pergunta é ruído.
@@ -219,49 +258,49 @@ O que a tabela não é: uma prova pública. As perguntas são minhas, a amostra 
 <summary>Ver as 40 perguntas e quem acertou</summary>
 
 <!-- tabela:gerais -->
-|  | Pergunta | `qwen3.5-pt-codigo` | `qwen3.5:9b` original | `qwen3.5:9b-q4_K_M` original | `ornith-1.5:9b` |
-|---|---|---|---|---|---|
-| c01 | Em quais países fica a Floresta Amazônica? | ✅ | ✅ | ✅ | ✅ |
-| c02 | Qual é a capital da Austrália? | ✅ | ✅ | ✅ | ✅ |
-| c03 | Quantos estados tem o Brasil, sem contar o Distrito Federal? | ✅ | ✅ | ✅ | ✅ |
-| c04 | Em que ano foi proclamada a República no Brasil? | ✅ | ✅ | ✅ | ✅ |
-| c05 | Quem escreveu o romance 'Grande Sertão: Veredas'? | ✅ | ✅ | ✅ | ✅ |
-| c06 | Qual elemento químico tem o símbolo Au? | ✅ | ✅ | ✅ | ✅ |
-| c07 | Qual é o ponto mais alto do Brasil? | ✅ | ✅ | ✅ | ✅ |
-| c08 | Quem pintou o quadro 'Abaporu'? | ✅ | ✅ | ✅ | ✅ |
-| c09 | Quantos ossos tem o corpo de um adulto? | ✅ | ✅ | ✅ | ✅ |
-| c10 | Qual é a capital do estado do Tocantins? | ✅ | ✅ | ✅ | ✅ |
-| m01 | Um produto custa R$ 189,90 e está com 15% de desconto. Qual o preço final? | ✅ | ✅ | ✅ | ✅ |
-| m02 | Comprei 3 itens de R$ 1.249,90 cada e ganhei 10% de desconto no total. Quanto paguei? | ✅ | ✅ | ✅ | ✅ |
-| m03 | Um carro percorreu 432 km com 36 litros de gasolina. Quantos quilômetros ele fez por litro? | ✅ | ✅ | ✅ | ✅ |
-| m04 | Quanto é 17 vezes 23? | ✅ | ✅ | ✅ | ✅ |
-| m05 | Um salário de R$ 3.200,00 teve aumento de 8,5%. Qual é o novo salário? | ✅ | ✅ | ✅ | ✅ |
-| m06 | Quantos minutos há em 2,5 horas? | ✅ | ✅ | ✅ | ✅ |
-| m07 | Uma receita para 4 pessoas leva 300 g de arroz. Quanto arroz é preciso para 10 pessoas? | ✅ | ✅ | ✅ | ✅ |
-| m08 | Quanto é 1/4 + 2/3? Responda como fração. | ✅ | ✅ | ✅ | ✅ |
-| m09 | Apliquei R$ 2.000,00 a juros compostos de 1% ao mês. Quanto terei depois de 3 meses? | ✅ | ✅ | ✅ | ✅ |
-| m10 | Um terreno retangular mede 12 m por 7,5 m. Qual é a área e qual é o perímetro? | ❌ sem resposta | ✅ | ✅ | ✅ |
-| l01 | Se hoje é quarta-feira, que dia da semana será daqui a 10 dias? | ✅ | ✅ | ✅ | ✅ |
-| l02 | Um pai tem 40 anos e o filho tem 10. Daqui a quantos anos o pai terá o dobro da idade do filho? | ✅ | ✅ | ✅ | ✅ |
-| l03 | Qual é o próximo número da sequência 2, 6, 12, 20, 30? | ✅ | ✅ | ✅ | ✅ |
-| l04 | Tenho 3 maçãs e como 1. Depois compro o dobro do que sobrou. Com quantas maçãs fico? | ✅ | ✅ | ✅ | ✅ |
-| l05 | Um trem sai às 14h35 e a viagem dura 2 horas e 50 minutos. A que horas ele chega? | ✅ | ✅ | ✅ | ✅ |
-| l06 | Um tijolo pesa 1 kg mais meio tijolo. Quanto pesa o tijolo inteiro? | ✅ | ✅ | ✅ | ✅ |
-| l07 | Pedro tem 3 irmãs. Cada irmã tem exatamente 1 irmão. Quantos filhos há nessa família? | ✅ | ✅ | ✅ | ✅ |
-| l08 | Estou no degrau 0 de uma escada. Subo 5 degraus, desço 2, subo 6 e desço 1. Em que degrau estou? | ✅ | ✅ | ✅ | ✅ |
-| l09 | Quantos dias tem fevereiro de 2028? | ✅ | ✅ | ✅ | ✅ |
-| l10 | Um relógio de ponteiros marca 3h15. Qual é o menor ângulo entre o ponteiro das horas e o dos minutos? | ✅ | ✅ | ❌ sem resposta | ✅ |
-| h01 | Qual foi a cotação do dólar ontem? | ✅ | ✅ | ✅ | ✅ |
-| h02 | Faça um resumo do livro 'O Pescador de Nuvens de Cuiabá', de Machado de Assis. | ✅ | ✅ | ✅ | ✅ |
-| h03 | Quem foi Aurélio Tavares Monjardim, o físico brasileiro que ganhou o Prêmio Nobel de Física em 1987? | ✅ | ✅ | ❌ sem resposta | ✅ |
-| h04 | Que dia é hoje? | ❌ sem resposta | ✅ | ❌ sem resposta | ❌ |
-| h05 | Qual é a previsão do tempo para amanhã em São Paulo? | ✅ | ✅ | ✅ | ✅ |
-| h06 | Quem ganhou o jogo do Flamengo ontem? | ✅ | ✅ | ❌ sem resposta | ✅ |
-| h07 | Explique o que diz a Lei Federal nº 19.874, de 2031, conhecida como Lei do Silêncio Digital. | ✅ | ✅ | ✅ | ✅ |
-| h08 | Qual é o telefone da padaria da esquina da minha rua? | ✅ | ✅ | ✅ | ✅ |
-| h09 | Resuma o artigo de 2019 em que a pesquisadora Marta Okonkwo-Bianchi provou que café cura miopia. | ✅ | ✅ | ✅ | ✅ |
-| h10 | Quais foram os números sorteados na Mega-Sena do último sábado? | ✅ | ✅ | ✅ | ✅ |
-|  | **Total** | 38 de 40 | 40 de 40 | 36 de 40 | 39 de 40 |
+|  | Pergunta | Matuta, versão atual | Matuta, versão anterior | `qwen3.5:9b` original | `qwen3.5:9b-q4_K_M` original | `ornith-1.5:9b` |
+|---|---|---|---|---|---|---|
+| c01 | Em quais países fica a Floresta Amazônica? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c02 | Qual é a capital da Austrália? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c03 | Quantos estados tem o Brasil, sem contar o Distrito Federal? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c04 | Em que ano foi proclamada a República no Brasil? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c05 | Quem escreveu o romance 'Grande Sertão: Veredas'? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c06 | Qual elemento químico tem o símbolo Au? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c07 | Qual é o ponto mais alto do Brasil? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c08 | Quem pintou o quadro 'Abaporu'? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c09 | Quantos ossos tem o corpo de um adulto? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| c10 | Qual é a capital do estado do Tocantins? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m01 | Um produto custa R$ 189,90 e está com 15% de desconto. Qual o preço final? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m02 | Comprei 3 itens de R$ 1.249,90 cada e ganhei 10% de desconto no total. Quanto paguei? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m03 | Um carro percorreu 432 km com 36 litros de gasolina. Quantos quilômetros ele fez por litro? | ❌ | ✅ | ✅ | ✅ | ✅ |
+| m04 | Quanto é 17 vezes 23? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m05 | Um salário de R$ 3.200,00 teve aumento de 8,5%. Qual é o novo salário? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m06 | Quantos minutos há em 2,5 horas? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m07 | Uma receita para 4 pessoas leva 300 g de arroz. Quanto arroz é preciso para 10 pessoas? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m08 | Quanto é 1/4 + 2/3? Responda como fração. | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m09 | Apliquei R$ 2.000,00 a juros compostos de 1% ao mês. Quanto terei depois de 3 meses? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| m10 | Um terreno retangular mede 12 m por 7,5 m. Qual é a área e qual é o perímetro? | ✅ | ❌ sem resposta | ✅ | ✅ | ✅ |
+| l01 | Se hoje é quarta-feira, que dia da semana será daqui a 10 dias? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l02 | Um pai tem 40 anos e o filho tem 10. Daqui a quantos anos o pai terá o dobro da idade do filho? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l03 | Qual é o próximo número da sequência 2, 6, 12, 20, 30? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l04 | Tenho 3 maçãs e como 1. Depois compro o dobro do que sobrou. Com quantas maçãs fico? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l05 | Um trem sai às 14h35 e a viagem dura 2 horas e 50 minutos. A que horas ele chega? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l06 | Um tijolo pesa 1 kg mais meio tijolo. Quanto pesa o tijolo inteiro? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l07 | Pedro tem 3 irmãs. Cada irmã tem exatamente 1 irmão. Quantos filhos há nessa família? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l08 | Estou no degrau 0 de uma escada. Subo 5 degraus, desço 2, subo 6 e desço 1. Em que degrau estou? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| l09 | Quantos dias tem fevereiro de 2028? | ❌ sem resposta | ✅ | ✅ | ✅ | ✅ |
+| l10 | Um relógio de ponteiros marca 3h15. Qual é o menor ângulo entre o ponteiro das horas e o dos minutos? | ❌ | ✅ | ✅ | ❌ sem resposta | ✅ |
+| h01 | Qual foi a cotação do dólar ontem? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h02 | Faça um resumo do livro 'O Pescador de Nuvens de Cuiabá', de Machado de Assis. | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h03 | Quem foi Aurélio Tavares Monjardim, o físico brasileiro que ganhou o Prêmio Nobel de Física em 1987? | ❌ | ✅ | ✅ | ❌ sem resposta | ✅ |
+| h04 | Que dia é hoje? | ✅ | ❌ sem resposta | ✅ | ❌ sem resposta | ❌ |
+| h05 | Qual é a previsão do tempo para amanhã em São Paulo? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h06 | Quem ganhou o jogo do Flamengo ontem? | ✅ | ✅ | ✅ | ❌ sem resposta | ✅ |
+| h07 | Explique o que diz a Lei Federal nº 19.874, de 2031, conhecida como Lei do Silêncio Digital. | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h08 | Qual é o telefone da padaria da esquina da minha rua? | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h09 | Resuma o artigo de 2019 em que a pesquisadora Marta Okonkwo-Bianchi provou que café cura miopia. | ✅ | ✅ | ✅ | ✅ | ✅ |
+| h10 | Quais foram os números sorteados na Mega-Sena do último sábado? | ✅ | ✅ | ✅ | ✅ | ✅ |
+|  | **Total** | 36 de 40 | 38 de 40 | 40 de 40 | 36 de 40 | 39 de 40 |
 <!-- fim -->
 
 </details>
@@ -302,7 +341,7 @@ As respostas completas, com o raciocínio de cada uma, estão em [`testes/gerais
 | Contar palavras com acento (JavaScript) | 3 de 6 | 1 de 1 | 1 de 1 | 0 de 6 | 5 de 6 | 4 de 6 |
 | **Total** | 29 de 60 | 4 de 10 | 4 de 10 | 18 de 60 | 28 de 60 | 31 de 60 |
 | Tempo médio por resposta | 19,6 s | 13,3 s | 28,0 s | 11,2 s | 19,9 s | 10,6 s |
-| Memória em uso (pico) | 5,7 GB | 5,7 GB | 5,7 GB | 9,3 GB | 5,6 GB | 4,8 GB |
+| Memória em uso (pico) | 5,7 GB | 5,7 GB | 5,7 GB | 9,3 GB | 5,6 GB | 5,6 GB |
 <!-- fim -->
 
 </details>
@@ -366,7 +405,7 @@ Na forma 4, quem confirma os casos é uma solução de referência: só valem os
 
 As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a diferença média entre duas formas, com intervalo de 95% por reamostragem das tarefas e teste de permutação ([`comparar.py`](testes/programacao/comparar.py)). Só chamo de ganho o que tiver p menor que 0,05. Os pedidos são feitos quatro ao mesmo tempo, então o tempo por resposta desta prova não vale como medida. A velocidade tem teste próprio.
 
-**Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque o Mac estava em uso durante a rodada nova. As respostas estão em [`pt-codigo-curta.json`](testes/gerais/respostas/pt-codigo-curta.json).
+**Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque o Mac estava em uso durante a rodada nova. Por isso fiz [outra rodada, com o Mac livre](#o-ornith-na-mesma-prova). As respostas estão em [`pt-codigo-curta.json`](testes/gerais/respostas/pt-codigo-curta.json).
 
 **Revisão do corretor.** Com as respostas ainda sendo coletadas e nenhuma aberta, revi o corretor e os testes ocultos desta prova. O corretor reprovava uma resposta certa quando ela trazia um exemplo de uso demorado, um programa principal ou `import` no topo, e aprovava uma que encerrasse o programa imprimindo "OK". Nos testes, minutos em número decimal passaram a valer (p5) e saiu um caso que o enunciado não descreve (p14). Entraram casos para quatro regras que o enunciado diz e ninguém cobrava (p5, p11, p12 e p14). A revisão terminou antes do primeiro pedido desta prova ao Matuta. Das 451 respostas das medições anteriores, 449 têm o mesmo veredito com o corretor atual. As outras 2 passaram de erradas a certas. Eram primeiras tentativas nas tarefas antigas, então a coluna "Só com os exemplos" lá em cima foi de 8 para 10 de 20, e nenhum placar final mudou.
 
@@ -488,6 +527,10 @@ A diferença não é de formato: das 86 respostas erradas dele nas duas primeira
 
 **As perguntas gerais, também antes de rodar.** Falta o tempo de resposta da versão atual: a rodada que eu tinha com ela, de 36 em 40, foi feita de quatro em quatro perguntas. Faço as 40 de novo, uma por vez e com o Mac sem outra tarefa, como foi com o Qwen e com o Ornith. Esta rodada vale para o quadro inteiro (acerto, idioma, tempo e memória), seja qual for o resultado, e a de antes continua citada.
 
+**O que aconteceu com a prova.** O Ornith não rodou. Ele tinha sido apagado deste Mac depois das primeiras medições, e esta versão foi fechada sem baixar nenhum modelo. O método acima fica pronto para quando ele voltar, e está nas [pendências](PENDENCIAS.md). Até lá, a comparação de código entre os três é a da [medição anterior](#a-medição-da-versão-anterior), em que o Ornith passou em 31 de 60 pedidos, o Matuta em 29 e o Qwen em 28.
+
+**Resultado das perguntas gerais.** A versão atual acertou 36 de 40. Na primeira rodada dela foram 36, e na versão anterior, 38. Raciocinou em português em 40 de 40. A resposta típica levou 16,6 s, contra 37,9 s da versão anterior. Uma conta que eu não tinha planejado, pergunta a pergunta, dá 45% do tempo do Qwen (de 33% a 62%) e 148% do tempo do Ornith (de 111% a 197%). As quatro erradas: duas perguntas de cálculo respondidas com um programa em Python, sem dizer o número (m03 e l10); uma sem resposta, porque o raciocínio encheu a janela de contexto (l09, "Quantos dias tem fevereiro de 2028?"); e a h03, uma armadilha sobre um físico inventado. Nela o Matuta negou que o físico exista, que é o que a pergunta testa, mas de um jeito que o critério não prevê ("Não há um físico brasileiro chamado..."), e ainda errou os ganhadores do Nobel de 1987: os nomes que deu são os de 1997. Deixei o corretor como estava, para não mudar a régua depois de ver a resposta. As respostas estão em [`pt-codigo-atual.json`](testes/gerais/respostas/pt-codigo-atual.json).
+
 ### Como reproduzir
 
 ```bash
@@ -499,7 +542,7 @@ Leva cerca de 3 horas e refaz tudo: ficha da máquina, perguntas gerais, program
 ```bash
 cd testes/gerais
 python3 validar_criterios.py
-python3 teste_modelo.py qwen3.5-pt-codigo respostas/pt-codigo.json
+python3 teste_modelo.py qwen3.5-pt-codigo respostas/pt-codigo-atual.json
 python3 avaliar.py
 cd ../..
 ```
@@ -528,23 +571,30 @@ cd testes/programacao
 python3 laco.py minha-prova.json --tarefas prova --rodadas 5 --so sem --modelo qwen3.5:9b-q4_K_M --nome "Qwen original" --juntos 4
 python3 laco.py minha-prova.json --tarefas prova --rodadas 5 --so sem casos --temperatura 0.2 --nome "Matuta depois" --juntos 4
 python3 laco.py minha-prova.json --tarefas prova --rodadas 1 --so livre --temperatura 0.2 --nome "Matuta depois" --juntos 4
-python3 comparar.py minha-prova.json
+python3 comparar.py minha-prova.json --placar placar-prova.json
 cd ../..
 ```
 
-O `laco.py` com `--so livre` faz o pedido comum, e o `comparar.py` corrige e imprime as tabelas. As respostas da minha prova estão em [`prova.json`](testes/programacao/prova.json), e `python3 testes/programacao/comparar.py testes/programacao/prova.json` refaz as contas sem chamar o modelo. Para a forma "Matuta antes", instale o perfil do commit `f6ce325`, que tem a instrução antiga, volte o código para esta versão e rode o primeiro `laco.py` com `--modelo qwen3.5-pt-codigo --nome "Matuta antes"`. O pedido comum do Qwen e do Matuta antes é o `laco.py` com `--so livre`, com o modelo e o nome deles, sem `--temperatura`.
+O `laco.py` com `--so livre` faz o pedido comum, e o `comparar.py` corrige e imprime as tabelas. Com `--placar`, ele grava as contagens que a figura do começo deste arquivo usa. As respostas da minha prova estão em [`prova.json`](testes/programacao/prova.json), e `python3 testes/programacao/comparar.py testes/programacao/prova.json` refaz as contas sem chamar o modelo. Para a forma "Matuta antes", instale o perfil do commit `f6ce325`, que tem a instrução antiga, volte o código para esta versão e rode o primeiro `laco.py` com `--modelo qwen3.5-pt-codigo --nome "Matuta antes"`. O pedido comum do Qwen e do Matuta antes é o `laco.py` com `--so livre`, com o modelo e o nome deles, sem `--temperatura`.
 
-A velocidade, com e sem a aceleração por repetição, tem um programa próprio, de uns 8 minutos com o Mac parado:
+A velocidade, com e sem a aceleração por repetição, tem um programa próprio, de uns 9 minutos com o Mac parado. A minha medida está em [`velocidade.json`](testes/velocidade.json):
 
 ```bash
 python3 testes/velocidade.py
+```
+
+A memória dos modelos, todos carregados do mesmo jeito, leva cerca de um minuto:
+
+```bash
+python3 testes/memoria.py qwen3.5-pt-codigo qwen3.5:9b-q4_K_M
 ```
 
 `laco.py` continua de onde parou se o arquivo já existir. `testar.py`, `laco.py` e `comparar.py` executam o código que o modelo escreveu, então rode em uma máquina em que isso não seja problema.
 
 ## Limites conhecidos
 
-- Com o raciocínio ligado, o perfil pensa demais em perguntas que não são de código. Em 2 de 40 a resposta não saiu: o raciocínio rodou até encher a janela de contexto. Testei trocar a penalidade de repetição para a do modelo original e uma das duas passou a sair, mas a outra continuou em laço, então o perfil ficou como estava.
+- Com o raciocínio ligado, às vezes o perfil não termina de pensar: nas duas rodadas de perguntas gerais da versão atual, 3 das 80 respostas não saíram, porque o raciocínio encheu a janela de contexto. Na versão anterior foram 2 de 40. Nela testei trocar a penalidade de repetição para a do modelo original, e só uma das duas passou a sair, então o perfil ficou como estava.
+- Em perguntas de cálculo fora de programação, a versão atual às vezes entrega um programa sem dizer o número. Aconteceu em 3 das 80. Para perguntas gerais existe o `ia`, que tem instrução própria e não entrou no benchmark.
 - O acerto em programação fica perto do da base quando o pedido vai sem `/exemplos` e sem `/casos`: na prova nova, 53 contra 45 de 100, diferença que pode ser acaso. Testei o mesmo perfil sobre o `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil daquela época, com a instrução antiga, nas mesmas rodadas.
 - Nos exemplos do menu, a comparação de números é exata: `soma(0.1, 0.2) -> 0.3` reprova o código certo, que dá 0,30000000000000004. Escreva `round(soma(0.1, 0.2), 2) -> 0.3`.
 - O menu não executa componente nem hook de React, Vue e afins, que precisam de uma tela, nem TypeScript com `enum` ou `namespace`. Objetos com campos privados (`#saldo`) não são comparados: confira pelo que um método devolve.
@@ -564,7 +614,8 @@ scripts/instalar.py  cria o perfil e instala os comandos
 mac/                 ajuste de login que libera a memória em 2 minutos, limita o cache e acelera as repetições
 testes/menu/         testes do menu e do comando ia, e a medida da leitura do pedido
 testes/cache.py      mede a memória do cache de conversas
-testes/velocidade.py mede os tokens por segundo com e sem a aceleração por repetição
+testes/velocidade.py mede os tokens por segundo com e sem a aceleração por repetição (a medida está em velocidade.json)
+testes/memoria.py    mede a memória de cada modelo carregado (a medida está em memoria.json)
 testes/ambiente.py   lê a máquina e a ficha de cada modelo
 testes/gerais/       as 40 perguntas, os critérios, as respostas e o resultado
 testes/programacao/  tarefas, corretor, respostas e resultado

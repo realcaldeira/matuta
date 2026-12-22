@@ -2,23 +2,19 @@
 
 Atualizado em 22/12/2026.
 
-## Para terminar esta versão
+## No Mac
 
-- [ ] Medir a velocidade com e sem o ajuste de repetição, e decidir se ele fica ligado.
-- [ ] Rodar o Ornith na prova das 20 tarefas.
-- [ ] Atualizar o README com esses dois resultados.
-- [ ] Instalar no Mac e testar com o modelo de verdade.
-- [ ] Atualizar a página de resultados.
-- [ ] Apagar do Ollama os modelos usados só nos testes.
-- [ ] Enviar para o GitHub.
+- [ ] Fechar e abrir o Ollama. O ajuste de velocidade e o limite de memória só passam a valer depois disso.
 
-## Próximos passos do estudo
+## Quando voltar ao projeto
 
-1. **Testar `/casos sim` com pessoas.** Na prova, quem confirma os casos sugeridos é a solução de referência, que nunca erra. O ganho medido é o melhor caso possível.
-2. **Aumentar a prova.** Com 20 tarefas, só aparecem diferenças de uns 10 pontos para cima. O ganho de 6 pontos com `/casos sim` pode ser real ou acaso, e esta prova não consegue dizer qual dos dois.
-3. **Medir de novo a leitura do pedido em conversas.** As regras para continuação ("arredonda pra cima") e para arquivo anexado foram testadas só nos pedidos que as motivaram. Falta um conjunto novo, escrito por quem não viu o projeto.
-4. **Tentar as cinco tarefas que ficam em zero.** Nem a instrução, nem o laço, nem o OmniCoder resolveram. O caminho que falta testar é um modelo maior, e 16 GB de memória limitam a escolha.
-5. **Raciocínio que não termina.** Em 2 das 40 perguntas gerais, com o raciocínio ligado, a resposta não sai.
+1. **Código em inglês, conversa em português.** O código pode ficar todo em inglês. As respostas e o pensamento continuam em português. Hoje a instrução manda manter o idioma do código, e na maioria dos pedidos o menu ainda pede comentários em português (`instrucoes`, em `menu/codigo.py`). Mudar esses textos muda o que o modelo recebe, então a prova precisa rodar de novo com a versão nova. Vale aproveitar a mesma mudança para pedir que ele diga o resultado em perguntas de cálculo: em 3 das 80 perguntas gerais ele entregou só um programa.
+2. **Rodar o Ornith na prova das 20 tarefas.** Ele não está mais neste Mac, e esta versão foi fechada sem baixar nenhum modelo. O método está escrito no README, em "O Ornith na mesma prova". Os comandos estão no fim deste arquivo.
+3. **Testar `/casos sim` com pessoas.** Na prova, quem confirma os casos sugeridos é a solução de referência, que nunca erra. O ganho medido é o melhor caso possível.
+4. **Aumentar a prova.** Com 20 tarefas, só aparecem diferenças de uns 10 pontos para cima. O ganho de 6 pontos com `/casos sim` pode ser real ou acaso, e esta prova não consegue dizer qual dos dois. Pela variação medida aqui, para enxergar 6 pontos com 80% de chance seriam de 100 a 130 tarefas, com 5 pedidos cada.
+5. **Medir de novo a leitura do pedido em conversas.** As regras para continuação ("arredonda pra cima") e para arquivo anexado foram testadas só nos pedidos que as motivaram. Falta um conjunto novo, escrito por quem não viu o projeto.
+6. **Tentar as cinco tarefas que ficam em zero.** Nem a instrução, nem o laço, nem o OmniCoder resolveram. O caminho que falta testar é um modelo maior, e 16 GB de memória limitam a escolha.
+7. **Raciocínio que não termina.** Com o raciocínio ligado, 3 das 80 perguntas gerais ficaram sem resposta, cada uma uma vez só, porque o pensamento encheu a janela de contexto.
 
 ## Defeitos raros que ficaram
 
@@ -36,3 +32,18 @@ Vieram da quarta revisão do menu. Nenhum aparece no uso comum, e todos têm um 
 | Exemplo escrito com `print(...)` em volta, com numeração `1 - ` na frente ou com `date(...)` reprova código certo | Escreva só a chamada, como `soma(2, 3) -> 5` |
 | Um objeto Python de classe sem `__eq__` nunca é igual ao esperado | Compare o que um método devolve |
 | Uma colagem de mais de 1 KB durante a resposta atrasa o Ctrl+C até a resposta acabar. É limite do terminal do macOS | Cole depois que a resposta terminar |
+
+## Comandos para o Ornith
+
+O download é de 6,6 GB. Com um servidor que atenda quatro pedidos ao mesmo tempo (`OLLAMA_NUM_PARALLEL=4`):
+
+```bash
+ollama pull ornith-1.5:9b
+cd testes/programacao
+python3 laco.py prova-ornith.json --tarefas prova --rodadas 5 --so sem --modelo ornith-1.5:9b --nome Ornith --juntos 4
+python3 laco.py prova-ornith.json --tarefas prova --rodadas 1 --so livre --modelo ornith-1.5:9b --nome Ornith --juntos 4
+python3 comparar.py prova.json prova-omnicoder.json prova-ornith.json --placar placar-prova.json
+cd ../.. && python3 docs/graficos.py && python3 docs/graficos.py --readme
+```
+
+As comparações com ele já estão no `comparar.py` e aparecem quando o arquivo existe. Depois falta a segunda correção às cegas, como no método.

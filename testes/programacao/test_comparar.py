@@ -94,5 +94,19 @@ class Arredondar(unittest.TestCase):
         self.assertEqual([comparar.pontos(x) for x in (-1e-17, 0.055, -0.1)], ["0", "+6", "-10"])
 
 
+class Placar(unittest.TestCase):
+    """O resumo que docs/graficos.py lê para o quadro dos três modelos."""
+
+    def test_conta_por_linguagem_e_arredonda_os_tokens_com_o_meio_para_cima(self):
+        forma = comparar.ORNITH + comparar.SO
+        linhas = [dict(config=forma, tarefa="a", passou=True, tokens=10), dict(config=forma, tarefa="a", passou=False, tokens=13),
+                  dict(config=forma, tarefa="b", passou=True, tokens=20), dict(config=forma, tarefa="b", passou=True, tokens=11)]
+        self.assertEqual(comparar.placar(linhas, {"a": "py", "b": "js"}),
+                         {forma: dict(todas=[3, 4], python=[1, 2], javascript=[2, 2], tokens_mediana=12, tokens_media=14)})
+
+    def test_forma_sem_resposta_nao_aparece(self):
+        self.assertEqual(comparar.placar([], {}), {})
+
+
 if __name__ == "__main__":
     unittest.main()

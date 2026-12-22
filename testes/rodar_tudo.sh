@@ -10,13 +10,14 @@ PY="${PYTHON:-python3}"
 
 # Máquina e ficha de cada modelo, como o sistema e o Ollama informam.
 "$PY" ambiente.py
+"$PY" memoria.py qwen3.5-pt-codigo qwen3.5:9b-q4_K_M ornith-1.5:9b
 
 # Perguntas gerais: 40 perguntas, raciocínio ligado, uma rodada por modelo.
 (cd gerais && "$PY" validar_criterios.py)
 mkdir -p gerais/respostas
 "$PY" gerais/teste_modelo.py qwen3.5:9b         gerais/respostas/original.json
 "$PY" gerais/teste_modelo.py qwen3.5:9b-q4_K_M  gerais/respostas/original-q4.json
-"$PY" gerais/teste_modelo.py qwen3.5-pt-codigo  gerais/respostas/pt-codigo.json
+"$PY" gerais/teste_modelo.py qwen3.5-pt-codigo  gerais/respostas/pt-codigo-atual.json
 "$PY" gerais/teste_modelo.py ornith-1.5:9b      gerais/respostas/ornith.json
 (cd gerais && "$PY" avaliar.py)
 

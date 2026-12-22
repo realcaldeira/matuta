@@ -1,0 +1,18 @@
+{
+ "qwen3.5-pt-codigo": {
+  "memoria_gb": 5.74,
+  "mapeado_gb": 5.01,
+  "contexto": 8192
+ },
+ "qwen3.5:9b-q4_K_M": {
+  "memoria_gb": 5.6,
+  "mapeado_gb": 4.76,
+  "contexto": 4096
+ },
+ "ornith-1.5:9b": {
+  "memoria_gb": 5.6,
+  "mapeado_gb": 4.76,
+  "contexto": 4096,
+  "fonte": "soma das partes que o registro do Ollama anotou ao carregar o modelo, em 21/12/2026"
+ }
+}

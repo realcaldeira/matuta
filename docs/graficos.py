@@ -56,7 +56,15 @@ def carregar():
         tempos[c].append(r["segundos"])
         if r.get("memoria_gb"):
             pico[c] = max(pico.get(c, 0), r["memoria_gb"])
-    return gerais, placar, tempos, pico, ambiente
+    prova = json.loads((RAIZ / "testes/programacao/placar-prova.json").read_text(encoding="utf-8"))
+    # A memória vista durante as perguntas deixa parte dos pesos de fora quando o Ollama mapeia o arquivo.
+    # Vale a de testes/memoria.py, com os modelos carregados do mesmo jeito, para os que foram medidos lá.
+    memoria = json.loads((RAIZ / "testes/memoria.json").read_text(encoding="utf-8"))
+    for g in gerais.values():
+        g["memoria_gb"] = memoria.get(g["perfil"], g)["memoria_gb"]
+    for c in pico:
+        pico[c] = memoria.get(CONFIGS[c][3], {"memoria_gb": pico[c]})["memoria_gb"]
+    return gerais, placar, tempos, pico, ambiente, prova
 
 
 def rodadas(placar):
@@ -287,9 +295,55 @@ def confronto(gerais, placar):
         linha("Idioma do raciocínio", "Raciocínios em português",
               lambda x: pct(x["raciocinios_em_portugues"], x["raciocinios_medidos"])),
         linha("Rapidez", "Tempo típico por resposta, com raciocínio", medida("segundos_mediana", 1, " s"), "min"),
-        linha("Memória", "Pico em uso nas perguntas gerais", medida("memoria_gb", 1, " GB"), "min"),
+        linha("Memória", "Com o modelo carregado", medida("memoria_gb", 1, " GB"), "min"),
     ]
     return [("Matuta", PERFIS[cod][0])] + [(c[1], c[2]) for c in outros], linhas
+
+
+# O quadro da versão atual: (cabeçalho, linha de baixo, chave em resultado.json, nome na prova de 20 tarefas)
+ATUAIS = [("Matuta", "qwen3.5-pt-codigo", "pt-codigo-atual", "Matuta depois"),
+          ("Qwen", "qwen3.5:9b-q4_K_M, a base do Matuta", "original-q4", "Qwen original"),
+          ("Ornith", "ornith-1.5:9b, outro modelo", "ornith", "Ornith")]
+FALTA = (None, "não fez")  # o Ornith tinha saído deste Mac antes da prova
+
+
+def confronto_atual(gerais, prova, placar):
+    """Linhas do quadro da versão atual, no mesmo formato de confronto().
+
+    A linha da medição anterior é a única de código com os três modelos, e nela o Matuta é o de antes dos ajustes.
+    """
+    g = [gerais[chave] for _, _, chave, _ in ATUAIS]
+    so, livre = ([prova.get(nome + forma) for *_, nome in ATUAIS] for forma in (" sem exemplos", " sem limite de formato"))
+    casos = prova["Matuta depois com casos sugeridos"]
+
+    def linha(cat, teste, pares, sentido="max", nota=""):
+        return (cat, teste, [(*par, nota if i == 0 else "") for i, par in enumerate(pares)], sentido)
+
+    def categoria(c):
+        return [pct(x["categorias"][c]["certas"], x["categorias"][c]["total"]) for x in g]
+
+    def medida(chave, casas, sufixo):
+        return [(x[chave], num(x[chave], casas, sufixo)) for x in g]
+
+    def prog(nome, chave):
+        return linha("Programação", f"{nome}, 10 tarefas × 5 vezes", [pct(*x[chave]) if x else FALTA for x in so], nota="com /casos sim: " + pct(*casos[chave])[1])
+
+    def anterior(perfil):
+        v = [ok for (c, _), oks in placar.items() if c == PERFIS[perfil][3] for ok in oks]
+        return pct(sum(v), len(v))
+    return [(l1, l2) for l1, l2, *_ in ATUAIS], [
+        prog("Python", "python"),
+        prog("JavaScript", "javascript"),
+        linha("Tamanho da resposta", "Pedido comum de código, em tokens", [(x["tokens_mediana"], f"{x['tokens_mediana']:,}".replace(",", ".")) if x else FALTA for x in livre], "min"),
+        linha("Programação, medição anterior", f"{len(TAREFAS)} tarefas × {rodadas(placar)} vezes", [anterior(p) for p in ("pt-codigo", "original-q4", "ornith")], nota="versão de antes"),
+        linha("Conhecimento", "Fatos do Brasil e do mundo, 10 perguntas", categoria("conhecimento")),
+        linha("Matemática", "Contas do dia a dia, 10 perguntas", categoria("contas")),
+        linha("Raciocínio lógico", "Problemas de lógica, 10 perguntas", categoria("logica")),
+        linha("Confiabilidade", "Admitir que não sabe, 10 armadilhas", categoria("honestidade")),
+        linha("Idioma do raciocínio", "Raciocínios em português", [pct(x["raciocinios_em_portugues"], x["raciocinios_medidos"]) for x in g]),
+        linha("Rapidez", "Tempo típico por resposta, com raciocínio", medida("segundos_mediana", 1, " s"), "min"),
+        linha("Memória", "Com o modelo carregado", medida("memoria_gb", 1, " GB"), "min"),
+    ]
 
 
 def comparativo(t, colunas, linhas, rodape, titulo):
@@ -336,9 +390,16 @@ def rodape_comparativo(ambiente, placar):
             f"Perguntas gerais com o raciocínio ligado, uma rodada. Programação sem raciocínio, {rodadas(placar)} rodadas por modelo."]
 
 
-def figuras(t, gerais, placar, tempos, pico, ambiente):
+def rodape_atual(ambiente, placar):
+    return [rodape_comparativo(ambiente, placar)[0], "Prova nova de programação sem raciocínio, em tarefas que não serviram para ajustar nada. "
+            "Perguntas gerais com o raciocínio ligado, uma rodada.",
+            "O Ornith não fez a prova nova. A única linha de código com os três é a da medição anterior."]
+
+
+def figuras(t, gerais, placar, tempos, pico, ambiente, prova):
     cfgs = [c for c in CONFIGS if any(cc == c for cc, _ in placar)]
     return {
+        "atual": comparativo(t, *confronto_atual(gerais, prova, placar), rodape_atual(ambiente, placar), "A versão atual do Matuta ao lado do Qwen e do Ornith"),
         "comparativo": comparativo(t, *confronto(gerais, placar), rodape_comparativo(ambiente, placar), "Matuta ao lado dos modelos originais e do Ornith"),
         "quadro": tabela(t, *quadro(gerais, placar, ambiente), rodape(ambiente, placar), "Matuta, os modelos originais e o Ornith, teste a teste"),
         "grade": grade(t, "Programação, tarefa a tarefa", "Rodadas aprovadas, sem raciocínio (o menu usa semente fixa, por isso uma rodada)",
@@ -346,7 +407,7 @@ def figuras(t, gerais, placar, tempos, pico, ambiente):
     }
 
 
-def tabelas(gerais, placar, tempos, pico, ambiente):
+def tabelas(gerais, placar, tempos, pico, ambiente, prova):
     """Os mesmos números das figuras, em Markdown: {nome: tabela}."""
     def tabela_md(cab, linhas):
         return "\n".join(["| " + " | ".join(cab) + " |", "|" + "---|" * len(cab)] + ["| " + " | ".join(l) + " |" for l in linhas])
@@ -357,18 +418,20 @@ def tabelas(gerais, placar, tempos, pico, ambiente):
     saida = {"quadro": tabela_md(["Categoria", "Teste", *nomes],
                                  [[cat if i == 0 else "", f"{nome} ({det})", *rot] for cat, linhas in grupos
                                   for i, (nome, det, _, rot, _) in enumerate(linhas)])}
-    cols, linhas_c = confronto(gerais, placar)
-    saida["comparativo"] = tabela_md(["Teste", *[f"{l1} ({l2})" for l1, l2 in cols]],
-                                     [[f"**{cat}**: {teste}", *[r + (f" ({nota})" if nota else "") for _, r, nota in cel]]
-                                      for cat, teste, cel, _ in linhas_c])
+    for nome, (cols, linhas_c) in (("atual", confronto_atual(gerais, prova, placar)), ("comparativo", confronto(gerais, placar))):
+        saida[nome] = tabela_md(["Teste", *[f"{l1} ({l2})" for l1, l2 in cols]],
+                                [[f"**{cat}**: {teste}", *[r + (f" ({nota})" if nota else "") for _, r, nota in cel]]
+                                 for cat, teste, cel, _ in linhas_c])
     textos = {}
     for bruto in sorted((RAIZ / "testes/gerais/respostas").glob("*.json")):
         textos.update({r["id"]: r["pergunta"] for r in json.loads(bruto.read_text(encoding="utf-8"))})
-    q = {p: {x["id"]: x for x in gerais[p]["perguntas"]} for p in perfis}
+    um_a_um = {"pt-codigo-atual": "Matuta, versão atual", "pt-codigo": "Matuta, versão anterior",
+               **{p: nome for p, nome in zip(perfis, nomes) if p != "pt-codigo"}}
+    q = {p: {x["id"]: x for x in gerais[p]["perguntas"]} for p in um_a_um}
     marca = lambda x: "—" if x is None else "✅" if x["ok"] else "❌ sem resposta" if x["sem_resposta"] else "❌"
-    saida["gerais"] = tabela_md(["", "Pergunta", *nomes],
-          [[qid, textos.get(qid, ""), *[marca(q[p].get(qid)) for p in perfis]] for qid in q[perfis[0]]]
-          + [["", "**Total**", *[f"{gerais[p]['certas']} de {gerais[p]['total']}" for p in perfis]]])
+    saida["gerais"] = tabela_md(["", "Pergunta", *um_a_um.values()],
+          [[qid, textos.get(qid, ""), *[marca(q[p].get(qid)) for p in um_a_um]] for qid in q["pt-codigo"]]
+          + [["", "**Total**", *[f"{gerais[p]['certas']} de {gerais[p]['total']}" for p in um_a_um]]])
     cfgs = [c for c in CONFIGS if any(cc == c for cc, _ in placar)]
     aprov = {c: [ok for (cc, _), v in placar.items() if cc == c for ok in v] for c in cfgs}
     cab = [f"`{CONFIGS[c][3]}`" + ("" if CONFIGS[c][2] == "direto" else ", " + CONFIGS[c][2]) for c in cfgs]

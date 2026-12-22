@@ -1,6 +1,7 @@
 """Compara as formas da prova de 20 tarefas e imprime as tabelas que estão no README.
 
-Uso: python3 comparar.py prova.json [prova-omnicoder.json] [prova-ornith.json]
+Uso: python3 comparar.py prova.json [prova-omnicoder.json] [prova-ornith.json] [--placar placar-prova.json]
+Com --placar, grava também os acertos e os tokens de cada forma, que docs/graficos.py usa no quadro dos três modelos.
 
 As respostas à mesma tarefa se parecem, então a unidade da conta é a tarefa, e não a resposta. Para cada par de formas:
   diferença  a média, entre as tarefas, da diferença de acerto. Nos tokens é a razão entre os tamanhos (média geométrica)
@@ -8,6 +9,7 @@ As respostas à mesma tarefa se parecem, então a unidade da conta é a tarefa, 
   p          teste de permutação: se as duas formas fossem iguais, o sinal da diferença em cada tarefa seria um cara ou
              coroa. O p é a parte das combinações de sinais que dá uma diferença pelo menos tão grande quanto a medida
 """
+import argparse
 import json
 import math
 import random
@@ -113,6 +115,20 @@ def razoes(linhas, forma, base):
     return [math.log(a / b) for a, b in pares(linhas, forma, base, "tokens")]
 
 
+def placar(linhas, linguagens):
+    """{forma: [certas, total] ao todo e em cada linguagem, e o tamanho típico e o médio das respostas}, na ordem de NOMES."""
+    saida = {}
+    for forma in NOMES:
+        r = [x for x in linhas if x["config"] == forma]  # as formas juntas não têm linha própria
+        if r:
+            conta = {ling: [x["passou"] for x in r if ling in ("", linguagens[x["tarefa"]])] for ling in ("", "py", "js")}
+            todas, python, javascript = ([sum(v), len(v)] for v in conta.values())
+            tokens = [x["tokens"] for x in r]
+            saida[forma] = dict(todas=todas, python=python, javascript=javascript,
+                                tokens_mediana=inteiro(st.median(tokens)), tokens_media=inteiro(st.fmean(tokens)))
+    return saida
+
+
 def comparacao(linhas, tipo, forma, base):
     d = (diferencas if tipo == "acerto" else razoes)(linhas, forma, base)
     media, (a, b), p = st.fmean(d), intervalo(d), permutacao(d)
@@ -128,23 +144,26 @@ def comparacao(linhas, tipo, forma, base):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("respostas", type=Path, nargs="+")
+    ap.add_argument("--placar", type=Path)
+    args = ap.parse_args()
     sys.path[:0] = [str(Path(__file__).resolve().parent)]
     from testar import TESTES, rodar
-    linhas = [x for arquivo in sys.argv[1:] for x in json.loads(Path(arquivo).read_text(encoding="utf-8"))]
+    linhas = [x for arquivo in args.respostas for x in json.loads(arquivo.read_text(encoding="utf-8"))]
     with ThreadPoolExecutor(5) as ex:
         vereditos = list(ex.map(lambda x: rodar(x["tarefa"], x["resposta"])[0], linhas))
         primeiras = list(ex.map(lambda x: rodar(x["tarefa"], x["todas"][0])[0] if x.get("todas") else None, linhas))
     linhas = [dict(x, passou=ok, passou_primeira=pri) for x, ok, pri in zip(linhas, vereditos, primeiras)]
 
     print("| Forma | Certas | Python | JavaScript | Tokens, mediana | Tokens, média |\n|---|---|---|---|---|---|")
-    for forma, nome in NOMES.items():
-        r = [x for x in linhas if x["config"] == forma]  # as formas juntas não têm linha própria
-        if not r:
-            continue
-        conta = {ling: [x["passou"] for x in r if TESTES[x["tarefa"]][0] == ling] for ling in ("py", "js")}
-        print(f"| {nome} | {sum(x['passou'] for x in r)} de {len(r)} ({100 * st.fmean(x['passou'] for x in r):.0f}%)"
-              + "".join(f" | {sum(v)} de {len(v)}" for v in conta.values())
-              + f" | {inteiro(st.median(x['tokens'] for x in r))} | {inteiro(st.fmean(x['tokens'] for x in r))} |")
+    resumo = placar(linhas, {tarefa: ling for tarefa, (ling, *_) in TESTES.items()})
+    for forma, x in resumo.items():
+        (certas, total), *linguas = x["todas"], x["python"], x["javascript"]
+        print(f"| {NOMES[forma]} | {certas} de {total} ({100 * certas / total:.0f}%)" + "".join(f" | {a} de {b}" for a, b in linguas)
+              + f" | {x['tokens_mediana']} | {x['tokens_media']} |")
+    if args.placar:
+        args.placar.write_text(json.dumps(resumo, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     presentes = {x["config"] for x in linhas}
     for titulo, lista in (("Escolhidas antes da prova", ESCOLHIDAS), ("As outras, só como pista", OUTRAS),
                           ("Troca do modelo de base: a que decide", BASE), ("Troca do modelo de base: as outras, só como pista", BASE_OUTRAS),

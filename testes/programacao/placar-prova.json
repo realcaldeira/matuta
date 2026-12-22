@@ -1,0 +1,162 @@
+{
+ "Qwen original sem exemplos": {
+  "todas": [
+   45,
+   100
+  ],
+  "python": [
+   28,
+   50
+  ],
+  "javascript": [
+   17,
+   50
+  ],
+  "tokens_mediana": 230,
+  "tokens_media": 383
+ },
+ "Matuta antes sem exemplos": {
+  "todas": [
+   53,
+   100
+  ],
+  "python": [
+   30,
+   50
+  ],
+  "javascript": [
+   23,
+   50
+  ],
+  "tokens_mediana": 258,
+  "tokens_media": 416
+ },
+ "Matuta depois sem exemplos": {
+  "todas": [
+   53,
+   100
+  ],
+  "python": [
+   34,
+   50
+  ],
+  "javascript": [
+   19,
+   50
+  ],
+  "tokens_mediana": 155,
+  "tokens_media": 175
+ },
+ "Matuta depois com casos sugeridos": {
+  "todas": [
+   59,
+   100
+  ],
+  "python": [
+   37,
+   50
+  ],
+  "javascript": [
+   22,
+   50
+  ],
+  "tokens_mediana": 463,
+  "tokens_media": 699
+ },
+ "Qwen original sem limite de formato": {
+  "todas": [
+   8,
+   20
+  ],
+  "python": [
+   5,
+   10
+  ],
+  "javascript": [
+   3,
+   10
+  ],
+  "tokens_mediana": 949,
+  "tokens_media": 1074
+ },
+ "Matuta antes sem limite de formato": {
+  "todas": [
+   11,
+   20
+  ],
+  "python": [
+   8,
+   10
+  ],
+  "javascript": [
+   3,
+   10
+  ],
+  "tokens_mediana": 1826,
+  "tokens_media": 1720
+ },
+ "Matuta depois sem limite de formato": {
+  "todas": [
+   12,
+   20
+  ],
+  "python": [
+   7,
+   10
+  ],
+  "javascript": [
+   5,
+   10
+  ],
+  "tokens_mediana": 265,
+  "tokens_media": 288
+ },
+ "Matuta sobre o OmniCoder sem exemplos": {
+  "todas": [
+   52,
+   100
+  ],
+  "python": [
+   33,
+   50
+  ],
+  "javascript": [
+   19,
+   50
+  ],
+  "tokens_mediana": 159,
+  "tokens_media": 180
+ },
+ "Matuta sobre o OmniCoder com casos sugeridos": {
+  "todas": [
+   62,
+   100
+  ],
+  "python": [
+   37,
+   50
+  ],
+  "javascript": [
+   25,
+   50
+  ],
+  "tokens_mediana": 469,
+  "tokens_media": 761
+ },
+ "Matuta sobre o OmniCoder sem limite de formato": {
+  "todas": [
+   11,
+   20
+  ],
+  "python": [
+   6,
+   10
+  ],
+  "javascript": [
+   5,
+   10
+  ],
+  "tokens_mediana": 295,
+  "tokens_media": 430
+ }
+}
