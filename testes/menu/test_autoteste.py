@@ -5,6 +5,7 @@ Não usa o Ollama. As respostas do modelo são textos fixos, mas o código delas
 """
 import contextlib
 import functools
+import http.client
 import io
 import json
 import os
@@ -42,6 +43,32 @@ class ExtrairCodigo(unittest.TestCase):
             with self.subTest(definicao):
                 self.assertEqual(menu.extrair_codigo(f"```\n{definicao}```\n```\nconst f = new Fila(); // {'x' * 80}\n```", "Fila")[0], definicao)
 
+    def test_importar_a_funcao_nao_e_definir(self):
+        solucao = "function dobro(x) { return 2 * x; }\n"
+        for linha in ("const dobro = require('./dobro');", "const dobro = await import('./dobro.js');"):
+            with self.subTest(linha):
+                resposta = f"```js\n{solucao}```\n```js\n{linha}\n{'console.log(dobro(1)); ' * 9}\n```"
+                self.assertEqual(menu.extrair_codigo(resposta, "dobro")[0], solucao)
+
+    def test_bloco_recuado_dentro_de_lista_perde_o_recuo(self):
+        self.assertEqual(menu.extrair_codigo("1. Solução:\n   ```python\n   def f():\n       return 1\n   ```")[0], "def f():\n    return 1\n")
+
+    def test_quem_escolhe_o_bloco_e_o_nome_que_os_exemplos_chamam(self):
+        resposta = ("```js\nconst filtrar = (l, fn) => l.filter(fn);\n```\nUso:\n```js\nconst fn = x => x > 1;\n"
+                    + "console.log(filtrar([1, 2, 3], fn)); // [2, 3]\n" * 3 + "```")
+        pedido = "Escreva em JavaScript uma função que receba uma lista e um predicado fn(item) e devolva os aprovados"
+        r = menu.resolver_com_exemplos(lambda m, n: (resposta, False), pedido, ["filtrar([1, 2, 3], x => x > 1) -> [2, 3]"],
+                                       "geral", 3, lambda codigo: True)
+        self.assertEqual((r["falhas"], r["tentativas"]), ([], 1))
+
+    def test_funcao_auxiliar_dos_exemplos_nao_escolhe_o_bloco_de_uso(self):
+        dobro = "function dobro(x) { return 2 * x; }"
+        resposta = ("```js\nconst aplicar = (l, f) => l.map(f);\n```\nUso:\n```js\n" + dobro + "\n"
+                    + "console.log(aplicar([1, 2], dobro)); // [2, 4]\n" * 3 + "```")
+        r = menu.resolver_com_exemplos(lambda m, n: (resposta, False), "Escreva em JavaScript a função aplicar(lista, f)",
+                                       [dobro, "aplicar([1, 2], dobro) -> [2, 4]"], "geral", 1, lambda codigo: True)
+        self.assertEqual(r["falhas"], [])
+
     def test_o_menu_confere_a_solucao_e_nao_os_testes(self):
         resposta = "```python\ndef dobro(x):\n    return 2 * x\n```\n```python\n" + "assert dobro(1) == TypeError  # falha de propósito\n" * 4 + "```"
         r = menu.resolver_com_exemplos(lambda m, n: (resposta, False), "Crie em Python a função dobro(x)", ["dobro(2) -> 4"],
@@ -66,6 +93,14 @@ class DescobrirLinguagem(unittest.TestCase):
     def test_arquivo_anexado_nao_troca_a_linguagem_do_pedido(self):
         pedido = "Escreva em Python a função titulo(html)" + menu.AVISO_DOS_ANEXOS + '<script type="text/javascript">'
         self.assertEqual(menu.descobrir_linguagem(None, pedido, "geral"), "py")
+
+    def test_siglas_e_a_linguagem_ligada_ao_pedido(self):
+        for pedido, ling in (("Escreva em JS a função zip(a, b), como o zip do Python", "js"), ("Escreva em Node.js a função f(x)", "js"),
+                             ("Escreva em TS a função f(x)", "ts"), ("Escreva em Python3 a função f(x)", "py"),
+                             ("Em Python, escreva algo como o map do JavaScript", "py"), ("Traduza a função de JavaScript para Python", "py"),
+                             ("Crie uma função Python f(x)", "py"), ("Explique os tsunamis", None)):
+            with self.subTest(pedido):
+                self.assertEqual(menu.descobrir_linguagem(None, pedido, "geral"), ling)
 
     def test_sem_pista_devolve_none(self):
         self.assertIsNone(menu.descobrir_linguagem(None, "Escreva a função f", "geral"))
@@ -106,6 +141,20 @@ class ExecutarPython(unittest.TestCase):
     def test_exemplo_mal_escrito_e_culpa_do_exemplo(self):
         with self.assertRaisesRegex(ValueError, r"dobro\(2 -> 4"):
             self.rodar("def dobro(x): return x * 2", "dobro(2 -> 4")
+
+    def test_programa_principal_da_resposta_nao_roda(self):
+        for fim in ("print(dobro(int(input('Número: '))))", "import unittest; unittest.main()", "import sys; sys.exit(0)"):
+            with self.subTest(fim):
+                codigo = "def dobro(x):\n    return 2 * x\nif __name__ == '__main__':\n    " + fim
+                self.assertEqual(menu.executar_exemplos(codigo, ["dobro(3) -> 6"], "py"), [])
+
+    def test_dataclass_funciona(self):
+        codigo = "from __future__ import annotations\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int = 1"
+        self.assertEqual(menu.executar_exemplos(codigo, ["P() -> P(1)"], "py"), [])
+
+    def test_valor_esperado_que_nao_existe_e_culpa_do_exemplo(self):
+        falhas = menu.executar_exemplos("def f(x): return x", ["f('oi') -> oi", "f(1) -> 2"], "py")
+        self.assertEqual(falhas, ["ao preparar os exemplos: NameError: name 'oi' is not defined", "f(1) deveria dar 2, mas deu 1"])
 
     def test_laco_infinito_e_interrompido(self):
         inicio = time.time()
@@ -317,6 +366,37 @@ class Laco(unittest.TestCase):
             self.laco([], exemplos=("dobro(2 -> 4",))
         self.assertEqual(self.pedidos, [])
 
+    def test_exemplo_sem_o_resultado_nao_passa_por_conferido(self):
+        for linha in ("dobro(2) == 4", "dobro(2)"):
+            with self.subTest(linha), self.assertRaisesRegex(ValueError, "->"):
+                self.laco([PY_ERRADO], exemplos=(linha,))
+            self.assertEqual(self.pedidos, [])
+        self.assertEqual(self.laco([PY_CERTO], exemplos=("assert dobro(2) == 4",))["falhas"], [])
+
+    def test_exemplo_mal_escrito_em_javascript_tambem_aparece_antes(self):
+        with self.assertRaisesRegex(ValueError, "sintaxe"):
+            menu.resolver_com_exemplos(lambda m, n: self.fail("não podia gerar"), "Escreva em JavaScript soma(a, b)", ["soma(1, 2 -> 3"],
+                                       "geral", 3, lambda codigo: True)
+
+    def test_modulo_que_o_pedido_exige_e_nao_esta_aqui_nao_e_erro_do_codigo(self):
+        codigo = "```python\nimport modulo_que_nao_existe\ndef dobro(x):\n    return 2 * x\n```"
+        def pedir(m, n):
+            self.assertEqual(n, 1, "não adianta tentar de novo")
+            return codigo, False
+        r = menu.resolver_com_exemplos(pedir, "Escreva em Python, com modulo_que_nao_existe, a função dobro(x)", ["dobro(1) -> 2"],
+                                       "geral", 3, lambda codigo: True)
+        self.assertIsNone(r["falhas"])
+        self.assertIn("modulo_que_nao_existe", r["motivo"])
+        # quando o pedido não fala no módulo, o erro volta para o modelo, que pode escrever sem ele
+        self.assertEqual(self.laco([codigo, PY_CERTO])["tentativas"], 2)
+
+    def test_preparacao_que_falha_perde_de_quem_erra_dois(self):
+        outra, quase = "```js\nclass Queue {}\n```", "```js\nclass Fila { n() { return 9; } }\n```"
+        fila = iter([outra, quase])
+        r = menu.resolver_com_exemplos(lambda m, n: (next(fila), False), "Escreva em JavaScript a classe Fila",
+                                       ["const f = new Fila();", "f.n() -> 0", "f.n() -> 1"], "geral", 2, lambda codigo: True)
+        self.assertEqual(r["resposta"], quase)
+
     def test_caso_confirmado_vai_no_pedido_e_reprova_o_codigo(self):
         r = self.laco([PY_ERRADO, PY_CERTO], exemplos=("dobro(2) -> 4",), casos=[["x = 5", "dobro(x) -> 10"]])
         self.assertIn("x = 5\ndobro(x) -> 10", self.pedidos[0][-1]["content"])
@@ -372,6 +452,19 @@ class ErroEsperado(unittest.TestCase):
                 self.assertEqual(menu.ler_exemplos([f"f(1) -> {escrito}"], "js"), [["valor", "f(1)", esperado]])
         self.assertEqual(menu.ler_exemplos(["f(1) -> Map([1])"], "py"), [["valor", "f(1)", "Map([1])"]])
 
+    def test_error_e_exception_sem_mais_nada_tambem_sao_erros(self):
+        for esperado, tipo in (("Error", "Error"), ("throws Error", "Error"), ("Error('x')", "Error"), ("Exception", "Exception")):
+            with self.subTest(esperado):
+                self.assertEqual(menu.ler_exemplos([f"f(0) -> {esperado}"], "js"), [["erro", "f(0)", tipo]])
+
+    def test_erro_error_aceita_os_derivados_em_javascript(self):
+        codigo = "class Meu extends RangeError {}; const f = n => { throw n ? new Meu('x') : 'texto'; };"
+        self.assertEqual(menu.executar_exemplos(codigo, ["f(1) -> erro Error", "f(1) -> erro RangeError", "f(1) -> erro Meu"], "js"), [])
+        self.assertEqual(len(menu.executar_exemplos(codigo, ["f(1) -> erro TypeError", "f(0) -> erro Error"], "js")), 2)
+
+    def test_map_dentro_de_um_texto_fica_como_esta(self):
+        self.assertEqual(menu.ler_exemplos(["f(1) -> 'Set(1,2)'"], "js"), [["valor", "f(1)", "'Set(1,2)'"]])
+
     def test_valor_que_so_parece_erro_continua_valor(self):
         for escrito in ("'ValueError'", "Erro", "[ValueError]", "erros"):
             with self.subTest(escrito):
@@ -393,6 +486,36 @@ class NomePedido(unittest.TestCase):
         self.assertEqual(menu.nome_pedido("Crie uma função chamada soma que recebe a e b"), "soma")
         self.assertEqual(menu.nome_pedido("Crie em Python a função `media` da lista"), "media")
         self.assertEqual(menu.nome_pedido("Write a function called slugify"), "slugify")
+
+    def test_o_nome_e_o_da_funcao_pedida_e_nao_o_de_outra_citada(self):
+        for pedido, nome in (("Escreva uma função chamada dedup que remova repetidos em O(n)", "dedup"),
+                             ("Crie uma função chamada inverter que inverta um texto sem usar reversed()", "inverter"),
+                             ("Escreva a função total(pedidos), que recebe uma lista de objetos da classe Pedido", "total"),
+                             ("Crie uma classe JavaScript LRUCache(capacidade) com get(chave)", "LRUCache"),
+                             ("Crie uma classe em Python chamada Fila, com por(x)", "Fila"),
+                             ("Escreva o método pop() para a classe Pilha", "Pilha"),
+                             ("Escreva uma função filtrar(lista, fn), em que fn(item) aprova", "filtrar"),
+                             ("Escreva a função assíncrona emSerie(funcoes)", "emSerie"),
+                             ("Escreva em Python uma função, soma(a, b), que some", "soma"),
+                             ("Write a Python function called merge that calls sorted()", "merge")):
+            with self.subTest(pedido):
+                self.assertEqual(menu.nome_pedido(pedido), nome)
+
+    def test_sem_nome_nao_chuta_o_de_outra_funcao(self):
+        for pedido in ("Crie uma classe para uma pilha com push(x) e pop()", "Escreva uma função que ordene sem usar sorted()",
+                       "Crie uma função que some os números em O(n)", "Escreva a função soma usando reduce()"):
+            with self.subTest(pedido):
+                self.assertIsNone(menu.nome_pedido(pedido))
+
+    def test_so_pedido_de_codigo_ganha_sugestao(self):
+        for pedido in ("Reescreva em Python a função soma(a, b)", "Adicione um parâmetro à função soma(a, b)", "Faz uma função soma(a, b)",
+                       "Preciso de uma função soma(a, b)", "Converta a função soma(a, b) para Python", "Faça a classe Fila", "Gere a função f(x)"):
+            with self.subTest(pedido):
+                self.assertTrue(menu.pede_codigo(pedido))
+        for pedido in ("O que a função dobro(x) faz em Python?", "O que é uma função geradora em Python?", "Como funciona a função geral f(x)?",
+                       "Por que a função total(itens) gera KeyError em Python?", "Explique a função criada em soma(a, b)", "A função f(x) faz o quê?"):
+            with self.subTest(pedido):
+                self.assertFalse(menu.pede_codigo(pedido))
 
     def test_plural_entre_parenteses_nao_e_nome(self):
         self.assertIsNone(menu.nome_pedido("Escreva a(s) função(ões) para ler o(s) arquivo(s)"))
@@ -486,6 +609,10 @@ class CasosDeBorda(unittest.TestCase):
     def test_no_maximo_dez(self):
         self.assertEqual(len(self.propor("\n\n".join(f"dobro({n}) -> {2 * n}" for n in range(10, 30)))), 10)
 
+    def test_sugestao_cortada_sem_linha_em_branco_perde_so_a_ultima_linha(self):
+        casos = menu.propor_casos(lambda m: ("dobro(0) -> 0\ndobro(4) -> 8\ndobro(5) ->", True), "Escreva em Python a função dobro(x)", [], "geral")
+        self.assertEqual(casos, [["dobro(0) -> 0"], ["dobro(4) -> 8"]])
+
     def test_sugestao_cortada_perde_so_o_ultimo_caso(self):
         self.assertEqual(self.propor("dobro(0) -> 0\n\ndobro(1) -> 2", cortada=True), [["dobro(0) -> 0"]])
 
@@ -546,6 +673,24 @@ class AoVivo(unittest.TestCase):
     def test_linha_sem_mensagem_nao_derruba_o_menu(self):
         self.assertEqual(self.pedir(self.trecho("a"), dict(done=False), dict(done=True, done_reason="stop"))[0], ("a", False))
 
+    def test_ctrl_c_no_meio_guarda_o_que_ja_saiu(self):
+        def fluxo():
+            yield json.dumps(self.trecho("Use um laço"))
+            raise KeyboardInterrupt
+        resposta = mock.MagicMock()
+        resposta.__enter__.return_value = fluxo()
+        with mock.patch.object(menu.urllib.request, "build_opener") as abrir, contextlib.redirect_stdout(io.StringIO()):
+            abrir.return_value.open.return_value = resposta
+            with self.assertRaises(menu.Interrompida) as e:
+                menu.solicitar([], False, {}, ao_vivo=True)
+        self.assertEqual(e.exception.parcial, "Use um laço")
+
+    def test_conexao_que_cai_no_meio_de_um_pedaco_vira_aviso(self):
+        with mock.patch.object(menu.urllib.request, "build_opener") as abrir, contextlib.redirect_stdout(io.StringIO()):
+            abrir.return_value.open.side_effect = http.client.IncompleteRead(b"")
+            with self.assertRaisesRegex(ValueError, "parou no meio"):
+                menu.solicitar([], False, {}, ao_vivo=True)
+
     def test_erro_no_meio_e_conexao_que_cai(self):
         r, saida = self.pedir(self.trecho("a"), dict(error="out of memory"))
         self.assertEqual((r, saida), ("out of memory", "Qwen › a\n"))
@@ -574,15 +719,21 @@ class Menu(unittest.TestCase):
         def solicitar(mensagens, pensar, opcoes, ao_vivo=False):
             self.chamadas.append((mensagens, opcoes))
             self.ao_vivo.append(ao_vivo)
-            return next(fila), False
+            resposta = next(fila)
+            if isinstance(resposta, BaseException):
+                raise resposta
+            return resposta, False
         teclas = iter(digitado)
 
         def ler(aviso=""):
             print(aviso, end="")
             try:
-                return next(teclas)
+                tecla = next(teclas)
             except StopIteration:
                 raise EOFError from None
+            if tecla is KeyboardInterrupt:
+                raise KeyboardInterrupt
+            return tecla
         saida = io.StringIO()
         with mock.patch.object(menu, "solicitar", solicitar), mock.patch("builtins.input", ler), \
                 mock.patch.object(menu, "PREFS", Path("/nao/existe")), contextlib.redirect_stdout(saida):
@@ -623,6 +774,43 @@ class Menu(unittest.TestCase):
         saida = self.abrir(["/tentativas 2"] + self.EXEMPLOS + ["t"], [PY_ERRADO, PY_ERRADO])
         self.assertIn("NÃO passou", saida)
         self.assertIn("dobro(3) deveria dar 6, mas deu 5", saida)
+
+    def test_ctrl_c_dentro_de_exemplos_descarta_o_que_foi_digitado(self):
+        self.abrir(["/exemplos", "dobro(3) -> 6", KeyboardInterrupt, "Explique o que é uma lista"], ["Uma sequência."])
+        self.assertEqual(self.chamadas[0][0][-1]["content"], "Explique o que é uma lista")
+        self.assertEqual(self.ao_vivo, [True])
+
+    def test_resposta_interrompida_continua_na_conversa(self):
+        saida = self.abrir(["Leia um CSV", "não, use o módulo csv"], [menu.Interrompida("linha.split(',')"), "ok"])
+        mensagens = [(m["role"], m["content"]) for m in self.chamadas[1][0] if m["role"] != "system"]
+        self.assertEqual(mensagens, [("user", "Leia um CSV"), ("assistant", "linha.split(',')"), ("user", "não, use o módulo csv")])
+        self.assertIn("continuam na conversa", saida)
+
+    def test_exemplo_mal_escrito_aparece_antes_de_sugerir_casos(self):
+        saida = self.abrir(["/casos sim", "/exemplos", "dobro(2 -> 4", "/fim", "Escreva em Python dobro(x)"], [])
+        self.assertIn("erro de sintaxe", saida)
+        self.assertEqual(self.chamadas, [])
+
+    def test_casos_sem_linguagem_explica_o_que_falta(self):
+        saida = self.abrir(["/casos sim", "Escreva a função dobro(x)"], ["pronto"])
+        self.assertIn("diga a linguagem", saida)
+        self.assertNotIn("Pensando em casos", saida)
+        self.assertEqual(len(self.chamadas), 1)
+
+    def test_casos_sem_node_responde_mesmo_assim(self):
+        with mock.patch.object(menu.shutil, "which", return_value=None):
+            saida = self.abrir(["/casos sim", "Escreva em JavaScript a função dobro(x)"], ["const dobro = x => 2 * x;"])
+        self.assertIn("Node", saida)
+        self.assertEqual(len(self.chamadas), 1)
+
+    def test_preferencias_da_versao_antiga_passam_a_temperatura_automatica(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            for salvo, esperada in (({"foco": "python", "temperatura": 0.6}, "auto"), ({"temperatura": 0.3}, 0.3),
+                                    ({"temperatura": 0.6, "casos": "não"}, 0.6)):
+                arq = Path(pasta, "p.json")
+                arq.write_text(json.dumps(salvo), encoding="utf-8")
+                with self.subTest(salvo), mock.patch.object(menu, "PREFS", arq):
+                    self.assertEqual(menu.carregar()["temperatura"], esperada)
 
     def test_exemplos_valem_so_para_a_proxima_pergunta(self):
         self.abrir(self.EXEMPLOS + ["t", "E triplo(x)?"], [PY_ERRADO, PY_CERTO, "ok"])
