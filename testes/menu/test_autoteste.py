@@ -555,6 +555,13 @@ class Menu(unittest.TestCase):
         self.assertNotIn("dobro(4) -> 9", pedido)
         self.assertIn("Passou nos exemplos na tentativa 2", saida)
 
+    def test_casos_sao_sugeridos_com_mais_variedade_que_o_codigo(self):
+        self.abrir(["/casos sim"] + self.EXEMPLOS + ["1", "t"], [self.CASOS, PY_CERTO])
+        sugestao, codigo = [o for _, o in self.chamadas]
+        self.assertEqual({k: sugestao[k] for k in ("temperature", "presence_penalty", "num_predict")},
+                         dict(temperature=0.6, presence_penalty=1.0, num_predict=900))
+        self.assertEqual((codigo["temperature"], "presence_penalty" in codigo), (0.2, False))
+
     def test_casos_enter_segue_so_com_os_exemplos(self):
         self.abrir(["/casos sim"] + self.EXEMPLOS + ["", "t"], [self.CASOS, PY_CERTO])
         pedido = self.chamadas[1][0][-1]["content"]

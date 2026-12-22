@@ -462,6 +462,8 @@ PREFS = (PASTA_MENU if (PASTA_MENU / "codigo.py").is_file() else Path(__file__).
 # Temperatura "auto": baixa sem raciocínio, em que acertou mais código, e a recomendada pelo Qwen com ele,
 # porque o raciocínio com temperatura muito baixa tende a entrar em repetição.
 AUTO = {False: 0.2, True: 0.6}
+# Para sugerir casos vale variar. Com temperatura baixa o modelo repetia o mesmo caso até o limite.
+OPCOES_DOS_CASOS = dict(temperature=0.6, presence_penalty=1.0, num_predict=900)
 PADRAO = dict(idioma="pt-br", foco="geral", estilo="equilibrado", temperatura="auto",
               contexto=8192, pensar="não", revisao="não", limite=2048, semente=42, tentativas=3, casos="não")
 ESCOLHAS = dict(idioma=["pt-br","inglês","espanhol"], foco=["geral","javascript","typescript","python","sql"],
@@ -753,7 +755,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
     elif sugerir:
         print("Pensando em casos de teste…", flush=True)
         casos = escolher_casos(propor_casos(
-            lambda m: solicitar(mensagens + m, False, dict(opcoes, num_predict=900)), pedido, exemplos, prefs["foco"]))
+            lambda m: solicitar(mensagens + m, False, dict(opcoes, **OPCOES_DOS_CASOS)), pedido, exemplos, prefs["foco"]))
     print("Gerando resposta local…", flush=True)
     conferir = bool(exemplos or casos)
     ao_vivo = not conferir and prefs["revisao"] != "sim"  # nos outros casos a resposta ainda pode mudar

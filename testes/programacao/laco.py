@@ -48,8 +48,8 @@ def so_os_certos(tid, casos):
 def medir(nome, forma, tid, rodada, tentativas, opcoes):
     base, textos, tokens, inicio = 1000 * rodada, [], [], time.time()
 
-    def pedir(mensagens, semente, limite=2048):
-        r = menu.consultar(mensagens, False, dict(opcoes, num_ctx=8192, num_predict=limite, seed=semente), 900)
+    def pedir(mensagens, semente, **extra):
+        r = menu.consultar(mensagens, False, dict(dict(opcoes, num_ctx=8192, num_predict=2048, seed=semente), **extra), 900)
         tokens.append(r.get("eval_count") or 0)
         return menu.texto_seguro(r["message"]["content"]), r.get("done_reason") == "length"
 
@@ -64,7 +64,7 @@ def medir(nome, forma, tid, rodada, tentativas, opcoes):
     else:
         exemplos, extra = EXEMPLOS[tid] if forma == "com" else [], {}
         if forma == "casos":
-            sugeridos = menu.propor_casos(lambda m: pedir(m, base, 900), PEDIDOS[tid], exemplos, "geral")
+            sugeridos = menu.propor_casos(lambda m: pedir(m, base, **menu.OPCOES_DOS_CASOS), PEDIDOS[tid], exemplos, "geral")
             extra = dict(sugeridos=sugeridos, casos=so_os_certos(tid, sugeridos))
         r = menu.resolver_com_exemplos(tentar, PEDIDOS[tid], exemplos, "geral", tentativas, lambda codigo: True, extra.get("casos", ()))
         r.update(extra, todas=textos)
