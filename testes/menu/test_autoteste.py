@@ -184,10 +184,10 @@ class LerPedido(unittest.TestCase):
         self.assertEqual(self.ler(funcao="exports.dobro")[1], "dobro")
         self.assertEqual(self.ler(funcao="`é_primo(n)`")[1], "é_primo")
 
-    def test_o_que_nao_serve_de_nome_fica_sem_nome(self):
-        for dito in ("", "dobrar um número", "-", "2x"):
+    def test_sem_um_nome_nao_era_pedido_de_funcao(self):
+        for dito in ("", "dobrar um número", "-", "2x"):  # ele inventa um nome quando é função e o texto não diz
             with self.subTest(dito):
-                self.assertIsNone(self.ler(funcao=dito)[1])
+                self.assertEqual(self.ler(funcao=dito), ("py", None, False))
 
     def test_resposta_que_nao_e_o_json_pedido(self):
         self.assertIsNone(self.ler(cortada=True))
@@ -1346,6 +1346,15 @@ class Menu(unittest.TestCase):
         saida = self.abrir(self.EXEMPLOS + ["t"], [PY_ERRADO, PY_CERTO], pede=None)
         self.assertIn("Passou nos exemplos na tentativa 2", saida)
 
+    def test_casos_nao_sugere_para_componente_nem_hook(self):
+        for pedido, nome in (("cria um componente Botao em react com loading", "Botao"), ("faz um hook que guarda no localStorage", "useStorage"),
+                             ("conserta:\n\nexport const Lista = ({ itens }) => <ul>{itens.map(i => <li>{i}</li>)}</ul>", "Lista"), ("quero um useDebounce", "useDebounce")):
+            with self.subTest(pedido):
+                saida = self.abrir(["/casos sim", pedido], ["pronto"], linguagem="JavaScript", funcao=nome)
+                self.assertIn("componente nem hook", saida)
+                self.assertNotIn("Pensando em casos", saida)
+                self.assertEqual(self.ao_vivo, [True])
+
     def test_casos_sem_linguagem_explica_o_que_falta(self):
         saida = self.abrir(["/casos sim", "Escreva a função dobro(x)"], ["pronto"], linguagem="")
         self.assertIn("diga a linguagem", saida)
@@ -1413,9 +1422,9 @@ class Menu(unittest.TestCase):
         self.assertIn("return x * 2", saida.split("Qwen ›")[1])
         self.assertIn("Passou nos casos na tentativa 2", saida)
 
-    def test_casos_sem_exemplos_e_sem_nome_explica_o_que_falta(self):
-        saida = self.abrir(["/casos sim", "Escreva em Python uma função que dobra um número"], [PY_CERTO], funcao="")
-        self.assertIn("nome da função", saida)
+    def test_casos_script_sem_funcao_responde_sem_sugerir(self):
+        saida = self.abrir(["/casos sim", "Escreva um programa em Python que leia 10 números"], [PY_CERTO], funcao="")
+        self.assertEqual(self.ao_vivo, [True])
         self.assertNotIn("Pensando em casos", saida)
         self.assertEqual(len(self.chamadas), 1)
 
