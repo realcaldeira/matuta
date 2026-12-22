@@ -3,7 +3,7 @@
 Uso: python3 medir_leitura.py pedidos-prova.json [--saida leitura.json] [--modelo qwen3.5-pt-codigo] [--porta 11434] [--juntos 4]
      python3 medir_leitura.py pedidos-prova.json --regras antigo.py   mede as regras escritas à mão, que o modelo substituiu
      python3 medir_leitura.py --comparar leitura.json regras.json      a conta pareada entre duas medidas gravadas
-Para ter as regras: git show ddd02fb:menu/codigo.py > antigo.py
+Para ter as regras: git show d789f11:menu/codigo.py > antigo.py
 
 pedidos-ajuste.json serviu para escrever a pergunta que o menu faz ao modelo. pedidos-prova.json foi escrito depois, por quem
 não viu o projeto, e rotulado duas vezes, com este critério:

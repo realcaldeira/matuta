@@ -23,7 +23,7 @@ mkdir -p gerais/respostas
 (cd gerais && "$PY" avaliar.py)
 
 # Programação, medição anterior: 10 tarefas sem raciocínio, seis rodadas, e depois o perfil com o raciocínio ligado.
-# Mede o perfil instalado, e as figuras chamam o resultado de "versão de antes": aquele é o do commit f6ce325.
+# Mede o perfil instalado, e as figuras chamam o resultado de "versão de antes": aquele é o do commit 50e8922.
 cd programacao
 "$PY" validar_corretor.py
 "$PY" gerar.py

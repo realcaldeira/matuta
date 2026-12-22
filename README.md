@@ -463,7 +463,7 @@ As outras comparações eu não escolhi antes, então valem só como pista. Com 
 
 As conclusões são as mesmas: com os vereditos dos revisores, `/casos sim` contra o Matuta antes dá 6 pontos (p = 0,305), e o depois contra o antes dá 1 (p = 1,000). A pista contra o Qwen enfraquece, com 12 pontos e p de 0,078. Os revisores são agentes de IA, e não pessoas.
 
-**O que mudou no menu depois da prova.** Ela mediu o menu do commit `26e66b3`. Depois disso, agentes de IA usaram o menu como uma pessoa usaria, em quatro revisões, que acharam 17, 27, 37 e 51 defeitos. Alguns exemplos: `romano(4) -> IV`, sem aspas, reprovava código certo, um erro colado virava várias perguntas, um pedido em Go podia ser executado como Python, uma continuação virava pedido de outra função. Corrigi, com teste, os graves e os que aparecem no uso normal. Os raros que ficaram estão em [`PENDENCIAS.md`](PENDENCIAS.md). Parte dos defeitos vinha do conserto dos anteriores, quase sempre no mesmo lugar: as regras que procuravam no pedido a linguagem e o nome da função. [Elas deram lugar ao próprio modelo](#ler-o-pedido-com-o-modelo). A prova continua valendo: no menu novo, as 946 respostas gravadas dão o mesmo código, e as sugestões, os mesmos 768 casos confirmados.
+**O que mudou no menu depois da prova.** Ela mediu o menu do commit `f477fcb`. Depois disso, agentes de IA usaram o menu como uma pessoa usaria, em quatro revisões, que acharam 17, 27, 37 e 51 defeitos. Alguns exemplos: `romano(4) -> IV`, sem aspas, reprovava código certo, um erro colado virava várias perguntas, um pedido em Go podia ser executado como Python, uma continuação virava pedido de outra função. Corrigi, com teste, os graves e os que aparecem no uso normal. Os raros que ficaram estão em [`PENDENCIAS.md`](PENDENCIAS.md). Parte dos defeitos vinha do conserto dos anteriores, quase sempre no mesmo lugar: as regras que procuravam no pedido a linguagem e o nome da função. [Elas deram lugar ao próprio modelo](#ler-o-pedido-com-o-modelo). A prova continua valendo: no menu novo, as 946 respostas gravadas dão o mesmo código, e as sugestões, os mesmos 768 casos confirmados.
 
 ### Ler o pedido com o modelo
 
@@ -551,7 +551,7 @@ python3 avaliar.py
 cd ../..
 ```
 
-A programação da medição anterior confere o corretor, coleta as respostas, executa e corrige. Ela mede o perfil que estiver instalado, e as figuras chamam o resultado de "versão de antes". Para repetir aquela medição, instale primeiro o perfil do commit `f6ce325`. A última linha refaz as imagens e as tabelas deste arquivo:
+A programação da medição anterior confere o corretor, coleta as respostas, executa e corrige. Ela mede o perfil que estiver instalado, e as figuras chamam o resultado de "versão de antes". Para repetir aquela medição, instale primeiro o perfil do commit `50e8922`. A última linha refaz as imagens e as tabelas deste arquivo:
 
 ```bash
 cd testes/programacao
@@ -579,7 +579,7 @@ python3 comparar.py minha-prova.json --placar placar-prova.json
 cd ../..
 ```
 
-O `laco.py` com `--so livre` faz o pedido comum, e o `comparar.py` corrige e imprime as tabelas. Com `--placar`, ele grava as contagens que a figura do começo deste arquivo usa. As respostas da minha prova estão em [`prova.json`](testes/programacao/prova.json), e `python3 testes/programacao/comparar.py testes/programacao/prova.json` refaz as contas sem chamar o modelo. Para a forma "Matuta antes", instale o perfil do commit `f6ce325`, que tem a instrução antiga, volte o código para esta versão e rode o primeiro `laco.py` com `--modelo qwen3.5-pt-codigo --nome "Matuta antes"`. O pedido comum do Qwen e do Matuta antes é o `laco.py` com `--so livre`, com o modelo e o nome deles, sem `--temperatura`.
+O `laco.py` com `--so livre` faz o pedido comum, e o `comparar.py` corrige e imprime as tabelas. Com `--placar`, ele grava as contagens que a figura do começo deste arquivo usa. As respostas da minha prova estão em [`prova.json`](testes/programacao/prova.json), e `python3 testes/programacao/comparar.py testes/programacao/prova.json` refaz as contas sem chamar o modelo. Para a forma "Matuta antes", instale o perfil do commit `50e8922`, que tem a instrução antiga, volte o código para esta versão e rode o primeiro `laco.py` com `--modelo qwen3.5-pt-codigo --nome "Matuta antes"`. O pedido comum do Qwen e do Matuta antes é o `laco.py` com `--so livre`, com o modelo e o nome deles, sem `--temperatura`.
 
 A velocidade, com e sem a aceleração por repetição, tem um programa próprio, de uns 9 minutos com o Mac parado. A minha medida está em [`velocidade.json`](testes/velocidade.json):
 
