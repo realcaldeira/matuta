@@ -6,8 +6,10 @@ Não usa o Ollama. As respostas do modelo são textos fixos, mas o código delas
 import contextlib
 import functools
 import io
+import os
 import socket
 import sys
+import tempfile
 import time
 import unittest
 import urllib.error
@@ -465,6 +467,19 @@ class Menu(unittest.TestCase):
         self.assertEqual(self.chamadas[1][0][-1]["content"], "Escreva em Python a função dobro(x)")
         self.assertNotIn("Executar", saida)
 
+    def test_casos_ignora_nomes_e_verbos_que_so_aparecem_no_arquivo_anexado(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            Path(pasta, "loja.py").write_text("# crie a função certa\nclass Pilha:\n    pass\n", encoding="utf-8")
+            aqui = os.getcwd()
+            os.chdir(pasta)
+            try:
+                self.abrir(["/casos sim", "/arquivo loja.py", "O que faz este arquivo?"], ["ok"])
+                self.assertEqual(len(self.chamadas), 1)
+                self.abrir(["/casos sim", "/arquivo loja.py", "Escreva em Python a função dobro(x)", "1", "t"], [self.CASOS, PY_CERTO])
+                self.assertIn("`dobro(...) -> valor`", self.chamadas[0][0][-1]["content"])
+            finally:
+                os.chdir(aqui)
+
     def test_casos_nao_se_mete_em_pergunta_que_nao_pede_codigo(self):
         for pergunta in ("O que é uma closure em JavaScript?", "Explique em Python a função map", "Escreva um resumo sobre Python"):
             with self.subTest(pergunta):
@@ -475,6 +490,25 @@ class Menu(unittest.TestCase):
         saida = self.abrir(["/casos não"] + self.EXEMPLOS + ["t"], [PY_CERTO])
         self.assertNotIn("Comando desconhecido", saida)
         self.assertEqual(len(self.chamadas), 1)
+
+    def temperaturas(self, *digitado):
+        self.abrir([*digitado, "Escreva em Python dobro(x)"], [PY_CERTO])
+        return [o["temperature"] for _, o in self.chamadas]
+
+    def test_temperatura_auto_e_baixa_sem_raciocinio_e_normal_com_ele(self):
+        self.assertEqual(self.temperaturas(), [0.2])
+        self.assertEqual(self.temperaturas("/pensar sim"), [0.6])
+        self.assertEqual(self.temperaturas("/temperatura 0.9", "/temperatura auto"), [0.2])
+
+    def test_temperatura_escolhida_vale_sempre(self):
+        self.assertEqual(self.temperaturas("/temperatura 0,5"), [0.5])
+        self.assertEqual(self.temperaturas("/temperatura 0.5", "/pensar sim"), [0.5])
+
+    def test_aplicar_com_temperatura_auto_mantem_a_do_perfil(self):
+        original = [x for x in Path(menu.__file__).with_name("Modelfile.codigo").read_text(encoding="utf-8").splitlines() if "temperature" in x]
+        for escolha, esperado in (("auto", original), (0.9, ["PARAMETER temperature 0.9"])):
+            perfil = menu.perfil_nativo(dict(menu.PADRAO, temperatura=escolha))
+            self.assertEqual([x for x in perfil.splitlines() if "temperature" in x], esperado)
 
     def test_sem_exemplos_nada_muda(self):
         saida = self.abrir(["Escreva em Python dobro(x)"], [PY_ERRADO])

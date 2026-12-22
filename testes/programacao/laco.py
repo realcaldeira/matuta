@@ -1,13 +1,15 @@
 """Mede o menu: a mesma tarefa pedida sem ajuda, com exemplos da pessoa e com casos sugeridos pelo modelo.
 
 Uso: python3 laco.py saida.json --rodadas 4 [--tarefas n1_romano ...] [--so sem com casos]
-                              [--modelo qwen3.5-pt-codigo] [--nome "pt-codigo"] [--juntos 4] [--porta 11434]
+                              [--modelo qwen3.5-pt-codigo] [--nome "pt-codigo"] [--temperatura 0.2]
+                              [--juntos 4] [--porta 11434]
 Depois: python3 testar.py saida.json
   sem    só o pedido
   com    o pedido e os exemplos da pessoa, com até 3 tentativas
   casos  o modelo sugere os casos, valem os que o gabarito aprova (imita a pessoa que confirma só os certos)
          e o código tem até 3 tentativas para passar neles
-Temperatura e penalidades são as do próprio perfil. A primeira tentativa usa a mesma semente em todas as formas.
+Sem --temperatura vale a do próprio modelo. O menu usa 0.2 com o raciocínio desligado, que é o caso daqui.
+As penalidades são as do modelo. A primeira tentativa usa a mesma semente em todas as formas.
 Com --juntos maior que 1 o tempo de cada resposta sobe, então o arquivo só serve para comparar acerto e tokens.
 Atenção: executa o código que o modelo escreveu, sem perguntar.
 """
@@ -39,11 +41,11 @@ def so_os_certos(tid, casos):
     return [caso for caso in casos if not menu.executar_exemplos(codigo, caso, ling)]
 
 
-def medir(nome, forma, tid, rodada, tentativas):
+def medir(nome, forma, tid, rodada, tentativas, opcoes):
     base, textos, tokens, inicio = 1000 * rodada, [], [], time.time()
 
     def pedir(mensagens, semente, limite=2048):
-        r = menu.consultar(mensagens, False, dict(num_ctx=8192, num_predict=limite, seed=semente), 900)
+        r = menu.consultar(mensagens, False, dict(opcoes, num_ctx=8192, num_predict=limite, seed=semente), 900)
         tokens.append(r.get("eval_count") or 0)
         return menu.texto_seguro(r["message"]["content"]), r.get("done_reason") == "length"
 
@@ -79,17 +81,18 @@ def main():
     ap.add_argument("--so", nargs="*", choices=list(FORMAS), default=["sem", "com"])
     ap.add_argument("--modelo", default=menu.MODELO)
     ap.add_argument("--nome", help="nome da configuração no resultado (padrão: o do modelo)")
+    ap.add_argument("--temperatura", type=float)
     ap.add_argument("--juntos", type=int, default=1, help="pedidos ao mesmo tempo (o servidor precisa de OLLAMA_NUM_PARALLEL)")
     ap.add_argument("--porta", type=int, default=11434)
     args = ap.parse_args()
     menu.MODELO, menu.OLLAMA = args.modelo, f"http://127.0.0.1:{args.porta}"
-    nome = args.nome or args.modelo
+    nome, opcoes = args.nome or args.modelo, {} if args.temperatura is None else dict(temperature=args.temperatura)
     res = json.loads(args.saida.read_text(encoding="utf-8")) if args.saida.exists() else []
     feitas, trava = {(r["config"], r["tarefa"], r["rodada"]) for r in res}, threading.Lock()
 
     def uma(item):
         tid, forma, rodada = item
-        r = medir(nome, forma, tid, rodada, args.tentativas)
+        r = medir(nome, forma, tid, rodada, args.tentativas, opcoes)
         with trava:
             res.append(r)
             args.saida.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
