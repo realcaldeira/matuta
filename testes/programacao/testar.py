@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 from collections import defaultdict
 from pathlib import Path
 
@@ -29,6 +30,8 @@ def extrair(texto, ling, nome=None):
         blocos.append(re.split(r"```[a-zA-Z+]*\n?", texto)[-1])
     blocos = [b for b in blocos if nome and define(b, nome)] or blocos
     codigo = max(blocos, key=len) if blocos and max(map(len, blocos)) else texto
+    if codigo[:1].isspace():  # bloco dentro de uma lista vem recuado
+        codigo = textwrap.dedent(codigo)
     if ling == "js":
         codigo = re.sub(r"(?m)^\s*export\s+(default\s+)?", "", codigo)
     return codigo
@@ -40,10 +43,14 @@ def rodar(tid, resposta):
         return False, "sem resposta"
     with tempfile.TemporaryDirectory() as pasta:
         arq = Path(pasta, "x." + ling)
-        if ling == "js":  # em bloco próprio, para não colidir com nomes que a resposta declarou, como assert
-            teste = "\n;{" + teste + "}\n"
+        if ling == "js":
+            # Em bloco próprio, para não colidir com nomes que a resposta declarou, como assert. O processo termina
+            # quando os testes passam: um exemplo de uso que ainda vai imprimir não muda o resultado.
+            teste = "\n;{" + teste.replace("console.log('OK')", "console.log('OK'), process.exit(0)") + "}\n"
         arq.write_text(extrair(resposta, ling, NOMES[tid]) + "\n" + teste, encoding="utf-8")
-        cmd = [sys.executable, "-I", str(arq)] if ling == "py" else ["node", str(arq)]
+        # Com nome próprio, o `if __name__ == "__main__"` da resposta não roda, e unittest.main() não encerra os testes.
+        cmd = [sys.executable, "-I", "-c", "import runpy, sys; runpy.run_path(sys.argv[1], run_name='solucao')", str(arq)] \
+            if ling == "py" else ["node", str(arq)]
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=20, cwd=pasta)
         except subprocess.TimeoutExpired:

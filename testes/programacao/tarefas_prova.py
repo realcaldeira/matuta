@@ -40,13 +40,13 @@ NOMES = {
 }
 
 
-def _py(nome, casos, ruins="()", mutavel=False):
+def _py(nome, casos, ruins="()", mutavel=False, aceita_float=False):
     """Testes no formato (argumentos, esperado), mais os argumentos que têm de levantar ValueError."""
     return ("py", f'''
 import copy
 for args, esp in {casos}:
     orig = copy.deepcopy(args); v = {nome}(*args)
-    assert v == esp and type(v) is type(esp), f"{{orig}} deu {{v!r}}"
+    assert v == esp and (type(v) is type(esp) or {aceita_float} and type(v) is float), f"{{orig}} deu {{v!r}}"
     assert not {mutavel} or args == orig, "alterou a entrada"
 for args in {ruins}:
     try: v = {nome}(*args)
@@ -62,7 +62,7 @@ TESTES = {
     "p3_comprimir": _py("comprimir", "[(('aaabcc',),'a3bc2'),(('',),''),(('a',),'a'),(('aA',),'aA'),(('aabaa',),'a2ba2'),(('z'*12,),'z12'),(('  x',),' 2x')]"),
     "p4_versoes": _py("comparar_versoes", "[(('1.10','1.9'),1),(('1.2','1.2.0'),0),(('1.2','1.2.1'),-1),(('2','1.9.9'),1),(('1.0.0','1'),0),(('0.9','1'),-1),(('1.02','1.2'),0),(('10.0','9.9'),1)]"),
     "p5_minutos": _py("minutos_entre", "[(('23:30','00:15'),45),(('08:00','09:30'),90),(('10:10','10:10'),0),(('00:00','23:59'),1439),(('00:01','00:00'),1439)]",
-                      "[('24:00','10:00'),('10:60','11:00'),('8:00','09:00'),('','09:00'),('08:00','9h'),('08:00:00','09:00'),('-1:00','09:00'),('08:00','09:5')]"),
+                      "[('24:00','10:00'),('10:60','11:00'),('8:00','09:00'),('','09:00'),('08:00','9h'),('08:00:00','09:00'),('-1:00','09:00'),('08:00','09:5'),(' 8:00','09:00'),('+8:00','09:00')]", aceita_float=True),
     "p6_girar": _py("girar", "[(([[1,2],[3,4]],),[[3,1],[4,2]]),(([[1,2,3],[4,5,6]],),[[4,1],[5,2],[6,3]]),(([],),[]),(([[1]],),[[1]]),(([[1],[2]],),[[2,1]])]", mutavel=True),
     "p7_achatar": _py("achatar", "[(([1,[2,[3]],[]],),[1,2,3]),(([],),[]),((['ab',['cd']],),['ab','cd']),(([(1,2),[(3,[4])]],),[(1,2),(3,[4])]),(([[[[5]]],{'a':[1]}],),[5,{'a':[1]}]),(([None,[0,'']],),[None,0,''])]", mutavel=True),
     "p8_medias": ("py", '''
@@ -88,6 +88,7 @@ print("OK")
 '''),
     "p11_fila": ("js", _JS % r'''
   const f = new FilaPrioridade(); assert.strictEqual(f.retirar(), undefined, 'vazia'); assert.strictEqual(f.tamanho, 0);
+  try { f.tamanho = 9; } catch {} assert.strictEqual(f.tamanho, 0, 'tamanho aceitou escrita');
   f.inserir('a', 1); f.inserir('b', 5); f.inserir('c', 5); f.inserir('d', -2); f.inserir('e', 10); f.inserir('g', 1);
   assert.strictEqual(f.tamanho, 6, 'tamanho ' + f.tamanho); const r = []; for (let i = 0; i < 6; i++) r.push(f.retirar());
   assert.deepStrictEqual(r, ['e', 'b', 'c', 'a', 'g', 'd'], JSON.stringify(r)); assert.strictEqual(f.tamanho, 0); assert.strictEqual(f.retirar(), undefined);
@@ -96,7 +97,7 @@ print("OK")
   assert.deepStrictEqual(s, [2, 1, 0].flatMap(p => [...Array(40).keys()].filter(i => i % 3 === p)), 'ordem de chegada');'''),
     "p12_consulta": ("js", _JS % r'''
   const T = [['a=1&b=2', {a: '1', b: '2'}], ['?a=1', {a: '1'}], ['a=1&a=2&a=3', {a: ['1', '2', '3']}], ['', {}], ['?', {}], ['a', {a: ''}], ['a=', {a: ''}],
-             ['q=ol%C3%A1+mundo', {q: 'olá mundo'}], ['a=b=c', {a: 'b=c'}], ['n%20m=1', {'n m': '1'}], ['a=1%2B1', {a: '1+1'}], ['a=&a=', {a: ['', '']}]];
+             ['q=ol%C3%A1+mundo', {q: 'olá mundo'}], ['a=b=c', {a: 'b=c'}], ['n%20m=1', {'n m': '1'}], ['a=1%2B1', {a: '1+1'}], ['a=&a=', {a: ['', '']}], ['a=1?2', {a: '1?2'}]];
   for (const [t, e] of T) { const v = lerConsulta(t); assert.deepStrictEqual({...v}, e, t + ' deu ' + JSON.stringify(v)); }'''),
     "p13_diferenca": ("js", _JS % r'''
   const T = [[{a: 1, b: 2}, {b: 3, c: 4}, ['c'], ['a'], ['b']], [{}, {}, [], [], []], [{x: NaN}, {x: NaN}, [], [], []], [{x: 0}, {x: -0}, [], [], ['x']],
@@ -107,7 +108,8 @@ print("OK")
   const l = [{n: 'b', i: 2, k: 1}, {n: 'a', i: 2, k: 2}, {n: 'c', i: 10, k: 3}, {n: 'a', i: 2, k: 4}], c = JSON.stringify(l), k = (...x) => ordenarPor(l, ...x).map(o => o.k).join();
   assert.strictEqual(k('-i', 'n'), '3,2,4,1'); assert.strictEqual(k('n'), '2,4,1,3'); assert.strictEqual(k('i'), '1,2,4,3', 'estável ou numérica'); assert.strictEqual(k('-n', 'k'), '3,1,2,4');
   assert.strictEqual(k('-i'), '3,1,2,4', 'estável no decrescente'); assert.strictEqual(k('i', '-n'), '1,2,4,3'); assert.strictEqual(JSON.stringify(l), c, 'alterou a lista');
-  const s = ordenarPor(l); assert.ok(s !== l && s.map(o => o.k).join() === '1,2,3,4', 'sem chaves'); assert.deepStrictEqual(ordenarPor([], 'a'), []);'''),
+  assert.deepStrictEqual(ordenarPor([], 'a'), []); assert.strictEqual(ordenarPor([{n: 'ana'}, {n: 'Zé'}], 'n')[0].n, 'Zé', 'não comparou com < e >');
+  const u = [{n: 1}]; assert.ok(ordenarPor(u, 'n') !== u, 'devolveu a própria lista');'''),
     "p15_limite": ("js", _JS % r'''
   assert.strictEqual(await comLimite(sleep(5).then(() => 7), 200), 7); let e = null;
   try { await comLimite(Promise.reject(new TypeError('x')), 100); } catch (x) { e = x; } assert.ok(e instanceof TypeError && e.message === 'x', 'não repassou o erro');
@@ -276,4 +278,13 @@ DEFEITOS = [
     ("p18_iguais", "undefined igual a ausente", "Object.hasOwn(b, x) && ", ""),
     ("p19_camel", "não entra em arrays", "return v.map(paraCamel)", "return v"),
     ("p20_faixa", "inclui o fim", "i < fim", "i <= fim"),
+    ("p5_minutos", "aceita espaço e sinal na hora", '''if not re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", t): raise ValueError(t)
+        return int(t[:2]) * 60 + int(t[3:])''', '''h, _, n = t.partition(":")
+        if len(h) != 2 or len(n) != 2 or not (0 <= int(h) < 24 and 0 <= int(n) < 60): raise ValueError(t)
+        return int(h) * 60 + int(n)'''),
+    ("p11_fila", "deixa escrever em tamanho", "get tamanho() { return this.#l.length; }",
+     "#t; get tamanho() { return this.#t ?? this.#l.length; } set tamanho(v) { this.#t = v; }"),
+    ("p12_consulta", "tira todos os ?", "new URLSearchParams(texto)", "new URLSearchParams(texto.replaceAll('?', ''))"),
+    ("p14_ordenar", "usa a ordem do idioma no lugar de < e >", "if (a[k] < b[k]) return d ? 1 : -1; if (a[k] > b[k]) return d ? -1 : 1;",
+     "const s = typeof a[k] === 'string' ? a[k].localeCompare(b[k]) : a[k] - b[k]; if (s) return d ? -s : s;"),
 ]
