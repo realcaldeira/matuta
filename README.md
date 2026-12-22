@@ -367,6 +367,8 @@ As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a d
 
 **Revisão do corretor.** Com as respostas ainda sendo coletadas e nenhuma aberta, revi o corretor e os testes ocultos desta prova. O corretor reprovava uma resposta certa quando ela trazia um exemplo de uso demorado, um programa principal ou `import` no topo, e aprovava uma que encerrasse o programa imprimindo "OK". Nos testes, minutos em número decimal passaram a valer (p5) e saiu um caso que o enunciado não descreve (p14). Entraram quatro casos para regras que o enunciado diz e ninguém cobrava (p5, p11, p12 e p14). As 451 respostas das medições anteriores receberam o mesmo veredito com o corretor novo.
 
+**Segunda correção, às cegas.** Regra escrita antes de abrir as respostas: terminada a prova, quatro revisores (agentes de IA, um por grupo de cinco tarefas) julgam de novo cada resposta a partir do enunciado, com testes próprios, sem ver o veredito do corretor nem de que forma ela veio. O corretor não muda mais. Onde os dois discordarem, eu leio a resposta, e se o veredito do corretor for injusto a conta aparece dos dois jeitos.
+
 ### Como reproduzir
 
 ```bash
