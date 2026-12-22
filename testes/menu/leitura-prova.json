@@ -1,0 +1,3194 @@
+[
+ {
+  "pedido": "faz uma função em python chamada conta_vogais q recebe uma string e devolve quantas vogais tem, contando as com acento tb",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "conta_vogais",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "conta_vogais",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.89
+ },
+ {
+  "pedido": "preciso validar cpf em js, sem lib nenhuma, só com os digitos verificadores mesmo. o nome pode ser validarCPF",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "validarCPF",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "validarCPF",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 4.95
+ },
+ {
+  "pedido": "queria algo que recebesse uma lista de notas e me dissesse a media tirando a menor nota. se só tiver uma nota devolve ela mesma",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "media_sem_menor",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.83
+ },
+ {
+  "pedido": "Exercício 7 - Escreva uma função que receba um número inteiro positivo N e retorne a lista de todos os números primos menores ou iguais a N. Caso N seja menor que 2, retorne uma lista vazia.\n\nnao entendi nem por onde começa",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "primos_ate",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.76
+ },
+ {
+  "pedido": "Boa noite! Trabalho da facul em Java: classe ContaBancaria com titular e saldo, depositar, sacar (não pode ficar negativo) e transferir pra outra conta. Consegue fazer pra eu comparar com a minha?",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "ContaBancaria",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   "ContaBancaria",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.09
+ },
+ {
+  "pedido": "agruparPor: recebe um array de objetos e o nome de uma chave, devolve um objeto com os itens agrupados pelo valor dessa chave",
+  "historico": [],
+  "foco": "typescript",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "agruparPor",
+  "quem": "estudante",
+  "lido": [
+   "ts",
+   "agruparPor",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.4
+ },
+ {
+  "pedido": "hook do react useDebounce pfv, com delay configuravel",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "useDebounce",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "useDebounce",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 4.22
+ },
+ {
+  "pedido": "em go, como fica uma func pra inverter string sem quebrar os acentos? acho q tem q usar rune ne. me manda ela pronta",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   "invertirStringSemQuebrarAcentos",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.85
+ },
+ {
+  "pedido": "me ajuda com o fizzbuzz? tem q se chamar fizzBuzz e devolver a lista em vez de ficar printando, o prof corrige com teste automatico",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "fizzBuzz",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "fizzBuzz",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.15
+ },
+ {
+  "pedido": "Pilha em python, orientado a objeto, com empilhar, desempilhar, topo e esta_vazia. desempilhar numa pilha vazia tem que dar erro",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "Pilha",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "Pilha",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.08
+ },
+ {
+  "pedido": "hj é python: celsius_para_fahrenheit, arredondando pra 1 casa",
+  "historico": [],
+  "foco": "javascript",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "celsius_para_fahrenheit",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "celsius_para_fahrenheit",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.54
+ },
+ {
+  "pedido": "to precisando de um metodo em C# que recebe a data de nascimento (DateTime) e devolve a idade certinha, levando em conta se ja fez aniversario esse ano ou nao",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   "CalcularIdade",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.19
+ },
+ {
+  "pedido": "tem como vc fazer um removerDuplicados pra mim? precisa manter a ordem original dos itens",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "removerDuplicados",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "removerDuplicados",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.81
+ },
+ {
+  "pedido": "Estou estudando estrutura de dados e travei em heap. Gostaria de ver uma classe FilaDePrioridade simples, com inserir(item, prioridade) e remover() que tira sempre o de menor prioridade. Se der, comenta as partes mais dificeis.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "FilaDePrioridade",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "FilaDePrioridade",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.79
+ },
+ {
+  "pedido": "classe Carrinho: adicionar produto (nome, preco, qtd), remover pelo nome, e total() q aceita um cupom de desconto em % opcional",
+  "historico": [],
+  "foco": "javascript",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "Carrinho",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "Carrinho",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.44
+ },
+ {
+  "pedido": "pq isso da ZeroDivisionError qndo a turma ta vazia?? arruma pra mim, devolvendo 0\n\ndef media_turma(notas):\n    total = 0\n    for n in notas:\n        total += n\n    return total / len(notas)",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "media_turma",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "media_turma",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.4
+ },
+ {
+  "pedido": "passa isso pra python por favor\n\n```js\nfunction calcularFrete(peso, distancia) {\n  if (peso <= 0) throw new Error('peso invalido');\n  const base = distancia * 0.5;\n  if (peso > 10) {\n    return base + (peso - 10) * 2;\n  }\n  return base;\n}\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "calcularFrete",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "calcular_frete",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.6
+ },
+ {
+  "pedido": "def filtrar_ativos(usuarios, idade_min=18):\n    return [u[\"nome\"] for u in usuarios if u[\"ativo\"] and u[\"idade\"] >= idade_min]\n\ncomo ficaria essa em typescript, com os tipos certinhos?",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "filtrar_ativos",
+  "quem": "estudante",
+  "lido": [
+   "ts",
+   "filtrar_ativos",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.66
+ },
+ {
+  "pedido": "Converter de Java para Kotlin, do jeito mais idiomático possível:\n\npublic class Retangulo {\n    private final double largura;\n    private final double altura;\n\n    public Retangulo(double largura, double altura) {\n        this.largura = largura;\n        this.altura = altura;\n    }\n\n    public double area() {\n        return largura * altura;\n    }\n\n    public boolean ehQuadrado() {\n        return largura == altura;\n    }\n}",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "Retangulo",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   "Retangulo",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.33
+ },
+ {
+  "pedido": "```\nasync function buscarUsuario(id) {\n  const resp = fetch(`https://api.exemplo.com/usuarios/${id}`);\n  const dados = resp.json();\n  return dados;\n}\n```\nta dando \"resp.json is not a function\", conserta aí e ja trata qnd vier 404 (devolve null)",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "buscarUsuario",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "buscarUsuario",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.97
+ },
+ {
+  "pedido": "o prof falou q nao pode ter any. tira os any daqui sem mudar o q ela faz\n\nfunction maisBarato(produtos: any, categoria: any): any {\n  let menor: any = null;\n  for (const p of produtos) {\n    if (p.categoria !== categoria) continue;\n    if (menor === null || p.preco < menor.preco) menor = p;\n  }\n  return menor;\n}",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "maisBarato",
+  "quem": "estudante",
+  "lido": [
+   "ts",
+   "maisBarato",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.44
+ },
+ {
+  "pedido": "clico no botao e o numero nao muda na tela, socorro\n\nimport { useState } from 'react';\n\nexport default function Contador() {\n  let [valor, setValor] = useState(0);\n\n  function somar() {\n    valor = valor + 1;\n  }\n\n  return (\n    <div>\n      <p>{valor}</p>\n      <button onClick={somar}>+1</button>\n    </div>\n  );\n}\n\nme devolve o componente funcionando e com um botao de zerar tb",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "Contador",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "Contador",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.14
+ },
+ {
+  "pedido": "Falta o método repor(produto, qtd) nessa classe, que soma na quantidade ou cria o produto se não existir. Completa pra mim?\n\nclass Estoque:\n    def __init__(self):\n        self.itens = {}\n\n    def retirar(self, produto, qtd):\n        if self.itens.get(produto, 0) < qtd:\n            raise ValueError(\"estoque insuficiente\")\n        self.itens[produto] -= qtd\n\n    def repor(self, produto, qtd):\n        pass",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "Estoque",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "Estoque",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.02
+ },
+ {
+  "pedido": "def f(x):\n    y = \"\"\n    for i in range(len(x)-1, -1, -1):\n        y = y + x[i]\n    if y == x:\n        return True\n    else:\n        return False\n\nfunciona mas ta feio. renomeia pra eh_palindromo, deixa mais curta e ignora maiuscula e espaço",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "eh_palindromo",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "eh_palindromo",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 4.71
+ },
+ {
+  "pedido": "<?php\nfunction calculaDesconto($valor, $tipo) {\n    if ($tipo = 'vip') {\n        return $valor * 0.8;\n    }\n    return $valor;\n}\n\nSempre dá 20% de desconto, até pra cliente comum. Corrige pfv",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "calculaDesconto",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   "calculaDesconto",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.0
+ },
+ {
+  "pedido": "tenho esse trecho solto no meio do meu programa e queria q virasse uma função q recebe o texto e devolve o dicionario:\n\ntexto = input(\"digite: \")\ncont = {}\nfor letra in texto:\n    if letra in cont:\n        cont[letra] += 1\n    else:\n        cont[letra] = 1\nprint(cont)",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "contar_letras",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.05
+ },
+ {
+  "pedido": "const ordenarPorIdade = (pessoas) => {\n  return pessoas.sort((a, b) => a.idade > b.idade);\n};\n\nnao ordena direito e ainda baguncça o array original. da pra corrigir os dois?",
+  "historico": [],
+  "foco": "sql",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "ordenarPorIdade",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "ordenarPorIdade",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.8
+ },
+ {
+  "pedido": "agora faz ela aceitar lista vazia, devolvendo lista vazia tb",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "preciso de uma media_movel em python, com janela de tamanho k"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\ndef media_movel(valores, k):\n    if k <= 0 or k > len(valores):\n        raise ValueError(\"janela inválida\")\n    return [sum(valores[i:i + k]) / k for i in range(len(valores) - k + 1)]\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "media_movel",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "media_movel",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 4.89
+ },
+ {
+  "pedido": "e em typescript?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "função em javascript lerQueryString que transforma \"a=1&b=2\" em objeto"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction lerQueryString(texto) {\n  const resultado = {};\n  for (const [chave, valor] of new URLSearchParams(texto)) {\n    resultado[chave] = valor;\n  }\n  return resultado;\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "lerQueryString",
+  "quem": "estudante",
+  "lido": [
+   "ts",
+   "lerQueryString",
+   false
+  ],
+  "nota": "não sugeriu",
+  "segundos": 7.06
+ },
+ {
+  "pedido": "por que vc usou reduce aí? com for nao dava na mesma?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "me faz um somarPrecos em js que soma o preco de cada item"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nconst somarPrecos = (itens) => itens.reduce((total, item) => total + item.preco, 0);\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.22
+ },
+ {
+  "pedido": "boa. só muda o nome pra contarPalavras e ignora a pontuação, \"oi,\" e \"oi\" tem q contar como a mesma",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "conta quantas vezes cada palavra aparece num texto, em javascript"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction frequencia(texto) {\n  const mapa = {};\n  for (const palavra of texto.toLowerCase().split(/\\s+/).filter(Boolean)) {\n    mapa[palavra] = (mapa[palavra] || 0) + 1;\n  }\n  return mapa;\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "contarPalavras",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "contarPalavras",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.01
+ },
+ {
+  "pedido": "faltou um metodo pra esvaziar tudo de uma vez, e um tamanho()",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "class Fila:\n    def __init__(self):\n        self.dados = []\n\n    def entrar(self, x):\n        self.dados.append(x)\n\n    def sair(self):\n        return self.dados.pop(0)\n\nta certo isso?"
+   },
+   {
+    "papel": "assistente",
+    "texto": "Está certo, mas `pop(0)` é lento em listas grandes. Com `deque` fica melhor:\n\n```python\nfrom collections import deque\n\nclass Fila:\n    def __init__(self):\n        self.dados = deque()\n\n    def entrar(self, x):\n        self.dados.append(x)\n\n    def sair(self):\n        return self.dados.popleft()\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "Fila",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "Fila",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.0
+ },
+ {
+  "pedido": "Perfeito, era isso. Dá pra devolver o maior também? Tipo um objeto { menor, maior }",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "como acho o menor numero sem usar Math.min?"
+   },
+   {
+    "papel": "assistente",
+    "texto": "Percorra o array guardando o menor até agora:\n\n```js\nfunction acharExtremos(numeros) {\n  let menor = numeros[0];\n  for (const n of numeros) {\n    if (n < menor) menor = n;\n  }\n  return menor;\n}\n```"
+   }
+  ],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "acharExtremos",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "acharExtremos",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 10.65
+ },
+ {
+  "pedido": "escreve uns testes com pytest pra ela, uns 4 ou 5 casos ta bom",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "função python que diz se o ano é bissexto"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\ndef eh_bissexto(ano):\n    return ano % 4 == 0 and (ano % 100 != 0 or ano % 400 == 0)\n```"
+   },
+   {
+    "papel": "pessoa",
+    "texto": "vlw, funcionou"
+   },
+   {
+    "papel": "assistente",
+    "texto": "Que bom! Se quiser, posso explicar a regra dos séculos."
+   }
+  ],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "eh_bissexto",
+   false
+  ],
+  "nota": "certo",
+  "segundos": 10.66
+ },
+ {
+  "pedido": "rodei com n = 45 e demorou uma eternidade... tem jeito de fazer sem recursao?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "me passa o fibonacci recursivo em go"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```go\nfunc Fibonacci(n int) int {\n\tif n < 2 {\n\t\treturn n\n\t}\n\treturn Fibonacci(n-1) + Fibonacci(n-2)\n}\n```"
+   }
+  ],
+  "foco": "typescript",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "Fibonacci",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   "FibonacciIterativo",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 10.6
+ },
+ {
+  "pedido": "qual a diferença de var, let e const no javascript? ja li 3 artigos e continuo confuso com o tal do hoisting",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 9.18
+ },
+ {
+  "pedido": "tabelas clientes(id, nome) e pedidos(id, cliente_id, valor, data). quero os 5 clientes q mais gastaram em 2024, com o total de cada um",
+  "historico": [],
+  "foco": "sql",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 11.89
+ },
+ {
+  "pedido": "monta um Dockerfile pra uma api express na porta 3000, com node 20 e imagem pequena",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 17.78
+ },
+ {
+  "pedido": "commitei na branch errada!! como desfaço o ultimo commit sem perder oq eu mudei? ainda nao dei push",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 10.48
+ },
+ {
+  "pedido": "alguem me explica essa linha pelo amor de deus\n\nmatriz_t = [[linha[i] for linha in matriz] for i in range(len(matriz[0]))]\n\nnao quero outra versao, só entender a ordem q os for rodam",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 10.58
+ },
+ {
+  "pedido": "Só os testes em jest, não mexe no código:\n\nfunction iniciais(nome) {\n  return nome\n    .trim()\n    .split(/\\s+/)\n    .map((p) => p[0].toUpperCase())\n    .join('');\n}\n\nmodule.exports = iniciais;",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "js",
+   "iniciais",
+   false
+  ],
+  "nota": "certo",
+  "segundos": 11.87
+ },
+ {
+  "pedido": "me ajuda a escrever o README do meu projeto final? é um app de lista de compras, tem login, da pra compartilhar a lista com outra pessoa e funciona offline. quero seções de instalação, uso e tecnologias",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 7.56
+ },
+ {
+  "pedido": "Trabalho o dia todo e só consigo estudar umas 2h por noite. Na sua opinião compensa mais focar em front ou em back pra conseguir o primeiro emprego?",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   null,
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 15.48
+ },
+ {
+  "pedido": "script python rapidinho pra renomear todas as fotos .jpg de uma pasta pra viagem_001.jpg, viagem_002.jpg etc, em ordem de data",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "py",
+   "renomear_fotos",
+   true
+  ],
+  "nota": "sugeriu numa pergunta",
+  "segundos": 10.74
+ },
+ {
+  "pedido": "oq o \"strict\": true muda no tsconfig na pratica? liguei e apareceu uns 40 erros, vale a pena deixar ligado num projeto de estudo?",
+  "historico": [],
+  "foco": "typescript",
+  "pede": false,
+  "linguagem": "ts",
+  "nome": "livre",
+  "quem": "estudante",
+  "lido": [
+   "ts",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 10.58
+ },
+ {
+  "pedido": "cria um hook useDebounce em typescript, recebe value e delay e devolve o valor atrasado. limpa o timer no unmount pfv",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "useDebounce",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "useDebounce",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 11.74
+ },
+ {
+  "pedido": "preciso de uma função q formata cpf, entra só número e sai com ponto e traço. se não tiver 11 dígitos devolve a string como veio",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "py",
+   "formatar_cpf",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 11.79
+ },
+ {
+  "pedido": "formatCurrency(value, currency = 'BRL') em js usando Intl.NumberFormat, e que null ou undefined vire um traço '-' na tela",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "formatCurrency",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "formatCurrency",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 9.29
+ },
+ {
+  "pedido": "me faz um deepMerge que não muta nenhum dos dois objetos, array substitui em vez de concatenar",
+  "historico": [],
+  "foco": "javascript",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "deepMerge",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "deepMerge",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 14.02
+ },
+ {
+  "pedido": "Componente React de paginação, controlado por props: página atual, total de páginas e onChange. Quando passar de 7 páginas mostra reticências no meio. Sem lib externa, sem typescript, o projeto ainda é todo .jsx",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "Pagination",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 8.52
+ },
+ {
+  "pedido": "composable do Vue 3 com TypeScript chamado useLocalStorage, genérico no tipo do valor, sincronizando entre abas pelo evento storage",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "useLocalStorage",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "useLocalStorage",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.75
+ },
+ {
+  "pedido": "tem como me dar um groupBy genérico? recebe o array e um callback que devolve a key, sem any",
+  "historico": [],
+  "foco": "typescript",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "groupBy",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "groupBy",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.72
+ },
+ {
+  "pedido": "python dessa vez: uma função que recebe o caminho do monorepo, lê todos os package.json (ignora node_modules) e devolve as deps que aparecem com versões diferentes",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "py",
+   "find_version_mismatched_deps",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 11.14
+ },
+ {
+  "pedido": "class EventBus em ts, com on, off, once e emit. quero os eventos tipados por um map tipo { login: User; logout: void }",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "EventBus",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "EventBus",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 9.97
+ },
+ {
+  "pedido": "rateLimit pro express, middleware em javascript mesmo, guarda em memória por IP, 100 req por minuto e responde 429 com Retry-After",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "rateLimit",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "rateLimit",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 8.29
+ },
+ {
+  "pedido": "a API do parceiro cai toda hora com 503. queria um fetchWithRetry com backoff exponencial, máximo de 3 tentativas, e que não tente de novo em erro 4xx",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "fetchWithRetry",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "fetchWithRetry",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 8.84
+ },
+ {
+  "pedido": "slugify aí pra mim: tira acento, minúsculo, espaço vira hífen, sem hífen duplicado",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "slugify",
+  "quem": "frontend",
+  "lido": [
+   "py",
+   "slugify",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.94
+ },
+ {
+  "pedido": "o time de back pediu ajuda e eu não manjo de Go... uma ParseSemver que recebe \"1.4.2-beta.1\" e devolve major, minor, patch, prerelease e um error",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "ParseSemver",
+  "quem": "frontend",
+  "lido": [
+   "outra",
+   "ParseSemver",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.34
+ },
+ {
+  "pedido": "isApiError, um type guard pra usar no catch. o shape é { status: number, message: string, code?: string } e o que chega é unknown",
+  "historico": [],
+  "foco": "typescript",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "isApiError",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "isApiError",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.39
+ },
+ {
+  "pedido": "queria algo que pegasse a query string da url e virasse objeto, com chave repetida virando array. ex: ?tag=a&tag=b&page=2",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "parseQueryString",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 10.21
+ },
+ {
+  "pedido": "isso aqui fica em loop infinito de request, o network não para. conserta\n\n```jsx\nfunction UserList({ filters }) {\n  const [users, setUsers] = useState([]);\n  const params = { ...filters, active: true };\n\n  useEffect(() => {\n    fetch('/api/users?' + new URLSearchParams(params))\n      .then((r) => r.json())\n      .then((data) => setUsers(data));\n  }, [params]);\n\n  return (\n    <ul>\n      {users.map((u) => (\n        <li key={u.id}>{u.name}</li>\n      ))}\n    </ul>\n  );\n}\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "UserList",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "UserList",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.2
+ },
+ {
+  "pedido": "TS2322: Type 'string | undefined' is not assignable to type 'string'.\n\ninterface User { id: number; profile?: { name?: string } }\n\nexport function getUserName(user: User): string {\n  return user.profile?.name;\n}\n\narruma sem usar ! nem as string, se não tiver nome devolve 'Anônimo'",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "getUserName",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "getUserName",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 8.85
+ },
+ {
+  "pedido": "Passa esse componente pra TypeScript, com interface de props separada:\n\n```jsx\nexport function Avatar({ src, name, size = 'md', onClick }) {\n  const initials = name\n    .split(' ')\n    .map((p) => p[0])\n    .slice(0, 2)\n    .join('');\n\n  return (\n    <button className={`avatar avatar--${size}`} onClick={onClick}>\n      {src ? <img src={src} alt={name} /> : <span>{initials}</span>}\n    </button>\n  );\n}\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "Avatar",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "Avatar",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 11.08
+ },
+ {
+  "pedido": "def calc_discount(price, coupons):\n    total = price\n    for c in coupons:\n        if c[\"type\"] == \"percent\":\n            total -= total * c[\"value\"] / 100\n        else:\n            total -= c[\"value\"]\n    return max(round(total, 2), 0)\n\nessa regra tá no back em python, preciso dela igualzinha no front em typescript. mantém o nome",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "calc_discount",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "calc_discount",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.29
+ },
+ {
+  "pedido": "o app android precisa do mesmo comportamento, converte pra Kotlin?\n\n```ts\nexport const truncateMiddle = (text: string, max = 20): string => {\n  if (text.length <= max) return text;\n  const half = Math.floor((max - 1) / 2);\n  return `${text.slice(0, half)}…${text.slice(-half)}`;\n};\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "truncateMiddle",
+  "quem": "frontend",
+  "lido": [
+   "outra",
+   "truncateMiddle",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 10.09
+ },
+ {
+  "pedido": "sonar reclamando: \"Extract this nested ternary operation into an independent statement\". dá uma limpada nisso\n\n```js\nconst getStatusLabel = (order) =>\n  order.canceled\n    ? 'Cancelado'\n    : order.paid\n    ? order.shipped\n      ? 'Enviado'\n      : 'Em separação'\n    : 'Aguardando pagamento';\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "getStatusLabel",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "getStatusLabel",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 13.1
+ },
+ {
+  "pedido": "termina essa aqui, falta tratar aspas com vírgula dentro\n\n```ts\nexport function parseCsvLine(line: string, sep = ','): string[] {\n  const out: string[] = [];\n  let current = '';\n  let inQuotes = false;\n\n  for (const ch of line) {\n    // TODO\n  }\n\n  return out;\n}\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "parseCsvLine",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "parseCsvLine",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 8.91
+ },
+ {
+  "pedido": "```js\nclass Cart {\n  constructor() {\n    this.items = [];\n  }\n\n  addItem(product, qty = 1) {\n    const found = this.items.find((i) => i.id === product.id);\n    if (found) found.qty += qty;\n    else this.items.push({ ...product, qty });\n  }\n\n  get total() {\n    return this.items.reduce((acc, i) => acc + i.price * i.qty, 0);\n  }\n}\n```\nfalta um removeItem(id, qty) que diminui a quantidade e tira o item quando chega em zero",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "Cart",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "Cart",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 12.54
+ },
+ {
+  "pedido": "herdei esse código e o nome não diz nada. renomeia pra normalizePhone e aproveita pra aceitar número com +55 na frente\n\nfunction proc(x) {\n  var y = x.replace(/\\D/g, '');\n  if (y.length < 10 || y.length > 11) {\n    return null;\n  }\n  return y;\n}\n\nmodule.exports = { proc };",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "normalizePhone",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "normalizePhone",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 14.54
+ },
+ {
+  "pedido": "acho que esse composable tá vazando listener quando troca de rota, corrige pra mim?\n\n```js\nimport { ref } from 'vue';\n\nexport function useWindowSize() {\n  const width = ref(window.innerWidth);\n  const height = ref(window.innerHeight);\n\n  window.addEventListener('resize', () => {\n    width.value = window.innerWidth;\n    height.value = window.innerHeight;\n  });\n\n  return { width, height };\n}\n```",
+  "historico": [],
+  "foco": "typescript",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "useWindowSize",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "useWindowSize",
+   true
+  ],
+  "nota": "linguagem errada",
+  "segundos": 8.87
+ },
+ {
+  "pedido": "Seria possível incluir timeout com AbortController aqui? Default de 10s, configurável no construtor.\n\n```ts\nexport class HttpClient {\n  constructor(private readonly baseUrl: string) {}\n\n  async get<T>(path: string): Promise<T> {\n    const res = await fetch(`${this.baseUrl}${path}`);\n    if (!res.ok) {\n      throw new Error(`HTTP ${res.status}`);\n    }\n    return res.json() as Promise<T>;\n  }\n}\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "HttpClient",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "HttpClient",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 11.99
+ },
+ {
+  "pedido": "const Modal = ({ open, onClose, children }) => {\n  if (!open) return null;\n  return (\n    <div className=\"overlay\" onClick={onClose}>\n      <div className=\"modal\" role=\"dialog\">\n        {children}\n      </div>\n    </div>\n  );\n};\n\n2 problemas: clicar dentro fecha o modal, e o Esc não faz nada. resolve os dois",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "Modal",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   null,
+   false
+  ],
+  "nota": "não sugeriu",
+  "segundos": 11.49
+ },
+ {
+  "pedido": "agora aceita lista vazia, tá dando NaN no card do dashboard",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "faz uma average em js que recebe um array de números"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction average(numbers) {\n  const sum = numbers.reduce((acc, n) => acc + n, 0);\n  return sum / numbers.length;\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "average",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "average",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 8.04
+ },
+ {
+  "pedido": "e em typescript?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "quero quebrar um array em pedaços de n, javascript"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction chunk(list, size) {\n  const out = [];\n  for (let i = 0; i < list.length; i += size) {\n    out.push(list.slice(i, i + size));\n  }\n  return out;\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "chunk",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "chunk",
+   false
+  ],
+  "nota": "não sugeriu",
+  "segundos": 9.71
+ },
+ {
+  "pedido": "por que você usou reduce? um for of não seria mais legível aqui?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "function countByStatus em js, recebe os tickets e conta quantos tem em cada status"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction countByStatus(tickets) {\n  return tickets.reduce((acc, { status }) => {\n    acc[status] = (acc[status] ?? 0) + 1;\n    return acc;\n  }, {});\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "countByStatus",
+   false
+  ],
+  "nota": "certo",
+  "segundos": 9.43
+ },
+ {
+  "pedido": "já existe um useToggle na lib do design system, troca o nome pra useDisclosure e devolve objeto em vez de tupla",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "hook de toggle em ts"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```ts\nimport { useCallback, useState } from 'react';\n\nexport function useToggle(initial = false): [boolean, () => void] {\n  const [on, setOn] = useState(initial);\n  const toggle = useCallback(() => setOn((v) => !v), []);\n  return [on, toggle];\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "useDisclosure",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "useDisclosure",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.13
+ },
+ {
+  "pedido": "boa. põe um peek e um clear também",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "preciso de uma fila tipada pra enfileirar os toasts"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```ts\nexport class ToastQueue<T> {\n  private items: T[] = [];\n\n  enqueue(item: T): void {\n    this.items.push(item);\n  }\n\n  dequeue(): T | undefined {\n    return this.items.shift();\n  }\n\n  get size(): number {\n    return this.items.length;\n  }\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "ToastQueue",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "ToastQueue",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.56
+ },
+ {
+  "pedido": "escreve os testes disso com vitest, inclui o caso de data inválida",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "daysBetween em typescript, duas datas ISO"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```ts\nexport function daysBetween(a: string, b: string): number {\n  const diff = new Date(b).getTime() - new Date(a).getTime();\n  if (Number.isNaN(diff)) throw new Error('Data inválida');\n  return Math.round(diff / 86_400_000);\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "ts",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "ts",
+   "daysBetween",
+   true
+  ],
+  "nota": "sugeriu numa pergunta",
+  "segundos": 9.56
+ },
+ {
+  "pedido": "show, só que vou rodar isso no node e não no python. refaz em javascript com o mesmo nome",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "função em python pra mascarar email em log"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\ndef mask_email(email):\n    user, domain = email.split(\"@\", 1)\n    return f\"{user[0]}***@{domain}\"\n```"
+   },
+   {
+    "papel": "pessoa",
+    "texto": "funcionou aqui"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "mask_email",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "maskEmail",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.66
+ },
+ {
+  "pedido": "perfeito, agora a inversa: unflatten, pega { 'a.b': 1 } e devolve { a: { b: 1 } }",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "como eu achato um objeto aninhado pra mandar pro i18n? node"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction flatten(obj, prefix = '') {\n  return Object.entries(obj).reduce((acc, [key, value]) => {\n    const path = prefix ? `${prefix}.${key}` : key;\n    if (value && typeof value === 'object') Object.assign(acc, flatten(value, path));\n    else acc[path] = value;\n    return acc;\n  }, {});\n}\n```"
+   }
+  ],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "unflatten",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "unflatten",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.84
+ },
+ {
+  "pedido": "qual a diferença real entre useMemo e useCallback no React? sempre que reviso PR alguém usou um dos dois sem necessidade",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 7.1
+ },
+ {
+  "pedido": "query pra trazer os 10 clientes que mais gastaram nos últimos 30 dias, tabelas customers e orders (customer_id, total, created_at), postgres",
+  "historico": [],
+  "foco": "sql",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.54
+ },
+ {
+  "pedido": "me dá um eslint.config.js no formato flat com react-hooks, import/order e prettier no final. eslint 9",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.54
+ },
+ {
+  "pedido": "commitei na main sem querer, ainda não dei push. qual comando pra mover esse commit pra uma branch nova?",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.99
+ },
+ {
+  "pedido": "Error: Hydration failed because the server rendered HTML didn't match the client.\n\n<p>{new Date().toLocaleTimeString()}</p>\n\no que esse erro quer dizer exatamente? só quero entender a causa, é React com Next",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.21
+ },
+ {
+  "pedido": "Só os testes, com jest e testing-library, não mexe no componente:\n\n```jsx\nexport function Counter({ max }) {\n  const [n, setN] = useState(0);\n  return (\n    <button disabled={n >= max} onClick={() => setN(n + 1)}>\n      Cliques: {n}\n    </button>\n  );\n}\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.04
+ },
+ {
+  "pedido": "Dockerfile multi-stage pra uma SPA com Vite: build com pnpm e depois serve o dist no nginx alpine",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 7.56
+ },
+ {
+  "pedido": "escreve só o JSDoc disso, o código fica como está\n\nexport const clamp = (value, min, max) =>\n  Math.min(Math.max(value, min), max);",
+  "historico": [],
+  "foco": "javascript",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "js",
+   "clamp",
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.95
+ },
+ {
+  "pedido": "um script bash que apaga todas as pastas node_modules e dist embaixo do diretório atual e no fim mostra quanto espaço liberou",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "outra",
+   "limpar_pastas_e_mostrar_espaço",
+   true
+  ],
+  "nota": "sugeriu numa pergunta",
+  "segundos": 7.37
+ },
+ {
+  "pedido": "zustand ou redux toolkit pra um painel admin com umas 15 telas? já usamos react-query pro server state, então sobra pouca coisa global. o que você escolheria e por quê",
+  "historico": [],
+  "foco": "typescript",
+  "pede": false,
+  "linguagem": "ts",
+  "nome": "livre",
+  "quem": "frontend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.69
+ },
+ {
+  "pedido": "Bom dia! Preciso de uma função em Python chamada calcular_juros_mora que receba valor, data de vencimento e data de pagamento. Regras:\n- multa fixa de 2% se pagou depois do vencimento\n- juros de 0,033% ao dia corrido de atraso\n- se pagou em dia ou adiantado, devolve o próprio valor\n- usar Decimal e arredondar para 2 casas só no final\n\nObrigado!",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "calcular_juros_mora",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "calcular_juros_mora",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.42
+ },
+ {
+  "pedido": "TICKET BACK-2217\nTítulo: Limitar tentativas de login\nDescrição: hoje o usuário pode errar a senha infinitas vezes.\nCritérios de aceite:\n1. Classe LoginAttemptLimiter em Java 17\n2. Bloqueia por 15 minutos após 5 falhas consecutivas do mesmo usuário\n3. Um login com sucesso zera o contador\n4. Precisa ser thread-safe, sem depender de Redis por enquanto\n5. Receber um Clock no construtor para facilitar teste",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "LoginAttemptLimiter",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "LoginAttemptLimiter",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.54
+ },
+ {
+  "pedido": "em Go, um worker pool genérico que receba um slice de jobs, a quantidade de workers e um context, e pare tudo no primeiro erro. O nome pode ser RunPool.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "RunPool",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "RunPool",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.92
+ },
+ {
+  "pedido": "Seria possível escrever algo que valide CNPJ já considerando o novo formato alfanumérico? Recebe string com ou sem máscara e devolve verdadeiro ou falso. Uma função pura já me atende.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "validar_cnpj_novo_formato",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.58
+ },
+ {
+  "pedido": "Preciso da ratear_frete: recebe o valor total do frete e a lista de itens com peso, e devolve quanto cada item paga proporcionalmente ao peso. A soma tem que bater exatamente com o total, então a diferença de centavos vai para o item mais pesado.",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "ratear_frete",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "ratear_frete",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.31
+ },
+ {
+  "pedido": "C#, método de extensão pra IEnumerable que quebre a sequência em lotes de tamanho N sem materializar tudo na memória. Estamos presos no .NET Framework 4.8, então não dá pra usar o Chunk nativo. A classe estática deve se chamar EnumerableBatchExtensions.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "EnumerableBatchExtensions",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "EnumerableBatchExtensions",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.19
+ },
+ {
+  "pedido": "Você poderia, por gentileza, montar um decorator de retry com backoff exponencial em Python? Parâmetros: número máximo de tentativas, atraso inicial, fator e a tupla de exceções que devem ser reprocessadas. Na última falha, propaga a exceção original.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "retry_decorator",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.76
+ },
+ {
+  "pedido": "Estou precisando de uma função no PostgreSQL, fn_saldo_conta(p_conta_id bigint, p_data date), que some os créditos e subtraia os débitos da tabela lancamentos até a data informada, inclusive. Se a conta não tiver lançamento, retornar 0 em vez de null.",
+  "historico": [],
+  "foco": "sql",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "fn_saldo_conta",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "fn_saldo_conta",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.06
+ },
+ {
+  "pedido": "mergeIntervals: recebe lista de pares [início, fim] e junta os que se sobrepõem. Intervalos que só se encostam (o fim de um é igual ao início do outro) também contam como sobrepostos. Não altere a lista de entrada, por favor.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "mergeIntervals",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "mergeIntervals",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.89
+ },
+ {
+  "pedido": "Contexto: temos um serviço Node que recebe webhooks de um gateway de pagamento e precisamos conferir a assinatura antes de processar.\n\nO que eu espero de verifyWebhookSignature(rawBody, header, secret):\n- o header vem no formato t=timestamp,v1=hash\n- o hash é HMAC-SHA256 de `${t}.${rawBody}`\n- rejeitar se o timestamp tiver mais de 5 minutos\n- comparação em tempo constante\n- devolve boolean, nunca lança\n\nJavaScript puro, sem dependências externas.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "verifyWebhookSignature",
+  "quem": "backend",
+  "lido": [
+   "js",
+   "verifyWebhookSignature",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.4
+ },
+ {
+  "pedido": "Olá, tudo bem? Queria um cache LRU com expiração por item. Capacidade e TTL padrão vêm no construtor; get devolve undefined quando o item não existe ou já expirou; set aceita um TTL opcional que sobrescreve o padrão. Pode ser uma classe só, tipada com generics.",
+  "historico": [],
+  "foco": "typescript",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "ts",
+   "LRUCache",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.92
+ },
+ {
+  "pedido": "Método em Java que receba uma List<Pedido> e devolva um Map<String, BigDecimal> com o total faturado por cliente, ignorando pedidos com status CANCELADO. Streams são bem-vindos, desde que fique legível.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "totalFaturadoPorCliente",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.82
+ },
+ {
+  "pedido": "Gostaria de uma máquina de estados para o ciclo de vida do pedido, numa classe OrderStateMachine.\n\nTransições permitidas:\n* CREATED -> PAID ou CANCELLED\n* PAID -> SHIPPED ou REFUNDED\n* SHIPPED -> DELIVERED\n\nQualquer outra transição deve lançar erro dizendo o estado atual e o desejado. Também quero consultar o histórico de transições com data e hora.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "OrderStateMachine",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "OrderStateMachine",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.32
+ },
+ {
+  "pedido": "dado um texto de log, mascarar CPF, e-mail e número de cartão antes de gravar. CPF mantém só os 2 últimos dígitos, cartão mantém os 4 últimos, e-mail mantém a primeira letra e o domínio. Me faz isso numa função, por favor",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "mascarar_dados_pessoais",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.42
+ },
+ {
+  "pedido": "Preciso saber o próximo dia útil a partir de uma data. Assinatura em Go: func NextBusinessDay(d time.Time, holidays map[string]bool) time.Time. A chave do mapa é a data em AAAA-MM-DD. Se a própria data já for dia útil, devolve ela mesma.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "NextBusinessDay",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "NextBusinessDay",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.1
+ },
+ {
+  "pedido": "Pode refatorar esse código, por favor? Está com if demais e o time tem dificuldade de manter. O comportamento precisa continuar idêntico.\n\n```python\ndef calcular_desconto(cliente, valor):\n    if cliente is not None:\n        if cliente[\"tipo\"] == \"ouro\":\n            if valor > 1000:\n                return valor * 0.15\n            else:\n                return valor * 0.10\n        else:\n            if cliente[\"tipo\"] == \"prata\":\n                if valor > 1000:\n                    return valor * 0.08\n                else:\n                    return valor * 0.05\n            else:\n                return 0\n    else:\n        return 0\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "calcular_desconto",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "calcular_desconto",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.15
+ },
+ {
+  "pedido": "Estamos migrando um serviço legado de Java para Go e este método precisa ir junto. Mantenha o nome e devolva error no lugar da exceção.\n\npublic static int parseDuration(String s) {\n    if (s == null || s.isEmpty()) {\n        throw new IllegalArgumentException(\"duração vazia\");\n    }\n    int total = 0;\n    int num = 0;\n    for (char c : s.toCharArray()) {\n        if (Character.isDigit(c)) {\n            num = num * 10 + (c - '0');\n        } else if (c == 'h') {\n            total += num * 3600;\n            num = 0;\n        } else if (c == 'm') {\n            total += num * 60;\n            num = 0;\n        } else if (c == 's') {\n            total += num;\n            num = 0;\n        }\n    }\n    return total;\n}",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "parseDuration",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "parseDuration",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 8.29
+ },
+ {
+  "pedido": "```csharp\npublic class SlugGenerator\n{\n    public string Generate(string title)\n    {\n        var s = title.ToLowerInvariant().Trim();\n        s = Regex.Replace(s, @\"[^a-z0-9\\s-]\", \"\");\n        s = Regex.Replace(s, @\"\\s+\", \"-\");\n        return s;\n    }\n}\n```\nEssa classe C# precisa virar Python, com o mesmo nome. Aproveite e trate acentos: hoje \"ação\" vira \"ao\", e o correto seria \"acao\".",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "SlugGenerator",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "SlugGenerator",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.79
+ },
+ {
+  "pedido": "o GetUser abaixo está vazando conexão em produção quando a query falha, consegue corrigir?\n\nfunc GetUser(db *sql.DB, id int64) (*User, error) {\n\trows, err := db.Query(\"SELECT id, name, email FROM users WHERE id = $1\", id)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tvar u User\n\tif rows.Next() {\n\t\tif err := rows.Scan(&u.ID, &u.Name, &u.Email); err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t}\n\treturn &u, nil\n}\n\nOutro ponto: quando não encontra o usuário, deveria devolver sql.ErrNoRows em vez de um User vazio.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "GetUser",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "GetUser",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.74
+ },
+ {
+  "pedido": "def agrupar_por_mes(vendas):\n    resultado = {}\n    for v in vendas:\n        mes = v[\"data\"].month\n        # TODO: terminar\n\nDeixei pela metade. A ideia é devolver um dicionário com chave \"AAAA-MM\" e o total vendido no mês, em ordem cronológica. Cuidado porque usar só o mês mistura anos diferentes. Consegue concluir?",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "agrupar_por_mes",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "agrupar_por_mes",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 8.19
+ },
+ {
+  "pedido": "Por favor, renomeie para buscarClientesAtivos e troque a cadeia de then por async/await, mantendo o tratamento de erro:\n\nfunction getData(api) {\n  return api.get('/clientes')\n    .then(res => res.data)\n    .then(lista => lista.filter(c => c.ativo))\n    .catch(err => {\n      console.error('falha ao buscar clientes', err);\n      return [];\n    });\n}",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "buscarClientesAtivos",
+  "quem": "backend",
+  "lido": [
+   "js",
+   "buscarClientesAtivos",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.65
+ },
+ {
+  "pedido": "Revisando um PR, encontrei esta classe:\n\n```java\npublic class IdGenerator {\n    private static long counter = 0;\n\n    public static long next() {\n        counter++;\n        return counter;\n    }\n\n    public static void reset() {\n        counter = 0;\n    }\n}\n```\n\nEla é chamada por várias threads e já tivemos IDs duplicados. Preciso de uma versão segura para concorrência, sem synchronized no método inteiro.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "IdGenerator",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "IdGenerator",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.76
+ },
+ {
+  "pedido": "Converter para TypeScript com tipos explícitos, sem any:\n\ndef paginate(items, page, per_page=20):\n    if page < 1:\n        raise ValueError(\"page must be >= 1\")\n    start = (page - 1) * per_page\n    chunk = items[start:start + per_page]\n    total_pages = (len(items) + per_page - 1) // per_page\n    return {\n        \"items\": chunk,\n        \"page\": page,\n        \"total_pages\": total_pages,\n        \"has_next\": page < total_pages,\n    }",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "paginate",
+  "quem": "backend",
+  "lido": [
+   "ts",
+   "paginate",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.07
+ },
+ {
+  "pedido": "Esta função é O(n²) e a lista passou de 200 mil registros, a rotina noturna está levando horas. Dá para otimizar mantendo a ordem da primeira ocorrência?\n\n```python\ndef encontrar_duplicados(registros):\n    duplicados = []\n    for i in range(len(registros)):\n        for j in range(i + 1, len(registros)):\n            if registros[i][\"documento\"] == registros[j][\"documento\"]:\n                if registros[i][\"documento\"] not in duplicados:\n                    duplicados.append(registros[i][\"documento\"])\n    return duplicados\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "encontrar_duplicados",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "encontrar_duplicados",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.31
+ },
+ {
+  "pedido": "Tenho este repositório em C#:\n\npublic class ProdutoRepository\n{\n    private readonly IDbConnection _db;\n    public ProdutoRepository(IDbConnection db) => _db = db;\n\n    public Task<Produto> ObterPorId(int id) =>\n        _db.QueryFirstOrDefaultAsync<Produto>(\n            \"SELECT * FROM Produtos WHERE Id = @id\", new { id });\n}\n\nPreciso acrescentar um método de busca paginada por nome (LIKE), com filtro opcional de categoria, devolvendo os itens e o total. Usamos Dapper e SQL Server.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "ProdutoRepository",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "ProdutoRepository",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.31
+ },
+ {
+  "pedido": "```ts\nexport function groupBy<T>(items: T[], key: keyof T) {\n  const out: any = {};\n  for (const item of items) {\n    const k = item[key] as any;\n    if (!out[k]) out[k] = [];\n    out[k].push(item);\n  }\n  return out;\n}\n```\nquero que key também possa ser uma função seletora, e que o retorno saia tipado como Map",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "groupBy",
+  "quem": "backend",
+  "lido": [
+   "ts",
+   "groupBy",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.55
+ },
+ {
+  "pedido": "Bug reportado pelo financeiro: parcelas de R$ 100,00 em 3x somam R$ 99,99.\n\ndef gerar_parcelas(total, n):\n    valor = round(total / n, 2)\n    return [valor] * n\n\nEsperado: a primeira parcela absorve a diferença (33,34 + 33,33 + 33,33). Passar a usar Decimal e recusar n menor que 1 com ValueError. Me devolva corrigido, por favor.",
+  "historico": [],
+  "foco": "sql",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "gerar_parcelas",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "gerar_parcelas",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.93
+ },
+ {
+  "pedido": "Perfeito. Agora faça com que aceite lista vazia, devolvendo 0 em vez de estourar a divisão por zero.",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "Preciso de uma função Python para calcular o ticket médio de uma lista de pedidos."
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\ndef ticket_medio(pedidos):\n    total = sum(p[\"valor\"] for p in pedidos)\n    return total / len(pedidos)\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "ticket_medio",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "ticket_medio",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.37
+ },
+ {
+  "pedido": "e em Kotlin, como ficaria?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "escreva em Java um método que inverta as palavras de uma frase"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```java\npublic static String reverseWords(String frase) {\n    String[] partes = frase.trim().split(\"\\\\s+\");\n    Collections.reverse(Arrays.asList(partes));\n    return String.join(\" \", partes);\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "reverseWords",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "reverseWords",
+   false
+  ],
+  "nota": "não sugeriu",
+  "segundos": 5.06
+ },
+ {
+  "pedido": "Entendi o código, só fiquei com uma dúvida: por que você usou reduce aqui em vez de um for simples? Tem ganho de desempenho ou é só estilo?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "Some os valores por categoria, em JavaScript."
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction somarPorCategoria(itens) {\n  return itens.reduce((acc, { categoria, valor }) => {\n    acc[categoria] = (acc[categoria] ?? 0) + valor;\n    return acc;\n  }, {});\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 7.8
+ },
+ {
+  "pedido": "Ficou ótimo, obrigado. Dois ajustes:\n1. o limite deve ser por chave de cliente, não global\n2. preciso saber quanto tempo falta para liberar a próxima requisição",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "Crie um rate limiter token bucket em Go."
+   },
+   {
+    "papel": "assistente",
+    "texto": "```go\ntype TokenBucket struct {\n\tmu       sync.Mutex\n\ttokens   float64\n\tcapacity float64\n\trate     float64\n\tlast     time.Time\n}\n\nfunc (b *TokenBucket) Allow() bool {\n\tb.mu.Lock()\n\tdefer b.mu.Unlock()\n\tnow := time.Now()\n\tb.tokens = math.Min(b.capacity, b.tokens+now.Sub(b.last).Seconds()*b.rate)\n\tb.last = now\n\tif b.tokens < 1 {\n\t\treturn false\n\t}\n\tb.tokens--\n\treturn true\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "TokenBucket",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "TokenBucket",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.33
+ },
+ {
+  "pedido": "troca o nome pra normalize_phone, nosso padrão aqui é tudo em inglês. E se vier sem DDD, lança ValueError",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "preciso normalizar telefone brasileiro para o formato +55DDDNUMERO"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\nimport re\n\ndef normalizar_telefone(telefone: str) -> str:\n    digitos = re.sub(r\"\\D\", \"\", telefone)\n    if digitos.startswith(\"55\") and len(digitos) > 11:\n        digitos = digitos[2:]\n    return f\"+55{digitos}\"\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "normalize_phone",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "normalize_phone",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.32
+ },
+ {
+  "pedido": "Nesse caso, qual das duas abordagens você recomendaria para um volume de uns 3 milhões de linhas por dia? Não precisa reescrever nada, só quero sua avaliação.",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "Como faço a carga de um CSV grande no Postgres com Python?"
+   },
+   {
+    "papel": "assistente",
+    "texto": "Há dois caminhos: executemany em lotes ou COPY.\n\n```python\ndef carregar_csv(conn, caminho):\n    with conn.cursor() as cur, open(caminho) as f:\n        cur.copy_expert(\"COPY vendas FROM STDIN WITH CSV HEADER\", f)\n    conn.commit()\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 8.13
+ },
+ {
+  "pedido": "Certo, faz sentido usar outbox. Pode então implementar o OutboxPublisher seguindo o que você descreveu? Lotes de 100, e só marca como enviado depois do ack do Kafka.",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "Temos um serviço em Java com Spring que grava o pedido no banco e publica no Kafka. Às vezes grava e não publica. O que você sugere?"
+   },
+   {
+    "papel": "assistente",
+    "texto": "Sugiro o padrão transactional outbox: gravar o evento numa tabela outbox na mesma transação do pedido e ter um processo que lê os pendentes, publica no Kafka e marca como enviados. Em Spring, isso cabe bem num componente com @Scheduled."
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "OutboxPublisher",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   "OutboxPublisher",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.82
+ },
+ {
+  "pedido": "Boa. Só que os objetos podem ter arrays dentro, e do jeito que está ele compara por referência. Consegue tratar isso também?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "quero comparar dois objetos e saber quais campos mudaram, pra gravar auditoria"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```ts\nexport function diffFields<T extends object>(before: T, after: T): (keyof T)[] {\n  return (Object.keys(after) as (keyof T)[]).filter(\n    (k) => before[k] !== after[k]\n  );\n}\n```"
+   },
+   {
+    "papel": "pessoa",
+    "texto": "e se um campo foi removido no after?"
+   },
+   {
+    "papel": "assistente",
+    "texto": "Bem observado, basta unir as chaves dos dois:\n\n```ts\nexport function diffFields<T extends object>(before: T, after: T): (keyof T)[] {\n  const keys = new Set([...Object.keys(before), ...Object.keys(after)]) as Set<keyof T>;\n  return [...keys].filter((k) => before[k] !== after[k]);\n}\n```"
+   }
+  ],
+  "foco": "typescript",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "diffFields",
+  "quem": "backend",
+  "lido": [
+   "ts",
+   "diffFields",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.63
+ },
+ {
+  "pedido": "Preciso de uma consulta que traga os 10 clientes com maior faturamento no trimestre atual, junto com o percentual que cada um representa do total. Tabelas: clientes(id, nome) e pedidos(id, cliente_id, valor, criado_em, status). Desconsiderar pedidos cancelados. Banco PostgreSQL 15.",
+  "historico": [],
+  "foco": "sql",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 8.61
+ },
+ {
+  "pedido": "Qual a diferença prática entre optimistic e pessimistic locking no JPA? Em que cenário de estoque você escolheria cada um?",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 7.38
+ },
+ {
+  "pedido": "Poderia escrever os testes em pytest para o código abaixo? Quero cobrir valor negativo, faixa limite e isenção. Não altere a implementação.\n\ndef calcular_iss(valor, aliquota=Decimal(\"0.05\"), isento=False):\n    if valor < 0:\n        raise ValueError(\"valor negativo\")\n    if isento:\n        return Decimal(\"0\")\n    return (valor * aliquota).quantize(Decimal(\"0.01\"))",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "py",
+   "calcular_iss",
+   true
+  ],
+  "nota": "sugeriu numa pergunta",
+  "segundos": 7.05
+ },
+ {
+  "pedido": "docker-compose com Postgres 16, Redis e RabbitMQ (com o painel de administração), volumes persistentes e healthcheck em todos. As senhas devem vir de variáveis de ambiente.",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 8.8
+ },
+ {
+  "pedido": "qual comando do git eu uso pra descobrir em que commit uma linha foi removida de um arquivo?",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 7.3
+ },
+ {
+  "pedido": "Me explique, por favor, o que este trecho faz e se existe risco de deadlock:\n\n```go\nch := make(chan int)\nvar wg sync.WaitGroup\nfor i := 0; i < 3; i++ {\n\twg.Add(1)\n\tgo func(n int) {\n\t\tdefer wg.Done()\n\t\tch <- n * 2\n\t}(i)\n}\nwg.Wait()\nclose(ch)\nfor v := range ch {\n\tfmt.Println(v)\n}\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 7.1
+ },
+ {
+  "pedido": "Demanda: script solto em Python para rodar uma vez só. Ele deve ler todos os .json da pasta ./export, extrair os campos id, email e created_at e gerar um único usuarios.csv ordenado por data. Pode ser bem direto, vai para o lixo depois.",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "py",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 8.05
+ },
+ {
+  "pedido": "Estamos discutindo aqui no time se vale separar o módulo de faturamento em um microsserviço. Hoje é um monólito com 6 desenvolvedores, um deploy por semana e o faturamento muda umas duas vezes por mês. Qual a sua opinião sincera? Quais sinais indicariam que chegou a hora?",
+  "historico": [],
+  "foco": "javascript",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.86
+ },
+ {
+  "pedido": "Gostaria de documentar o endpoint POST /v1/transferencias em OpenAPI 3, formato YAML.\n\nCampos do corpo: conta_origem, conta_destino, valor (centavos, inteiro) e descricao opcional.\nRespostas: 201 com o id da transferência, 409 para saldo insuficiente e 422 para dados inválidos.\nIncluir o header Idempotency-Key como obrigatório.",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.35
+ },
+ {
+  "pedido": "Essa query está levando 40 segundos e a tabela tem 80 milhões de linhas. Que índice você criaria, e por quê?\n\nSELECT conta_id, SUM(valor)\nFROM movimentacoes\nWHERE tipo = 'DEBITO'\n  AND criado_em >= now() - interval '30 days'\nGROUP BY conta_id;",
+  "historico": [],
+  "foco": "python",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "backend",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.84
+ },
+ {
+  "pedido": "preciso de uma função em python chamada limpar_cpf que receba uma string e devolva só os 11 dígitos, ou None se não tiver 11",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "limpar_cpf",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "limpar_cpf",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.25
+ },
+ {
+  "pedido": "normaliza_colunas(df): tira acento, espaço vira underscore, tudo minúsculo. pandas",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "normaliza_colunas",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "normaliza_colunas",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.81
+ },
+ {
+  "pedido": "Tenho uma lista de datas e queria saber quais dias úteis estão faltando entre a primeira e a última. Consegue fazer uma função pra isso?",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "dias_util_faltantes",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.28
+ },
+ {
+  "pedido": "Write a Python function called winsorize_series that clips a pandas Series at the given lower and upper quantiles. Defaults 0.01 and 0.99, NaNs should stay NaN.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "winsorize_series",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "winsorize_series",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.83
+ },
+ {
+  "pedido": "Necesito una función que reciba un texto y me devuelva las n palabras más frecuentes, sin contar las stopwords que yo le pase en una lista",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "top_palavras_frequentes",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.41
+ },
+ {
+  "pedido": "em javascript, formatarMoeda, recebe número e devolve tipo \"R$ 1.234,56\". se vier null devolve traço",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "formatarMoeda",
+  "quem": "dados",
+  "lido": [
+   "js",
+   "formatarMoeda",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.98
+ },
+ {
+  "pedido": "faz aí uma agruparPorMes que pega uma lista de vendas (cada uma com data no formato aaaa-mm-dd e valor) e soma por mês",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "agruparPorMes",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "agruparPorMes",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.2
+ },
+ {
+  "pedido": "Seria possível montar uma classe Python, LeitorDeCsv, que abre o arquivo tentando utf-8 e depois latin-1, descobre o separador sozinha e tem um método ler() que devolve o DataFrame? O caminho vai no construtor.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "LeitorDeCsv",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "LeitorDeCsv",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.08
+ },
+ {
+  "pedido": "quero algo que calcule a idade em anos completos a partir da data de nascimento e de uma data de referência, cuidando de quem nasceu em 29 de fevereiro",
+  "historico": [],
+  "foco": "javascript",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "js",
+   "calcularIdade",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.24
+ },
+ {
+  "pedido": "could you give me a small helper, parse_duration, that turns strings like \"1h 20m\" or \"45s\" into seconds? raise an error on garbage",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "parse_duration",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "parse_duration",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.37
+ },
+ {
+  "pedido": "Uma função no Postgres, plpgsql mesmo, chamada fn_trimestre_fiscal: entra uma date, sai um texto tipo '2024-T3'. Nosso ano fiscal começa em abril.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "outra",
+  "nome": "fn_trimestre_fiscal",
+  "quem": "dados",
+  "lido": [
+   "outra",
+   "fn_trimestre_fiscal",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.82
+ },
+ {
+  "pedido": "função python pra detectar outlier por IQR numa coluna do dataframe, devolvendo uma máscara booleana. o multiplicador tem que ser parâmetro",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "detectar_outlier_iqr",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.11
+ },
+ {
+  "pedido": "Me ajuda com o merge de dois períodos? A ideia: mergeIntervals recebe uma lista de pares [início, fim] e junta os que se sobrepõem ou se encostam. A lista pode vir fora de ordem e não quero que altere a original.",
+  "historico": [],
+  "foco": "typescript",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "mergeIntervals",
+  "quem": "dados",
+  "lido": [
+   "ts",
+   "mergeIntervals",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.98
+ },
+ {
+  "pedido": "componente react sem typescript, TabelaResumo, recebe linhas e colunas por props e ordena quando clica no cabeçalho",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "TabelaResumo",
+  "quem": "dados",
+  "lido": [
+   "js",
+   "TabelaResumo",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.08
+ },
+ {
+  "pedido": "tô com uma coluna de telefones toda bagunçada, uns com +55, outros com parênteses, outros sem DDD. queria uma função que padronizasse pra (11) 91234-5678 e deixasse vazio o que não dá pra salvar",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "livre",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "padronizar_telefone",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.94
+ },
+ {
+  "pedido": "isso aqui tá dando ZeroDivisionError quando o mês anterior é zero, arruma pra mim? quero que devolva None nesse caso\n\n```python\ndef variacao_percentual(atual, anterior):\n    diff = atual - anterior\n    return round(diff / anterior * 100, 2)\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "variacao_percentual",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "variacao_percentual",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.9
+ },
+ {
+  "pedido": "def preencher_faltantes(df, col_grupo, col_valor):\n    for g in df[col_grupo].unique():\n        m = df[df[col_grupo] == g][col_valor].median()\n        for i in df.index:\n            if df.loc[i, col_grupo] == g and pd.isna(df.loc[i, col_valor]):\n                df.loc[i, col_valor] = m\n    return df\n\nfunciona mas leva 10 min com 300 mil linhas. dá pra vetorizar? e sem mexer no df original",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "preencher_faltantes",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "preencher_faltantes",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.03
+ },
+ {
+  "pedido": "Convert this to JavaScript please, same behaviour:\n\n```python\ndef chunk_rows(rows, size):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    return [rows[i:i + size] for i in range(0, len(rows), size)]\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "chunk_rows",
+  "quem": "dados",
+  "lido": [
+   "js",
+   "chunkRows",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.89
+ },
+ {
+  "pedido": "Passa isso pra Python, vou usar no notebook:\n\nfunction mediaMovel(valores, janela) {\n  const saida = [];\n  for (let i = 0; i < valores.length; i++) {\n    if (i + 1 < janela) {\n      saida.push(null);\n      continue;\n    }\n    const parte = valores.slice(i + 1 - janela, i + 1);\n    saida.push(parte.reduce((a, b) => a + b, 0) / janela);\n  }\n  return saida;\n}",
+  "historico": [],
+  "foco": "javascript",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "mediaMovel",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "media_movel",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.0
+ },
+ {
+  "pedido": "termina essa aqui, parei no meio\n\n```python\ndef extrair_hashtags(texto):\n    \"\"\"Devolve as hashtags em minúsculas, sem repetir, na ordem em que aparecem.\"\"\"\n    vistas = set()\n    resultado = []\n    # TODO\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "extrair_hashtags",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "extrair_hashtags",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.17
+ },
+ {
+  "pedido": "Esta clase guarda los registros pero me falta un método exportar_json que escriba todo en un archivo, con las fechas en formato ISO. ¿Lo agregas?\n\nclass RegistroVentas:\n    def __init__(self):\n        self.ventas = []\n\n    def agregar(self, fecha, producto, monto):\n        self.ventas.append({\n            \"fecha\": fecha,\n            \"producto\": producto,\n            \"monto\": monto,\n        })\n\n    def total(self):\n        return sum(v[\"monto\"] for v in self.ventas)",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "RegistroVentas",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "RegistroVentas",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.06
+ },
+ {
+  "pedido": "```js\nfunction proc(d) {\n  var r = {};\n  for (var i = 0; i < d.length; i++) {\n    if (!r[d[i].uf]) r[d[i].uf] = 0;\n    r[d[i].uf] += d[i].qtd;\n  }\n  return r;\n}\n```\nrenomeia pra somarPorEstado, usa const/let e nomes de variável decentes. o resultado tem que ser o mesmo",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "somarPorEstado",
+  "quem": "dados",
+  "lido": [
+   "js",
+   "somarPorEstado",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.79
+ },
+ {
+  "pedido": "No meu notebook tem essa célula:\n\n```python\ndf = pd.read_csv('pedidos.csv', sep=';')\ndf['data'] = pd.to_datetime(df['data'], dayfirst=True)\ndf = df[df['status'] != 'cancelado']\ndf['mes'] = df['data'].dt.to_period('M')\nresumo = df.groupby(['mes', 'loja'])['valor'].sum().reset_index()\nresumo = resumo.sort_values(['mes', 'valor'], ascending=[True, False])\n```\n\nRepito ela em uns seis notebooks, mudando só o arquivo e a lista de status a ignorar. Transforma numa função, por favor.",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "processar_pedidos",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.75
+ },
+ {
+  "pedido": "tipar isso direito em typescript, sem any:\n\nexport function indexBy(items, key) {\n  return items.reduce((acc, item) => {\n    acc[item[key]] = item;\n    return acc;\n  }, {});\n}",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "indexBy",
+  "quem": "dados",
+  "lido": [
+   "ts",
+   "indexBy",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.95
+ },
+ {
+  "pedido": "Why is this returning duplicates? Fix it please, I need one row per customer, the most recent one.\n\ndef latest_per_customer(df):\n    idx = df.groupby(\"customer_id\")[\"updated_at\"].transform(\"max\")\n    return df[df[\"updated_at\"] == idx]",
+  "historico": [],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "latest_per_customer",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "latest_per_customer",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.5
+ },
+ {
+  "pedido": "dada essa estrutura\n\nconst leituras = [\n  { sensor: 'A1', hora: '08:00', temp: 21.4 },\n  { sensor: 'A1', hora: '09:00', temp: null },\n  { sensor: 'B7', hora: '08:00', temp: 19.9 },\n];\n\nescreve a mediaPorSensor, que ignora os null e devolve um objeto com a média de cada sensor",
+  "historico": [],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "mediaPorSensor",
+  "quem": "dados",
+  "lido": [
+   "js",
+   "mediaPorSensor",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.31
+ },
+ {
+  "pedido": "Essa função aceita só data com barra. Queria que aceitasse também 2024-03-15 e 15.03.2024, e que desse erro claro quando não reconhecer.\n\n```\nfrom datetime import datetime\n\ndef ler_data(txt):\n    return datetime.strptime(txt.strip(), \"%d/%m/%Y\").date()\n```",
+  "historico": [],
+  "foco": "sql",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "ler_data",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "ler_data",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 7.68
+ },
+ {
+  "pedido": "agora aceita lista vazia, devolvendo 0",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "função python media_ponderada com valores e pesos"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\ndef media_ponderada(valores, pesos):\n    if len(valores) != len(pesos):\n        raise ValueError(\"valores e pesos precisam ter o mesmo tamanho\")\n    return sum(v * p for v, p in zip(valores, pesos)) / sum(pesos)\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "media_ponderada",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "media_ponderada",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.84
+ },
+ {
+  "pedido": "e em typescript, como ficaria?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "me faz em js uma pivotar(linhas, chave, coluna, valor)"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction pivotar(linhas, chave, coluna, valor) {\n  const mapa = new Map();\n  for (const linha of linhas) {\n    const id = linha[chave];\n    if (!mapa.has(id)) mapa.set(id, { [chave]: id });\n    mapa.get(id)[linha[coluna]] = linha[valor];\n  }\n  return [...mapa.values()];\n}\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "ts",
+  "nome": "pivotar",
+  "quem": "dados",
+  "lido": [
+   "ts",
+   "pivotar",
+   false
+  ],
+  "nota": "não sugeriu",
+  "segundos": 6.17
+ },
+ {
+  "pedido": "por que você usou reduce aí? um for não seria mais fácil de ler?",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "contar quantas vezes cada categoria aparece num array, em javascript"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nconst contarCategorias = (itens) =>\n  itens.reduce((acc, { categoria }) => {\n    acc[categoria] = (acc[categoria] ?? 0) + 1;\n    return acc;\n  }, {});\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "js",
+   "contarCategorias",
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.49
+ },
+ {
+  "pedido": "Good. Now rename it to slugify_title and add a max_length argument that never cuts a word in half.",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "python function to turn report titles into slugs"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\nimport re\nimport unicodedata\n\ndef make_slug(title):\n    text = unicodedata.normalize(\"NFKD\", title).encode(\"ascii\", \"ignore\").decode()\n    return re.sub(r\"[^a-z0-9]+\", \"-\", text.lower()).strip(\"-\")\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "slugify_title",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "slugify_title",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.98
+ },
+ {
+  "pedido": "faltou um jeito de desfazer a última transformação, põe um método pra isso",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "quero uma classe que encadeia transformações num dataframe e guarda o nome de cada passo"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\nclass PipelineTabela:\n    def __init__(self, df):\n        self.df = df.copy()\n        self.passos = []\n\n    def aplicar(self, nome, func):\n        self.df = func(self.df)\n        self.passos.append(nome)\n        return self\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "PipelineTabela",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "PipelineTabela",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 5.95
+ },
+ {
+  "pedido": "deu esse erro aqui: TypeError: '<' not supported between instances of 'str' and 'float'. acho que é por causa dos vazios, corrige",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "ranking_produtos: ordena os produtos por nome e numera, recebe a lista que sai do df['produto'].tolist()"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\ndef ranking_produtos(produtos):\n    return [(i, p) for i, p in enumerate(sorted(set(produtos)), start=1)]\n```"
+   },
+   {
+    "papel": "pessoa",
+    "texto": "valeu, vou rodar aqui com a base de verdade"
+   }
+  ],
+  "foco": "geral",
+  "pede": true,
+  "linguagem": "py",
+  "nome": "ranking_produtos",
+  "quem": "dados",
+  "lido": [
+   "py",
+   null,
+   false
+  ],
+  "nota": "não sugeriu",
+  "segundos": 5.91
+ },
+ {
+  "pedido": "escribe unos tests con pytest para eso, incluyendo el caso del 31 de enero",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "una función en python que sume meses a una fecha"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```python\nimport calendar\nfrom datetime import date\n\ndef sumar_meses(fecha, meses):\n    total = fecha.month - 1 + meses\n    anio = fecha.year + total // 12\n    mes = total % 12 + 1\n    dia = min(fecha.day, calendar.monthrange(anio, mes)[1])\n    return date(anio, mes, dia)\n```"
+   }
+  ],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "sumar_meses",
+   false
+  ],
+  "nota": "certo",
+  "segundos": 7.2
+ },
+ {
+  "pedido": "prefiro que ela receba o separador como segundo parâmetro, com vírgula de padrão, e que respeite aspas",
+  "historico": [
+   {
+    "papel": "pessoa",
+    "texto": "quebrar uma linha de csv em campos, js puro, sem biblioteca"
+   },
+   {
+    "papel": "assistente",
+    "texto": "```js\nfunction separarCampos(linha) {\n  return linha.split(',').map((c) => c.trim());\n}\n```\nEla não trata campos entre aspas."
+   }
+  ],
+  "foco": "python",
+  "pede": true,
+  "linguagem": "js",
+  "nome": "separarCampos",
+  "quem": "dados",
+  "lido": [
+   "js",
+   "separarCampos",
+   true
+  ],
+  "nota": "certo",
+  "segundos": 6.46
+ },
+ {
+  "pedido": "qual a diferença entre merge e join no pandas? sempre uso merge e nunca sei se tô perdendo alguma coisa",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.19
+ },
+ {
+  "pedido": "consulta pra trazer os 5 clientes que mais compraram em cada região nos últimos 90 dias. tabelas: clientes(id, nome, regiao) e pedidos(id, cliente_id, valor, criado_em). é postgres",
+  "historico": [],
+  "foco": "sql",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 6.02
+ },
+ {
+  "pedido": "Explica o que essa query faz, linha por linha? Herdei de um colega que saiu.\n\nSELECT loja_id,\n       dia,\n       total,\n       total - LAG(total) OVER (PARTITION BY loja_id ORDER BY dia) AS delta\nFROM vendas_diarias\nWHERE dia >= DATE '2024-01-01'\nQUALIFY ROW_NUMBER() OVER (PARTITION BY loja_id ORDER BY dia DESC) <= 30;",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 4.96
+ },
+ {
+  "pedido": "Is it worth moving from pandas to polars if my biggest file is around 2 GB? Honest opinion, I don't want to rewrite everything for nothing.",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.35
+ },
+ {
+  "pedido": "escreve só a docstring dessa função, estilo numpy, não muda o código\n\n```python\ndef taxa_retencao(df, col_cliente, col_mes):\n    base = df.groupby(col_cliente)[col_mes].min().rename(\"coorte\")\n    d = df.join(base, on=col_cliente)\n    return d.pivot_table(index=\"coorte\", columns=col_mes, values=col_cliente, aggfunc=\"nunique\")\n```",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   "taxa_retencao",
+   true
+  ],
+  "nota": "sugeriu numa pergunta",
+  "segundos": 6.25
+ },
+ {
+  "pedido": "comando no terminal pra juntar todos os csv de uma pasta num só mantendo o cabeçalho só do primeiro",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 4.44
+ },
+ {
+  "pedido": "Um script python solto, sem frescura: lê vendas.xlsx, separa por filial e salva um arquivo por filial na pasta saida/. Vou rodar uma vez só.",
+  "historico": [],
+  "foco": "geral",
+  "pede": false,
+  "linguagem": "py",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.7
+ },
+ {
+  "pedido": "como deixo o pyproject.toml com ruff e pytest configurados, linha de 100 colunas e ignorando a pasta notebooks?",
+  "historico": [],
+  "foco": "python",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "py",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.09
+ },
+ {
+  "pedido": "¿Por qué new Date('2024-03-10') me muestra el 9 de marzo en el navegador? Solo quiero entender qué pasa con la zona horaria",
+  "historico": [],
+  "foco": "javascript",
+  "pede": false,
+  "linguagem": "js",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "js",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 5.67
+ },
+ {
+  "pedido": "índice composto em (cliente_id, criado_em) ou dois índices separados? a tabela tem uns 40 milhões de linhas e quase sempre filtro pelos dois",
+  "historico": [],
+  "foco": "sql",
+  "pede": false,
+  "linguagem": "outra",
+  "nome": "livre",
+  "quem": "dados",
+  "lido": [
+   "outra",
+   null,
+   false
+  ],
+  "nota": "certo",
+  "segundos": 4.2
+ }
+]
