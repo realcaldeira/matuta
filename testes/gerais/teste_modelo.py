@@ -1,6 +1,6 @@
 """Faz as 40 perguntas gerais a um perfil, com o raciocínio ligado, e grava tudo.
 
-Uso: python3 teste_modelo.py PERFIL saida.json [--rodadas 1] [--so c02 h04] [--acrescentar]
+Uso: python3 teste_modelo.py PERFIL saida.json [--rodadas 1] [--so c02 h04] [--acrescentar] [--porta 11434]
 Cada pergunta tem 15 minutos; a que passar disso fica registrada como sem resposta.
 Depois: python3 avaliar.py
 """
@@ -40,7 +40,9 @@ if __name__ == "__main__":
     ap.add_argument("--rodadas", type=int, default=1)
     ap.add_argument("--so", nargs="*", help="roda só as perguntas com estes ids")
     ap.add_argument("--acrescentar", action="store_true", help="mantém o que já está no arquivo de saída")
+    ap.add_argument("--porta", type=int, default=11434)
     args = ap.parse_args()
+    API = f"http://127.0.0.1:{args.porta}"
     resultados = json.load(open(args.saida, encoding="utf-8")) if args.acrescentar else []
     for rodada in range(1, args.rodadas + 1):
         for cat, qid, texto, *_ in TODAS:

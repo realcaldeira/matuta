@@ -486,6 +486,8 @@ A diferença não é de formato: das 86 respostas erradas dele nas duas primeira
 
 **Método, escrito antes de rodar.** O `ornith-1.5:9b` vai como sai do `ollama run`, sem instrução e com a temperatura dele, do mesmo jeito que o Qwen: os 100 pedidos só com o pedido e os 20 pedidos comuns, com as mesmas sementes e o mesmo limite de 2.048 tokens. Roda uma vez, sem nenhum ajuste, e vale o que der. Escolhi duas comparações: o acerto do Matuta contra o dele, os dois só com o pedido, e o do Matuta com `/casos sim` contra o dele. A segunda mostra o que cada um entrega no uso, e não qual modelo é melhor, porque só o Matuta tem o menu que executa o código. Só digo que um acerta mais com p menor que 0,05. Com 20 tarefas, a prova só enxerga diferenças de uns 10 pontos para cima. Depois da correção automática, as respostas dele passam pela mesma segunda correção às cegas que as outras 400 tiveram.
 
+**As perguntas gerais, também antes de rodar.** Falta o tempo de resposta da versão atual: a rodada que eu tinha com ela, de 36 em 40, foi feita de quatro em quatro perguntas. Faço as 40 de novo, uma por vez e com o Mac sem outra tarefa, como foi com o Qwen e com o Ornith. Esta rodada vale para o quadro inteiro (acerto, idioma, tempo e memória), seja qual for o resultado, e a de antes continua citada.
+
 ### Como reproduzir
 
 ```bash
