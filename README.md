@@ -373,6 +373,16 @@ python3 laco.py minha-medida.json --rodadas 4 --nome pt-codigo && python3 testar
 cd ../.. && python3 -m unittest discover -s testes/menu
 ```
 
+A prova de 20 tarefas usa o mesmo programa. Com um servidor que atenda quatro pedidos ao mesmo tempo (`OLLAMA_NUM_PARALLEL=4`) ela leva cerca de uma hora:
+
+```bash
+cd testes/programacao
+python3 laco.py prova.json --tarefas prova --rodadas 5 --so sem --modelo qwen3.5:9b-q4_K_M --nome "Qwen original" --juntos 4
+python3 laco.py prova.json --tarefas prova --rodadas 5 --so sem casos --temperatura 0.2 --nome "Matuta depois" --juntos 4
+python3 testar.py prova.json
+cd ../.. && python3 testes/velocidade.py          # tokens por segundo, com e sem a aceleração
+```
+
 `laco.py` continua de onde parou se o arquivo já existir. `testar.py` e `laco.py` executam o código que o modelo escreveu, então rode em uma máquina em que isso não seja problema.
 
 ## Limites conhecidos

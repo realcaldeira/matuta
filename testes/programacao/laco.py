@@ -1,6 +1,6 @@
 """Mede o menu: a mesma tarefa pedida sem ajuda, com exemplos da pessoa e com casos sugeridos pelo modelo.
 
-Uso: python3 laco.py saida.json --rodadas 4 [--tarefas n1_romano ...] [--so sem com casos]
+Uso: python3 laco.py saida.json --rodadas 4 [--tarefas prova | novas | antigas | n1_romano ...] [--so sem com casos]
                               [--modelo qwen3.5-pt-codigo] [--nome "pt-codigo"] [--temperatura 0.2]
                               [--juntos 4] [--porta 11434]
 Depois: python3 testar.py saida.json
@@ -30,6 +30,7 @@ from exemplos import EXEMPLOS
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
 import codigo as menu  # noqa: E402
 
+GRUPOS = dict(antigas=list(tarefas.PEDIDOS), novas=list(tarefas_novas.PEDIDOS), prova=list(tarefas_prova.PEDIDOS))
 PEDIDOS = {**tarefas.PEDIDOS, **tarefas_novas.PEDIDOS, **tarefas_prova.PEDIDOS}
 GABARITO = {**tarefas.GABARITO, **tarefas_novas.GABARITO, **tarefas_prova.GABARITO}
 FORMAS = {"sem": "sem exemplos", "com": "com exemplos", "casos": "com casos sugeridos"}
@@ -77,7 +78,8 @@ def main():
     ap.add_argument("saida", type=Path)
     ap.add_argument("--rodadas", type=int, default=4)
     ap.add_argument("--tentativas", type=int, default=3)
-    ap.add_argument("--tarefas", nargs="*", default=list(tarefas_novas.PEDIDOS))
+    ap.add_argument("--tarefas", nargs="*", choices=[*GRUPOS, *PEDIDOS], metavar="TAREFA", default=["novas"],
+                    help="nomes de tarefas ou grupos inteiros: antigas, novas, prova")
     ap.add_argument("--so", nargs="*", choices=list(FORMAS), default=["sem", "com"])
     ap.add_argument("--modelo", default=menu.MODELO)
     ap.add_argument("--nome", help="nome da configuração no resultado (padrão: o do modelo)")
@@ -87,6 +89,7 @@ def main():
     args = ap.parse_args()
     menu.MODELO, menu.OLLAMA = args.modelo, f"http://127.0.0.1:{args.porta}"
     nome, opcoes = args.nome or args.modelo, {} if args.temperatura is None else dict(temperature=args.temperatura)
+    escolhidas = [tid for item in args.tarefas for tid in GRUPOS.get(item, [item])]
     res = json.loads(args.saida.read_text(encoding="utf-8")) if args.saida.exists() else []
     feitas, trava = {(r["config"], r["tarefa"], r["rodada"]) for r in res}, threading.Lock()
 
@@ -99,7 +102,7 @@ def main():
             print(f"r{rodada} {tid:14} {r['config']:34} {r['segundos']:>6}s {r['tokens']:>5} tokens  {r['tentativas']} tentativa(s)  "
                   f"{'' if forma == 'sem' else 'passou no que via' if r['falhas'] == [] else 'não passou'}", flush=True)
     for rodada in range(1, args.rodadas + 1):
-        faltam = [(tid, forma, rodada) for tid in args.tarefas for forma in args.so
+        faltam = [(tid, forma, rodada) for tid in escolhidas for forma in args.so
                   if (f"{nome} {FORMAS[forma]}", tid, rodada) not in feitas]
         if faltam:
             with ThreadPoolExecutor(args.juntos) as fila:
