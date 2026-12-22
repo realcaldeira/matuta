@@ -6,13 +6,13 @@
 	<string>local.ollama.keepalive</string>
 	<!-- Ao entrar no Mac: o Ollama libera o modelo da memória 2 min depois do último uso,
 	     guarda no máximo 512 MB de conversas anteriores (o padrão é 8 GB) e escreve mais
-	     depressa os trechos que já apareceram na conversa (as duas variáveis SPEC).
-	     Se um Ollama novo não carregar nenhum modelo, apague as duas e reinicie o Mac. -->
+	     depressa os trechos que já apareceram na conversa (a variável SPEC).
+	     Valem para todos os modelos. O README explica como instalar e como desfazer. -->
 	<key>ProgramArguments</key>
 	<array>
 		<string>/bin/sh</string>
 		<string>-c</string>
-		<string>/bin/launchctl setenv OLLAMA_KEEP_ALIVE 2m; /bin/launchctl setenv LLAMA_ARG_CACHE_RAM 512; /bin/launchctl setenv LLAMA_ARG_SPEC_TYPE ngram-simple; /bin/launchctl setenv LLAMA_ARG_SPEC_DRAFT_N_MAX 64</string>
+		<string>/bin/launchctl setenv OLLAMA_KEEP_ALIVE 2m; /bin/launchctl setenv LLAMA_ARG_CACHE_RAM 512; /bin/launchctl setenv LLAMA_ARG_SPEC_TYPE ngram-simple</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>

@@ -49,10 +49,9 @@ def primeiras_erradas():
 
 def medir(modo, modelo, erradas):
     amb = dict(os.environ, OLLAMA_HOST=f"127.0.0.1:{PORTA}", OLLAMA_KEEP_ALIVE="2m", LLAMA_ARG_CACHE_RAM="512")
-    for nome in ("LLAMA_ARG_SPEC_TYPE", "LLAMA_ARG_SPEC_DRAFT_N_MAX"):
-        amb.pop(nome, None)
+    amb.pop("LLAMA_ARG_SPEC_TYPE", None)
     if modo != "normal":
-        amb.update(LLAMA_ARG_SPEC_TYPE=modo, LLAMA_ARG_SPEC_DRAFT_N_MAX="64")
+        amb["LLAMA_ARG_SPEC_TYPE"] = modo
     menu.MODELO, menu.OLLAMA = modelo, f"http://127.0.0.1:{PORTA}"
     medidas, atual = [], {}
 
