@@ -144,7 +144,7 @@ No Ollama isso esbarra em um detalhe: o `qwen3.5` vem com um montador de prompt 
 
 **Perfil de programação.** O menu pode regravar o `qwen3.5-pt-codigo` com as opções escolhidas, e nessa hora só a instrução e os parâmetros mudam. Para o raciocínio em português sobreviver a isso, o perfil é recriado a partir dele mesmo, o que mantém o formato do prompt. Esse formato está em [`menu/Modelfile.codigo`](menu/Modelfile.codigo) e reproduz o do Qwen3.5, incluindo as chamadas de ferramenta.
 
-**Instrução de sistema.** A do perfil, no mesmo arquivo, pede que o modelo responda em português, mantenha identificadores e APIs como estão, confira cada requisito, simule o código com um exemplo normal e um contraexemplo, proponha a menor mudança que resolve e não invente arquivos nem bibliotecas. A do `ia` é geral: responder primeiro o que foi perguntado, dizer que não sabe em vez de inventar, lembrar que está offline e usar o padrão brasileiro para valores e datas.
+**Instrução de sistema.** A do perfil, no mesmo arquivo, pede que o modelo responda em português, mantenha identificadores e APIs como estão, siga o formato pedido, proponha a menor mudança que resolve e não invente arquivos nem bibliotecas. A versão anterior mandava também conferir cada requisito e simular o código antes de responder. Esse trecho saiu porque alongava as respostas sem aumentar o acerto ([veja a medição](#instrução-curta-temperatura-baixa-e-casos-sugeridos)). A do `ia` é geral: responder primeiro o que foi perguntado, dizer que não sabe em vez de inventar, lembrar que está offline e usar o padrão brasileiro para valores e datas.
 
 **Exemplos.** Com `/exemplos`, quem pede escreve o que o código tem de dar, uma linha por caso, e termina com `/fim`:
 
