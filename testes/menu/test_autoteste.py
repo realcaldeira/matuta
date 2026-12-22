@@ -28,6 +28,22 @@ class ExtrairCodigo(unittest.TestCase):
         texto = "Veja:\n```js\nf()\n```\ne\n```python\ndef f():\n    return 1\n```\nfim"
         self.assertEqual(menu.extrair_codigo(texto), ("def f():\n    return 1\n", "py"))
 
+    def test_testes_mais_longos_que_a_solucao_nao_tomam_o_lugar_dela(self):
+        solucao = "def dobro(x):\n    return 2 * x\n"
+        testes = "from solucao import dobro\n" + "".join(f"assert dobro({n}) == {2 * n}\n" for n in range(9))
+        resposta = f"```python\n{solucao}```\nTestes:\n```python\n{testes}```"
+        self.assertEqual(menu.extrair_codigo(resposta, "dobro"), (solucao, "py"))
+        self.assertEqual(menu.extrair_codigo(resposta, "outra"), (testes, "py"))
+        for definicao in ("class Fila:\n    pass\n", "const Fila = () => 1;\n", "async function Fila() {}\n", "export class Fila {}\n"):
+            with self.subTest(definicao):
+                self.assertEqual(menu.extrair_codigo(f"```\n{definicao}```\n```\nconst f = new Fila(); // {'x' * 80}\n```", "Fila")[0], definicao)
+
+    def test_o_menu_confere_a_solucao_e_nao_os_testes(self):
+        resposta = "```python\ndef dobro(x):\n    return 2 * x\n```\n```python\n" + "assert dobro(1) == TypeError  # falha de propósito\n" * 4 + "```"
+        r = menu.resolver_com_exemplos(lambda m, n: (resposta, False), "Crie em Python a função dobro(x)", ["dobro(2) -> 4"],
+                                        "geral", 3, lambda codigo: True)
+        self.assertEqual((r["falhas"], r["tentativas"]), ([], 1))
+
     def test_sem_cerca_usa_a_resposta_inteira(self):
         self.assertEqual(menu.extrair_codigo("def f(): pass"), ("def f(): pass", None))
 

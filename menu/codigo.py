@@ -143,12 +143,18 @@ const __erro = async (texto, f, tipo) => {
 '''
 
 
-def extrair_codigo(texto):
-    """Devolve (código, linguagem) do maior bloco entre cercas. Sem cercas, a resposta inteira."""
+def extrair_codigo(texto, nome=None):
+    """Devolve (código, linguagem) do maior bloco entre cercas. Sem cercas, a resposta inteira.
+
+    Com `nome`, valem primeiro os blocos que definem essa função ou classe, porque os testes que o modelo
+    escreve depois da solução podem ser mais longos do que ela.
+    """
     blocos = re.findall(r"```([\w+#-]*)[^\n]*\n(.*?)(?:```|\Z)", texto, re.S)
     if not blocos:
         return texto, None
-    marca, codigo = max(blocos, key=lambda b: len(b[1]))
+    define = r"(?m)^[ \t]*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:def|class|function\*?|const|let|var)\s+%s(?![\w$])"
+    definem = [b for b in blocos if nome and re.search(define % re.escape(nome), b[1])]
+    marca, codigo = max(definem or blocos, key=lambda b: len(b[1]))
     return codigo, CERCAS.get(marca.lower())
 
 
@@ -427,7 +433,7 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, 
             mensagens = [inicial]  # um rascunho pela metade só ocuparia o contexto
             melhor = melhor or atual
             continue
-        codigo, marca = extrair_codigo(resposta)
+        codigo, marca = extrair_codigo(resposta, nome_pedido(pedido))
         ling = descobrir_linguagem(marca, pedido, foco)
         if not ling or not autorizar(codigo):
             return atual
