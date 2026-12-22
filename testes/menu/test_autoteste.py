@@ -390,6 +390,15 @@ class Laco(unittest.TestCase):
         # quando o pedido não fala no módulo, o erro volta para o modelo, que pode escrever sem ele
         self.assertEqual(self.laco([codigo, PY_CERTO])["tentativas"], 2)
 
+    def test_typescript_que_o_node_nao_executa_nao_e_erro_do_codigo(self):
+        for codigo, exemplo in (("enum Cor { Azul = 1 }\nfunction f(): number { return Cor.Azul; }", "f() -> 1"),
+                                ("class C { constructor(private s: number) {} v(): number { return this.s; } }", "new C(3).v() -> 3")):
+            with self.subTest(codigo):
+                r = menu.resolver_com_exemplos(lambda m, n: (f"```ts\n{codigo}\n```", False), "Escreva em TypeScript",
+                                               [exemplo], "geral", 3, lambda codigo: True)
+                self.assertEqual((r["falhas"], r["tentativas"]), (None, 1))
+                self.assertIn("TypeScript", r["motivo"])
+
     def test_preparacao_que_falha_perde_de_quem_erra_dois(self):
         outra, quase = "```js\nclass Queue {}\n```", "```js\nclass Fila { n() { return 9; } }\n```"
         fila = iter([outra, quase])

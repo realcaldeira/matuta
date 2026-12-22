@@ -499,11 +499,17 @@ def propor_casos(pedir, pedido, exemplos, foco, maximo=10):
     return casos[:maximo]
 
 
-def modulo_ausente(falhas, pedido):
-    """O módulo que o pedido manda usar e que não está instalado. Se o pedido não fala nele, o modelo pode escrever sem."""
+def sem_como_conferir(falhas, pedido):
+    """Por que o código não pode ser executado aqui quando a culpa não é dele, ou None.
+
+    Módulo que falta só conta se o pedido fala nele. Se não fala, o modelo pode escrever sem.
+    """
+    if "ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX" in falhas[-1]:
+        return "o Node não executa TypeScript com enum, namespace ou private no construtor."
     achado = re.search(r"No module named '([\w.]+)'|Cannot find (?:module|package) '([^'./][^']*)'", falhas[-1])
     modulo = achado and (achado[1] or achado[2]).split(".")[0]
-    return modulo if modulo and re.search(rf"(?i)(?<!\w){re.escape(modulo)}(?!\w)", pedido) else None
+    if modulo and re.search(rf"(?i)(?<!\w){re.escape(modulo)}(?!\w)", pedido):
+        return f"{modulo} não está instalado aqui."
 
 
 def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, casos=()):
@@ -539,9 +545,9 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, 
         atual["falhas"] = executar_tudo(codigo, exemplos, casos, ling)
         if not atual["falhas"]:
             return atual
-        ausente = modulo_ausente(atual["falhas"], pedido)
-        if ausente:
-            return dict(atual, falhas=None, motivo=f"Não deu para conferir o código: {ausente} não está instalado aqui.")
+        motivo = sem_como_conferir(atual["falhas"], pedido)
+        if motivo:
+            return dict(atual, falhas=None, motivo="Não deu para conferir o código: " + motivo)
         if not melhor or melhor["falhas"] is None or gravidade(atual["falhas"]) < gravidade(melhor["falhas"]):
             melhor = atual
         mensagens = [inicial, dict(role="assistant", content=resposta), dict(role="user", content=(
