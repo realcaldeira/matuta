@@ -204,16 +204,24 @@ def nomes_chamados(linhas):
     return re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(", "\n".join(linhas))
 
 
+# "em JS, como o zip do Python" pede JS: a língua ligada a "em" ou "para" vale mais do que a citada.
+# Solta e em minúsculas, uma sigla é nome de parâmetro, como em altura(node).
+LINGUA = r"(typescript|javascript|python3?|node\.?js)"
+LINGUA_LIGADA = re.compile(rf"\b(?:(?i:(?:em|para|in|to)\s+{LINGUA}|(?:em|in)\s+(js|ts|node))|(?i:para|to)\s+(JS|TS))\b(?!\.\w)")
+LINGUA_SOLTA = re.compile(rf"(?<![\w./])(?:(?i:{LINGUA})|(JS|TS))\b")
+
+
 def descobrir_linguagem(marca, pedido, foco):
     if marca:
         return marca
     pedido = pedido.split(AVISO_DOS_ANEXOS)[0]
-    lingua = r"(typescript|ts|javascript|js|node(?:\.?js)?|python3?)\b"
-    # "em JS, como o zip do Python" pede JS: a ligada a "em" ou "para" vale mais do que a citada
-    achado = re.search(r"(?i)\b(?:em|para|in|to)\s+" + lingua, pedido) or re.search(r"(?i)(?<![\w./])" + lingua, pedido)
+    achado = LINGUA_LIGADA.search(pedido) or LINGUA_SOLTA.search(pedido)
     if achado:
-        return {"t": "ts", "j": "js", "n": "js", "p": "py"}[achado[1][0].lower()]
+        return dict(t="ts", j="js", n="js", p="py")[next(filter(None, achado.groups()))[0].lower()]
     return CERCAS.get(foco)
+
+
+TEXTO_OU_MAP = re.compile(r"""'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|(?<![\w$.])(?<!new )(?:Map|Set)\(""")
 
 
 def ler_exemplos(linhas, ling):
@@ -228,9 +236,9 @@ def ler_exemplos(linhas, ling):
                 itens.append(["codigo", linha, ""])
             continue
         expr, esperado = expr.strip(), esperado.strip()
-        if ling != "py" and not esperado.startswith(("'", '"', "`")):  # Promise { 1 } e Map([...]) são como o Node mostra o valor, não como se escreve
+        if ling != "py":  # Promise { 1 } e Map([...]) são como o Node mostra o valor, não como se escreve
             esperado = re.sub(r"^Promise \{\s*(.+?)\s*\}$", r"\1", esperado)
-            esperado = re.sub(r"(?<![\w$.])(?<!new )(Map|Set)\(", r"new \1(", esperado)
+            esperado = TEXTO_OU_MAP.sub(lambda m: "new " + m[0] if m[0][0] in "MS" else m[0], esperado)
         erro = re.fullmatch(r"erro(?:\s+(\w+))?", esperado) or re.fullmatch(
             r"(?:(?:error|raises?|throws?|lança|levanta)\s+)?((?:[A-Z]\w*)?(?:Error|Exception))(?:\(.*\))?", esperado)
         itens.append(["erro", expr, erro.group(1) or ""] if erro else ["valor", expr, esperado])
@@ -439,7 +447,7 @@ def nome_pedido(pedido):
 def pede_codigo(pedido):
     """Só vale sugerir casos de teste quando o pedido é para escrever ou mudar uma função, classe ou método."""
     pedido = pedido.split(AVISO_DOS_ANEXOS)[0]
-    if re.match(r"(?i)\s*(?:o que|por ?qu[eê]|qual|quais|expli[cq]\w*|what|why|which|explain)\b", pedido) or (
+    if re.match(r"(?i)\s*(?:o que|por ?qu[eê]|qual|quais|quando|onde|expli[cq]\w*|what|why|which|when|where|explain)\b", pedido) or (
             re.match(r"(?i)\s*(?:como|how)\b", pedido) and "?" in pedido):
         return False
     return bool(re.search(r"(?i)\b(?:(?:re)?escrev|cri[ae]|implement|fa[çc]a|fazer|gere|gerar|desenvolv|corrij|corrig|refator|adicion|"

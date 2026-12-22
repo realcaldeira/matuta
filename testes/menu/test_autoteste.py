@@ -102,6 +102,14 @@ class DescobrirLinguagem(unittest.TestCase):
             with self.subTest(pedido):
                 self.assertEqual(menu.descobrir_linguagem(None, pedido, "geral"), ling)
 
+    def test_sigla_solta_e_nome_de_parametro_e_nao_linguagem(self):
+        for pedido, ling in (("Escreva a função altura(node)", "py"), ("Escreva a função formatar(ts), que devolve a hora", "py"),
+                             ("Escreva a função altura(raiz), que devolve 0 para node nulo", "py"), ("Anote o valor em node.next", "py"),
+                             ("Escreva uma função JS dobro(x)", "js"), ("Converta para TS a função Python dobro(x)", "ts"),
+                             ("Escreva em Node a função f(x)", "js"), ("Escreva em Python a função formatar(ts)", "py")):
+            with self.subTest(pedido):
+                self.assertEqual(menu.descobrir_linguagem(None, pedido, "python"), ling)
+
     def test_sem_pista_devolve_none(self):
         self.assertIsNone(menu.descobrir_linguagem(None, "Escreva a função f", "geral"))
 
@@ -473,6 +481,7 @@ class ErroEsperado(unittest.TestCase):
 
     def test_map_dentro_de_um_texto_fica_como_esta(self):
         self.assertEqual(menu.ler_exemplos(["f(1) -> 'Set(1,2)'"], "js"), [["valor", "f(1)", "'Set(1,2)'"]])
+        self.assertEqual(menu.ler_exemplos(["f(1) -> ['Map(1)', Map([[1, 2]])]"], "js"), [["valor", "f(1)", "['Map(1)', new Map([[1, 2]])]"]])
 
     def test_valor_que_so_parece_erro_continua_valor(self):
         for escrito in ("'ValueError'", "Erro", "[ValueError]", "erros"):
@@ -521,7 +530,7 @@ class NomePedido(unittest.TestCase):
                        "Preciso de uma função soma(a, b)", "Converta a função soma(a, b) para Python", "Faça a classe Fila", "Gere a função f(x)"):
             with self.subTest(pedido):
                 self.assertTrue(menu.pede_codigo(pedido))
-        for pedido in ("O que a função dobro(x) faz em Python?", "O que é uma função geradora em Python?", "Como funciona a função geral f(x)?",
+        for pedido in ("Quando criar uma classe em Python?", "Onde colocar a função f(x)?", "O que a função dobro(x) faz em Python?", "O que é uma função geradora em Python?", "Como funciona a função geral f(x)?",
                        "Por que a função total(itens) gera KeyError em Python?", "Explique a função criada em soma(a, b)", "A função f(x) faz o quê?"):
             with self.subTest(pedido):
                 self.assertFalse(menu.pede_codigo(pedido))
