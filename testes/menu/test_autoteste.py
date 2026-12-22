@@ -6,6 +6,7 @@ Não usa o Ollama. As respostas do modelo são textos fixos, mas o código delas
 import contextlib
 import functools
 import io
+import json
 import os
 import socket
 import sys
@@ -425,15 +426,68 @@ class Repeticao(unittest.TestCase):
             self.assertIn(b"out of memory", erro.read())
 
 
+class AoVivo(unittest.TestCase):
+    """A resposta aparece enquanto o modelo escreve, e o texto que volta para o histórico é o mesmo."""
+
+    FIM = dict(message=dict(content=""), done=True, done_reason="stop", eval_count=3)
+
+    def pedir(self, *linhas, pensar=False):
+        saida = io.StringIO()
+        with mock.patch.object(menu.urllib.request, "build_opener") as abrir, contextlib.redirect_stdout(saida):
+            abrir.return_value.open.return_value = io.BytesIO(b"".join(json.dumps(x).encode() + b"\n" for x in linhas))
+            try:
+                r = menu.solicitar([dict(role="user", content="oi")], pensar, {}, ao_vivo=True)
+            except ValueError as e:
+                r = str(e)
+            self.pedido = json.loads(abrir.return_value.open.call_args[0][0].data)
+        return r, saida.getvalue()
+
+    def trecho(self, texto, tipo="content"):
+        return dict(message=dict(dict(content=""), **{tipo: texto}), done=False)
+
+    def test_mostra_cada_trecho_e_devolve_o_texto_inteiro(self):
+        r, saida = self.pedir(self.trecho("\n"), self.trecho("Olá"), self.trecho(", mun\x1b[31mdo\n  fim"), self.FIM)
+        self.assertEqual(saida, "Qwen › Olá, mun[31mdo\n  fim\n")
+        self.assertEqual(r, ("\nOlá, mun[31mdo\n  fim", False))
+        self.assertTrue(self.pedido["stream"])
+
+    def test_raciocinio_aparece_antes_e_so_quando_esta_ligado(self):
+        trechos = [self.trecho(" ", "thinking"), self.trecho("vou somar", "thinking"), self.trecho("\n\n"), self.trecho("5"), self.FIM]
+        self.assertEqual(self.pedir(*trechos, pensar=True)[1], "\nRaciocínio › Primeiro, vou somar\n\nQwen › 5\n")
+        self.assertEqual(self.pedir(*trechos)[1], "Qwen › 5\n")
+
+    def test_resposta_cortada_ou_repetida_e_avisada(self):
+        self.assertEqual(self.pedir(self.trecho("a"), dict(self.FIM, done_reason="length"))[0], ("a", True))
+        self.assertEqual(self.pedir(self.trecho("a"), dict(error="prediction aborted, token repeat limit reached"))[0], ("", True))
+
+    def test_erro_no_meio_e_conexao_que_cai(self):
+        r, saida = self.pedir(self.trecho("a"), dict(error="out of memory"))
+        self.assertEqual((r, saida), ("out of memory", "Qwen › a\n"))
+        self.assertIn("parou no meio", self.pedir(self.trecho("a"))[0])
+
+
+class ComandoDireto(unittest.TestCase):
+    """O pedido feito na linha de comando segue a mesma temperatura automática do menu."""
+
+    def test_temperatura_baixa_sem_raciocinio(self):
+        for argumentos, esperada in ((["oi"], 0.2), (["oi", "--pensar"], 0.6)):
+            with self.subTest(argumentos), mock.patch.object(menu.urllib.request, "build_opener") as abrir, \
+                    mock.patch.object(menu.sys, "argv", ["codigo.py", *argumentos]), contextlib.redirect_stdout(io.StringIO()):
+                abrir.return_value.open.return_value = io.BytesIO(json.dumps(AoVivo.FIM).encode())
+                menu.main()
+                self.assertEqual(json.loads(abrir.return_value.open.call_args[0][0].data)["options"]["temperature"], esperada)
+
+
 class Menu(unittest.TestCase):
     """O menu de verdade, com o teclado e o Ollama trocados por textos fixos."""
 
     def abrir(self, digitado, respostas):
-        self.chamadas = []
+        self.chamadas, self.ao_vivo = [], []
         fila = iter(respostas)
 
-        def solicitar(mensagens, pensar, opcoes):
+        def solicitar(mensagens, pensar, opcoes, ao_vivo=False):
             self.chamadas.append((mensagens, opcoes))
+            self.ao_vivo.append(ao_vivo)
             return next(fila), False
         teclas = iter(digitado)
 
@@ -448,6 +502,19 @@ class Menu(unittest.TestCase):
                 mock.patch.object(menu, "PREFS", Path("/nao/existe")), contextlib.redirect_stdout(saida):
             menu.chat()
         return saida.getvalue()
+
+    def test_pergunta_comum_sai_ao_vivo_e_nao_aparece_duas_vezes(self):
+        saida = self.abrir(["O que é uma lista?"], ["Uma sequência."])
+        self.assertEqual(self.ao_vivo, [True])
+        self.assertNotIn("Uma sequência.", saida)  # quem mostra é solicitar, trocada aqui por uma de mentira
+
+    def test_com_exemplos_ou_revisao_a_resposta_so_aparece_pronta(self):
+        saida = self.abrir(self.EXEMPLOS + ["t"], [PY_CERTO])
+        self.assertEqual(self.ao_vivo, [False])
+        self.assertIn("return x * 2", saida.split("Qwen ›")[1])
+        saida = self.abrir(["/revisao sim", "O que é uma lista?"], ["Uma sequência."])
+        self.assertEqual(self.ao_vivo, [False])
+        self.assertIn("Qwen › Uma sequência.", saida)
 
     EXEMPLOS = ["/exemplos", "dobro(3) -> 6", "/fim", "Escreva em Python dobro(x)"]
 

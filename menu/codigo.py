@@ -596,34 +596,81 @@ def pedido_de_revisao(pedido, resposta, cortada):
     )
 
 
-def consultar(mensagens, pensar, opcoes, limite=300):
-    """Faz um pedido ao Ollama e devolve o objeto da resposta, com o texto e os contadores."""
-    payload = dict(model=MODELO, messages=mensagens, stream=False, think=pensar,
+REPETIU = "token repeat limit"  # o erro do Ollama quando o modelo fica repetindo o mesmo trecho e ele interrompe
+
+
+def juntar_trechos(fluxo, ao_vivo):
+    """Lê a resposta aos pedaços, entrega cada um e devolve o mesmo objeto que chegaria inteiro."""
+    juntos = dict(thinking="", content="")
+    for linha in fluxo:
+        obj = json.loads(linha)
+        if "error" in obj:
+            return obj
+        for tipo in juntos:
+            trecho = obj["message"].get(tipo)
+            if trecho:
+                juntos[tipo] += trecho
+                ao_vivo(tipo, trecho)
+        if obj.get("done"):
+            return dict(obj, message=dict(obj["message"], **juntos))
+    raise ValueError("O Ollama parou no meio da resposta. Tente de novo.")
+
+
+def consultar(mensagens, pensar, opcoes, limite=300, ao_vivo=None):
+    """Faz um pedido ao Ollama e devolve o objeto da resposta, com o texto e os contadores.
+
+    `ao_vivo(tipo, trecho)`, se houver, recebe cada trecho assim que sai. O tipo é "thinking" ou "content".
+    """
+    payload = dict(model=MODELO, messages=mensagens, stream=bool(ao_vivo), think=pensar,
                    keep_alive="2m", truncate=False, options=opcoes)
     req = urllib.request.Request(OLLAMA + "/api/chat", json.dumps(payload).encode(),
                                  {"Content-Type":"application/json"})
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         with local.open(req, timeout=limite) as fluxo:
-            obj = json.load(fluxo)
+            obj = juntar_trechos(fluxo, ao_vivo) if ao_vivo else json.load(fluxo)
     except urllib.error.HTTPError as e:
         with e:
             corpo = e.read()
-        if b"token repeat limit" in corpo:  # o modelo ficou repetindo o mesmo trecho e o Ollama interrompeu
+        if REPETIU in corpo.decode(errors="replace"):
             return dict(message=dict(content=""), done_reason="length")
         raise urllib.error.HTTPError(e.url, e.code, e.msg, e.headers, io.BytesIO(corpo)) from None
+    if REPETIU in obj.get("error", ""):
+        return dict(message=dict(content=""), done_reason="length")
     if "error" in obj:
         raise ValueError(texto_seguro(obj["error"]))
     return obj
 
 
-def solicitar(mensagens, pensar, opcoes):
-    obj = consultar(mensagens, pensar, opcoes)
+def abrir_raciocinio(texto):
+    """O perfil já abre o raciocínio com "Primeiro,", então o texto que chega costuma continuar dali."""
+    return "\nRaciocínio › " + ("Primeiro," if texto[0].isspace() or texto[0].islower() else "") + texto
+
+
+def solicitar(mensagens, pensar, opcoes, ao_vivo=False):
+    """Devolve (resposta, cortada). Com `ao_vivo`, a resposta vai para a tela enquanto o modelo escreve."""
+    comecou, espera = [], dict(thinking="", content="")
+
+    def mostrar(tipo, trecho):
+        trecho = texto_seguro(trecho)
+        if tipo == "thinking" and not pensar:
+            return
+        if tipo not in comecou:
+            espera[tipo] += trecho
+            if not espera[tipo].strip():
+                return  # só espaços até aqui: o rótulo espera a primeira palavra
+            trecho = (abrir_raciocinio(espera[tipo]) if tipo == "thinking"
+                      else ("\n\n" if comecou else "") + "Qwen › " + espera[tipo].lstrip())
+            comecou.append(tipo)
+        print(trecho, end="", flush=True)
+    try:
+        obj = consultar(mensagens, pensar, opcoes, ao_vivo=mostrar if ao_vivo else None)
+    finally:
+        if comecou:
+            print(flush=True)
     raciocinio = texto_seguro(obj["message"].get("thinking") or "").rstrip()
-    if pensar and raciocinio.strip():
-        # O perfil já abre o raciocínio com "Primeiro,", então o texto que chega continua dali.
-        inicio = "Primeiro," if raciocinio[0].isspace() or raciocinio[0].islower() else ""
-        print("\nRaciocínio › " + inicio + raciocinio + "\n", flush=True)
+    if pensar and raciocinio.strip() and not ao_vivo:
+        print(abrir_raciocinio(raciocinio) + "\n", flush=True)
     return texto_seguro(obj["message"]["content"]), obj.get("done_reason") == "length"
 
 
@@ -709,6 +756,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
             lambda m: solicitar(mensagens + m, False, dict(opcoes, num_predict=900)), pedido, exemplos, prefs["foco"]))
     print("Gerando resposta local…", flush=True)
     conferir = bool(exemplos or casos)
+    ao_vivo = not conferir and prefs["revisao"] != "sim"  # nos outros casos a resposta ainda pode mudar
     if conferir:
         def pedir(tentativa, n):
             if n > 1:
@@ -719,7 +767,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
         resposta, cortada = r["resposta"], r["cortada"]
         relatar(r, "exemplos" if exemplos else "casos")
     else:
-        resposta, cortada = solicitar(mensagens + [user], pensar, opcoes)
+        resposta, cortada = solicitar(mensagens + [user], pensar, opcoes, ao_vivo=ao_vivo)
     if prefs["revisao"] == "sim" and not conferir:
         etapa = pedido_de_revisao(pedido, resposta, cortada)
         if etapa:
@@ -733,7 +781,8 @@ def conversar(historico, pedido, prefs, exemplos=()):
                     print("Revisão incompleta. Mostrando a primeira tentativa.")
             except (OSError, ValueError):
                 print("Revisão indisponível. Mostrando a primeira tentativa.")
-    print("Qwen ›", resposta)
+    if not ao_vivo:
+        print("Qwen ›", resposta)
     if cortada or not resposta.strip():
         raise ValueError("Resposta incompleta. Experimente /pensar não, aumente /limite ou divida a pergunta.")
     historico.extend([user,dict(role="assistant",content=resposta)])
@@ -901,7 +950,7 @@ def main():
         return
     payload = dict(model=MODELO, messages=[dict(role="user", content=pedido)],
                    think=args.pensar, stream=True, keep_alive="2m", truncate=False,
-                   options={"num_ctx": 16384 if args.longo else 8192,
+                   options={"temperature": AUTO[args.pensar], "num_ctx": 16384 if args.longo else 8192,
                             "num_predict": 4096 if args.pensar else 2048})
     req = urllib.request.Request(OLLAMA + "/api/chat", json.dumps(payload).encode(), {"Content-Type": "application/json"})
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
