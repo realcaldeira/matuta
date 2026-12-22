@@ -2,6 +2,7 @@
 
 Uso: python3 medir_leitura.py pedidos-prova.json [--saida leitura.json] [--modelo qwen3.5-pt-codigo] [--porta 11434] [--juntos 4]
      python3 medir_leitura.py pedidos-prova.json --regras antigo.py   mede as regras escritas à mão, que o modelo substituiu
+     python3 medir_leitura.py --comparar leitura.json regras.json      a conta pareada entre duas medidas gravadas
 Para ter as regras: git show ddd02fb:menu/codigo.py > antigo.py
 
 pedidos-ajuste.json serviu para escrever a pergunta que o menu faz ao modelo. pedidos-prova.json foi escrito depois, por quem
@@ -16,6 +17,7 @@ Se a linguagem é "outra", o nome não importa, porque o menu para ali.
 import argparse
 import importlib.util
 import json
+import math
 import statistics
 import sys
 import time
@@ -57,16 +59,45 @@ def nota(p, lido):
     return "certo" if mesmo or p["nome"] == "livre" else "nome errado"
 
 
+def pareada(a, b):
+    """Em quantos pedidos só a primeira leitura acertou, em quantos só a segunda, e o p do teste exato do sinal.
+
+    Os pedidos em que as duas acertam ou as duas erram não dizem qual é melhor. Se elas fossem iguais, cada um dos outros
+    seria um cara ou coroa. O p é a chance de dar uma diferença pelo menos tão grande quanto a medida.
+    """
+    if [x["pedido"] for x in a] != [x["pedido"] for x in b]:
+        raise ValueError("As duas medidas não são dos mesmos pedidos.")
+    certos = [(x["nota"] == "certo", y["nota"] == "certo") for x, y in zip(a, b)]
+    so_a, so_b = certos.count((True, False)), certos.count((False, True))
+    n = so_a + so_b
+    return so_a, so_b, min(1.0, 2 * sum(math.comb(n, k) for k in range(min(so_a, so_b) + 1)) / 2 ** n)
+
+
+def comparar(a, b):
+    quem = sorted({x.get("quem", "") for x in a})
+    grupos = [("todos", quem)] + [("só " + q, [q]) for q in quem] + [("sem " + q, [r for r in quem if r != q]) for q in quem]
+    for nome, dentro in grupos if len(quem) > 1 else grupos[:1]:
+        x, y = ([r for r in m if r.get("quem", "") in dentro] for m in (a, b))
+        so_a, so_b, p = pareada(x, y)
+        ca, cb = (sum(r["nota"] == "certo" for r in m) for m in (x, y))
+        print(f"{nome}: {ca} e {cb} certos de {len(x)} ({ca / len(x):.0%} e {cb / len(y):.0%}). Só a primeira {so_a}, só a segunda {so_b}, p = {p:.3g}")
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("pedidos", type=Path)
+    a.add_argument("pedidos", type=Path, nargs="?")
+    a.add_argument("--comparar", type=Path, nargs=2, metavar=("LEITURA", "OUTRA"))
     a.add_argument("--saida", type=Path)
     a.add_argument("--modelo", default=menu.MODELO)
     a.add_argument("--porta", type=int, default=11434)
     a.add_argument("--juntos", type=int, default=4)
     a.add_argument("--parte", default="1/1", help="2/3 é a segunda de três partes")
     a.add_argument("--regras", type=Path)
-    a = a.parse_args()
+    uso, a = a, a.parse_args()
+    if a.comparar:
+        return comparar(*(json.loads(m.read_text(encoding="utf-8")) for m in a.comparar))
+    if not a.pedidos:
+        uso.error("diga o arquivo dos pedidos")
     menu.MODELO, menu.OLLAMA = a.modelo, f"http://127.0.0.1:{a.porta}"
     n, de = map(int, a.parte.split("/"))
     pedidos = json.loads(a.pedidos.read_text(encoding="utf-8"))[n - 1::de]
