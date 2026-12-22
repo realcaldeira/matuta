@@ -255,6 +255,22 @@ class Laco(unittest.TestCase):
         self.assertEqual(r["resposta"], erra_dois)
 
 
+class ErroEsperado(unittest.TestCase):
+    """O modelo e as pessoas escrevem o erro esperado de várias formas. Todas viram a mesma conferência."""
+
+    def test_formas_de_dizer_que_da_erro(self):
+        for escrito in ("erro ValueError", "ValueError", "raise ValueError", "ValueError('x')", "raises ValueError", "lança ValueError"):
+            with self.subTest(escrito):
+                self.assertEqual(menu.ler_exemplos([f"f(1) -> {escrito}"], "py"), [["erro", "f(1)", "ValueError"]])
+        self.assertEqual(menu.ler_exemplos(["f(1) -> throws TypeError"], "js"), [["erro", "f(1)", "TypeError"]])
+        self.assertEqual(menu.ler_exemplos(["f(1) -> erro"], "py"), [["erro", "f(1)", ""]])
+
+    def test_valor_que_so_parece_erro_continua_valor(self):
+        for escrito in ("'ValueError'", "Erro", "[ValueError]", "erros"):
+            with self.subTest(escrito):
+                self.assertEqual(menu.ler_exemplos([f"f(1) -> {escrito}"], "py"), [["valor", "f(1)", escrito]])
+
+
 class NomePedido(unittest.TestCase):
     """Sem exemplos, o nome da função tem de sair do pedido, senão o modelo escreve casos que não chamam nada."""
 

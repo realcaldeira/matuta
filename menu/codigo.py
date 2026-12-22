@@ -173,7 +173,8 @@ def ler_exemplos(linhas, ling):
                 itens.append(["codigo", linha, ""])
             continue
         expr, esperado = expr.strip(), esperado.strip()
-        erro = re.fullmatch(r"erro(?:\s+(\w+))?", esperado)
+        erro = re.fullmatch(r"erro(?:\s+(\w+))?", esperado) or re.fullmatch(
+            r"(?:(?:error|raises?|throws?|lança|levanta)\s+)?([A-Z]\w*(?:Error|Exception))(?:\(.*\))?", esperado)
         itens.append(["erro", expr, erro.group(1) or ""] if erro else ["valor", expr, esperado])
     if ling == "py":
         for tipo, a, b in itens:
