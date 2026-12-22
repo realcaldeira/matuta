@@ -409,7 +409,7 @@ As outras comparações eu não escolhi antes, então valem só como pista. Com 
 | tokens | Matuta depois, só com o pedido | Matuta antes, só com o pedido | 54% do tamanho | 41% a 68% | menor que 0,001 | 19 a favor, 1 contra |
 | tokens | Matuta depois, pedido comum | Qwen, pedido comum | 25% do tamanho | 21% a 31% | menor que 0,001 | 20 a favor, 0 contra |
 
-**Onde está o teto.** Cinco tarefas ficaram em zero nos 75 pedidos com formato limitado feitos ao Matuta: ler valor em reais, preencher modelo de texto, ordenar por várias chaves, truncar texto e igualdade profunda. No Matuta, só a última saiu certa, uma vez, num pedido comum. O Qwen sem instrução acertou ordenar por várias chaves, também uma vez e num pedido comum. Em 21 dos 25 pedidos delas com `/casos sim`, o modelo recebeu o erro e tentou de novo. Nenhum terminou certo, e 18 continuaram falhando nos próprios casos confirmados. Já variei a instrução, a temperatura e o raciocínio nas tarefas de ajuste, e nada disso subiu o acerto de forma clara. O próximo passo que faz sentido é trocar o modelo de base e repetir esta prova com tarefas novas, porque estas já foram abertas.
+**Onde está o teto.** Cinco tarefas ficaram em zero nos 75 pedidos com formato limitado feitos ao Matuta: ler valor em reais, preencher modelo de texto, ordenar por várias chaves, truncar texto e igualdade profunda. No Matuta, só a última saiu certa, uma vez, num pedido comum. O Qwen sem instrução acertou ordenar por várias chaves, também uma vez e num pedido comum. Em 21 dos 25 pedidos delas com `/casos sim`, o modelo recebeu o erro e tentou de novo. Nenhum terminou certo, e 18 continuaram falhando nos próprios casos confirmados. Já variei a instrução, a temperatura e o raciocínio nas tarefas de ajuste, e nada disso subiu o acerto de forma clara. O passo seguinte foi [trocar o modelo de base](#trocar-o-modelo-de-base).
 
 **Resultado da segunda correção.** As 400 respostas têm 340 textos diferentes. Os revisores deram o mesmo veredito do corretor em 331 deles (97%). Nos outros 9, o corretor aprovou e o revisor achou um defeito que os testes ocultos não cobrem. Li os nove, rodei cada contraexemplo e concordo com os revisores. Três são o mesmo erro numa fila de prioridade, que troca a ordem dos empatados depois de duas retiradas, e alguns são raros, como uma chave chamada `constructor`. Nenhuma resposta certa tinha sido reprovada, então a nota baixa é do modelo, e não do corretor. A conta dos dois jeitos:
 
@@ -437,6 +437,19 @@ As conclusões são as mesmas: com os vereditos dos revisores, `/casos sim` cont
 3. Nas 40 perguntas gerais, acerta pelo menos 34 e raciocina em português em pelo menos 38.
 
 A terceira só é medida se as duas primeiras passarem. Com 20 tarefas, a prova só enxerga ganhos de uns 10 pontos para cima. Abaixo disso o resultado é "não deu para ver", e não "não há ganho".
+
+**Resultado: a base não muda.** A primeira condição não passou, então a terceira não foi medida. Juntando os dois jeitos de pedir, o OmniCoder ficou 1 ponto acima, com intervalo de 6 a menos a 7 a mais (p = 0,885), 6 tarefas a favor e 4 contra:
+
+| Forma | Certas | Python | JavaScript | Tokens, mediana | Tokens, média |
+|---|---|---|---|---|---|
+| Base de hoje, só com o pedido | 53 de 100 (53%) | 34 de 50 | 19 de 50 | 155 | 175 |
+| OmniCoder, só com o pedido | 52 de 100 (52%) | 33 de 50 | 19 de 50 | 159 | 180 |
+| Base de hoje, com `/casos sim` | 59 de 100 (59%) | 37 de 50 | 22 de 50 | 463 | 699 |
+| OmniCoder, com `/casos sim` | 62 de 100 (62%) | 37 de 50 | 25 de 50 | 469 | 761 |
+| Base de hoje, pedido comum | 12 de 20 (60%) | 7 de 10 | 5 de 10 | 265 | 288 |
+| OmniCoder, pedido comum | 11 de 20 (55%) | 6 de 10 | 5 de 10 | 295 | 430 |
+
+A diferença não é de formato: das 86 respostas erradas dele nas duas primeiras formas, só 2 tinham erro de sintaxe ou um nome que não existe. E o teto continua no mesmo lugar. Nas cinco tarefas que estavam em zero, o OmniCoder acertou 2 de 50 pedidos, os dois com `/casos sim`. Um treino extra em programação sobre o mesmo modelo de 9B não bastou para elas. As respostas estão em [`prova-omnicoder.json`](testes/programacao/prova-omnicoder.json).
 
 ### Como reproduzir
 
