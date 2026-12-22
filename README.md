@@ -361,7 +361,7 @@ Três comparações foram escolhidas antes: o acerto da forma 4 contra a 2, o ac
 
 Na forma 4, quem confirma os casos é uma solução de referência: só valem os que ela aprova. É o melhor cenário, o de uma pessoa que nunca confirma um caso errado. Na prática o ganho tende a ser menor.
 
-As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a diferença média entre duas formas, com intervalo de 95% por reamostragem das tarefas e teste de permutação. Só chamo de ganho o que tiver p menor que 0,05. Os pedidos são feitos quatro ao mesmo tempo, então o tempo por resposta desta prova não vale como medida. A velocidade tem teste próprio.
+As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a diferença média entre duas formas, com intervalo de 95% por reamostragem das tarefas e teste de permutação ([`comparar.py`](testes/programacao/comparar.py)). Só chamo de ganho o que tiver p menor que 0,05. Os pedidos são feitos quatro ao mesmo tempo, então o tempo por resposta desta prova não vale como medida. A velocidade tem teste próprio.
 
 **Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque o Mac estava em uso durante a rodada nova. As respostas estão em [`pt-codigo-curta.json`](testes/gerais/respostas/pt-codigo-curta.json).
 
@@ -391,7 +391,7 @@ O menu com exemplos tem uma medição à parte, de uns 50 minutos, e testes pró
 ```bash
 cd testes/programacao
 python3 laco.py minha-medida.json --rodadas 4 --nome pt-codigo && python3 testar.py minha-medida.json
-cd ../.. && python3 -m unittest discover -s testes/menu
+cd ../.. && python3 -m unittest discover -s testes/menu && python3 -m unittest testes/programacao/test_comparar.py
 ```
 
 A prova de 20 tarefas usa o mesmo programa. Com um servidor que atenda quatro pedidos ao mesmo tempo (`OLLAMA_NUM_PARALLEL=4`) ela leva cerca de uma hora:
@@ -401,7 +401,7 @@ cd testes/programacao
 python3 laco.py prova.json --tarefas prova --rodadas 5 --so sem --modelo qwen3.5:9b-q4_K_M --nome "Qwen original" --juntos 4
 python3 laco.py prova.json --tarefas prova --rodadas 5 --so sem casos --temperatura 0.2 --nome "Matuta depois" --juntos 4
 python3 laco.py prova.json --tarefas prova --rodadas 1 --so livre --temperatura 0.2 --nome "Matuta depois" --juntos 4   # pedido comum
-python3 testar.py prova.json
+python3 comparar.py prova.json                    # corrige e imprime as tabelas da prova
 cd ../.. && python3 testes/velocidade.py          # tokens por segundo, com e sem a aceleração
 ```
 
