@@ -160,7 +160,7 @@ parse_duracao('5x') -> erro ValueError
 /fim
 ```
 
-O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Também não abre sites nem outros apps e não encerra o que já está aberto. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. A pergunta só aceita o que você digitar depois que ela aparece. Um texto sem aspas, como em `romano(4) -> IV`, também vale, e `media([7, 8]) -> 7,5`, com vírgula, vale como número. Se a resposta parar no limite de tamanho, os exemplos ficam guardados para você repetir a pergunta.
+O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Também não abre sites nem outros apps e não encerra o que já está aberto. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. A pergunta só aceita o que você digitar depois que ela aparece. Um texto sem aspas, como em `romano(4) -> IV`, também vale. Um número com vírgula, como `7,5` ou `1.234,56`, vale como número e como texto. Se a resposta traz só a função que mudou, ela roda junto com o arquivo anexado ou o código que você colou. Se a resposta parar no limite de tamanho, os exemplos ficam guardados para você repetir a pergunta.
 
 **Casos sugeridos.** Com `/casos sim` você nem precisa escrever exemplos. O modelo lê o pedido e propõe até 10 casos. O menu joga fora os que têm erro de sintaxe e os que não chamam a função pedida. O resto aparece numerado, e você diz quais estão certos:
 
@@ -174,7 +174,7 @@ Escreva em Python a função dobro(x), que devolve o dobro de um número.
 Quais estão certos? [números, t = todos, Enter = nenhum] 1 2
 ```
 
-Só os confirmados entram no pedido e valem no laço. A confirmação não é enfeite: o modelo erra parte dos resultados esperados, e um caso errado faria o laço "corrigir" código que estava certo. O pedido precisa dizer a linguagem e o nome da função ou da classe. Sem isso, o menu segue sem casos, e avisa quando o pedido fala em função ou classe. Ele só sabe executar Python, JavaScript e TypeScript: em outra linguagem a resposta sai normalmente, sem conferência.
+Só os confirmados entram no pedido e valem no laço. A confirmação não é enfeite: o modelo erra parte dos resultados esperados, e um caso errado faria o laço "corrigir" código que estava certo. Você não precisa dizer a linguagem nem o nome da função. Antes de sugerir, o menu pergunta ao próprio modelo o que ele entendeu, em uns 2,5 segundos, e mostra na tela, como em "Pensando em casos de teste para dobro, em Python…". Em uma continuação, como "arredonda pra cima", vale a função da conversa, e com `/arquivo`, a do arquivo. Se houver mais de uma, ele pede o nome. Se não é o que você pediu, aperte Enter sem escolher caso nenhum. O menu só sabe executar Python, JavaScript e TypeScript: em outra linguagem a resposta sai normalmente, sem conferência.
 
 **Temperatura.** Com `/temperatura auto`, que é o padrão, o menu usa 0,2 com o raciocínio desligado e 0,6 com ele ligado, que é a do perfil. Um número escolhido por você vale nos dois casos. O pedido feito direto na linha de comando segue a mesma regra. Para sugerir casos de teste o menu usa sempre 0,6 e uma penalidade de presença de 1, porque com temperatura baixa o modelo repetia o mesmo caso. Para corrigir o código depois de um erro a temperatura não fez diferença: nas tarefas de ajuste, 0,2 e 0,6 consertaram 8 de 21 respostas cada uma. Ficou 0,2, que escreve um pouco menos.
 
@@ -422,7 +422,7 @@ As outras comparações eu não escolhi antes, então valem só como pista. Com 
 
 As conclusões são as mesmas: com os vereditos dos revisores, `/casos sim` contra o Matuta antes dá 6 pontos (p = 0,305), e o depois contra o antes dá 1 (p = 1,000). A pista contra o Qwen enfraquece, com 12 pontos e p de 0,078. Os revisores são agentes de IA, e não pessoas.
 
-**O que mudou no menu depois da prova.** Ela mediu o menu do commit `26e66b3`. Depois disso, agentes de IA usaram o menu como uma pessoa usaria, em duas revisões. A primeira achou 17 defeitos: `romano(4) -> IV`, sem aspas, reprovava código certo, "sim" por extenso contava como não, um erro colado virava várias perguntas, um pedido em Go podia ser executado como Python. A segunda achou outros 27, e parte deles vinha dos consertos da primeira, como uma colagem grande que chegava embaralhada. Corrigi com teste. Passei as sugestões gravadas da prova pelo menu novo, e os casos confirmados continuam os mesmos 768.
+**O que mudou no menu depois da prova.** Ela mediu o menu do commit `26e66b3`. Depois disso, agentes de IA usaram o menu como uma pessoa usaria, em quatro revisões, que acharam 17, 27, 37 e 51 defeitos. Alguns exemplos: `romano(4) -> IV`, sem aspas, reprovava código certo, um erro colado virava várias perguntas, um pedido em Go podia ser executado como Python, uma continuação virava pedido de outra função. Corrigi, com teste, os graves e os que aparecem no uso normal. Os raros que ficaram estão em [`PENDENCIAS.md`](PENDENCIAS.md). Parte dos defeitos vinha do conserto dos anteriores, quase sempre no mesmo lugar: as regras que procuravam no pedido a linguagem e o nome da função. [Elas deram lugar ao próprio modelo](#ler-o-pedido-com-o-modelo). A prova continua valendo: no menu novo, as 946 respostas gravadas dão o mesmo código, e as sugestões, os mesmos 768 casos confirmados.
 
 ### Ler o pedido com o modelo
 
@@ -433,6 +433,25 @@ As conclusões são as mesmas: com os vereditos dos revisores, `/casos sim` cont
 **Método, escrito antes de ver o resultado.** O texto da pergunta foi ajustado em 221 pedidos ([`pedidos-ajuste.json`](testes/menu/pedidos-ajuste.json)). A medida vale em outros 180 ([`pedidos-prova.json`](testes/menu/pedidos-prova.json)), escritos por quatro agentes de IA que não viram o projeto, cada um no papel de uma pessoa: quem estuda à noite, quem trabalha com front-end, quem trabalha com back-end e quem analisa dados. Outros quatro agentes rotularam tudo de novo sem ver os primeiros rótulos, e os dois concordaram nos 180. Em 32 deles o pedido continua uma conversa, que as regras não viam. As regras já foram medidas nesses 180 e entenderam 62 (34%). O modelo lê o conjunto uma vez só, pelo mesmo caminho do menu ([`medir_leitura.py`](testes/menu/medir_leitura.py)). A conta é pareada: dos pedidos em que só um dos dois acertou, quantos foram do modelo, com o teste exato do sinal. Ele só fica no lugar das regras se ganhar com p menor que 0,05.
 
 **Uma ressalva, também escrita antes.** Conferindo o conjunto, li o texto de uns 27 pedidos do grupo de quem estuda à noite antes de fechar a pergunta. Por isso o resultado sai também sem esse grupo, com os outros 135.
+
+**Resultado.** Nos 180 pedidos novos:
+
+| O que o menu fez | Regras à mão | O modelo |
+|---|---|---|
+| Entendeu certo | 62 (34%) | 168 (93%) |
+| Era pedido de código, e não sugeriu casos | 78 | 6 |
+| Mandou a pessoa dizer a linguagem ou o nome | 35 | 0 |
+| Errou a linguagem | 0 | 1 |
+| Errou o nome | 0 | 0 |
+| Era pergunta, e ofereceu casos | 5 | 5 |
+
+Dos pedidos em que só um dos dois acertou, 109 foram do modelo e 3 das regras (p < 0,001). Sem o grupo da ressalva, o modelo entendeu 125 de 135 e as regras 45 (p < 0,001). A hipótese passou, e o modelo ficou no lugar das regras.
+
+Parte da diferença é de desenho: o menu antigo parava quando faltava a linguagem ou o nome, e o de agora deixa o modelo escolher. Mas nos 80 pedidos de código que dizem os dois e não dependem de conversa, o modelo entendeu 78 e as regras 17. Nas 48 perguntas os dois empatam, com 43.
+
+Os 12 erros do modelo: em 6 ele tomou um pedido de código por pergunta, 4 deles uma continuação curta, como "e em typescript?". Em 5 ofereceu casos para quem queria testes, documentação ou um script. Em 1 leu TypeScript em um código JavaScript. No primeiro caso a resposta sai sem conferência, e nos outros basta apertar Enter. Nos 40 pedidos das tarefas deste estudo ele lê a mesma linguagem e o mesmo nome que as regras liam, então a troca não mexe na prova. As respostas estão em [`leitura-prova.json`](testes/menu/leitura-prova.json).
+
+**O que mudou depois desta medida.** Um revisor escreveu outros 39 pedidos que continuam uma conversa, e em 6 deles o modelo trocou o nome da função por um inventado: em "arredonda pra cima", leu `arredondar_pra_cima`. Agora o menu confere: um nome que não está no pedido, na conversa nem no arquivo anexado dá lugar à função que o código define. Ele também passou a dizer ao modelo que funções o arquivo anexado tem, e o nome certo saiu em 9 de 11 pedidos com arquivo, contra nenhum antes. Nos outros 2 o arquivo tinha duas funções, e o menu pergunta qual. Nos 180 pedidos da medida nada muda: o texto que vai para o modelo é o mesmo, e as notas também. Mas as regras novas só foram testadas nos pedidos que as motivaram, então ainda não têm uma medida independente.
 
 ### Trocar o modelo de base
 
@@ -465,7 +484,7 @@ A diferença não é de formato: das 86 respostas erradas dele nas duas primeira
 
 **Por quê.** A comparação com o Ornith no começo deste arquivo é da versão anterior do Matuta, em 10 tarefas que depois serviram para ajustar o menu. Para comparar com a versão de agora, ele faz a prova das 20 tarefas novas.
 
-**Método, escrito antes de rodar.** O `ornith-1.5:9b` vai como sai do `ollama run`, sem instrução e com a temperatura dele, do mesmo jeito que o Qwen: os 100 pedidos só com o pedido e os 20 pedidos comuns, com as mesmas sementes e o mesmo limite de 2.048 tokens. Roda uma vez, sem nenhum ajuste, e vale o que der. Escolhi duas comparações: o acerto do Matuta contra o dele, os dois só com o pedido, e o do Matuta com `/casos sim` contra o dele. A segunda mostra o que cada um entrega no uso, e não qual modelo é melhor, porque só o Matuta tem o menu que executa o código. Só digo que um acerta mais com p menor que 0,05. Com 20 tarefas, a prova só enxerga diferenças de uns 10 pontos para cima.
+**Método, escrito antes de rodar.** O `ornith-1.5:9b` vai como sai do `ollama run`, sem instrução e com a temperatura dele, do mesmo jeito que o Qwen: os 100 pedidos só com o pedido e os 20 pedidos comuns, com as mesmas sementes e o mesmo limite de 2.048 tokens. Roda uma vez, sem nenhum ajuste, e vale o que der. Escolhi duas comparações: o acerto do Matuta contra o dele, os dois só com o pedido, e o do Matuta com `/casos sim` contra o dele. A segunda mostra o que cada um entrega no uso, e não qual modelo é melhor, porque só o Matuta tem o menu que executa o código. Só digo que um acerta mais com p menor que 0,05. Com 20 tarefas, a prova só enxerga diferenças de uns 10 pontos para cima. Depois da correção automática, as respostas dele passam pela mesma segunda correção às cegas que as outras 400 tiveram.
 
 ### Como reproduzir
 
@@ -527,6 +546,8 @@ python3 testes/velocidade.py
 - O acerto em programação fica perto do da base quando o pedido vai sem `/exemplos` e sem `/casos`: na prova nova, 53 contra 45 de 100, diferença que pode ser acaso. Testei o mesmo perfil sobre o `ornith-1.5:9b` e com outra penalidade de repetição, quatro rodadas cada, e deu 17 e 16 de 40, contra 17 de 40 do perfil daquela época, com a instrução antiga, nas mesmas rodadas.
 - Nos exemplos do menu, a comparação de números é exata: `soma(0.1, 0.2) -> 0.3` reprova o código certo, que dá 0,30000000000000004. Escreva `round(soma(0.1, 0.2), 2) -> 0.3`.
 - O menu não executa componente nem hook de React, Vue e afins, que precisam de uma tela, nem TypeScript com `enum` ou `namespace`. Objetos com campos privados (`#saldo`) não são comparados: confira pelo que um método devolve.
+- O código dos exemplos roda sem teclado e sem rede. Uma resposta certa que chama `input()` ou abre um servidor fora de uma função é reprovada.
+- Cada caso sugerido começa do zero. Com uma função que guarda estado, como `proximo_id()`, escreva a sequência em `/exemplos`, que roda as linhas no mesmo programa.
 - Os critérios de correção conferem só o fato pedido. Um detalhe a mais que a resposta traga, como uma altitude ou uma data, não é conferido.
 - O instalador mexe em arquivos internos do Ollama para tirar o montador de prompt. Funciona na versão 0.40.25, e uma atualização pode mudar o formato.
 - O `qwen3.5:9b` e o `ornith-1.5:9b` foram apagados deste Mac depois das medições. As fichas deles em `testes/ambiente.json` são as lidas enquanto estavam instalados.
@@ -539,7 +560,7 @@ menu/                menu de programação, o Modelfile do perfil e o atalho do 
 bin/ia               chat de terminal com pensamento em português
 scripts/instalar.py  cria o perfil e instala os comandos
 mac/                 ajuste de login que libera a memória em 2 minutos, limita o cache e acelera as repetições
-testes/menu/         testes do menu e do comando ia
+testes/menu/         testes do menu e do comando ia, e a medida da leitura do pedido
 testes/cache.py      mede a memória do cache de conversas
 testes/velocidade.py mede os tokens por segundo com e sem a aceleração por repetição
 testes/ambiente.py   lê a máquina e a ficha de cada modelo
@@ -547,6 +568,7 @@ testes/gerais/       as 40 perguntas, os critérios, as respostas e o resultado
 testes/programacao/  tarefas, corretor, respostas e resultado
 testes/rodar_tudo.sh refaz o benchmark inteiro
 docs/                gerador das imagens e as capturas de terminal
+PENDENCIAS.md        o que falta fazer e os defeitos raros que ficaram
 ```
 
 O Qwen3.5 é distribuído pela Alibaba sob licença Apache 2.0.
