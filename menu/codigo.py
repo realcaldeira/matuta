@@ -179,6 +179,9 @@ def ler_exemplos(linhas, ling):
                 itens.append(["codigo", linha, ""])
             continue
         expr, esperado = expr.strip(), esperado.strip()
+        if ling != "py":  # Promise { 1 } e Map([...]) são como o Node mostra o valor, não como se escreve
+            esperado = re.sub(r"^Promise \{\s*(.+?)\s*\}$", r"\1", esperado)
+            esperado = re.sub(r"(?<![\w$.])(?<!new )(Map|Set)\(", r"new \1(", esperado)
         erro = re.fullmatch(r"erro(?:\s+(\w+))?", esperado) or re.fullmatch(
             r"(?:(?:error|raises?|throws?|lança|levanta)\s+)?([A-Z]\w*(?:Error|Exception))(?:\(.*\))?", esperado)
         itens.append(["erro", expr, erro.group(1) or ""] if erro else ["valor", expr, esperado])

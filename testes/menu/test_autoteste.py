@@ -281,6 +281,13 @@ class ErroEsperado(unittest.TestCase):
         self.assertEqual(menu.ler_exemplos(["f(1) -> throws TypeError"], "js"), [["erro", "f(1)", "TypeError"]])
         self.assertEqual(menu.ler_exemplos(["f(1) -> erro"], "py"), [["erro", "f(1)", ""]])
 
+    def test_promise_e_map_do_jeito_que_o_node_mostra(self):
+        for escrito, esperado in (("Promise { [2, 4] }", "[2, 4]"), ("Map([[1, 2]])", "new Map([[1, 2]])"), ("new Map([[1, 2]])", "new Map([[1, 2]])"),
+                                  ("[Set([1]), new Set([2])]", "[new Set([1]), new Set([2])]"), ("meuMap(1)", "meuMap(1)"), ("x.Map(1)", "x.Map(1)")):
+            with self.subTest(escrito):
+                self.assertEqual(menu.ler_exemplos([f"f(1) -> {escrito}"], "js"), [["valor", "f(1)", esperado]])
+        self.assertEqual(menu.ler_exemplos(["f(1) -> Map([1])"], "py"), [["valor", "f(1)", "Map([1])"]])
+
     def test_valor_que_so_parece_erro_continua_valor(self):
         for escrito in ("'ValueError'", "Erro", "[ValueError]", "erros"):
             with self.subTest(escrito):
