@@ -24,9 +24,8 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "menu"), str(Path(__file__).parent)]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
 import codigo as menu  # noqa: E402
-from pedidos import PEDIDOS  # noqa: E402
 
 PY_CERTO = "```python\ndef dobro(x):\n    return x * 2\n```"
 PY_ERRADO = "```python\ndef dobro(x):\n    return x + 2\n```"
@@ -147,76 +146,67 @@ class DescobrirLinguagem(unittest.TestCase):
         pedido = "Escreva em Python a função titulo(html)" + menu.AVISO_DOS_ANEXOS + '<script type="text/javascript">'
         self.assertEqual(menu.descobrir_linguagem(None, pedido, "geral"), "py")
 
-    def test_siglas_e_a_linguagem_ligada_ao_pedido(self):
-        for pedido, ling in (("Escreva em JS a função zip(a, b), como o zip do Python", "js"), ("Escreva em Node.js a função f(x)", "js"),
-                             ("Escreva em TS a função f(x)", "ts"), ("Escreva em Python3 a função f(x)", "py"),
-                             ("Em Python, escreva algo como o map do JavaScript", "py"), ("Traduza a função de JavaScript para Python", "py"),
-                             ("Crie uma função Python f(x)", "py"), ("Explique os tsunamis", None)):
-            with self.subTest(pedido):
-                self.assertEqual(menu.descobrir_linguagem(None, pedido, "geral"), ling)
-
-    def test_sigla_solta_e_nome_de_parametro_e_nao_linguagem(self):
-        for pedido, ling in (("Escreva a função altura(node)", "py"), ("Escreva a função formatar(ts), que devolve a hora", "py"),
-                             ("Escreva a função altura(raiz), que devolve 0 para node nulo", "py"), ("Anote o valor em node.next", "py"),
-                             ("Escreva uma função JS dobro(x)", "js"), ("Converta para TS a função Python dobro(x)", "ts"),
-                             ("Escreva em Node a função f(x)", "js"), ("Escreva em Python a função formatar(ts)", "py")):
-            with self.subTest(pedido):
-                self.assertEqual(menu.descobrir_linguagem(None, pedido, "python"), ling)
-
-    def test_conversao_vale_a_lingua_de_chegada(self):
-        for pedido, ling in (("Converta esta função em Python para JavaScript", "js"), ("Passe este código em Python para TypeScript", "ts"),
-                             ("Traduza a função em Python soma(a, b) para JS", "js"), ("Rewrite this function in Python to TypeScript", "ts"),
-                             ("Reescreva em Python a função f(x), que manda dados para JavaScript", "py"),
-                             ("Escreva em Python uma função que converte JSON para JS", "py")):
-            with self.subTest(pedido):
-                self.assertEqual(menu.descobrir_linguagem(None, pedido, "geral"), ling)
-
-    def test_linguagem_que_o_menu_nao_executa(self):
-        for pedido in ("Escreva em Go a função Soma(a, b int) int", "Converta a função soma(a, b) de Python para Go", "Escreva em Java a função soma(a, b)",
-                       "Escreva em C a função soma(a, b)", "Escreva em C++ a função soma(a, b)", "Write in Rust the function add(a, b)", "Traduza para Go esta função em Python"):
-            with self.subTest(pedido):
-                self.assertEqual(menu.descobrir_linguagem(None, pedido, "python"), "outra")
-        for pedido, ling in (("Escreva em Python uma função que converte F para C", "py"), ("Write a function to go through the list", "py"),
-                             ("Converta de A para C em JavaScript", "js"), ("Escreva a função f(x) para o Java antigo", "py"),
-                             ("Converta o peso da Terra para Lua em JavaScript", "js")):
-            with self.subTest(pedido):
-                self.assertEqual(menu.descobrir_linguagem(None, pedido, "python"), ling)
-
     def test_sem_pista_devolve_none(self):
         self.assertIsNone(menu.descobrir_linguagem(None, "Escreva a função f", "geral"))
 
-
-class PedidosDoDiaADia(unittest.TestCase):
-    """Os pedidos de pedidos.py, escritos por quem tentou quebrar o menu, com o que ele tem de entender de cada um."""
-
-    def test_linguagem(self):
-        for pedido, foco, ling, _, _ in PEDIDOS:
-            if ling != "?":
-                with self.subTest(pedido):
-                    self.assertEqual(menu.descobrir_linguagem(None, pedido, foco), ling)
-
-    def test_nome(self):
-        for pedido, _, _, nome, _ in PEDIDOS:
-            if nome != "?":
-                with self.subTest(pedido):
-                    self.assertEqual(menu.nome_pedido(pedido), nome)
-
-    def test_pede_codigo(self):
-        for pedido, _, _, _, pede in PEDIDOS:
-            if pede != "?":
-                with self.subTest(pedido):
-                    self.assertEqual(menu.pede_codigo(pedido), pede)
-
-    def test_comparacao_com_outra_linguagem_nao_vale_mais_que_o_foco(self):
-        for pedido in ("Escreva uma função zip(a, b) igual ao zip do Python", "Crie a função f(x), como em Python", "Escreva a função f(x), sem TypeScript"):
+    def test_duas_linguagens_no_pedido_quem_decide_e_a_cerca_da_resposta(self):
+        for pedido in ("Converta f de JavaScript para Python", "Escreva em JavaScript a função zip, como a do Python"):
             with self.subTest(pedido):
-                self.assertEqual(menu.descobrir_linguagem(None, pedido, "javascript"), "js")
+                self.assertIsNone(menu.descobrir_linguagem(None, pedido, "geral"))
+                self.assertEqual(menu.descobrir_linguagem("py", pedido, "geral"), "py")
 
-    def test_cerca_de_outra_linguagem_so_perde_para_a_que_o_pedido_liga_ao_codigo(self):
-        for pedido, ling in (("Crie uma função JavaScript dobro(x)", "js"), ("Crie a classe Pilha em Python", "py"), ("Create a TypeScript function add(a, b)", "ts"),
-                             ("Crie a função dobro(x)", "outra"), ("Corrija:\nclass Conta {\n  int saldo;\n}", "outra")):
-            with self.subTest(pedido):
-                self.assertEqual(menu.descobrir_linguagem("outra", pedido, "geral"), ling)
+
+class LerPedido(unittest.TestCase):
+    """Com /casos sim, o próprio modelo diz a linguagem e o nome do que tem de ser escrito, e se é pedido de código."""
+
+    def ler(self, pedido="faz uma funcao q dobra um numero", cortada=False, **lido):
+        resposta = json.dumps(dict(dict(linguagem="Python", classe="", funcao="dobro", pede=True), **lido))
+
+        def pedir(mensagens):
+            self.mensagens = mensagens
+            return resposta[:20] if cortada else resposta, cortada
+        return menu.ler_pedido(pedir, pedido)
+
+    def test_devolve_linguagem_nome_e_se_pede_codigo(self):
+        self.assertEqual(self.ler(), ("py", "dobro", True))
+        self.assertEqual(self.ler(pede=False), ("py", "dobro", False))
+        self.assertIn("faz uma funcao q dobra um numero", self.mensagens[-1]["content"])
+
+    def test_linguagem_escrita_de_varios_jeitos(self):
+        for dita, ling in (("Python 3", "py"), ("JavaScript", "js"), ("Node.js", "js"), ("React", "js"), ("TypeScript", "ts"), ("TSX", "ts"), ("js", "js"),
+                           ("Java", "outra"), ("Go", "outra"), ("C#", "outra"), ("SQL", "outra"), ("", None)):
+            with self.subTest(dita):
+                self.assertEqual(self.ler(linguagem=dita)[0], ling)
+
+    def test_o_teste_de_um_metodo_cria_a_classe(self):
+        self.assertEqual(self.ler(classe="Pilha", funcao="empilhar")[1], "Pilha")
+        self.assertEqual(self.ler(funcao="Pilha.empilhar()")[1], "Pilha")
+        self.assertEqual(self.ler(funcao="exports.dobro")[1], "dobro")
+        self.assertEqual(self.ler(funcao="`é_primo(n)`")[1], "é_primo")
+
+    def test_o_que_nao_serve_de_nome_fica_sem_nome(self):
+        for dito in ("", "dobrar um número", "-", "2x"):
+            with self.subTest(dito):
+                self.assertIsNone(self.ler(funcao=dito)[1])
+
+    def test_resposta_que_nao_e_o_json_pedido(self):
+        self.assertIsNone(self.ler(cortada=True))
+        for resposta in ("", "[]", "{}", '{"linguagem": null, "classe": null, "funcao": null, "pede": true}'):
+            with self.subTest(resposta):
+                self.assertIsNone(menu.ler_pedido(lambda m: (resposta, False), "f"))
+
+    def test_do_anexo_so_vai_o_nome_do_arquivo(self):
+        self.ler("Adicione um desconto na função total" + menu.AVISO_DOS_ANEXOS + "/casa/loja.py\nclass Pilha:\n    pass")
+        texto = self.mensagens[-1]["content"]
+        self.assertIn("/casa/loja.py", texto)
+        self.assertNotIn("Pilha", texto)
+
+    def test_de_um_texto_longo_vao_o_comeco_e_o_fim(self):
+        self.ler("Corrija isto:\n" + "x = 1\n" * 5000 + "a função total quebra com lista vazia")
+        texto = self.mensagens[-1]["content"]
+        self.assertLess(len(texto), 9000)
+        self.assertIn("Corrija isto", texto)
+        self.assertIn("a função total quebra", texto)
 
 
 class ExecutarPython(unittest.TestCase):
@@ -716,7 +706,7 @@ class Isolamento(unittest.TestCase):
 
 class Laco(unittest.TestCase):
     def laco(self, respostas, tentativas=3, autorizar=lambda codigo: True, exemplos=("dobro(3) -> 6",), casos=(),
-             pedido="Escreva em Python dobro(x)"):
+             pedido="Escreva em Python dobro(x)", previsto=None):
         self.pedidos = []
         fila = iter(respostas)
 
@@ -725,7 +715,7 @@ class Laco(unittest.TestCase):
             r = next(fila)
             return r if isinstance(r, tuple) else (r, False)
         return menu.resolver_com_exemplos(pedir, pedido, list(exemplos), "geral",
-                                          tentativas, autorizar, casos)
+                                          tentativas, autorizar, casos, previsto)
 
     def test_para_na_primeira_que_passa(self):
         r = self.laco([PY_CERTO])
@@ -811,7 +801,7 @@ class Laco(unittest.TestCase):
         self.assertIn("Python, JavaScript e TypeScript", r["motivo"])
 
     def test_pedido_em_go_com_o_equivalente_em_python_nao_executa_o_equivalente(self):
-        r = self.laco(["```go\nfunc Dobro(x int) int { return x * 2 }\n```\nEm Python seria:\n" + PY_CERTO], pedido="Escreva em Go dobro(x)")
+        r = self.laco(["```go\nfunc Dobro(x int) int { return x * 2 }\n```\nEm Python seria:\n" + PY_CERTO], pedido="Escreva em Go dobro(x)", previsto="outra")
         self.assertEqual((r["falhas"], r["tentativas"]), (None, 1))
         self.assertIn("Python, JavaScript e TypeScript", r["motivo"])
 
@@ -866,7 +856,7 @@ class Laco(unittest.TestCase):
 
     def test_conversao_que_repete_o_original_e_conferida_na_linguagem_pedida(self):
         resposta = 'Original:\n```python\ndef dobro(x):\n    """Devolve o dobro do valor recebido."""\n    return x * 2\n```\nConvertida:\n```js\nconst dobro = x => x * 3;\n```'
-        r = self.laco([resposta], tentativas=1, pedido="Passe a função dobro(x) de Python para JavaScript")
+        r = self.laco([resposta], tentativas=1, pedido="Passe a função dobro(x) de Python para JavaScript", previsto="js")
         self.assertEqual(r["falhas"], ["dobro(3) deveria dar 6, mas deu 9"])
 
     def test_resposta_sem_cerca_roda_na_linguagem_em_que_foi_escrita(self):
@@ -959,94 +949,30 @@ class ErroEsperado(unittest.TestCase):
 
 
 class NomePedido(unittest.TestCase):
-    """Sem exemplos, o nome da função tem de sair do pedido, senão o modelo escreve casos que não chamam nada."""
+    """A regra simples, que lê os pedidos do estudo. No menu, com /casos sim, quem lê o pedido é o modelo."""
 
-    def test_funcao_com_parametros(self):
-        self.assertEqual(menu.nome_pedido("Escreva em Python a função para_romano(n), que converte um int."), "para_romano")
-        self.assertEqual(menu.nome_pedido("Escreva em JavaScript a função assíncrona mapLimit(itens, limite, fn). fn(item) devolve"), "mapLimit")
-
-    def test_classe_vale_mais_que_os_metodos(self):
-        self.assertEqual(menu.nome_pedido("Escreva a classe Emissor com os métodos on(evento, fn) e off(evento, fn)"), "Emissor")
-        self.assertEqual(menu.nome_pedido("Crie uma classe em Python chamada `Pilha`"), "Pilha")
-
-    def test_nome_sem_parenteses(self):
-        self.assertEqual(menu.nome_pedido("Crie uma função chamada soma que recebe a e b"), "soma")
-        self.assertEqual(menu.nome_pedido("Crie em Python a função `media` da lista"), "media")
-        self.assertEqual(menu.nome_pedido("Write a function called slugify"), "slugify")
-
-    def test_o_nome_e_o_da_funcao_pedida_e_nao_o_de_outra_citada(self):
-        for pedido, nome in (("Escreva uma função chamada dedup que remova repetidos em O(n)", "dedup"),
-                             ("Crie uma função chamada inverter que inverta um texto sem usar reversed()", "inverter"),
-                             ("Escreva a função total(pedidos), que recebe uma lista de objetos da classe Pedido", "total"),
-                             ("Crie uma classe JavaScript LRUCache(capacidade) com get(chave)", "LRUCache"),
-                             ("Crie uma classe em Python chamada Fila, com por(x)", "Fila"),
-                             ("Escreva o método pop() para a classe Pilha", "Pilha"),
-                             ("Escreva uma função filtrar(lista, fn), em que fn(item) aprova", "filtrar"),
-                             ("Escreva a função assíncrona emSerie(funcoes)", "emSerie"),
-                             ("Escreva em Python uma função, soma(a, b), que some", "soma"),
-                             ("Write a Python function called merge that calls sorted()", "merge")):
-            with self.subTest(pedido):
-                self.assertEqual(menu.nome_pedido(pedido), nome)
-
-    def test_sem_nome_nao_chuta_o_de_outra_funcao(self):
-        for pedido in ("Crie uma classe para uma pilha com push(x) e pop()", "Escreva uma função que ordene sem usar sorted()",
-                       "Crie uma função que some os números em O(n)", "Escreva a função soma usando reduce()"):
-            with self.subTest(pedido):
-                self.assertIsNone(menu.nome_pedido(pedido))
-
-    def test_so_pedido_de_codigo_ganha_sugestao(self):
-        for pedido in ("Reescreva em Python a função soma(a, b)", "Adicione um parâmetro à função soma(a, b)", "Faz uma função soma(a, b)",
-                       "Preciso de uma função soma(a, b)", "Converta a função soma(a, b) para Python", "Faça a classe Fila", "Gere a função f(x)"):
-            with self.subTest(pedido):
-                self.assertTrue(menu.pede_codigo(pedido))
-        for pedido in ("Quando criar uma classe em Python?", "Onde colocar a função f(x)?", "O que a função dobro(x) faz em Python?", "O que é uma função geradora em Python?", "Como funciona a função geral f(x)?",
-                       "Por que a função total(itens) gera KeyError em Python?", "Explique a função criada em soma(a, b)", "A função f(x) faz o quê?"):
-            with self.subTest(pedido):
-                self.assertFalse(menu.pede_codigo(pedido))
-
-    def test_verbos_do_dia_a_dia_tambem_pedem_codigo(self):
-        for pedido in ("Conserte em Python a função dobro(x)", "Melhore em Python a função dobro(x)", "Arrume a função dobro(x) em Python",
-                       "Escreva em Python dobro(x), que devolve o dobro", "Implemente dobro(x) em Python", "Monte em Python uma função dobro(x)",
-                       "Me dê uma função dobro(x) em Python", "Simplifique a função dobro(x) em Python", "Troque o laço da função dobro(x) por uma soma"):
-            with self.subTest(pedido):
-                self.assertTrue(menu.pede_codigo(pedido))
-        for pedido in ("Explique a função dobro(x) em Python", "Como funciona dobro(x)?", "Qual a diferença entre dobro(x) e x * 2?", "dobro(x) está certo?",
-                       "O que muda se dobro(x) receber texto?", "Escreva um e-mail para o time", "Escreva um resumo da reunião",
-                       "A função troco(valor) está certa?", "A função montante(c, i) está certa?", "Me dê um exemplo de uso de soma(a, b)"):
-            with self.subTest(pedido):
-                self.assertFalse(menu.pede_codigo(pedido))
-
-    def test_codigo_colado_o_nome_e_o_da_funcao_que_ele_define(self):
-        for pedido, nome in (("Corrija a função abaixo em JavaScript, sem b vale 0:\nconst somar = (a, b) => {\n  return Number(a) + Number(b)\n}", "somar"),
-                             ("Conserte:\nconst fs = require('fs');\nfunction contarLinhas(texto) {\n  return texto.split('\\n').length\n}", "contarLinhas"),
-                             ("Corrija em Python:\n\nimport re\n\ndef limpar(t):\n    return re.sub(' ', '', str(t))", "limpar"),
-                             ("Corrija a função media(lista) em Python:\ndef soma(l):\n    return sum(l)\n\ndef media(l):\n    return soma(l)", "media")):
+    def test_classe_ou_primeira_chamada(self):
+        for pedido, nome in (("Escreva em Python a função para_romano(n), que converte um int.", "para_romano"),
+                             ("Escreva em JavaScript a função assíncrona mapLimit(itens, limite, fn). fn(item) devolve", "mapLimit"),
+                             ("Escreva a classe Emissor com os métodos on(evento, fn) e off(evento, fn)", "Emissor"),
+                             ("Escreva em Python a função é_primo(n)", "é_primo"), ("Escreva uma função que soma dois números", None)):
             with self.subTest(pedido):
                 self.assertEqual(menu.nome_pedido(pedido), nome)
 
     def test_nome_que_comeca_com_acento(self):
-        self.assertEqual(menu.nome_pedido("Escreva em Python a função é_primo(n)"), "é_primo")
-        self.assertEqual(menu.nome_pedido("Escreva `é_par(n)` em Python"), "é_par")
         self.assertEqual(menu.nomes_chamados(["é_primo(7) -> True"]), ["é_primo"])
-
-    def test_plural_entre_parenteses_nao_e_nome(self):
-        self.assertIsNone(menu.nome_pedido("Escreva a(s) função(ões) para ler o(s) arquivo(s)"))
-
-    def test_sem_nome(self):
-        self.assertIsNone(menu.nome_pedido("Escreva uma função em Python que soma dois números"))
-        self.assertIsNone(menu.nome_pedido("Crie uma classe para guardar contatos"))
 
 
 class CasosDeBorda(unittest.TestCase):
     """O modelo sugere casos, o menu joga fora os que não dá para usar e a pessoa diz quais estão certos."""
 
-    def propor(self, resposta, exemplos=("dobro(3) -> 6",), pedido="Escreva em Python dobro(x)", cortada=False):
+    def propor(self, resposta, exemplos=("dobro(3) -> 6",), pedido="Escreva em Python dobro(x)", cortada=False, lido=None):
         self.mensagens = []
 
         def pedir(mensagens):
             self.mensagens = mensagens
             return resposta, cortada
-        return menu.propor_casos(pedir, pedido, list(exemplos), "geral")
+        return menu.propor_casos(pedir, pedido, list(exemplos), "geral", lido)
 
     def test_pedido_leva_o_enunciado_os_exemplos_e_um_modelo_de_caso(self):
         self.propor("")
@@ -1092,6 +1018,12 @@ class CasosDeBorda(unittest.TestCase):
     def test_sem_exemplos_e_sem_nome_nem_pergunta_ao_modelo(self):
         self.assertEqual(self.propor("dobro(0) -> 0", exemplos=(), pedido="Escreva em Python uma função que dobra um número"), [])
         self.assertEqual(self.mensagens, [])
+
+    def test_leitura_do_modelo_vale_quando_o_pedido_nao_diz(self):
+        casos = self.propor("dobro(0) -> 0\n\ntriplo(1) -> 3", exemplos=(), pedido="faz uma funcao q dobra um numero", lido=("js", "dobro"))
+        self.assertEqual(casos, [["dobro(0) -> 0"]])
+        self.assertIn("`dobro(...) -> valor`", self.mensagens[-1]["content"])
+        self.assertIn("Promise", self.mensagens[-1]["content"])
 
     def test_nome_que_nao_esta_nos_exemplos_nao_filtra(self):
         self.assertEqual(self.propor("dobro(0) -> 0", pedido="Escreva em Python uma função que use calcular(x)"), [["dobro(0) -> 0"]])
@@ -1152,6 +1084,15 @@ class Repeticao(unittest.TestCase):
             self.solicitar(500, '{"error":"out of memory"}')
         with e.exception as erro:
             self.assertIn(b"out of memory", erro.read())
+
+
+class Formato(unittest.TestCase):
+    def test_formato_vai_no_pedido_so_quando_ha_um(self):
+        for formato in (None, {"type": "object"}):
+            with self.subTest(formato), mock.patch.object(menu.urllib.request, "build_opener") as abrir:
+                abrir.return_value.open.return_value = io.BytesIO(b'{"message": {"content": "{}"}, "done_reason": "stop"}')
+                self.assertEqual(menu.solicitar([], False, {}, formato=formato), ("{}", False))
+                self.assertEqual(json.loads(abrir.return_value.open.call_args[0][0].data).get("format"), formato)
 
 
 class AoVivo(unittest.TestCase):
@@ -1242,11 +1183,14 @@ class ComandoDireto(unittest.TestCase):
 class Menu(unittest.TestCase):
     """O menu de verdade, com o teclado e o Ollama trocados por textos fixos."""
 
-    def abrir(self, digitado, respostas):
-        self.chamadas, self.ao_vivo = [], []
+    def abrir(self, digitado, respostas, **lido):
+        self.chamadas, self.ao_vivo, self.leituras = [], [], []
         fila = iter(respostas)
 
-        def solicitar(mensagens, pensar, opcoes, ao_vivo=False):
+        def solicitar(mensagens, pensar, opcoes, ao_vivo=False, formato=None):
+            if formato:  # a leitura do pedido
+                self.leituras.append((mensagens, opcoes, formato))
+                return json.dumps(dict(dict(linguagem="Python", classe="", funcao="dobro", pede=True), **lido)), False
             self.chamadas.append((mensagens, opcoes))
             self.ao_vivo.append(ao_vivo)
             resposta = next(fila)
@@ -1373,7 +1317,7 @@ class Menu(unittest.TestCase):
         self.assertEqual(len(self.chamadas), 1)
 
     def test_casos_em_linguagem_que_o_menu_nao_executa(self):
-        saida = self.abrir(["/casos sim", "Escreva em Go a função Soma(a, b int) int"], ["func Soma"])
+        saida = self.abrir(["/casos sim", "Escreva em Go a função Soma(a, b int) int"], ["func Soma"], linguagem="Go")
         self.assertIn("Python, JavaScript e TypeScript", saida)
         self.assertNotIn("Pensando em casos", saida)
         self.assertEqual(self.ao_vivo, [True])
@@ -1392,15 +1336,25 @@ class Menu(unittest.TestCase):
         self.assertIn("erro de sintaxe", saida)
         self.assertEqual(self.chamadas, [])
 
+    def test_exemplos_a_linguagem_e_a_que_o_modelo_leu(self):
+        resposta = "```go\nfunc Dobro(x int) int { return x * 2 }\n```\nEm Python seria:\n" + PY_CERTO
+        saida = self.abrir(self.EXEMPLOS[:-1] + ["quero dobro(x), mas em go"], [resposta], linguagem="Go")
+        self.assertIn("Só sei conferir", saida)
+        self.assertNotIn("Executar", saida)
+
+    def test_exemplos_leitura_que_falha_nao_impede_de_conferir(self):
+        saida = self.abrir(self.EXEMPLOS + ["t"], [PY_ERRADO, PY_CERTO], pede=None)
+        self.assertIn("Passou nos exemplos na tentativa 2", saida)
+
     def test_casos_sem_linguagem_explica_o_que_falta(self):
-        saida = self.abrir(["/casos sim", "Escreva a função dobro(x)"], ["pronto"])
+        saida = self.abrir(["/casos sim", "Escreva a função dobro(x)"], ["pronto"], linguagem="")
         self.assertIn("diga a linguagem", saida)
         self.assertNotIn("Pensando em casos", saida)
         self.assertEqual(len(self.chamadas), 1)
 
     def test_casos_sem_node_responde_mesmo_assim(self):
         with mock.patch.object(menu.shutil, "which", return_value=None):
-            saida = self.abrir(["/casos sim", "Escreva em JavaScript a função dobro(x)"], ["const dobro = x => 2 * x;"])
+            saida = self.abrir(["/casos sim", "Escreva em JavaScript a função dobro(x)"], ["const dobro = x => 2 * x;"], linguagem="JavaScript")
         self.assertIn("Node", saida)
         self.assertEqual(len(self.chamadas), 1)
 
@@ -1460,9 +1414,27 @@ class Menu(unittest.TestCase):
         self.assertIn("Passou nos casos na tentativa 2", saida)
 
     def test_casos_sem_exemplos_e_sem_nome_explica_o_que_falta(self):
-        saida = self.abrir(["/casos sim", "Escreva em Python uma função que dobra um número"], [PY_CERTO])
+        saida = self.abrir(["/casos sim", "Escreva em Python uma função que dobra um número"], [PY_CERTO], funcao="")
         self.assertIn("nome da função", saida)
         self.assertNotIn("Pensando em casos", saida)
+        self.assertEqual(len(self.chamadas), 1)
+
+    def test_casos_pedido_sem_nome_nem_linguagem_usa_o_que_o_modelo_leu(self):
+        saida = self.abrir(["/casos sim", "faz uma funcao q dobra um numero", "1", "t"], [self.CASOS, PY_ERRADO, PY_CERTO])
+        self.assertIn("casos de teste para dobro, em Python", saida)
+        self.assertIn("Passou nos casos na tentativa 2", saida)
+
+    def test_casos_a_leitura_e_curta_sem_sorteio_e_ve_a_conversa(self):
+        self.abrir(["O que é uma pilha?", "/casos sim", "Escreva uma em Python", ""], ["Uma lista", self.CASOS, PY_CERTO])
+        mensagens, opcoes, formato = self.leituras[0]
+        self.assertEqual(len(self.leituras), 1)
+        self.assertEqual((opcoes["temperature"], opcoes["num_predict"], opcoes["num_ctx"]), (0, 150, 8192))
+        self.assertEqual(set(formato["required"]), {"linguagem", "classe", "funcao", "pede"})
+        self.assertEqual([m["content"] for m in mensagens if m["role"] == "assistant"], ["Uma lista"])
+
+    def test_casos_leitura_que_nao_da_para_entender_segue_sem_sugestao(self):
+        saida = self.abrir(["/casos sim", "Escreva em Python a função dobro(x)"], [PY_CERTO], pede=None, funcao=None)
+        self.assertIn("Não entendi o pedido", saida)
         self.assertEqual(len(self.chamadas), 1)
 
     def test_casos_sem_nenhum_confirmado_responde_como_sempre(self):
@@ -1476,8 +1448,9 @@ class Menu(unittest.TestCase):
             aqui = os.getcwd()
             os.chdir(pasta)
             try:
-                self.abrir(["/casos sim", "/arquivo loja.py", "O que faz este arquivo?"], ["ok"])
+                self.abrir(["/casos sim", "/arquivo loja.py", "O que faz este arquivo?"], ["ok"], pede=False)
                 self.assertEqual(len(self.chamadas), 1)
+                self.assertNotIn("crie a função certa", self.leituras[0][0][-1]["content"])
                 self.abrir(["/casos sim", "/arquivo loja.py", "Escreva em Python a função dobro(x)", "1", "t"], [self.CASOS, PY_CERTO])
                 self.assertIn("`dobro(...) -> valor`", self.chamadas[0][0][-1]["content"])
             finally:
@@ -1486,13 +1459,18 @@ class Menu(unittest.TestCase):
     def test_casos_nao_se_mete_em_pergunta_que_nao_pede_codigo(self):
         for pergunta in ("O que é uma closure em JavaScript?", "Explique em Python a função map", "Escreva um resumo sobre Python"):
             with self.subTest(pergunta):
-                self.abrir(["/casos sim", pergunta], ["ok"])
+                self.abrir(["/casos sim", pergunta], ["ok"], pede=False)
                 self.assertEqual(len(self.chamadas), 1)
+                self.assertEqual(self.ao_vivo, [True])
 
     def test_casos_desligadas_nao_gastam_uma_geracao(self):
         saida = self.abrir(["/casos não"] + self.EXEMPLOS + ["t"], [PY_CERTO])
         self.assertNotIn("Comando desconhecido", saida)
         self.assertEqual(len(self.chamadas), 1)
+
+    def test_pergunta_comum_nao_passa_pela_leitura(self):
+        self.abrir(["Escreva em Python a função dobro(x)"], [PY_CERTO])
+        self.assertEqual((len(self.chamadas), self.leituras), (1, []))
 
     def temperaturas(self, *digitado):
         self.abrir([*digitado, "Escreva em Python dobro(x)"], [PY_CERTO])
