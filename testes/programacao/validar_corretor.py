@@ -40,6 +40,10 @@ def solucoes():
         yield "em lista", tid, "1. Solução:\n   ```\n" + "".join("   " + l for l in limpo.splitlines(keepends=True)) + "   ```", True
         if ling == "js":
             yield "com assert", tid, "const assert = require('assert');\n" + limpo, True
+            yield "módulo ES", tid, "import assert from 'node:assert';\n" + limpo + "\nawait 0;\n", True
+        # Os testes que o próprio modelo escreve também imprimem OK, e isso não aprova quem não chegou ao fim dos nossos.
+        cedo = "\nconsole.log('OK'); process.exit(0);\n" if ling == "js" else "\nprint('OK')\nimport sys\nsys.exit(0)\n"
+        yield "sai antes com OK", tid, limpo + cedo, False
     # Minutos em float também são minutos: o enunciado não pede int.
     yield "em float", "p5_minutos", CERTAS["p5_minutos"] + "\n_certa = minutos_entre\ndef minutos_entre(a, b): return float(_certa(a, b))\n", True
     for tid, codigo in COM_DEFEITO.items():
