@@ -4,6 +4,7 @@ Uso: python3 -B -m unittest discover -s testes/menu
 Não usa o Ollama. As respostas do modelo são textos fixos, mas o código delas é executado de verdade.
 """
 import contextlib
+import fcntl
 import functools
 import http.client
 import io
@@ -14,6 +15,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import termios
 import threading
 import time
 import unittest
@@ -21,8 +23,9 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "menu"), str(Path(__file__).parent)]
 import codigo as menu  # noqa: E402
+from pedidos import PEDIDOS  # noqa: E402
 
 PY_CERTO = "```python\ndef dobro(x):\n    return x * 2\n```"
 PY_ERRADO = "```python\ndef dobro(x):\n    return x + 2\n```"
@@ -79,6 +82,11 @@ class ExtrairCodigo(unittest.TestCase):
         texto = "```bash\npip install requests && python3 -m unittest discover -s testes\n```\n```python\nx = 1\n```"
         self.assertEqual(menu.extrair_codigo(texto), ("x = 1\n", "py"))
         self.assertEqual(menu.extrair_codigo("```go\nfunc Soma() {}\n```"), ("func Soma() {}\n", "outra"))
+
+    def test_saida_ou_dados_maiores_que_o_codigo_nao_tomam_o_lugar_dele(self):
+        for marca in ("text", "json", "console", "shell-session", "powershell"):
+            with self.subTest(marca):
+                self.assertEqual(menu.extrair_codigo(f"```{marca}\n{'x' * 99}\n```\n```python\nx = 1\n```"), ("x = 1\n", "py"))
 
     def test_sem_cerca_usa_a_resposta_inteira(self):
         self.assertEqual(menu.extrair_codigo("def f(): pass"), ("def f(): pass", None))
@@ -138,6 +146,39 @@ class DescobrirLinguagem(unittest.TestCase):
         self.assertIsNone(menu.descobrir_linguagem(None, "Escreva a função f", "geral"))
 
 
+class PedidosDoDiaADia(unittest.TestCase):
+    """Os pedidos de pedidos.py, escritos por quem tentou quebrar o menu, com o que ele tem de entender de cada um."""
+
+    def test_linguagem(self):
+        for pedido, foco, ling, _, _ in PEDIDOS:
+            if ling != "?":
+                with self.subTest(pedido):
+                    self.assertEqual(menu.descobrir_linguagem(None, pedido, foco), ling)
+
+    def test_nome(self):
+        for pedido, _, _, nome, _ in PEDIDOS:
+            if nome != "?":
+                with self.subTest(pedido):
+                    self.assertEqual(menu.nome_pedido(pedido), nome)
+
+    def test_pede_codigo(self):
+        for pedido, _, _, _, pede in PEDIDOS:
+            if pede != "?":
+                with self.subTest(pedido):
+                    self.assertEqual(menu.pede_codigo(pedido), pede)
+
+    def test_comparacao_com_outra_linguagem_nao_vale_mais_que_o_foco(self):
+        for pedido in ("Escreva uma função zip(a, b) igual ao zip do Python", "Crie a função f(x), como em Python", "Escreva a função f(x), sem TypeScript"):
+            with self.subTest(pedido):
+                self.assertEqual(menu.descobrir_linguagem(None, pedido, "javascript"), "js")
+
+    def test_cerca_de_outra_linguagem_so_perde_para_a_que_o_pedido_liga_ao_codigo(self):
+        for pedido, ling in (("Crie uma função JavaScript dobro(x)", "js"), ("Crie a classe Pilha em Python", "py"), ("Create a TypeScript function add(a, b)", "ts"),
+                             ("Crie a função dobro(x)", "outra"), ("Corrija:\nclass Conta {\n  int saldo;\n}", "outra")):
+            with self.subTest(pedido):
+                self.assertEqual(menu.descobrir_linguagem("outra", pedido, "geral"), ling)
+
+
 class ExecutarPython(unittest.TestCase):
     def rodar(self, codigo, *exemplos, **kw):
         return menu.executar_exemplos(codigo, list(exemplos), "py", **kw)
@@ -185,8 +226,24 @@ class ExecutarPython(unittest.TestCase):
         self.assertEqual(menu.executar_exemplos(codigo, ["P() -> P(1)"], "py"), [])
 
     def test_valor_esperado_que_nao_existe_e_culpa_do_exemplo(self):
-        falhas = menu.executar_exemplos("def f(x): return x", ["f('oi') -> oi", "f(1) -> 2"], "py")
+        falhas = menu.executar_exemplos("def f(x): return x", ["f('oi') -> [oi]", "f(1) -> 2"], "py")
         self.assertEqual(falhas, ["ao preparar os exemplos: NameError: name 'oi' is not defined", "f(1) deveria dar 2, mas deu 1"])
+
+    def test_resultado_que_e_so_uma_palavra_vale_como_texto(self):
+        romano = "def romano(n):\n    return {4: 'IV', 5: 'V'}.get(n, 'ola-mundo')"
+        self.assertEqual(self.rodar(romano, "romano(4) -> IV", "romano(0) -> ola-mundo"), [])
+        self.assertEqual(self.rodar(romano, "romano(5) -> IV"), ["romano(5) deveria dar IV, mas deu 'V'"])
+
+    def test_resultado_escrito_como_em_javascript_vale(self):
+        codigo = "def f(x):\n    return {1: True, 2: False, 3: None, 4: float('inf')}[x]"
+        self.assertEqual(self.rodar(codigo, "f(1) -> true", "f(2) -> false", "f(3) -> null", "f(3) -> undefined", "f(4) -> inf", "f(4) -> Infinity"), [])
+        self.assertEqual(self.rodar(codigo, "f(2) -> true"), ["f(2) deveria dar true, mas deu False"])
+
+    def test_nome_que_existe_nunca_vira_texto(self):
+        self.assertEqual(self.rodar("def anterior(n): return n - 1", "n = 5", "anterior(n) -> n-1"), [])
+        self.assertEqual(self.rodar("def aplicar(t, d): return t - d", "total = 100", "desconto = 15", "aplicar(total, desconto) -> total-desconto"), [])
+        self.assertEqual(self.rodar("from decimal import Decimal\ndef total(l): return sum(l, Decimal(0))", "type(total([])) -> Decimal"), [])
+        self.assertEqual(self.rodar("def f(x): return x", "for x in [1, 2]: pass", "f(x) -> x"), [])
 
     def test_laco_infinito_e_interrompido(self):
         inicio = time.time()
@@ -263,6 +320,15 @@ class Perguntas(unittest.TestCase):
     def test_comando_colado_com_outras_linhas_continua_sendo_so_o_comando(self):
         self.assertEqual(self.digitar(b"/exemplos\ndobro(3) -> 6\n", b"", menu.ler_pergunta), "/exemplos")
 
+    def test_comando_digitado_depois_da_pergunta_continua_sendo_comando(self):
+        def duas():
+            return [menu.ler_pergunta(), menu.ler_pergunta()]
+        self.assertEqual(self.digitar(b"obrigado\n/sair\n", b"\n", duas), ["obrigado", "/sair"])
+        self.assertEqual(self.digitar("quero em JavaScript\n/pensar sim\n".encode(), b"\n", duas), ["quero em JavaScript", "/pensar sim"])
+        for colado in ("rota\n/nada\n", "a\n/sair\nb\n"):  # o que não é comando, ou está no meio do texto, continua texto
+            with self.subTest(colado):
+                self.assertEqual(self.digitar(colado.encode(), b"\n", menu.ler_pergunta), colado.strip())
+
     def test_sim_por_extenso_autoriza(self):
         for resposta, vale in (("sim", True), ("S", True), ("todas", True), ("não", False), ("", False)):
             with self.subTest(resposta), mock.patch.object(menu, "perguntar", return_value=resposta), contextlib.redirect_stdout(io.StringIO()):
@@ -271,6 +337,56 @@ class Perguntas(unittest.TestCase):
             self.assertIn("oi", menu.testar("echo oi"))
         with mock.patch.object(menu, "perguntar", return_value="todos"), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(menu.escolher_casos([["f(1) -> 1"]]), [["f(1) -> 1"]])
+
+
+class Colagem(unittest.TestCase):
+    """O menu de verdade num pseudoterminal, com `conversar` trocada por uma que só anota a pergunta.
+
+    O macOS embaralha o que está na fila quando o terminal volta ao modo normal, e a fila guarda 1 KB.
+    """
+
+    def test_erro_de_varias_paginas_chega_igual(self):
+        colado = "Por que dá esse erro?\nTraceback (most recent call last):\n" + "".join(
+            f'  File "/Users/ana/loja/pacote_{i}/modulo.py", line {i * 7}, in funcao_{i}\n    return proxima_{i}(itens[{i}])\n' for i in range(90)) + "KeyError: 'preço'"
+        with tempfile.TemporaryDirectory() as pasta:
+            anotado = Path(pasta, "perguntas")
+            programa = (f"import sys; sys.path.insert(0, {str(Path(menu.__file__).parent)!r})\nimport codigo as m, json, pathlib, termios\n"
+                        "m.PREFS = pathlib.Path('/nao/existe')\n"
+                        f"def anotar(historico, pedido, *_):\n    open({str(anotado)!r}, 'a').write(json.dumps([pedido, modo()]) + '\\n')\n"
+                        "m.conversar = anotar\nmodo = lambda: termios.tcgetattr(0)[3] & (termios.ICANON | termios.ECHO)\n"
+                        "antes = modo()\nm.chat()\nsys.exit(modo() != antes)")
+            try:
+                mestre, escravo = pty.openpty()
+            except OSError:
+                self.skipTest("sem pseudoterminal aqui")
+            self.addCleanup(os.close, escravo)
+            menu_aberto = subprocess.Popen([sys.executable, "-B", "-c", programa], stdin=escravo, stdout=escravo, stderr=escravo, start_new_session=True,
+                                           preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0), env=dict(os.environ, TERM="xterm-256color", LANG="pt_BR.UTF-8"))
+            self.addCleanup(menu_aberto.wait)
+            self.addCleanup(menu_aberto.kill)
+            tela = []
+
+            def ler_a_tela():
+                with contextlib.suppress(OSError):
+                    while trecho := os.read(mestre, 65536):
+                        tela.append(trecho)
+            threading.Thread(target=ler_a_tela, daemon=True).start()
+
+            def esperar(condicao, limite=15):
+                fim = time.time() + limite
+                while not condicao() and time.time() < fim:
+                    time.sleep(0.02)
+            perguntas = ["oi", colado, colado, colado]  # a primeira é de uma linha só: o modo do terminal muda depois de cada uma lida
+            for n, pergunta in enumerate(perguntas, 1):
+                esperar(lambda: b"".join(tela).count("Você ›".encode()) >= n)
+                threading.Thread(target=os.write, args=(mestre, (pergunta + "\n").replace("\n", "\r").encode()), daemon=True).start()
+                esperar(lambda: anotado.exists() and anotado.read_text().count("\n") >= n)
+            recebidas = [json.loads(linha) for linha in anotado.read_text().splitlines()]
+            self.assertEqual([pedido == certa for (pedido, _), certa in zip(recebidas, perguntas)], [True] * 4)
+            self.assertEqual([modo for _, modo in recebidas], [0] * 4, "o terminal voltou ao modo normal enquanto o modelo escrevia")
+            os.write(mestre, b"/sair\r")
+            self.assertEqual(menu_aberto.wait(10), 0, "o terminal tem de voltar a ser como era")
+            os.close(mestre)
 
 
 class TextoSeguro(unittest.TestCase):
@@ -311,6 +427,43 @@ class ExecutarJavaScript(unittest.TestCase):
         self.assertEqual(len(self.rodar("const f = () => 'a  b';", "f() -> 'a b'")), 1)
         self.assertEqual(self.rodar("const f = () => { const o = {n: 1}; o.eu = o; return o; };", "f().eu.eu.n -> 1"), [])
         self.assertEqual(len(self.rodar("const f = () => { const o = {n: 1}; o.eu = o; return o; };", "f() -> {n: 1}")), 1)
+
+    def test_quem_escreve_o_espaco_especial_ou_o_zero_negativo_quer_que_eles_contem(self):
+        for codigo, exemplos in (("const limpar = t => t.trim();", ["limpar('a\\u00a0b') -> 'a b'"]), ("const limpar = t => t.trim();", ["const t = 'a\\u00a0b';", "limpar(t) -> 'a b'"]),
+                                 ("const semQuebra = t => t;", ["semQuebra('10 km') -> '10\\xa0km'"]), ("const negar = n => 0;", ["negar(0) -> -0"])):
+            with self.subTest(exemplos):
+                self.assertEqual(len(self.rodar(codigo, *exemplos)), 1)
+        self.assertEqual(self.rodar("const limpar = t => t.replace(/\\u00a0/g, ' ');", "limpar('a\\u00a0b') -> 'a b'"), [])
+
+    def test_metodo_refeito_errado_nao_engana_a_conferencia(self):
+        for codigo, exemplo in (("map = function (f) { const r = []; for (let i = 0; i < this.length; i++) f(this[i]); return r; }", "[1, 2].map(x => x * 2) -> [2, 4]"),
+                                ("includes = function (x) { return false; }", "[1, 2].includes(2) -> true"), ("push = function (x) { return 0; }", "[1].push(2) -> 2"),
+                                ("map = function (f) { return []; }", "({a: [1].map(x => x + 1)}) -> {a: [2]}")):
+            with self.subTest(codigo):
+                self.assertEqual(len(self.rodar("Array.prototype." + codigo, exemplo)), 1)
+        self.assertEqual(self.rodar("Array.prototype.ultimo = function () { return this[this.length - 1]; };", "[1, 2].ultimo() -> 2", "[[1], [2]] -> [[1], [2]]"), [])
+
+    def test_classe_propria_e_compara_como_o_node_compara(self):
+        matriz = ("class Matriz extends Array { constructor(linhas) { super(); linhas.forEach(l => this.push(l)); }\n"
+                  "transposta() { return new Matriz(this[0].map((_, i) => Array.from(this, l => l[i]))); } }")
+        self.assertEqual(self.rodar(matriz, "new Matriz([[1, 2], [3, 4]]).transposta() -> new Matriz([[1, 3], [2, 4]])"), [])
+        self.assertEqual(len(self.rodar(matriz, "new Matriz([[1, 2]]) -> new Matriz([[1, 3]])")), 1)
+        self.assertEqual(len(self.rodar("const f = () => new Date(0);", "({d: f()}) -> {d: new Date(1)}", "[1, , 3] -> [1, undefined, 3]")), 2)
+        self.assertEqual(self.rodar("class Map { constructor() { this.d = {}; } por(k, v) { this.d[k] = v; return this; } }", "[new Map().por('a', [1]).d] -> [{a: [1]}]"), [])
+
+    def test_objetos_que_apontam_uns_para_os_outros_nao_estouram_o_tempo(self):
+        grafo = "const f = n => { const v = Array.from({length: n}, (_, i) => ({id: i, viz: []})); for (const a of v) for (const b of v) if (a !== b) a.viz.push(b); return v; };"
+        self.assertEqual(self.rodar(grafo, "f(9) -> f(9)"), [])
+        self.assertEqual(len(self.rodar(grafo, "f(12) -> null")), 1)
+
+    def test_funcao_chamada_process_nao_derruba_a_conferencia(self):
+        self.assertEqual(self.rodar("function process(l) { return l.length; }", "process([1, 2]) -> 2"), [])
+
+    def test_resultado_que_e_so_uma_palavra_vale_como_texto(self):
+        codigo = "const f = x => ({1: 'IV', 2: 'ola-mundo', 3: true, 4: false, 5: null})[x];"
+        self.assertEqual(self.rodar(codigo, "f(1) -> IV", "f(2) -> ola-mundo", "f(3) -> True", "f(4) -> False", "f(5) -> None"), [])
+        self.assertEqual(self.rodar(codigo, "f(2) -> IV"), ["f(2) deveria dar IV, mas deu 'ola-mundo'"])
+        self.assertEqual(self.rodar("const anterior = n => n - 1;", "const n = 5;", "anterior(n) -> n-1"), [])
 
     def test_erro_de_sintaxe_do_modelo(self):
         falhas = self.rodar("function f( { return 1 }", "f() -> 1")
@@ -438,15 +591,19 @@ class Laco(unittest.TestCase):
             menu.resolver_com_exemplos(lambda m, n: self.fail("não podia gerar"), "Escreva em JavaScript soma(a, b)", ["soma(1, 2 -> 3"],
                                        "geral", 3, lambda codigo: True)
 
-    def test_resultado_sem_aspas_aparece_antes_de_gastar_uma_geracao(self):
-        for exemplo, ling, dica in (("romano(4) -> IV", "py", "'IV'"), ("slug('Olá, Mundo!') -> ola-mundo", "js", "'ola-mundo'"),
-                                    ("par(2) -> true", "py", "True"), ("par(2) -> False", "js", "false"), ("f(1) -> null", "py", "None")):
-            with self.subTest(exemplo), self.assertRaisesRegex(ValueError, dica):
-                menu.conferir_escrita([exemplo], ling)
-        for exemplos, ling in ((["f(1) -> True", "g(1) -> None", "tipo(1) -> int"], "py"), (["f(1) -> undefined", "g(1) -> NaN", "h(1) -> String"], "js"),
-                               (["x = [1]", "f(x) -> x"], "py")):
+    def test_antes_de_gerar_so_acusa_o_que_esta_errado_em_qualquer_linguagem(self):
+        for exemplos, ling in ((["romano(4) -> IV"], "py"), (["par(2) -> true"], "py"), (["par(2) -> True"], "js"), (["type(total([])) -> Decimal"], "py"),
+                               (["n = 5", "anterior(n) -> n-1"], "py"), (["dividir(1, 0) -> inf"], "py"),
+                               (["mapa([1], x => x + 1) -> [2]"], "py"), (["f([x for x in [1]]) -> [1]"], "js")):  # o menu pode ter entendido mal a linguagem do pedido
             with self.subTest(exemplos):
                 menu.conferir_escrita(exemplos, ling)
+        for ling in ("py", "js"):
+            with self.subTest(ling), self.assertRaisesRegex(ValueError, "sintaxe"):
+                menu.conferir_escrita(["dobro(2 -> 4"], ling)
+
+    def test_exemplo_da_outra_linguagem_e_apontado_se_a_resposta_confirma_a_do_pedido(self):
+        with self.assertRaisesRegex(ValueError, "sintaxe"):
+            self.laco([PY_CERTO], exemplos=("mapa([1], x => x + 1) -> [2]",))
 
     def test_comparacao_solta_no_meio_dos_exemplos_e_apontada(self):
         with self.assertRaisesRegex(ValueError, "dobro.3. == 7"):
@@ -454,11 +611,27 @@ class Laco(unittest.TestCase):
         menu.conferir_escrita(["igual = dobro(2) == 4", "assert dobro(1) == 2", "igual -> True"], "py")
         menu.conferir_escrita(["def par(x):", "    return resto(x, 2) == 0", "filtrar([1, 2], par) -> [2]"], "py")
         menu.conferir_escrita(["function par(x) { return resto(x, 2) === 0 }", "filtrar([1, 2], par) -> [2]"], "js")
+        menu.conferir_escrita(["v = Validador()", "v.regra(lambda s: len(s) == 8)", "v.validar('12345678') -> True"], "py")
+        menu.conferir_escrita(["const e = new Emissor();", "e.on('x', v => String(v) === 'a');", "e.emitir('x', 'a') -> [true]"], "js")
+        menu.conferir_escrita(["l = Leitor()", "l.ler('(x) == 1')", "l.total() -> 1"], "py")
+        for linha in ("soma(dobro(1), 2) == 4", "await dobro(3) === 6"):
+            with self.subTest(linha), self.assertRaises(ValueError):
+                menu.conferir_escrita(["dobro(2) -> 4", linha], "js")
 
     def test_linguagem_que_o_menu_nao_executa_nao_vira_reprovacao(self):
         r = self.laco(["```go\nfunc Dobro(x int) int { return x * 2 }\n```"], pedido="Escreva em Go dobro(x)")
         self.assertEqual((r["falhas"], r["tentativas"]), (None, 1))
         self.assertIn("Python, JavaScript e TypeScript", r["motivo"])
+
+    def test_pedido_em_go_com_o_equivalente_em_python_nao_executa_o_equivalente(self):
+        r = self.laco(["```go\nfunc Dobro(x int) int { return x * 2 }\n```\nEm Python seria:\n" + PY_CERTO], pedido="Escreva em Go dobro(x)")
+        self.assertEqual((r["falhas"], r["tentativas"]), (None, 1))
+        self.assertIn("Python, JavaScript e TypeScript", r["motivo"])
+
+    def test_primeira_resposta_em_html_num_pedido_de_funcao_javascript_volta_para_o_modelo(self):
+        html = "```html\n<script>\nfunction dobro(x) { return x * 2; }\n</script>\n```"
+        r = self.laco([html, "```js\nfunction dobro(x) { return x * 2; }\n```"], pedido="Crie uma função JavaScript dobro(x)")
+        self.assertEqual((r["falhas"], r["tentativas"]), ([], 2))
 
     def test_bloco_de_outra_linguagem_num_pedido_em_python_volta_para_o_modelo(self):
         r = self.laco(["```go\nfunc Dobro(x int) int { return x * 2 }\n```", PY_CERTO])
@@ -538,7 +711,9 @@ class ErroEsperado(unittest.TestCase):
             with self.subTest(escrito):
                 self.assertEqual(menu.ler_exemplos([f"f(1) -> {escrito}"], "py"), [["erro", "f(1)", "ValueError"]])
         self.assertEqual(menu.ler_exemplos(["f(1) -> throws TypeError"], "js"), [["erro", "f(1)", "TypeError"]])
-        self.assertEqual(menu.ler_exemplos(["f(1) -> erro"], "py"), [["erro", "f(1)", ""]])
+        for escrito in ("erro", "Erro", "error", "Error", "ERRO"):  # em Python não existe um tipo chamado Error
+            with self.subTest(escrito):
+                self.assertEqual(menu.ler_exemplos([f"f(1) -> {escrito}"], "py"), [["erro", "f(1)", ""]])
 
     def test_promise_e_map_do_jeito_que_o_node_mostra(self):
         for escrito, esperado in (("Promise { [2, 4] }", "[2, 4]"), ("Map([[1, 2]])", "new Map([[1, 2]])"), ("new Map([[1, 2]])", "new Map([[1, 2]])"),
@@ -548,7 +723,7 @@ class ErroEsperado(unittest.TestCase):
         self.assertEqual(menu.ler_exemplos(["f(1) -> Map([1])"], "py"), [["valor", "f(1)", "Map([1])"]])
 
     def test_error_e_exception_sem_mais_nada_tambem_sao_erros(self):
-        for esperado, tipo in (("Error", "Error"), ("throws Error", "Error"), ("Error('x')", "Error"), ("Exception", "Exception")):
+        for esperado, tipo in (("Error", "Error"), ("throws Error", "Error"), ("Error('x')", "Error"), ("Exception", ""), ("error", "")):
             with self.subTest(esperado):
                 self.assertEqual(menu.ler_exemplos([f"f(0) -> {esperado}"], "js"), [["erro", "f(0)", tipo]])
 
@@ -562,7 +737,7 @@ class ErroEsperado(unittest.TestCase):
         self.assertEqual(menu.ler_exemplos(["f(1) -> ['Map(1)', Map([[1, 2]])]"], "js"), [["valor", "f(1)", "['Map(1)', new Map([[1, 2]])]"]])
 
     def test_valor_que_so_parece_erro_continua_valor(self):
-        for escrito in ("'ValueError'", "Erro", "[ValueError]", "erros"):
+        for escrito in ("'ValueError'", "'erro'", "[ValueError]", "erros"):
             with self.subTest(escrito):
                 self.assertEqual(menu.ler_exemplos([f"f(1) -> {escrito}"], "py"), [["valor", "f(1)", escrito]])
 
@@ -727,11 +902,11 @@ class CasosDeBorda(unittest.TestCase):
         casos = self.propor("dobro(2 -> 4\n\nconst n = 1;\ndobro(n) -> 2", pedido="Escreva em JavaScript dobro(x)")
         self.assertEqual(casos, [["const n = 1;", "dobro(n) -> 2"]])
 
-    def test_resultado_sem_aspas_ganha_as_aspas(self):
-        r = self.propor("romano(4) -> IV\nromano(9) -> 'IX'\nromano(0) -> true", exemplos=(), pedido="Escreva em Python romano(n)")
-        self.assertEqual(r, [["romano(4) -> 'IV'"], ["romano(9) -> 'IX'"], ["romano(0) -> True"]])
-        r = self.propor("slug('Olá Mundo') -> ola-mundo\nslug('') -> None", exemplos=(), pedido="Escreva em JavaScript slug(t)")
-        self.assertEqual(r, [["slug('Olá Mundo') -> 'ola-mundo'"], ["slug('') -> null"]])
+    def test_resultado_sem_aspas_continua_na_lista_e_da_para_conferir(self):
+        casos = self.propor("romano(4) -> IV\nromano(9) -> 'IX'", exemplos=(), pedido="Escreva em Python romano(n)")
+        self.assertEqual(casos, [["romano(4) -> IV"], ["romano(9) -> 'IX'"]])
+        self.assertEqual(menu.executar_tudo("def romano(n): return {4: 'IV', 9: 'IX'}[n]", [], casos, "py"), [])
+        self.assertEqual(self.propor("n = 5\nanterior(n) -> n-1", exemplos=(), pedido="Escreva em Python a função anterior(n)"), [["n = 5", "anterior(n) -> n-1"]])
 
     def test_no_maximo_dez(self):
         self.assertEqual(len(self.propor("\n\n".join(f"dobro({n}) -> {2 * n}" for n in range(10, 30)))), 10)
@@ -958,6 +1133,28 @@ class Menu(unittest.TestCase):
         self.assertEqual(self.conversa(0), [("user", "/Users/fulano/loja/a.js:3\n  ^\nTypeError: x")])
         self.assertNotIn("Comando desconhecido", saida)
         self.assertIn("Comando desconhecido", self.abrir(["/nada", "/"], []))
+
+    def test_comentario_de_bloco_no_inicio_nao_e_comando(self):
+        for colado in ("/**\n * Soma\n */\nfunction soma(a, b) {}", "/* util */\nconst x = 1;"):
+            with self.subTest(colado):
+                self.abrir([colado], ["ok"])
+                self.assertEqual(self.conversa(0), [("user", colado)])
+
+    def test_resposta_cortada_no_limite_guarda_os_exemplos(self):
+        cortada = ("```python\ndef dobro(x):", True)
+        saida = self.abrir(self.EXEMPLOS + ["/limite 4096", "Escreva em Python dobro(x)", "t"], [cortada] * 3 + [PY_CERTO])
+        self.assertIn("exemplos continuam guardados", saida)
+        self.assertIn("Passou nos exemplos na tentativa 1", saida)
+        self.assertEqual(len(self.conversa(3)), 1)
+
+    def test_exemplos_sim_so_abre_a_lista(self):
+        saida = self.abrir(["/exemplos sim", "dobro(3) -> 6", "/fim"], [])
+        self.assertIn("1 linha(s) de exemplo", saida)
+
+    def test_til_de_usuario_que_nao_existe_nao_derruba_o_menu(self):
+        saida = self.abrir(["/arquivo ~naoexiste_aqui/a.py", "Oi"], ["Olá"])
+        self.assertIn("Escolha um arquivo", saida)
+        self.assertEqual(len(self.chamadas), 1)
 
     def test_casos_em_linguagem_que_o_menu_nao_executa(self):
         saida = self.abrir(["/casos sim", "Escreva em Go a função Soma(a, b int) int"], ["func Soma"])
