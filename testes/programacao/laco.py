@@ -49,8 +49,9 @@ def medir(nome, forma, tid, rodada, tentativas, opcoes):
     base, textos, tokens, inicio = 1000 * rodada, [], [], time.time()
 
     def pedir(mensagens, semente, **extra):
-        r = menu.consultar(mensagens, False, dict(dict(opcoes, num_ctx=8192, num_predict=2048, seed=semente), **extra), 900)
-        tokens.append(r.get("eval_count") or 0)
+        opc = dict(dict(opcoes, num_ctx=8192, num_predict=2048, seed=semente), **extra)
+        r = menu.consultar(mensagens, False, opc, 900)
+        tokens.append(r.get("eval_count") or opc["num_predict"])  # interrompida por repetição: o Ollama não conta, vale o limite
         return menu.texto_seguro(r["message"]["content"]), r.get("done_reason") == "length"
 
     def tentar(mensagens, n):
