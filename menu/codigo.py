@@ -1012,6 +1012,7 @@ def chat():
                         exemplos.clear()
                         print("Histórico, anexos e exemplos da sessão apagados.")
                     elif cmd == "exemplos":
+                        print("Um por linha, como soma(2, 3) -> 5. Termine com /fim.")
                         novos = []  # só valem quando chega o /fim, para Ctrl+C desistir deles
                         while (trecho := input("  ")).strip() != "/fim":
                             if trecho.strip():

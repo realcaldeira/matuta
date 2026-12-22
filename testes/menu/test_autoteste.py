@@ -793,6 +793,9 @@ class Menu(unittest.TestCase):
         self.assertIn("NÃO passou", saida)
         self.assertIn("dobro(3) deveria dar 6, mas deu 5", saida)
 
+    def test_exemplos_diz_o_que_digitar(self):
+        self.assertIn("Um por linha, como soma(2, 3) -> 5. Termine com /fim.", self.abrir(["/exemplos", "/fim"], []))
+
     def test_ctrl_c_dentro_de_exemplos_descarta_o_que_foi_digitado(self):
         self.abrir(["/exemplos", "dobro(3) -> 6", KeyboardInterrupt, "Explique o que é uma lista"], ["Uma sequência."])
         self.assertEqual(self.chamadas[0][0][-1]["content"], "Explique o que é uma lista")
