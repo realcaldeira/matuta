@@ -124,7 +124,8 @@ Os comandos principais do menu de programação:
 | `/buscar termo` | anexa até cinco trechos onde o termo aparece |
 | `/teste comando` | roda o comando (pede confirmação) e anexa o final da saída |
 | `/exemplos` | recebe exemplos do resultado esperado, executa o código da resposta e devolve o erro ao modelo (veja abaixo) |
-| `/tentativas 3` | quantas vezes o modelo pode tentar com `/exemplos`, de 1 a 4 |
+| `/casos sim` | o modelo sugere os casos de teste a partir do pedido, você diz quais estão certos, e o código tem de passar neles |
+| `/tentativas 3` | quantas vezes o modelo pode tentar com `/exemplos` ou `/casos`, de 1 a 4 |
 | `/pensar sim` | liga o raciocínio, que aparece em português antes da resposta |
 | `/revisao sim` | liga uma segunda passada de revisão, que vem desligada (veja os resultados abaixo) |
 | `/config` | mostra todas as opções |
@@ -155,6 +156,22 @@ parse_duracao('5x') -> erro ValueError
 ```
 
 O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. Sem `/exemplos`, o menu funciona como antes.
+
+**Casos sugeridos.** Com `/casos sim` você nem precisa escrever exemplos. O modelo lê o pedido e propõe até 10 casos, e o menu joga fora os que têm erro de sintaxe e os que não chamam a função pedida. O resto aparece numerado, e você diz quais estão certos:
+
+```
+/casos sim
+Escreva em Python a função dobro(x), que devolve o dobro de um número.
+
+  1  dobro(3) -> 6
+  2  dobro(-1) -> -2
+  3  dobro(0) -> 1
+Quais estão certos? [números, t = todos, Enter = nenhum] 1 2
+```
+
+Só os confirmados entram no pedido e valem no laço. A confirmação não é enfeite: o modelo erra parte dos resultados esperados, e um caso errado faria o laço "corrigir" código que estava certo. O pedido precisa dizer o nome da função ou da classe. Sem ele, o menu avisa e segue sem casos.
+
+**Temperatura.** Com `/temperatura auto`, que é o padrão, o menu usa 0,2 com o raciocínio desligado e 0,6 com ele ligado, que é a do perfil. Um número escolhido por você vale nos dois casos.
 
 **Memória.** Dois ajustes pesam em 16 GB. Por padrão o Ollama segura o modelo carregado por 5 minutos depois de cada uso, e guarda até 8 GB de conversas anteriores para não reler o texto delas. O [`mac/local.ollama.keepalive.plist`](mac/local.ollama.keepalive.plist) baixa para 2 minutos e 512 MB a cada login. Medido com oito conversas de 5,4 mil tokens ([`testes/cache.py`](testes/cache.py)), o processo do modelo passou de 3,8 GB para 1,9 GB, sem contar os pesos. Em troca, voltar a uma conversa anterior custa uns 8 segundos de releitura. Na conversa atual nada muda. Para instalar:
 
@@ -314,6 +331,21 @@ São cinco tarefas e uma rodada, então o placar de 1 para 2 não prova melhora.
 
 O mesmo menu com o `ornith-1.5:9b` por baixo passou em 12 de 20 nas tarefas antigas, em 18,1 s por pedido, e não motivou trocar o modelo.
 
+### Instrução curta, temperatura baixa e casos sugeridos
+
+**Hipóteses.** (1) Com uma instrução mais curta e temperatura 0,2, o perfil escreve menos e acerta pelo menos o mesmo. (2) Se o modelo sugerir os casos de teste, a pessoa confirmar os certos e o erro voltar para ele, o acerto sobe.
+
+**Método, escrito antes de rodar a prova.** São 20 tarefas inéditas, 10 em Python e 10 em JavaScript ([`tarefas_prova.py`](testes/programacao/tarefas_prova.py)), pedidas 5 vezes cada, com o raciocínio desligado e limite de 2.048 tokens. Tudo o que foi ajustado usou só as 20 tarefas anteriores. São quatro formas:
+
+1. `qwen3.5:9b-q4_K_M` como sai do Ollama, só com o pedido.
+2. Matuta antes: a instrução antiga e temperatura 0,6, só com o pedido.
+3. Matuta depois: a instrução curta e temperatura 0,2, só com o pedido.
+4. Matuta depois com `/casos sim`: até 10 casos sugeridos e até 3 tentativas.
+
+Na forma 4, quem confirma os casos é uma solução de referência: só valem os que ela aprova. É o melhor cenário, o de uma pessoa que nunca confirma um caso errado. Na prática o ganho tende a ser menor.
+
+As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a diferença média entre duas formas, com intervalo de 95% por reamostragem das tarefas e teste de permutação. Só chamo de ganho o que tiver p menor que 0,05. Os pedidos são feitos quatro ao mesmo tempo, então o tempo por resposta desta prova não vale como medida. A velocidade tem teste próprio.
+
 ### Como reproduzir
 
 ```bash
@@ -358,9 +390,10 @@ cd ../.. && python3 -m unittest discover -s testes/menu
 menu/                menu de programação, o Modelfile do perfil e o atalho do ollama run
 bin/ia               chat de terminal com pensamento em português
 scripts/instalar.py  cria o perfil e instala os comandos
-mac/                 ajuste de login que libera a memória em 2 minutos e limita o cache
+mac/                 ajuste de login que libera a memória em 2 minutos, limita o cache e acelera as repetições
 testes/menu/         testes do menu e do comando ia
 testes/cache.py      mede a memória do cache de conversas
+testes/velocidade.py mede os tokens por segundo com e sem a aceleração por repetição
 testes/ambiente.py   lê a máquina e a ficha de cada modelo
 testes/gerais/       as 40 perguntas, os critérios, as respostas e o resultado
 testes/programacao/  tarefas, corretor, respostas e resultado
