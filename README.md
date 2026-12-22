@@ -385,6 +385,7 @@ A prova de 20 tarefas usa o mesmo programa. Com um servidor que atenda quatro pe
 cd testes/programacao
 python3 laco.py prova.json --tarefas prova --rodadas 5 --so sem --modelo qwen3.5:9b-q4_K_M --nome "Qwen original" --juntos 4
 python3 laco.py prova.json --tarefas prova --rodadas 5 --so sem casos --temperatura 0.2 --nome "Matuta depois" --juntos 4
+python3 laco.py prova.json --tarefas prova --rodadas 1 --so livre --temperatura 0.2 --nome "Matuta depois" --juntos 4   # pedido comum
 python3 testar.py prova.json
 cd ../.. && python3 testes/velocidade.py          # tokens por segundo, com e sem a aceleração
 ```
