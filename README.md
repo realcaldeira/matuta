@@ -14,6 +14,8 @@ As primeiras versões tinham também perfis de conversa (`qwen3.5-pt` e `qwen3.5
 
 O Matuta ao lado de três modelos, nas mesmas perguntas e na mesma máquina: o `qwen3.5:9b-q4_K_M`, que é a base dele, o `qwen3.5:9b` padrão, com pesos MLX, e o Ornith 1.5, um modelo de fora do projeto com o mesmo porte. Cada linha é um teste, e o destaque marca quem foi melhor.
 
+**Os números desta seção são da versão anterior do perfil**, com a instrução longa e temperatura 0,6. A versão atual foi comparada com ela e com a base em [uma prova de 20 tarefas](#instrução-curta-temperatura-baixa-e-casos-sugeridos).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/comparativo-escuro.svg">
   <img src="docs/img/comparativo-claro.svg" alt="Comparativo de nove testes entre o Matuta, os modelos originais qwen3.5:9b e qwen3.5:9b-q4_K_M e o ornith-1.5:9b. Os mesmos números estão na tabela logo abaixo." width="960">
@@ -360,6 +362,8 @@ Três comparações foram escolhidas antes: o acerto da forma 4 contra a 2, o ac
 Na forma 4, quem confirma os casos é uma solução de referência: só valem os que ela aprova. É o melhor cenário, o de uma pessoa que nunca confirma um caso errado. Na prática o ganho tende a ser menor.
 
 As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a diferença média entre duas formas, com intervalo de 95% por reamostragem das tarefas e teste de permutação. Só chamo de ganho o que tiver p menor que 0,05. Os pedidos são feitos quatro ao mesmo tempo, então o tempo por resposta desta prova não vale como medida. A velocidade tem teste próprio.
+
+**Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque o Mac estava em uso durante a rodada nova. As respostas estão em [`pt-codigo-curta.json`](testes/gerais/respostas/pt-codigo-curta.json).
 
 **Revisão do corretor.** Com as respostas ainda sendo coletadas e nenhuma aberta, revi o corretor e os testes ocultos desta prova. O corretor reprovava uma resposta certa quando ela trazia um exemplo de uso demorado, um programa principal ou `import` no topo, e aprovava uma que encerrasse o programa imprimindo "OK". Nos testes, minutos em número decimal passaram a valer (p5) e saiu um caso que o enunciado não descreve (p14). Entraram quatro casos para regras que o enunciado diz e ninguém cobrava (p5, p11, p12 e p14). As 451 respostas das medições anteriores receberam o mesmo veredito com o corretor novo.
 
