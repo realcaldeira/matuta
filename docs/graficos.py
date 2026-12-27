@@ -6,7 +6,9 @@ Uso: python3 docs/graficos.py               grava docs/img/*.svg, uma versão cl
 """
 import json
 import re
+import subprocess
 import sys
+import tempfile
 import textwrap
 from collections import defaultdict
 from html import escape
@@ -465,6 +467,46 @@ def captura_para_linhas(caminho, largura=96):
     return linhas
 
 
+CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+
+def emoldurar_png(nome, svg):
+    """Dá margem e papel suave para o PNG funcionar bem nos temas claro e escuro do GitHub (inclusive no celular)."""
+    m = re.search(r'width="(\d+)" height="(\d+)"', svg)
+    w, h = int(m.group(1)), int(m.group(2))
+    if nome == "capa":
+        return svg, w, h
+    papel, borda, px, py = "#fcfbf7", "#e0dac8", 28, 24
+    # troca o fundo branco interno pelo mesmo tom do cartão e remove o wrapper externo <svg>...</svg>
+    corpo = re.sub(r'^<svg[^>]*>\n?', "", svg).removesuffix("</svg>\n").removesuffix("</svg>")
+    corpo = corpo.replace(f'<rect width="{w}" height="{h}" fill="#ffffff"/>', "", 1)
+    nw, nh = w + 2 * px, h + 2 * py
+    novo = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {nw} {nh}" width="{nw}" height="{nh}" '
+            f'font-family=\'{FONTE}\'>\n'
+            f'<rect width="{nw}" height="{nh}" fill="{papel}"/>\n'
+            f'<rect x="0.75" y="0.75" width="{nw - 1.5}" height="{nh - 1.5}" fill="none" stroke="{borda}" stroke-width="1.5"/>\n'
+            f'<g transform="translate({px},{py})">\n{corpo}\n</g>\n</svg>\n')
+    return novo, nw, nh
+
+
+def exportar_pngs(figuras_claras):
+    """Renderiza os painéis do README em PNG 2x (Retina) para compatibilidade total no app GitHub Mobile."""
+    if not CHROME.is_file():
+        print("aviso: Chrome não encontrado, pulando geração de PNGs")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp)
+        for nome, svg in figuras_claras.items():
+            svg_png, w, h = emoldurar_png(nome, svg)
+            arq_svg = pasta / f"{nome}.svg"
+            arq_svg.write_text(svg_png, encoding="utf-8")
+            subprocess.run([
+                str(CHROME), "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                "--force-device-scale-factor=2", f"--window-size={w},{h}",
+                f"--screenshot={IMG / f'{nome}.png'}", arq_svg.as_uri(),
+            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def main():
     resultados = carregar()
     if "--tabelas" in sys.argv:
@@ -472,9 +514,15 @@ def main():
     if "--resultados" in sys.argv:
         return atualizar_resultados(tabelas(*resultados))
     IMG.mkdir(parents=True, exist_ok=True)
+    vitrine_clara = None
     for nome, t in TEMAS.items():
-        for figura, svg in (figuras(t, *resultados) | vitrine.figuras(t, RAIZ, resultados[0], resultados[-1])).items():
+        v = vitrine.figuras(t, RAIZ, resultados[0], resultados[-1])
+        if nome == "claro":
+            vitrine_clara = v
+        for figura, svg in (figuras(t, *resultados) | v).items():
             (IMG / f"{figura}-{nome}.svg").write_text(svg, encoding="utf-8")
+    if vitrine_clara:
+        exportar_pngs(vitrine_clara)
     captura = RAIZ / "docs" / "captura-ia.txt"
     if captura.exists():
         (IMG / "terminal.svg").write_text(terminal(captura_para_linhas(captura)), encoding="utf-8")
