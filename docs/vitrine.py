@@ -1,4 +1,4 @@
-"""Desenha as imagens do README: a capa, o raciocínio, a comparação, o que há dentro e o laço dos testes.
+"""Desenha as imagens do README: capa, raciocínio, comparação, motor, pilha, testes, instalação, comandos e limites.
 
 graficos.py chama este arquivo e grava cada imagem em uma versão clara e uma escura. Os números e os trechos vêm de testes/.
 As letras são grandes porque no celular a imagem encolhe para menos da metade.
@@ -7,6 +7,7 @@ import json
 import math
 import random
 import re
+import statistics
 from html import escape
 
 from desenho import AMARELO, MONO, NANQUIM, icone, moldura, texto
@@ -264,10 +265,10 @@ def pilha(t):
         s += risco([(546, y1), (556, y1), (556, y2), (546, y2)], t["tinta2"], 1.5)
         s += "".join(texto(572, (y1 + y2) / 2 - 5 + k * 23, l, t["tinta"], 18) for k, l in enumerate(linhas))
     s += jabuti(rnd, 126, alt - 21, .99, tinta, papel) + chao(rnd, 0, LARG, alt - 24, alt - 4, tinta, papel, 1)
-    s += texto(470, alt - 76, "Tudo no seu Mac,", t["tinta"], 20, 700) + texto(470, alt - 50, "pelo Ollama, sem internet", t["tinta2"], 18)
+    s += texto(470, alt - 76, "Tudo no seu Mac,", t["tinta"], 20, 700) + texto(470, alt - 50, "Ollama ou Rust, sem internet", t["tinta2"], 18)
     return moldura(LARG, alt + 10, t, s, "O que há dentro do Matuta", "Uma pilha nas costas do jabuti. Feito neste projeto: "
                    + "; ".join(f"{a}, {b}" for a, b, c in lajes if c) + ". Igual ao original: " + "; ".join(f"{a}, {b}" for a, b, c in lajes if not c)
-                   + ". Tudo no seu Mac, pelo Ollama, sem internet.")
+                   + ". Tudo no seu Mac, pelo Ollama ou motor em Rust, sem internet.")
 
 
 def seta(pontos, cor, larg=5):
@@ -305,5 +306,255 @@ def casos(t):
                    "O menu executa, se você autorizar. Se passa, a resposta sai. Se falha, o erro volta para o modelo, até 3 tentativas.")
 
 
+def barra_h(x, y, larg, alt, cor, borda=None):
+    stroke = f' stroke="{borda}" stroke-width="1.5"' if borda else ""
+    r = min(4.0, larg / 2)
+    return f'<path d="M{x} {y}h{max(0.0, larg - r):.1f}a{r:.1f} {r:.1f} 0 0 1 {r:.1f} {r:.1f}v{alt - 2 * r:.1f}a{r:.1f} {r:.1f} 0 0 1 -{r:.1f} {r:.1f}h-{max(0.0, larg - r):.1f}z" fill="{cor}"{stroke}/>\n'
+
+
+def motor(t, raiz):
+    """Motor em Rust vs. Ollama e os dois modos no Mac de 16 GB, lidos direto dos arquivos de medição."""
+    virg = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+    pr = json.loads((raiz / "testes/programacao/prova-rust.json").read_text(encoding="utf-8"))
+    vr = json.loads((raiz / "testes/velocidade-rust.json").read_text(encoding="utf-8"))
+    ver = json.loads((raiz / "testes/verificados.json").read_text(encoding="utf-8"))
+
+    def stats_pr(chave):
+        rows = [r for r in pr if r["config"] == chave]
+        tok = sum(r["tokens"] for r in rows)
+        sec = sum(r["segundos"] for r in rows)
+        return tok / sec, sec / len(rows), statistics.median(r["primeira_palavra"] for r in rows)
+
+    def tps_corrigir(chave):
+        rows = [r for r in vr[chave] if r["uso"] == "corrigir"]
+        return sum(r["tokens"] for r in rows) / sum(r["segundos"] for r in rows)
+
+    rust_tps, rust_s, rust_ttft = stats_pr("Matuta no motor Rust sem exemplos")
+    oll_tps, oll_s, oll_ttft = stats_pr("Matuta no Ollama sem exemplos")
+    rust_edit, oll_edit = tps_corrigir("rust"), tps_corrigir("ngram-simple")
+
+    modos = {}
+    total_ver = len(ver["pedidos"])
+    for nome, voltas in ver["rodadas"].items():
+        certos = sum(not any(v["pedidos"][i]["motivo"] for v in voltas) for i in range(total_ver))
+        segs = statistics.median(sum(p["segundos"] for p in v["pedidos"]) for v in voltas)
+        mem = statistics.median(v["pico_de_memoria"] for v in voltas) / 1e9
+        modos[nome] = (certos, segs, mem)
+
+    s = texto(0, 22, "Motor em Rust vs. Ollama", t["tinta"], 21, 700)
+    s += texto(LARG, 22, "Apple M6 · 16 GB · mesmos pesos Q4_K_M", t["tinta2"], 15, 400, "end")
+
+    blocos = [
+        ("Velocidade", ["100 pedidos de código;", "maior é melhor"],
+         [("Rust", rust_tps, f"{virg(rust_tps)} tok/s"), ("Ollama", oll_tps, f"{virg(oll_tps)} tok/s")], max(rust_tps, oll_tps)),
+        ("Corrigindo código", ["13 pedidos de conserto;", "maior é melhor"],
+         [("Rust", rust_edit, f"{virg(rust_edit)} tok/s"), ("Ollama", oll_edit, f"{virg(oll_edit)} tok/s")], max(rust_edit, oll_edit)),
+        ("Tempo por resposta", [f"1ª palavra: {virg(rust_ttft, 2)} s vs. {virg(oll_ttft, 2)} s;", "menor é melhor"],
+         [("Rust", rust_s, f"{virg(rust_s)} s"), ("Ollama", oll_s, f"{virg(oll_s)} s")], max(rust_s, oll_s)),
+    ]
+    x_lbl, x0, cabe, passo, bloco_h = 252, 326, 315, 29, 86
+    for i, (titulo, notas, vals, teto) in enumerate(blocos):
+        y = 58 + i * bloco_h
+        s += f'<line x1="0" y1="{y - 18}" x2="{LARG}" y2="{y - 18}" stroke="{t["borda"]}"/>\n'
+        s += texto(0, y + 8, titulo, t["tinta"], 18, 700)
+        for k, n in enumerate(notas):
+            s += texto(0, y + 30 + k * 19, n, t["tinta2"], 14.5)
+        for j, (rot, v, txt) in enumerate(vals):
+            yy = y + 6 + j * passo
+            s += texto(x_lbl, yy + 4, rot, t["tinta"], 16, 700 if j == 0 else 400)
+            larg = cabe * v / teto
+            borda = NANQUIM if j == 0 and not t["noite"] else None
+            s += barra_h(x0, yy - 10, larg, 17, AMARELO if j == 0 else t["base"], borda)
+            s += texto(round(x0 + larg + 10, 1), yy + 4, txt, t["tinta"], 16.5, 700 if j == 0 else 400)
+
+    # Parte inferior: os 3 cenários nos 16 pedidos verificados
+    y_sep = 58 + len(blocos) * bloco_h - 6
+    s += f'<line x1="0" y1="{y_sep}" x2="{LARG}" y2="{y_sep}" stroke="{t["borda"]}"/>\n'
+    s += texto(0, y_sep + 30, f"Dois modos no Mac de 16 GB · {total_ver} pedidos com execução", t["tinta"], 19, 700)
+
+    rnd = random.Random(19)
+    cards = [
+        ("Automático · padrão", "/memoria auto · com 0,8B", modos["automatico"], True),
+        ("Econômico", "/memoria economica · sem 0,8B", modos["depois"], False),
+        ("Versão anterior", "referência antes dos ajustes", modos["antes"], False),
+    ]
+    cw, ch, gap, cy = 240, 118, 20, y_sep + 46
+    for idx, (tit, sub, (ac, seg, mem), dest) in enumerate(cards):
+        cx = idx * (cw + gap)
+        if dest:
+            s += forma(cortar(rnd, [(cx + 2, cy), (cx + cw - 2, cy), (cx + cw - 2, cy + ch), (cx + 2, cy + ch)], 1.0, 50),
+                       AMARELO, NANQUIM if not t["noite"] else None, 1.5)
+            c1, c2 = NANQUIM, NANQUIM
+        else:
+            s += f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="10" fill="{t["outro"]}" stroke="{t["borda"]}" stroke-width="1"/>\n'
+            c1, c2 = t["tinta"], t["tinta2"]
+        s += texto(cx + 16, cy + 26, tit, c1, 15.5, 700)
+        s += texto(cx + 16, cy + 62, f"{ac} de {total_ver}", c1, 26, 700)
+        s += texto(cx + 16, cy + 86, f"{virg(seg)} s  ·  {virg(mem, 2)} GB", c1, 15.5, 600)
+        s += texto(cx + 16, cy + 106, sub, c2, 13.5, 400)
+
+    alt = cy + ch + 10
+    desc = (f"Motor em Rust vs. Ollama: {virg(rust_tps)} vs. {virg(oll_tps)} tokens por segundo; "
+            f"corrigindo código {virg(rust_edit)} vs. {virg(oll_edit)}; tempo médio {virg(rust_s)} s vs. {virg(oll_s)} s. "
+            f"Em {total_ver} pedidos: automático {modos['automatico'][0]} de {total_ver} em {virg(modos['automatico'][1])} s ({virg(modos['automatico'][2], 2)} GB), "
+            f"econômico {modos['depois'][0]} de {total_ver} em {virg(modos['depois'][1])} s ({virg(modos['depois'][2], 2)} GB), "
+            f"anterior {modos['antes'][0]} de {total_ver} em {virg(modos['antes'][1])} s ({virg(modos['antes'][2], 2)} GB).")
+    return moldura(LARG, alt, t, s, "Motor em Rust e modos de memória", desc)
+
+
+def instalar(t):
+    """Requisitos, instalação em 2 passos e opção do motor em Rust."""
+    rnd = random.Random(23)
+    mono = lambda x, y, s_, cor, tam=14, peso=400: texto(x, y, s_, cor, tam, peso, extra=f"font-family='{MONO}' xml:space=\"preserve\"")
+
+    s = texto(0, 22, "Instalar e rodar", t["tinta"], 21, 700)
+    # Pílulas de requisitos à direita
+    reqs = ["macOS", "Ollama aberto", "Python 3", "~6,4 GB RAM"]
+    rx = LARG
+    for r in reversed(reqs):
+        pw = round(largura(r, 13.5, 600) + 22)
+        rx -= pw
+        s += f'<rect x="{rx}" y="4" width="{pw}" height="26" rx="13" fill="{t["outro"]}" stroke="{t["borda"]}"/>\n'
+        s += texto(rx + pw / 2, 21.5, r, t["tinta"], 13.5, 600, "middle")
+        rx -= 8
+
+    # Dois cards principais lado a lado
+    cw, ch, gap, cy = 368, 174, 24, 48
+    blocos = [
+        ("1", "Instalar", [
+            ("# baixa os pesos (6,6 GB) e instala", "#8b949e"),
+            ("git clone github.com/realcaldeira/matuta", "#f0f6fc"),
+            ("cd matuta", "#f0f6fc"),
+            ("python3 scripts/instalar.py", AMARELO),
+        ], "Cria o menu e os comandos em ~/.local/bin"),
+        ("2", "Usar no terminal", [
+            ("# abrir o menu de programação", "#8b949e"),
+            ("ollama run qwen3.5-pt-codigo", AMARELO),
+            ("# pergunta rápida, fora de código", "#8b949e"),
+            ('ia "Quanto é 15% de 80?"', "#f0f6fc"),
+        ], "Roda 100% local, sem conta e sem internet"),
+    ]
+    for idx, (num, tit, linhas, nota) in enumerate(blocos):
+        cx = idx * (cw + gap)
+        s += f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="12" fill="{t["outro"]}" stroke="{t["borda"]}"/>\n'
+        s += f'<circle cx="{cx + 26}" cy="{cy + 26}" r="13" fill="{AMARELO}"' + (f' stroke="{NANQUIM}" stroke-width="1.4"' if not t["noite"] else "") + '/>\n'
+        s += texto(cx + 26, cy + 31, num, NANQUIM, 15, 700, "middle")
+        s += texto(cx + 48, cy + 31, tit, t["tinta"], 18, 700)
+        # Caixa de terminal escura dentro do card
+        tx, ty, tw, th = cx + 14, cy + 48, cw - 28, 92
+        s += f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="8" fill="#161b22"/>\n'
+        for k, (txt, cor) in enumerate(linhas):
+            s += mono(tx + 12, ty + 21 + k * 20, txt, cor, 13.0, 600 if cor == AMARELO else 400)
+        s += texto(cx + 16, cy + 160, nota, t["tinta2"], 14, 400)
+
+    # Faixa inferior: motor em Rust opcional
+    oy, oh = cy + ch + 18, 98
+    s += forma(cortar(rnd, [(2, oy), (LARG - 2, oy), (LARG - 2, oy + oh), (2, oy + oh)], 1.0, 70),
+               t["dest"], AMARELO if t["noite"] else NANQUIM, 1.4)
+    # Tag OPCIONAL
+    s += f'<rect x="16" y="{oy + 14}" width="88" height="22" rx="11" fill="{AMARELO}"/>\n'
+    s += texto(60, oy + 29, "OPCIONAL", NANQUIM, 12, 700, "middle")
+    s += texto(116, oy + 30, "Motor em Rust (~1,7× mais rápido · mesmo resultado)", t["tinta"], 17, 700)
+    s += mono(16, oy + 58, "1. brew install rust llama.cpp", t["tinta"], 14, 600)
+    s += texto(316, oy + 58, "antes de rodar o instalador", t["tinta2"], 14.5)
+    s += mono(16, oy + 82, "2. ~/.cache/matuta/Qwen3.5-0.8B-Q4_K_M.gguf", t["tinta"], 14, 600)
+    s += texto(440, oy + 82, "auxiliar 533 MB · sem ele usa Ollama", t["tinta2"], 14.5)
+
+    alt = oy + oh + 10
+    return moldura(LARG, alt, t, s, "Como instalar e rodar o Matuta",
+                   "Requisitos: macOS, Ollama aberto, Python 3 e cerca de 6,4 GB de RAM. "
+                   "Passo 1: clonar o repositório e rodar python3 scripts/instalar.py. "
+                   "Passo 2: usar ollama run qwen3.5-pt-codigo ou ia. "
+                   "Opcional: instalar rust e llama.cpp via Homebrew e colocar o modelo auxiliar Qwen3.5-0.8B-Q4_K_M.gguf de 533 MB em ~/.cache/matuta/.")
+
+
+def comandos(t):
+    """Os comandos essenciais do menu, em dois cartões limpos sem colisão."""
+    mono = lambda x, y, s_, cor, tam=13.5, peso=600: texto(x, y, s_, cor, tam, peso, extra=f"font-family='{MONO}' xml:space=\"preserve\"")
+
+    s = texto(0, 22, "No menu de programação", t["tinta"], 21, 700)
+    s += texto(LARG, 22, "ollama run qwen3.5-pt-codigo", t["tinta2"], 14.5, 400, "end", extra=f"font-family='{MONO}'")
+
+    grupos = [
+        ("Contexto, testes e motor", [
+            ("/arquivo caminho", "Anexa um arquivo do projeto à pergunta", True),
+            ("/teste comando", "Roda seus testes e anexa o resultado", False),
+            ("/exemplos", "Executa o código contra os seus exemplos", False),
+            ("/casos sim", "Sugere testes e valida em até 3 tentativas", True),
+            ("/motor rust", "Usa o motor rápido (padrão se instalado)", True),
+            ("/memoria economica", "Dispensa o auxiliar 0,8B para poupar RAM", False),
+        ]),
+        ("Raciocínio, foco e opções", [
+            ("/pensar auto", "Liga o raciocínio só em conta e dedução", True),
+            ("/pensar sim", "Mostra o raciocínio em português antes", False),
+            ("/foco geral", "Identifica o assunto de cada pedido", False),
+            ("/foco java · javascript", "Prioriza a linguagem escolhida", False),
+            ("/foco devops · segurança", "Orienta infra ou segurança defensiva", False),
+            ("/config · /salvar", "Lista todas as opções e grava sua escolha", False),
+        ]),
+    ]
+
+    cw, gap, cy, row_h = 368, 24, 44, 58
+    ch = 50 + 6 * row_h + 6
+    for c_idx, (titulo, itens) in enumerate(grupos):
+        cx = c_idx * (cw + gap)
+        s += f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="12" fill="{t["outro"]}" stroke="{t["borda"]}"/>\n'
+        s += texto(cx + 18, cy + 30, titulo, t["tinta"], 16.5, 700)
+        s += f'<line x1="{cx + 18}" y1="{cy + 42}" x2="{cx + cw - 18}" y2="{cy + 42}" stroke="{t["borda"]}"/>\n'
+        for r_idx, (cmd, desc, dest) in enumerate(itens):
+            ry = cy + 54 + r_idx * row_h
+            if r_idx:
+                s += f'<line x1="{cx + 18}" y1="{ry - 7}" x2="{cx + cw - 18}" y2="{ry - 7}" stroke="{t["borda"]}" stroke-opacity="0.55"/>\n'
+            pill_w = round(len(cmd) * 8.4 + 20)
+            fill = AMARELO if dest else t["fundo"]
+            borda = f' stroke="{NANQUIM}" stroke-width="1.2"' if dest and not t["noite"] else f' stroke="{t["borda"]}"' if not dest else ""
+            s += f'<rect x="{cx + 18}" y="{ry}" width="{pill_w}" height="24" rx="6" fill="{fill}"{borda}/>\n'
+            s += mono(cx + 28, ry + 16.5, cmd, NANQUIM if dest else t["tinta"], 13.5, 600)
+            s += texto(cx + 18, ry + 43, desc, t["tinta2"], 14, 400)
+
+    alt = cy + ch + 10
+    itens_desc = "; ".join(f"{c}: {d}" for _, itens in grupos for c, d, _ in itens)
+    return moldura(LARG, alt, t, s, "Comandos essenciais do menu", itens_desc + ".")
+
+
+def limites(t):
+    """Quatro limites reais, sem esconder o que ainda falha."""
+    s = texto(0, 22, "Limites honestos", t["tinta"], 21, 700)
+    s += texto(LARG, 22, "o que vale saber antes de usar", t["tinta2"], 15, 400, "end")
+
+    cards = [
+        ("Confira sempre o código", "Acerto de 53–59% na prova aberta", "e 14 de 16 nos pedidos verificados."),
+        ("Contas fora de código", "Às vezes entrega um programa no lugar", "do número. Para contas, use o ia."),
+        ("Raciocínio pode estourar", "3 de 80 respostas no Ollama encheram", "a janela (0 de 40 no motor em Rust)."),
+        ("Ambiente testado", "Só foi medido em Mac M6 (16 GB).", "Java executa só static com int."),
+    ]
+    cw, ch, gx, gy = 368, 94, 24, 16
+    for i, (tit, l1, l2) in enumerate(cards):
+        col, row = i % 2, i // 2
+        cx, cy = col * (cw + gx), 44 + row * (ch + gy)
+        s += f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="10" fill="{t["outro"]}" stroke="{t["borda"]}"/>\n'
+        # Marcador circular com exclamação
+        icx, icy = cx + 24, cy + 28
+        s += f'<circle cx="{icx}" cy="{icy}" r="11" fill="{AMARELO}"' + (f' stroke="{NANQUIM}" stroke-width="1.2"' if not t["noite"] else "") + '/>\n'
+        s += texto(icx, icy + 5, "!", NANQUIM, 15, 700, "middle")
+        s += texto(cx + 46, cy + 33, tit, t["tinta"], 17, 700)
+        s += texto(cx + 46, cy + 58, l1, t["tinta2"], 14.5)
+        s += texto(cx + 46, cy + 78, l2, t["tinta2"], 14.5)
+
+    alt = 44 + 2 * ch + gy + 10
+    desc = " ".join(f"{tit}: {l1} {l2}" for tit, l1, l2 in cards)
+    return moldura(LARG, alt, t, s, "Limites conhecidos do Matuta", desc)
+
+
 def figuras(t, raiz, gerais, prova):
-    return {"capa": capa(t), "pensamento": pensamento(t, raiz, gerais), "resultados": resultados(t, gerais, prova), "pilha": pilha(t), "casos": casos(t)}
+    return {
+        "capa": capa(t),
+        "pensamento": pensamento(t, raiz, gerais),
+        "resultados": resultados(t, gerais, prova),
+        "motor": motor(t, raiz),
+        "pilha": pilha(t),
+        "casos": casos(t),
+        "instalar": instalar(t),
+        "comandos": comandos(t),
+        "limites": limites(t),
+    }

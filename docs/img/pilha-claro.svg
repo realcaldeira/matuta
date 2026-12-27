@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 382" width="760" height="382" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">O que há dentro do Matuta</title>
-<desc id="d">Uma pilha nas costas do jabuti. Feito neste projeto: Menu de terminal, anexa arquivos, roda testes, executa o código; Perfil qwen3.5-pt-codigo, instrução curta e pensamento que já começa em português. Igual ao original: Pesos do Qwen3.5 9B, os mesmos do original, sem treino novo. Tudo no seu Mac, pelo Ollama, sem internet.</desc>
+<desc id="d">Uma pilha nas costas do jabuti. Feito neste projeto: Menu de terminal, anexa arquivos, roda testes, executa o código; Perfil qwen3.5-pt-codigo, instrução curta e pensamento que já começa em português. Igual ao original: Pesos do Qwen3.5 9B, os mesmos do original, sem treino novo. Tudo no seu Mac, pelo Ollama ou motor em Rust, sem internet.</desc>
 <rect width="760" height="382" fill="#ffffff"/>
 <path d="M8.6 4.5L65.8 4.0L123.4 3.2L180.6 4.3L238.6 3.0L294.7 3.0L353.3 4.5L408.8 5.2L468.3 4.4L524.7 3.6L523.9 70.0L466.1 69.3L409.2 68.9L352.4 69.9L296.0 70.0L238.2 70.0L180.9 69.9L122.7 71.2L67.0 70.8L8.8 69.8Z" fill="#f7c948" stroke="#17130a" stroke-width="2" stroke-linejoin="round"/>
 <text x="28.523795535098188" y="32" fill="#17130a" font-size="20" font-weight="700" text-anchor="start" >Menu de terminal</text>
@@ -87,5 +87,5 @@
 <path d="M591.3 358.4L612.6 357.5L639.2 359.2L612.6 360.1Z" fill="#ffffff"/>
 <path d="M670.2 360.1L690.7 358.6L744.0 359.6L690.7 361.0Z" fill="#ffffff"/>
 <text x="470" y="296" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Tudo no seu Mac,</text>
-<text x="470" y="322" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" >pelo Ollama, sem internet</text>
+<text x="470" y="322" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" >Ollama ou Rust, sem internet</text>
 </svg>
