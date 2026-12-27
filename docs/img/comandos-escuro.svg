@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 458" width="760" height="458" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Comandos essenciais do menu</title>
+<desc id="d">/arquivo caminho: Anexa um arquivo do projeto à pergunta; /teste comando: Roda seus testes e anexa o resultado; /exemplos: Executa o código contra os seus exemplos; /casos sim: Sugere testes e valida em até 3 tentativas; /motor rust: Usa o motor rápido (padrão se instalado); /memoria economica: Dispensa o auxiliar 0,8B para poupar RAM; /pensar auto: Liga o raciocínio só em conta e dedução; /pensar sim: Mostra o raciocínio em português antes; /foco geral: Identifica o assunto de cada pedido; /foco java · javascript: Prioriza a linguagem escolhida; /foco devops · segurança: Orienta infra ou segurança defensiva; /config · /salvar: Lista todas as opções e grava sua escolha.</desc>
+<rect width="760" height="458" fill="#0d1117"/>
+<text x="0" y="22" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >No menu de programação</text>
+<text x="760" y="22" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>ollama run qwen3.5-pt-codigo</text>
+<rect x="0" y="44" width="368" height="404" rx="12" fill="#2a3038" stroke="#3d444d"/>
+<text x="18" y="74" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >Contexto, testes e motor</text>
+<line x1="18" y1="86" x2="350" y2="86" stroke="#3d444d"/>
+<rect x="18" y="98" width="154" height="24" rx="6" fill="#f7c948"/>
+<text x="28" y="114.5" fill="#17130a" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/arquivo caminho</text>
+<text x="18" y="141" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Anexa um arquivo do projeto à pergunta</text>
+<line x1="18" y1="149" x2="350" y2="149" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="18" y="156" width="138" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="28" y="172.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/teste comando</text>
+<text x="18" y="199" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Roda seus testes e anexa o resultado</text>
+<line x1="18" y1="207" x2="350" y2="207" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="18" y="214" width="96" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="28" y="230.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/exemplos</text>
+<text x="18" y="257" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Executa o código contra os seus exemplos</text>
+<line x1="18" y1="265" x2="350" y2="265" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="18" y="272" width="104" height="24" rx="6" fill="#f7c948"/>
+<text x="28" y="288.5" fill="#17130a" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/casos sim</text>
+<text x="18" y="315" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Sugere testes e valida em até 3 tentativas</text>
+<line x1="18" y1="323" x2="350" y2="323" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="18" y="330" width="112" height="24" rx="6" fill="#f7c948"/>
+<text x="28" y="346.5" fill="#17130a" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/motor rust</text>
+<text x="18" y="373" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Usa o motor rápido (padrão se instalado)</text>
+<line x1="18" y1="381" x2="350" y2="381" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="18" y="388" width="171" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="28" y="404.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/memoria economica</text>
+<text x="18" y="431" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Dispensa o auxiliar 0,8B para poupar RAM</text>
+<rect x="392" y="44" width="368" height="404" rx="12" fill="#2a3038" stroke="#3d444d"/>
+<text x="410" y="74" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >Raciocínio, foco e opções</text>
+<line x1="410" y1="86" x2="742" y2="86" stroke="#3d444d"/>
+<rect x="410" y="98" width="121" height="24" rx="6" fill="#f7c948"/>
+<text x="420" y="114.5" fill="#17130a" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/pensar auto</text>
+<text x="410" y="141" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Liga o raciocínio só em conta e dedução</text>
+<line x1="410" y1="149" x2="742" y2="149" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="410" y="156" width="112" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="420" y="172.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/pensar sim</text>
+<text x="410" y="199" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Mostra o raciocínio em português antes</text>
+<line x1="410" y1="207" x2="742" y2="207" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="410" y="214" width="112" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="420" y="230.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/foco geral</text>
+<text x="410" y="257" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Identifica o assunto de cada pedido</text>
+<line x1="410" y1="265" x2="742" y2="265" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="410" y="272" width="213" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="420" y="288.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/foco java · javascript</text>
+<text x="410" y="315" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Prioriza a linguagem escolhida</text>
+<line x1="410" y1="323" x2="742" y2="323" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="410" y="330" width="222" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="420" y="346.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/foco devops · segurança</text>
+<text x="410" y="373" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Orienta infra ou segurança defensiva</text>
+<line x1="410" y1="381" x2="742" y2="381" stroke="#3d444d" stroke-opacity="0.55"/>
+<rect x="410" y="388" width="163" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="420" y="404.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/config · /salvar</text>
+<text x="410" y="431" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Lista todas as opções e grava sua escolha</text>
+</svg>

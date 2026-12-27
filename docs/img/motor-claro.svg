@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 484" width="760" height="484" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Motor em Rust e modos de memória</title>
+<desc id="d">Motor em Rust vs. Ollama: 40,5 vs. 23,4 tokens por segundo; corrigindo código 57,9 vs. 44,5; tempo médio 4,1 s vs. 7,2 s. Em 16 pedidos: automático 14 de 16 em 27,8 s (6,99 GB), econômico 14 de 16 em 38,8 s (6,35 GB), anterior 11 de 16 em 39,1 s (6,35 GB).</desc>
+<rect width="760" height="484" fill="#ffffff"/>
+<text x="0" y="22" fill="#1f2328" font-size="21" font-weight="700" text-anchor="start" >Motor em Rust vs. Ollama</text>
+<text x="760" y="22" fill="#59636e" font-size="15" font-weight="400" text-anchor="end" >Apple M6 · 16 GB · mesmos pesos Q4_K_M</text>
+<line x1="0" y1="40" x2="760" y2="40" stroke="#d1d9e0"/>
+<text x="0" y="66" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >Velocidade</text>
+<text x="0" y="88" fill="#59636e" font-size="14.5" font-weight="400" text-anchor="start" >100 pedidos de código;</text>
+<text x="0" y="107" fill="#59636e" font-size="14.5" font-weight="400" text-anchor="start" >maior é melhor</text>
+<text x="252" y="68" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" >Rust</text>
+<path d="M326 54h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
+<text x="651.0" y="68" fill="#1f2328" font-size="16.5" font-weight="700" text-anchor="start" >40,5 tok/s</text>
+<text x="252" y="97" fill="#1f2328" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
+<path d="M326 83h177.9a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-177.9z" fill="#8c959f"/>
+<text x="517.9" y="97" fill="#1f2328" font-size="16.5" font-weight="400" text-anchor="start" >23,4 tok/s</text>
+<line x1="0" y1="126" x2="760" y2="126" stroke="#d1d9e0"/>
+<text x="0" y="152" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >Corrigindo código</text>
+<text x="0" y="174" fill="#59636e" font-size="14.5" font-weight="400" text-anchor="start" >13 pedidos de conserto;</text>
+<text x="0" y="193" fill="#59636e" font-size="14.5" font-weight="400" text-anchor="start" >maior é melhor</text>
+<text x="252" y="154" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" >Rust</text>
+<path d="M326 140h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
+<text x="651.0" y="154" fill="#1f2328" font-size="16.5" font-weight="700" text-anchor="start" >57,9 tok/s</text>
+<text x="252" y="183" fill="#1f2328" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
+<path d="M326 169h238.2a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-238.2z" fill="#8c959f"/>
+<text x="578.2" y="183" fill="#1f2328" font-size="16.5" font-weight="400" text-anchor="start" >44,5 tok/s</text>
+<line x1="0" y1="212" x2="760" y2="212" stroke="#d1d9e0"/>
+<text x="0" y="238" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >Tempo por resposta</text>
+<text x="0" y="260" fill="#59636e" font-size="14.5" font-weight="400" text-anchor="start" >1ª palavra: 0,24 s vs. 0,39 s;</text>
+<text x="0" y="279" fill="#59636e" font-size="14.5" font-weight="400" text-anchor="start" >menor é melhor</text>
+<text x="252" y="240" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" >Rust</text>
+<path d="M326 226h174.8a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-174.8z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
+<text x="514.8" y="240" fill="#1f2328" font-size="16.5" font-weight="700" text-anchor="start" >4,1 s</text>
+<text x="252" y="269" fill="#1f2328" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
+<path d="M326 255h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#8c959f"/>
+<text x="651.0" y="269" fill="#1f2328" font-size="16.5" font-weight="400" text-anchor="start" >7,2 s</text>
+<line x1="0" y1="310" x2="760" y2="310" stroke="#d1d9e0"/>
+<text x="0" y="340" fill="#1f2328" font-size="19" font-weight="700" text-anchor="start" >Dois modos no Mac de 16 GB · 16 pedidos com execução</text>
+<path d="M2.2 356.3L49.2 356.0L96.2 357.0L143.2 355.3L190.3 355.5L237.8 355.8L237.2 414.7L237.8 474.1L190.2 473.1L143.0 474.1L96.2 474.5L49.8 473.8L1.6 474.2L2.5 414.8Z" fill="#f7c948" stroke="#17130a" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="16" y="382" fill="#17130a" font-size="15.5" font-weight="700" text-anchor="start" >Automático · padrão</text>
+<text x="16" y="418" fill="#17130a" font-size="26" font-weight="700" text-anchor="start" >14 de 16</text>
+<text x="16" y="442" fill="#17130a" font-size="15.5" font-weight="600" text-anchor="start" >27,8 s  ·  6,99 GB</text>
+<text x="16" y="462" fill="#17130a" font-size="13.5" font-weight="400" text-anchor="start" >/memoria auto · com 0,8B</text>
+<rect x="260" y="356" width="240" height="118" rx="10" fill="#e6e9ec" stroke="#d1d9e0" stroke-width="1"/>
+<text x="276" y="382" fill="#1f2328" font-size="15.5" font-weight="700" text-anchor="start" >Econômico</text>
+<text x="276" y="418" fill="#1f2328" font-size="26" font-weight="700" text-anchor="start" >14 de 16</text>
+<text x="276" y="442" fill="#1f2328" font-size="15.5" font-weight="600" text-anchor="start" >38,8 s  ·  6,35 GB</text>
+<text x="276" y="462" fill="#59636e" font-size="13.5" font-weight="400" text-anchor="start" >/memoria economica · sem 0,8B</text>
+<rect x="520" y="356" width="240" height="118" rx="10" fill="#e6e9ec" stroke="#d1d9e0" stroke-width="1"/>
+<text x="536" y="382" fill="#1f2328" font-size="15.5" font-weight="700" text-anchor="start" >Versão anterior</text>
+<text x="536" y="418" fill="#1f2328" font-size="26" font-weight="700" text-anchor="start" >11 de 16</text>
+<text x="536" y="442" fill="#1f2328" font-size="15.5" font-weight="600" text-anchor="start" >39,1 s  ·  6,35 GB</text>
+<text x="536" y="462" fill="#59636e" font-size="13.5" font-weight="400" text-anchor="start" >referência antes dos ajustes</text>
+</svg>
