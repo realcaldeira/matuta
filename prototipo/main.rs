@@ -552,11 +552,7 @@ impl Engine {
             return Err(Stop::Overflow);
         }
         let limit = request.limit.min(request.context - count);
-        let required = if request.fixed {
-            request.context
-        } else {
-            count + limit
-        };
+        let required = count + limit;
         self.reserve_context(required);
         let start = Instant::now();
         // The next question repeats the prompt only up to the answer header, so the checkpoint stops there.
@@ -755,7 +751,6 @@ impl Engine {
 struct Request {
     limit: usize,
     context: usize,
-    fixed: bool,
     temperature: f32,
     top_k: i32,
     top_p: f32,
@@ -782,7 +777,6 @@ impl Request {
         Some(Self {
             limit: f[0].parse().ok()?,
             context: f[1].parse().ok()?,
-            fixed: true,
             temperature: f[2].parse().ok()?,
             top_k: f[3].parse().ok()?,
             top_p: f[4].parse().ok()?,
@@ -987,7 +981,7 @@ fn request_reads_header_and_texts() {
         (request.stable.as_str(), request.tail.as_str()),
         ("olá\n", "ab")
     );
-    assert!(request.grammar.is_empty() && request.fixed);
+    assert!(request.grammar.is_empty());
 }
 
 #[test]

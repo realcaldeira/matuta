@@ -9,6 +9,38 @@ O Matuta roda inteiro no seu Mac, sem internet. É o Qwen3.5 de 9B no [Ollama](h
 
 *Matutar* é pensar com calma, remoendo a ideia. O projeto nasceu de uma implicância: o modelo respondia em português, mas raciocinava em inglês, e eu queria acompanhar o raciocínio.
 
+## O Matuta em um Mac de 16 GB
+
+O modo **econômico** usou 940 MB a menos que o **automático**. Com o auxiliar ligado, o automático terminou os oito pedidos 2,49 s antes. Os dois usam o mesmo Qwen3.5 de 9B.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/memoria-escuro.svg">
+  <img src="docs/img/memoria-claro.svg" alt="Tempo total e pico de memória residente em oito pedidos. Versão anterior, 29,97 s e 7,18 GB. Automático, 10,87 s e 7,38 GB. Econômico, 13,36 s e 6,44 GB." width="100%">
+</picture>
+
+Para deixar mais memória livre, use `/memoria economica`. O motor Rust dispensa o auxiliar e limita o contexto a 4.096 tokens. Para priorizar velocidade, use `/memoria auto`. Digite `/salvar` para lembrar a escolha.
+
+<details>
+<summary><strong>Veja os oito pedidos e o tempo de cada resposta</strong></summary>
+
+| Pedido | Rust anterior | Automático | Econômico |
+|:--|--:|--:|--:|
+| Somar 18 e 24 | 0,64 s | 0,41 s | **0,35 s** |
+| Calcular a chegada de um trem | 4,65 s | 0,48 s | **0,43 s** |
+| Ajustar uma receita de 4 para 10 pessoas | 2,30 s | 0,39 s | **0,37 s** |
+| Calcular um aumento de 8,5% | 2,86 s | 0,68 s | **0,64 s** |
+| Java · detectar estouro na soma de inteiros | 4,41 s | **2,63 s** | 3,35 s |
+| JavaScript · remover duplicados e preservar identidade | 9,63 s | **1,97 s** | 3,12 s |
+| DevOps · validar uma implantação no Kubernetes | 2,68 s | **1,93 s** | 2,23 s |
+| Segurança · proteger segredos na integração contínua | 2,80 s | **2,38 s** | 2,87 s |
+| **Total** | **29,97 s** | **10,87 s** | **13,36 s** |
+
+Uma rodada por configuração no mesmo Mac, com o motor já aberto e sem histórico entre pedidos. A memória é o pico residente (RSS) dos processos filhos, em GB decimais. O tempo inclui a verificação local quando aplicável.
+
+Nas quatro perguntas simples, o total gerado caiu de 381 para 26 tokens. Para o trem, por exemplo, o Matuta respondeu **17h25** em vez de escrever um programa. O tamanho das respostas influencia os tempos. Esta amostra não mede ganho geral de precisão nem consumo de energia.
+
+</details>
+
 ## Como ele pensa
 
 <picture>
@@ -19,6 +51,8 @@ O Matuta roda inteiro no seu Mac, sem internet. É o Qwen3.5 de 9B no [Ollama](h
 O trecho em amarelo já vai escrito no prompt. O modelo continua no idioma em que o texto começa, e o resto sai em português.
 
 ## Como ele se compara
+
+As provas abaixo comparam o perfil anterior aos outros modelos. Elas foram feitas antes dos novos focos e do modo econômico.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/resultados-escuro.svg">
@@ -152,6 +186,9 @@ ia "Quanto é 15% de 80?"
 | `/pensar sim` | liga o raciocínio, que aparece antes da resposta |
 | `/pensar auto` | liga o raciocínio só em conta e dedução, e responde o resto direto |
 | `/motor rust` | responde pelo motor próprio; já vem ligado se estiver instalado |
+| `/foco java` · `/foco javascript` | prioriza a linguagem escolhida |
+| `/foco devops` · `/foco segurança` | orienta as respostas sobre infraestrutura ou segurança defensiva |
+| `/foco geral` | identifica os assuntos de cada pedido |
 | `/config` | lista todas as opções |
 
 [Ver todos os comandos](docs/guia.md#uso)
@@ -179,13 +216,13 @@ ia "Quanto é 15% de 80?"
 ## Testes
 
 ```bash
-python3 -m unittest discover -s testes/menu        # 342 testes do menu e do instalador
+python3 -m unittest discover -s testes/menu
 python3 -m unittest testes/programacao/test_comparar.py   # 18 testes das contas
 python3 testes/programacao/validar_corretor.py     # 284 conferências do corretor de código
 python3 testes/gerais/validar_criterios.py         # 40 critérios das perguntas gerais
 ```
 
-Os testes de JavaScript precisam do Node. Os 8 testes do motor em Rust não têm um comando próprio no repositório.
+Os testes de verificação local precisam de Node, Bash e um JDK com `javac`. Os 8 testes do motor em Rust não têm um comando próprio no repositório.
 
 <details>
 <summary>O que tem em cada pasta</summary>
