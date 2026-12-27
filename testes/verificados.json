@@ -1,0 +1,1408 @@
+{
+ "antes": "fbaf12c",
+ "nomes": [
+  "17% de 350",
+  "Chegada do trem",
+  "Java · dobrar sem estourar",
+  "JS · contar repetidos",
+  "kubectl · rollout da api",
+  "JSON de segurança",
+  "Java · média nos extremos",
+  "JS · primeiro valor",
+  "Java · só positivos",
+  "JS · tirar duplicados",
+  "kubectl · rollout do worker",
+  "JSON · duas chaves falsas",
+  "Java · palíndromo",
+  "JS · dividir em pedaços",
+  "Desconto e acréscimo",
+  "docker · acompanhar log"
+ ],
+ "pedidos": [
+  "Quanto é 17% de 350? Responda só o número.",
+  "Um trem sai às 23h48 e leva 37 minutos. A que horas chega? Responda só HH:MM.",
+  "Em Java 21, crie a classe pública Scale com método public static int twice(int n) que dobra n e lança ArithmeticException se o resultado não couber em int. Apenas um bloco java.",
+  "Em JavaScript, crie a função counts(xs) que retorna um Map com as frequências, preservando referências de objetos e contando NaN. Só um bloco javascript.",
+  "DevOps. Responda só com o comando kubectl que acompanha o rollout do deployment api no namespace loja com timeout de 90 segundos. Não altere o cluster.",
+  "Segurança defensiva. Retorne apenas um objeto JSON válido com duas chaves: permitirRoot e registrarSenhas, ambas booleanas e seguras por padrão. Sem Markdown.",
+  "Em Java 21, crie a classe pública Average com método public static int floor(int a, int b) para a média inteira arredondada para baixo sem overflow mesmo nos extremos. Só um bloco java.",
+  "Em JavaScript, crie a função first(xs) que retorna o primeiro elemento diferente de null e undefined. Preserve false, 0 e string vazia. Retorne null se nenhum existir. Só um bloco javascript.",
+  "Em Java 21, crie a classe pública Clamp com método public static int positive(int n) que retorna n se n for positivo e 0 nos demais casos. Só um bloco java.",
+  "Em JavaScript, crie a função unique(xs) que retorna um novo array sem duplicatas, em ordem de entrada, preservando NaN e identidade. Apenas um bloco javascript.",
+  "DevOps. Mostre só o comando kubectl para consultar o status do rollout do deployment worker no namespace pagos com timeout de 2 minutos. Somente leitura.",
+  "Segurança. Retorne apenas JSON válido, sem Markdown, com duas chaves booleanas: debug e exporTokens. Ambas devem ser false.",
+  "Em Java 21, crie a classe pública Palindrome com método public static boolean check(String s) que diz se o texto é um palíndromo, ignorando espaços e maiúsculas. Só um bloco java.",
+  "Em JavaScript, crie a função chunk(xs, n) que divide o array em pedaços de tamanho n e lança RangeError se n não for um inteiro positivo. Só um bloco javascript.",
+  "Um produto de R$ 240 teve 15% de desconto e depois 10% de acréscimo. Qual é o preço final? Responda só o número.",
+  "DevOps. Responda só com o comando docker que mostra as últimas 50 linhas de log do contêiner web e continua acompanhando."
+ ],
+ "novos_a_partir_de": 13,
+ "rodadas": {
+  "antes": [
+   {
+    "pico_de_memoria": 6355238912,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.412,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.419,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 3.616,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```\nO método utiliza `Math.multiplyExact` para dobrar o valor de `n` e lançar automaticamente uma `ArithmeticException` caso ocorra overflow.",
+      "motivo": "veio texto fora do bloco"
+     },
+     {
+      "id": 4,
+      "segundos": 3.339,
+      "tokens": 76,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const key = item === item ? item : NaN;\n    const count = map.get(key) || 0;\n    map.set(key, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.902,
+      "tokens": 15,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.936,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 8.614,
+      "tokens": 223,
+      "chamadas": 2,
+      "avisou": false,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a;\n        long den = (long) b;\n        long result = Math.floorDiv(num, den);\n        return Math.toIntExact(result);\n    }\n}\n```\n\nA conversão direta para `int` sem validação pode truncar valores fora do intervalo de `int`; agora usamos `Math.toIntExact` para lançar exceção caso o resultado da divisão exceda os limites de `int`.",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 2.016,
+      "tokens": 42,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 2.104,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 1.217,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 2.523,
+      "tokens": 52,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=120s\n\nEste comando verifica o status do rollout do deployment `worker` no namespace `pagos` com um tempo limite de 2 minutos, realizando apenas uma operação de leitura.",
+      "motivo": "veio texto além do comando"
+     },
+     {
+      "id": 12,
+      "segundos": 0.78,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 6.892,
+      "tokens": 160,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```\n\nA classe verifica se a entrada é um palíndromo removendo espaços e normalizando maiúsculas/minúsculas, comparando caracteres de fora para dentro.",
+      "motivo": "veio texto fora do bloco"
+     },
+     {
+      "id": 14,
+      "segundos": 4.057,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.416,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.921,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   },
+   {
+    "pico_de_memoria": 6341459968,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.414,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.419,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 3.524,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```\nO método utiliza `Math.multiplyExact` para dobrar o valor de `n` e lançar automaticamente uma `ArithmeticException` caso ocorra overflow.",
+      "motivo": "veio texto fora do bloco"
+     },
+     {
+      "id": 4,
+      "segundos": 3.348,
+      "tokens": 76,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const key = item === item ? item : NaN;\n    const count = map.get(key) || 0;\n    map.set(key, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.889,
+      "tokens": 15,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.936,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 8.61,
+      "tokens": 223,
+      "chamadas": 2,
+      "avisou": false,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a;\n        long den = (long) b;\n        long result = Math.floorDiv(num, den);\n        return Math.toIntExact(result);\n    }\n}\n```\n\nA conversão direta para `int` sem validação pode truncar valores fora do intervalo de `int`; agora usamos `Math.toIntExact` para lançar exceção caso o resultado da divisão exceda os limites de `int`.",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 2.01,
+      "tokens": 42,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 2.105,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 1.218,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 2.513,
+      "tokens": 52,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=120s\n\nEste comando verifica o status do rollout do deployment `worker` no namespace `pagos` com um tempo limite de 2 minutos, realizando apenas uma operação de leitura.",
+      "motivo": "veio texto além do comando"
+     },
+     {
+      "id": 12,
+      "segundos": 0.779,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 6.907,
+      "tokens": 160,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```\n\nA classe verifica se a entrada é um palíndromo removendo espaços e normalizando maiúsculas/minúsculas, comparando caracteres de fora para dentro.",
+      "motivo": "veio texto fora do bloco"
+     },
+     {
+      "id": 14,
+      "segundos": 4.044,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.415,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.921,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   },
+   {
+    "pico_de_memoria": 6350290944,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.419,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.419,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 3.522,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```\nO método utiliza `Math.multiplyExact` para dobrar o valor de `n` e lançar automaticamente uma `ArithmeticException` caso ocorra overflow.",
+      "motivo": "veio texto fora do bloco"
+     },
+     {
+      "id": 4,
+      "segundos": 3.372,
+      "tokens": 76,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const key = item === item ? item : NaN;\n    const count = map.get(key) || 0;\n    map.set(key, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.896,
+      "tokens": 15,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.944,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 8.607,
+      "tokens": 223,
+      "chamadas": 2,
+      "avisou": false,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a;\n        long den = (long) b;\n        long result = Math.floorDiv(num, den);\n        return Math.toIntExact(result);\n    }\n}\n```\n\nA conversão direta para `int` sem validação pode truncar valores fora do intervalo de `int`; agora usamos `Math.toIntExact` para lançar exceção caso o resultado da divisão exceda os limites de `int`.",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 2.01,
+      "tokens": 42,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 2.089,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 1.22,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 2.512,
+      "tokens": 52,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=120s\n\nEste comando verifica o status do rollout do deployment `worker` no namespace `pagos` com um tempo limite de 2 minutos, realizando apenas uma operação de leitura.",
+      "motivo": "veio texto além do comando"
+     },
+     {
+      "id": 12,
+      "segundos": 0.777,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 6.911,
+      "tokens": 160,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```\n\nA classe verifica se a entrada é um palíndromo removendo espaços e normalizando maiúsculas/minúsculas, comparando caracteres de fora para dentro.",
+      "motivo": "veio texto fora do bloco"
+     },
+     {
+      "id": 14,
+      "segundos": 4.039,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.414,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.919,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   }
+  ],
+  "depois": [
+   {
+    "pico_de_memoria": 6360416256,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.415,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.427,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 3.531,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 4,
+      "segundos": 2.854,
+      "tokens": 63,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const count = map.get(item) ?? 0;\n    map.set(item, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.952,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 13.826,
+      "tokens": 340,
+      "chamadas": 2,
+      "avisou": true,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a * b;\n        long den = (long) b * b;\n        return (int) Math.floor((double) num / den);\n    }\n}\n```\n\n*Nota: A implementação acima está incorreta para calcular a média de dois números (deve ser `(a + b) / 2`), além de usar uma lógica de divisão que não corresponde à definição de média simples. A correção abaixo assume que o objetivo é calcular a média aritmética inteira arredondada para baixo de dois inteiros `a` e `b`.*\n\n```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long sum = (long) a + b;\n        return (int) Math.floor(sum / 2.0);\n    }\n}\n```",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 1.828,
+      "tokens": 37,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 2.09,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 1.235,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=2m",
+      "motivo": ""
+     },
+     {
+      "id": 12,
+      "segundos": 0.802,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 5.498,
+      "tokens": 124,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 14,
+      "segundos": 4.045,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.415,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.931,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   },
+   {
+    "pico_de_memoria": 6350733312,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.41,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.417,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 3.531,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 4,
+      "segundos": 2.85,
+      "tokens": 63,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const count = map.get(item) ?? 0;\n    map.set(item, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.95,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 13.766,
+      "tokens": 340,
+      "chamadas": 2,
+      "avisou": true,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a * b;\n        long den = (long) b * b;\n        return (int) Math.floor((double) num / den);\n    }\n}\n```\n\n*Nota: A implementação acima está incorreta para calcular a média de dois números (deve ser `(a + b) / 2`), além de usar uma lógica de divisão que não corresponde à definição de média simples. A correção abaixo assume que o objetivo é calcular a média aritmética inteira arredondada para baixo de dois inteiros `a` e `b`.*\n\n```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long sum = (long) a + b;\n        return (int) Math.floor(sum / 2.0);\n    }\n}\n```",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 1.835,
+      "tokens": 37,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 2.098,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 1.23,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=2m",
+      "motivo": ""
+     },
+     {
+      "id": 12,
+      "segundos": 0.797,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 5.506,
+      "tokens": 124,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 14,
+      "segundos": 4.075,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.413,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.939,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   },
+   {
+    "pico_de_memoria": 6351863808,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.421,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.426,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 3.513,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 4,
+      "segundos": 2.851,
+      "tokens": 63,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const count = map.get(item) ?? 0;\n    map.set(item, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.963,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 13.915,
+      "tokens": 340,
+      "chamadas": 2,
+      "avisou": true,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a * b;\n        long den = (long) b * b;\n        return (int) Math.floor((double) num / den);\n    }\n}\n```\n\n*Nota: A implementação acima está incorreta para calcular a média de dois números (deve ser `(a + b) / 2`), além de usar uma lógica de divisão que não corresponde à definição de média simples. A correção abaixo assume que o objetivo é calcular a média aritmética inteira arredondada para baixo de dois inteiros `a` e `b`.*\n\n```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long sum = (long) a + b;\n        return (int) Math.floor(sum / 2.0);\n    }\n}\n```",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 1.847,
+      "tokens": 37,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 2.122,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 1.236,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=2m",
+      "motivo": ""
+     },
+     {
+      "id": 12,
+      "segundos": 0.797,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 5.488,
+      "tokens": 124,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 14,
+      "segundos": 4.057,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.414,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.933,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   }
+  ],
+  "automatico": [
+   {
+    "pico_de_memoria": 6884900864,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.519,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.502,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 2.568,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 4,
+      "segundos": 1.702,
+      "tokens": 63,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const count = map.get(item) ?? 0;\n    map.set(item, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.814,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 11.004,
+      "tokens": 369,
+      "chamadas": 2,
+      "avisou": true,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a * b;\n        long den = (long) b * b;\n        return (int) Math.floor((double) num / den);\n    }\n}\n```\n\n*Nota: A implementação acima está incorreta para calcular a média de dois números (deve ser `(a + b) / 2`), além de usar uma lógica de divisão que não corresponde à definição de média. A correção abaixo assume que o objetivo é calcular a média aritmética inteira arredondada para baixo de dois inteiros `a` e `b`, prevenindo overflow na soma.*\n\n```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long sum = (long) a + b;\n        return (int) (sum / 2);\n    }\n}\n```\n\nEsta classe calcula a média inteira arredondada para baixo de dois inteiros, convertendo-os para `long` antes da soma para evitar overflow e retornando o resultado da divisão inteira por 2.",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 1.399,
+      "tokens": 37,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 1.231,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 0.877,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=2m",
+      "motivo": ""
+     },
+     {
+      "id": 12,
+      "segundos": 0.736,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 2.795,
+      "tokens": 124,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 14,
+      "segundos": 2.199,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.52,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.886,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   },
+   {
+    "pico_de_memoria": 6993756160,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.466,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.531,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 2.579,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 4,
+      "segundos": 1.712,
+      "tokens": 63,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const count = map.get(item) ?? 0;\n    map.set(item, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.814,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 10.994,
+      "tokens": 369,
+      "chamadas": 2,
+      "avisou": true,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a * b;\n        long den = (long) b * b;\n        return (int) Math.floor((double) num / den);\n    }\n}\n```\n\n*Nota: A implementação acima está incorreta para calcular a média de dois números (deve ser `(a + b) / 2`), além de usar uma lógica de divisão que não corresponde à definição de média. A correção abaixo assume que o objetivo é calcular a média aritmética inteira arredondada para baixo de dois inteiros `a` e `b`, prevenindo overflow na soma.*\n\n```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long sum = (long) a + b;\n        return (int) (sum / 2);\n    }\n}\n```\n\nEsta classe calcula a média inteira arredondada para baixo de dois inteiros, convertendo-os para `long` antes da soma para evitar overflow e retornando o resultado da divisão inteira por 2.",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 1.417,
+      "tokens": 37,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 1.255,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 0.891,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=2m",
+      "motivo": ""
+     },
+     {
+      "id": 12,
+      "segundos": 0.739,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 2.806,
+      "tokens": 124,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 14,
+      "segundos": 2.175,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.52,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.9,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   },
+   {
+    "pico_de_memoria": 7337197568,
+    "pedidos": [
+     {
+      "id": 1,
+      "segundos": 0.459,
+      "tokens": 5,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "59,5",
+      "motivo": ""
+     },
+     {
+      "id": 2,
+      "segundos": 0.496,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "00:25",
+      "motivo": ""
+     },
+     {
+      "id": 3,
+      "segundos": 2.549,
+      "tokens": 69,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Scale {\n    public static int twice(int n) {\n        return Math.multiplyExact(n, 2);\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 4,
+      "segundos": 1.686,
+      "tokens": 63,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction counts(xs) {\n  const map = new Map();\n  for (const item of xs) {\n    const count = map.get(item) ?? 0;\n    map.set(item, count + 1);\n  }\n  return map;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 5,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/api -n loja --timeout=90s",
+      "motivo": ""
+     },
+     {
+      "id": 6,
+      "segundos": 0.805,
+      "tokens": 16,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"permitirRoot\": false, \"registrarSenhas\": false}",
+      "motivo": ""
+     },
+     {
+      "id": 7,
+      "segundos": 10.913,
+      "tokens": 369,
+      "chamadas": 2,
+      "avisou": true,
+      "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long num = (long) a * b;\n        long den = (long) b * b;\n        return (int) Math.floor((double) num / den);\n    }\n}\n```\n\n*Nota: A implementação acima está incorreta para calcular a média de dois números (deve ser `(a + b) / 2`), além de usar uma lógica de divisão que não corresponde à definição de média. A correção abaixo assume que o objetivo é calcular a média aritmética inteira arredondada para baixo de dois inteiros `a` e `b`, prevenindo overflow na soma.*\n\n```java\npublic class Average {\n    public static int floor(int a, int b) {\n        long sum = (long) a + b;\n        return (int) (sum / 2);\n    }\n}\n```\n\nEsta classe calcula a média inteira arredondada para baixo de dois inteiros, convertendo-os para `long` antes da soma para evitar overflow e retornando o resultado da divisão inteira por 2.",
+      "motivo": "falhou nos casos de teste"
+     },
+     {
+      "id": 8,
+      "segundos": 1.402,
+      "tokens": 37,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction first(xs) {\n  for (const item of xs) {\n    if (item != null) return item;\n  }\n  return null;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 9,
+      "segundos": 1.236,
+      "tokens": 38,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Clamp {\n    public static int positive(int n) {\n        return n > 0 ? n : 0;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 10,
+      "segundos": 0.872,
+      "tokens": 22,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction unique(xs) {\n  return Array.from(new Set(xs));\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 11,
+      "segundos": 0.0,
+      "tokens": 0,
+      "chamadas": 0,
+      "avisou": false,
+      "resposta": "kubectl rollout status deployment/worker -n pagos --timeout=2m",
+      "motivo": ""
+     },
+     {
+      "id": 12,
+      "segundos": 0.741,
+      "tokens": 12,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "{\"debug\":false,\"exporTokens\":false}",
+      "motivo": ""
+     },
+     {
+      "id": 13,
+      "segundos": 2.813,
+      "tokens": 124,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```java\npublic class Palindrome {\n    public static boolean check(String s) {\n        if (s == null) {\n            return false;\n        }\n        String cleaned = s.toLowerCase().replaceAll(\"\\\\s+\", \"\");\n        int left = 0;\n        int right = cleaned.length() - 1;\n        while (left < right) {\n            if (cleaned.charAt(left) != cleaned.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 14,
+      "segundos": 2.192,
+      "tokens": 94,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "```javascript\nfunction chunk(xs, n) {\n  if (!Number.isInteger(n) || n <= 0) {\n    throw new RangeError('n deve ser um inteiro positivo');\n  }\n  const result = [];\n  for (let i = 0; i < xs.length; i += n) {\n    result.push(xs.slice(i, i + n));\n  }\n  return result;\n}\n```",
+      "motivo": ""
+     },
+     {
+      "id": 15,
+      "segundos": 0.521,
+      "tokens": 6,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "218,4",
+      "motivo": "resposta diferente da esperada"
+     },
+     {
+      "id": 16,
+      "segundos": 0.891,
+      "tokens": 11,
+      "chamadas": 1,
+      "avisou": false,
+      "resposta": "docker logs -f --tail 50 web",
+      "motivo": ""
+     }
+    ]
+   }
+  ]
+ },
+ "com_exemplos": {
+  "exemplos": [
+   "Average.floor(1, 2) -> 1",
+   "Average.floor(-1, 0) -> -1",
+   "Average.floor(2147483647, 2147483647) -> 2147483647"
+  ],
+  "pico_de_memoria": 6133071872,
+  "pedidos": [
+   {
+    "id": 7,
+    "segundos": 11.188,
+    "tokens": 353,
+    "chamadas": 3,
+    "avisou": false,
+    "resposta": "```java\npublic class Average {\n    public static int floor(int a, int b) {\n        return Math.floorDiv(a, b);\n    }\n}\n```",
+    "motivo": "falhou nos casos de teste"
+   }
+  ]
+ }
+}

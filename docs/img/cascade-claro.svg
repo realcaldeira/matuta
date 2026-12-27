@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="432" viewBox="0 0 960 432" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, sans-serif">
+<title id="t">Matuta e o Cascade-3 da NVIDIA</title>
+<desc id="d">Matuta: 6 de 8 acertos em 20,8 segundos; Matuta + instrução: 7 de 8 acertos em 14,0 segundos; Cascade-3: 4 de 8 acertos em 12,5 segundos; Cascade-3 + instr.: 5 de 8 acertos em 10,1 segundos.</desc>
+<rect width="960" height="432" rx="22" fill="#f8f7f1"/>
+<text x="32" y="40" fill="#445659" font-size="15" font-weight="700" text-anchor="start">MATUTA    /    RUST   +   METAL</text>
+<text x="928" y="40" fill="#445659" font-size="15" font-weight="600" text-anchor="end">Apple M6 16 GB  •  8 pedidos  •  1 rodada</text>
+<text x="32" y="90" fill="#1c2726" font-size="32" font-weight="600" text-anchor="start">Matuta e o Cascade-3 da NVIDIA</text>
+<path d="M32 116H928" stroke="#75848b" stroke-opacity=".45"/>
+<text x="32" y="150" fill="#445659" font-size="17" font-weight="600" text-anchor="start">Configuração</text>
+<text x="300" y="150" fill="#445659" font-size="17" font-weight="600" text-anchor="start">Acertos</text>
+<text x="614" y="150" fill="#445659" font-size="17" font-weight="600" text-anchor="start">Tempo total</text>
+<text x="32" y="192" fill="#1c2726" font-size="19" font-weight="600" text-anchor="start">Matuta</text>
+<rect x="300" y="178" width="204" height="16" rx="5" fill="#e6e7df"/>
+<rect x="300" y="178" width="153.0" height="16" rx="5" fill="#75848b"/>
+<text x="590" y="192" fill="#1c2726" font-size="18" font-weight="700" text-anchor="end">6 de 8</text>
+<rect x="614" y="178" width="204" height="16" rx="5" fill="#e6e7df"/>
+<rect x="614" y="178" width="204.0" height="16" rx="5" fill="#75848b"/>
+<text x="904" y="192" fill="#1c2726" font-size="18" font-weight="700" text-anchor="end">20,8 s</text>
+<text x="32" y="240" fill="#1c2726" font-size="19" font-weight="600" text-anchor="start">Matuta + instrução</text>
+<rect x="300" y="226" width="204" height="16" rx="5" fill="#e6e7df"/>
+<rect x="300" y="226" width="178.5" height="16" rx="5" fill="#087968"/>
+<text x="590" y="240" fill="#1c2726" font-size="18" font-weight="700" text-anchor="end">7 de 8</text>
+<rect x="614" y="226" width="204" height="16" rx="5" fill="#e6e7df"/>
+<rect x="614" y="226" width="136.9" height="16" rx="5" fill="#087968"/>
+<text x="904" y="240" fill="#1c2726" font-size="18" font-weight="700" text-anchor="end">14,0 s</text>
+<text x="32" y="288" fill="#1c2726" font-size="19" font-weight="600" text-anchor="start">Cascade-3</text>
+<rect x="300" y="274" width="204" height="16" rx="5" fill="#e6e7df"/>
+<rect x="300" y="274" width="102.0" height="16" rx="5" fill="#f7c948" stroke="#a47904"/>
+<text x="590" y="288" fill="#1c2726" font-size="18" font-weight="700" text-anchor="end">4 de 8</text>
+<rect x="614" y="274" width="204" height="16" rx="5" fill="#e6e7df"/>
+<rect x="614" y="274" width="122.7" height="16" rx="5" fill="#f7c948" stroke="#a47904"/>
+<text x="904" y="288" fill="#1c2726" font-size="18" font-weight="700" text-anchor="end">12,5 s</text>
+<text x="32" y="336" fill="#1c2726" font-size="19" font-weight="600" text-anchor="start">Cascade-3 + instr.</text>
+<rect x="300" y="322" width="204" height="16" rx="5" fill="#e6e7df"/>
+<rect x="300" y="322" width="127.5" height="16" rx="5" fill="#f7c948" stroke="#a47904"/>
+<text x="590" y="336" fill="#1c2726" font-size="18" font-weight="700" text-anchor="end">5 de 8</text>
+<rect x="614" y="322" width="204" height="16" rx="5" fill="#e6e7df"/>
+<rect x="614" y="322" width="99.1" height="16" rx="5" fill="#f7c948" stroke="#a47904"/>
+<text x="904" y="336" fill="#1c2726" font-size="18" font-weight="700" text-anchor="end">10,1 s</text>
+<text x="32" y="382" fill="#445659" font-size="14" font-weight="400" text-anchor="start">Medido em 27/12/2026 com o ChatGPT (Codex), antes das mudanças acima. Os roteiros dessa medição</text>
+<text x="32" y="402" fill="#445659" font-size="14" font-weight="400" text-anchor="start">não ficaram no repositório; as respostas estão em testes/cascade-3.csv.</text>
+</svg>

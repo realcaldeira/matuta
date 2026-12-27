@@ -38,6 +38,7 @@ No menu, um erro de várias linhas colado de uma vez vale como uma pergunta só.
 | `/bloco` | recebe uma pergunta de várias linhas digitada à mão, até a linha `/fim` |
 | `/buscar termo` | anexa até cinco trechos onde o termo aparece |
 | `/teste comando` | roda o comando (pede confirmação) e anexa o final da saída |
+| `/memoria economica` | no motor Rust, deixa o modelo auxiliar de fora e limita o contexto a 4.096 tokens; `/memoria auto` volta ao padrão |
 | `/exemplos` | recebe exemplos do resultado esperado, executa o código da resposta e devolve o erro ao modelo (veja abaixo) |
 | `/casos sim` | o modelo sugere os casos de teste a partir do pedido, você diz quais estão certos, e o código tem de passar neles |
 | `/tentativas 3` | quantas vezes o modelo pode tentar com `/exemplos` ou `/casos`, de 1 a 4 |
@@ -87,6 +88,8 @@ parse_duracao('5x') -> erro ValueError
 /fim
 ```
 
+Em Java, o exemplo é uma chamada de método `static` com argumentos `int`, como `Gcd.of(12, 18) -> 6`, com resultado `int`, `true`, `false` ou `erro ArithmeticException`. É preciso um JDK. Exemplos em outro formato vão para o modelo, mas não são executados.
+
 O menu manda os exemplos junto do pedido, mostra o código, pede autorização e executa. Se algum exemplo falhar, o modelo recebe o erro e tenta de novo, até 3 vezes. O código roda sem rede, por no máximo 10 segundos, e só consegue gravar em uma pasta temporária. Também não abre sites nem outros apps e não encerra o que já está aberto. Ele ainda consegue ler os arquivos do usuário, então vale olhar antes de autorizar. A pergunta só aceita o que você digitar depois que ela aparece. Um texto sem aspas, como em `romano(4) -> IV`, também vale. Um número com vírgula, como `7,5` ou `1.234,56`, vale como número e como texto. Se a resposta traz só a função que mudou, ela roda junto com o arquivo anexado ou o código que você colou. Se a resposta parar no limite de tamanho, os exemplos ficam guardados para você repetir a pergunta.
 
 ### Casos sugeridos
@@ -108,7 +111,7 @@ Escreva em Python a função dobro(x), que devolve o dobro de um número.
 Quais estão certos? [números, t = todos, Enter = nenhum] 1 2
 ```
 
-Só os confirmados entram no pedido e valem no laço. A confirmação não é enfeite: o modelo erra parte dos resultados esperados, e um caso errado faria o laço "corrigir" código que estava certo. Você não precisa dizer a linguagem nem o nome da função. Antes de sugerir, o menu pergunta ao próprio modelo o que ele entendeu, em uns 2,5 segundos, e mostra na tela, como em "Pensando em casos de teste para dobro, em Python…". Em uma continuação, como "arredonda pra cima", vale a função da conversa, e com `/arquivo`, a do arquivo. Se houver mais de uma, ele pede o nome. Se não é o que você pediu, aperte Enter sem escolher caso nenhum. O menu só sabe executar Python, JavaScript e TypeScript: em outra linguagem a resposta sai normalmente, sem conferência.
+Só os confirmados entram no pedido e valem no laço. A confirmação não é enfeite: o modelo erra parte dos resultados esperados, e um caso errado faria o laço "corrigir" código que estava certo. Você não precisa dizer a linguagem nem o nome da função. Antes de sugerir, o menu pergunta ao próprio modelo o que ele entendeu, em uns 2,5 segundos, e mostra na tela, como em "Pensando em casos de teste para dobro, em Python…". Em uma continuação, como "arredonda pra cima", vale a função da conversa, e com `/arquivo`, a do arquivo. Se houver mais de uma, ele pede o nome. Se não é o que você pediu, aperte Enter sem escolher caso nenhum. O menu sabe executar Python, JavaScript, TypeScript e, em Java, métodos `static` com argumentos `int`: nos outros casos a resposta sai normalmente, sem conferência.
 
 ### Temperatura
 

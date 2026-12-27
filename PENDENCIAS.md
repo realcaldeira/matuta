@@ -22,6 +22,12 @@ Atualizado em 27/12/2026.
 - **Respostas que inventam detalhes contam como certas.** O critério confere só o fato perguntado. Nas armadilhas, o Qwen cita obras que Machado de Assis não escreveu (h02), e o Ornith afirma que a pesquisadora inventada é professora da USP (h09) e que o físico inventado foi professor lá (h03). Um critério que reprove isso precisa ser aplicado aos três modelos e muda o placar publicado. Decidir antes de mexer em `testes/gerais/perguntas.py`.
 - **A primeira pergunta com um texto grande colado é mais lenta no motor em Rust**, porque o modelo auxiliar também o lê: 11,7 s, contra 8,3 s sem o auxiliar, em 5.555 tokens. As perguntas seguintes não pagam isso.
 
+## Da prova de 16 pedidos
+
+- **Média inteira em Java nos extremos.** O modelo erra com e sem exemplos. Uma dica na instrução com a fórmula resolve, mas entrega a resposta da própria prova e foi retirada.
+- **Conta com duas porcentagens.** "15% de desconto e depois 10% de acréscimo" sobre R$ 240 sai 218,4 no lugar de 224,4, sem aviso. O `/pensar auto` não foi medido nesse pedido.
+- **Perguntas novas.** Só 4 dos 16 pedidos ficaram de fora das regras. Para medir se as instruções por área ajudam de verdade, faltam pedidos escritos por quem não as viu.
+
 ## Defeitos raros que ficaram
 
 Vieram da quarta revisão do menu. Os que tinham conserto no código foram corrigidos em 27/12/2026. Nenhum aparece no uso comum, e todos têm um jeito de contornar.

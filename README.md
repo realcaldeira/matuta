@@ -11,35 +11,27 @@ O Matuta roda inteiro no seu Mac, sem internet. É o Qwen3.5 de 9B no [Ollama](h
 
 ## O Matuta em um Mac de 16 GB
 
-O modo **econômico** usou 940 MB a menos que o **automático**. Com o auxiliar ligado, o automático terminou os oito pedidos 2,49 s antes. Os dois usam o mesmo Qwen3.5 de 9B.
+Numa prova de 16 pedidos, a versão atual acertou **14**, contra **11** da anterior, no mesmo tempo e com a mesma memória.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/verificados-escuro.svg">
+  <img src="docs/img/verificados-claro.svg" alt="Dezesseis pedidos, antes e depois. A versão anterior acertou 11 em 39,1 segundos e a atual, 14 em 38,8 segundos. A atual ainda erra a média inteira em Java e uma conta de desconto." width="100%">
+</picture>
+
+Certo aqui é conteúdo **e** formato, e o código em Java e JavaScript foi executado contra casos de teste.
+
+- **De onde vêm os três acertos a mais.** Em dois pedidos em Java o código já estava certo, mas vinha com explicação depois do bloco, e agora sai só o bloco. O terceiro é um comando `kubectl` que o menu monta sozinho, sem chamar o modelo. Esse atalho só vale para acompanhar um rollout quando você pede apenas o comando: é uma regra estreita, e o modelo não ficou mais esperto.
+- **O que continua errado.** Na média inteira em Java o menu avisa que há um problema no código, e com três exemplos em `/exemplos` o modelo também não acertou em três tentativas. Na conta de desconto ele respondeu 218,4 no lugar de 224,4, sem aviso.
+- **O que a prova não mostra.** Os 12 primeiros pedidos foram escritos junto com as regras do menu, e as instruções por área trazem dicas próximas de alguns deles. Os 4 últimos ficaram de fora dessas regras: neles foram 2 acertos antes e 3 depois. É uma amostra pequena, que não mede precisão geral nem consumo de energia.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/memoria-escuro.svg">
-  <img src="docs/img/memoria-claro.svg" alt="Tempo total e pico de memória residente em oito pedidos. Versão anterior, 29,97 s e 7,18 GB. Automático, 10,87 s e 7,38 GB. Econômico, 13,36 s e 6,44 GB." width="100%">
+  <img src="docs/img/memoria-claro.svg" alt="Antes: 11 de 16 acertos, 39,1 segundos e 6,35 GB. Depois no modo econômico: 14 de 16, 38,8 segundos e 6,35 GB. Depois no modo automático: 14 de 16, 27,8 segundos e 6,99 GB." width="100%">
 </picture>
 
-Para deixar mais memória livre, use `/memoria economica`. O motor Rust dispensa o auxiliar e limita o contexto a 4.096 tokens. Para priorizar velocidade, use `/memoria auto`. Digite `/salvar` para lembrar a escolha.
+No Mac de 16 GB, `/memoria economica` dispensa o modelo auxiliar e limita o contexto a 4.096 tokens. `/memoria auto`, o padrão, usa o auxiliar: nesta prova foi 11 s mais rápido e ocupou 0,64 GB a mais. Digite `/salvar` para lembrar a escolha.
 
-<details>
-<summary><strong>Veja os oito pedidos e o tempo de cada resposta</strong></summary>
-
-| Pedido | Rust anterior | Automático | Econômico |
-|:--|--:|--:|--:|
-| Somar 18 e 24 | 0,64 s | 0,41 s | **0,35 s** |
-| Calcular a chegada de um trem | 4,65 s | 0,48 s | **0,43 s** |
-| Ajustar uma receita de 4 para 10 pessoas | 2,30 s | 0,39 s | **0,37 s** |
-| Calcular um aumento de 8,5% | 2,86 s | 0,68 s | **0,64 s** |
-| Java · detectar estouro na soma de inteiros | 4,41 s | **2,63 s** | 3,35 s |
-| JavaScript · remover duplicados e preservar identidade | 9,63 s | **1,97 s** | 3,12 s |
-| DevOps · validar uma implantação no Kubernetes | 2,68 s | **1,93 s** | 2,23 s |
-| Segurança · proteger segredos na integração contínua | 2,80 s | **2,38 s** | 2,87 s |
-| **Total** | **29,97 s** | **10,87 s** | **13,36 s** |
-
-Uma rodada por configuração no mesmo Mac, com o motor já aberto e sem histórico entre pedidos. A memória é o pico residente (RSS) dos processos filhos, em GB decimais. O tempo inclui a verificação local quando aplicável.
-
-Nas quatro perguntas simples, o total gerado caiu de 381 para 26 tokens. Para o trem, por exemplo, o Matuta respondeu **17h25** em vez de escrever um programa. O tamanho das respostas influencia os tempos. Esta amostra não mede ganho geral de precisão nem consumo de energia.
-
-</details>
+São medianas de três rodadas no mesmo Mac, com o motor já aberto e sem histórico entre os pedidos. As respostas foram iguais nas três. As perguntas, as respostas e os tempos estão em [testes/verificados.json](testes/verificados.json), e [testes/verified.py](testes/verified.py) refaz a medição.
 
 ## Como ele pensa
 
@@ -100,6 +92,17 @@ Cada modelo usa mais 0,65 GB fora da GPU. O Matuta foi medido com janela de cont
 **A correção confere só o fato perguntado.** Detalhe inventado a mais não tira ponto, e há respostas contadas como certas que inventam: o Qwen cita obras que Machado de Assis não escreveu, e o Ornith afirma que uma pesquisadora inventada na pergunta é professora da USP. Não confie nos detalhes sem conferir.
 
 [Ver todos os resultados](docs/resultados.md)
+
+### Cascade-3, da NVIDIA
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/cascade-escuro.svg">
+  <img src="docs/img/cascade-claro.svg" alt="Oito pedidos, uma rodada. Matuta, 6 de 8 em 20,8 segundos; Matuta com uma instrução a mais, 7 de 8 em 14,0; Cascade-3, 4 de 8 em 12,5; Cascade-3 com as instruções do Matuta, 5 de 8 em 10,1." width="100%">
+</picture>
+
+O [Nemotron-Labs Cascade-3](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B) rodou neste Mac em uma conversão comunitária muito comprimida (MLX, 1,75 bit). Ele respondeu mais rápido e errou mais: dividiu por zero, trocou a chave `NaN` e mudou o nome de um campo do JSON. Com as instruções do Matuta junto, num pedido de só acompanhar uma implantação, sugeriu reiniciá-la. O resultado não vale para o modelo original, que não cabe em 16 GB.
+
+Ele não substituiu o Qwen. Ficaram três ideias: pedir que o modelo confira os requisitos antes de responder, testar o que o código faz (agora também em Java) e separar exemplos conferidos para um treino futuro, com [scripts/verified_examples.py](scripts/verified_examples.py). Nenhum treino foi feito.
 
 ## Motor em Rust
 
@@ -181,11 +184,12 @@ ia "Quanto é 15% de 80?"
 |---|---|
 | `/arquivo caminho` | anexa um arquivo do projeto à pergunta |
 | `/teste comando` | roda um comando, como os seus testes, e anexa o resultado |
-| `/exemplos` | executa o código contra os exemplos que você escrever |
+| `/exemplos` | executa o código contra os exemplos que você escrever. Em Java, `Classe.metodo(1, 2) -> 3` em método `static` |
 | `/casos sim` | o modelo sugere os testes e você confirma |
 | `/pensar sim` | liga o raciocínio, que aparece antes da resposta |
 | `/pensar auto` | liga o raciocínio só em conta e dedução, e responde o resto direto |
 | `/motor rust` | responde pelo motor próprio; já vem ligado se estiver instalado |
+| `/memoria economica` | deixa o auxiliar de fora para sobrar memória |
 | `/foco java` · `/foco javascript` | prioriza a linguagem escolhida |
 | `/foco devops` · `/foco segurança` | orienta as respostas sobre infraestrutura ou segurança defensiva |
 | `/foco geral` | identifica os assuntos de cada pedido |
@@ -199,6 +203,7 @@ ia "Quanto é 15% de 80?"
 - Em conta fora de programação, às vezes ele entrega um programa em vez do número. Para essas perguntas existe o `ia`.
 - Com o raciocínio ligado, 3 de 80 respostas não saíram, porque o pensamento encheu a janela de contexto.
 - O motor em Rust gasta 7% mais energia de GPU por token, e a primeira pergunta com um texto grande pode demorar mais que no Ollama.
+- Código Java só é executado em método `static` com argumentos `int` e resultado `int`, `boolean` ou `ArithmeticException`, e precisa de um JDK.
 - Só foi testado em um Mac M6 com 16 GB de RAM.
 
 [Ver a lista completa](docs/guia.md#limites-conhecidos)
@@ -220,6 +225,8 @@ python3 -m unittest discover -s testes/menu
 python3 -m unittest testes/programacao/test_comparar.py   # 18 testes das contas
 python3 testes/programacao/validar_corretor.py     # 284 conferências do corretor de código
 python3 testes/gerais/validar_criterios.py         # 40 critérios das perguntas gerais
+python3 testes/verified.py                         # a prova de 16 pedidos, antes e depois; usa o modelo
+python3 testes/imagens.py                          # redesenha as imagens dessa prova
 ```
 
 Os testes de verificação local precisam de Node, Bash e um JDK com `javac`. Os 8 testes do motor em Rust não têm um comando próprio no repositório.
@@ -232,8 +239,11 @@ menu/                menu de programação, o Modelfile do perfil e o atalho do 
 bin/ia               chat de terminal com pensamento em português
 prototipo/           o motor em Rust e o build.sh
 scripts/instalar.py  cria o perfil e instala os comandos
+scripts/verified_examples.py  separa os exemplos certos de um conjunto, para um treino futuro
 mac/                 ajuste de login que libera a memória em 2 minutos, limita o cache e acelera as repetições
 testes/menu/         testes do menu e do comando ia, e a medida da leitura do pedido
+testes/verified.py   a prova de 16 pedidos com execução do código (a medida está em verificados.json)
+testes/imagens.py    desenha as imagens dessa prova
 testes/cache.py      mede a memória do cache de conversas
 testes/velocidade.py mede os tokens por segundo com e sem a aceleração por repetição (a medida está em velocidade.json)
 testes/memoria.py    mede a memória de cada modelo carregado (a medida está em memoria.json)

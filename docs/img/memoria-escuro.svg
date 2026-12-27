@@ -1,36 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="422" viewBox="0 0 960 422" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, sans-serif">
-  <title id="t">Matuta em um Mac de 16 GB</title>
-  <desc id="d">Tempo total e pico de memória residente em oito pedidos. O modo automático terminou primeiro. O econômico usou menos memória.</desc>
-  <rect width="960" height="422" rx="22" fill="#101820"/>
-  <text x="32" y="40" fill="#bac6d0" font-size="15" font-weight="700" text-anchor="start">MATUTA    /    RUST   +   METAL</text>
-  <text x="926" y="40" fill="#bac6d0" font-size="16" font-weight="600" text-anchor="end">9B     •     16 GB     •     8 pedidos</text>
-  <text x="32" y="94" fill="#f0f6fc" font-size="36" font-weight="600" text-anchor="start">Menos espera, mais memória livre</text>
-  <path d="M32 121H928 M32 344H928" stroke="#8b9bab" stroke-opacity=".45"/>
-  <text x="32" y="159" fill="#bac6d0" font-size="18" font-weight="600" text-anchor="start">Configuração</text>
-  <text x="242" y="159" fill="#bac6d0" font-size="18" font-weight="600" text-anchor="start">Tempo total</text>
-  <text x="610" y="159" fill="#bac6d0" font-size="18" font-weight="600" text-anchor="start">Pico de memória</text>
-  <text x="32" y="204" fill="#f0f6fc" font-size="21" font-weight="600" text-anchor="start">Anterior</text>
-  <rect x="242" y="188" width="210" height="18" rx="5" fill="#293740"/>
-  <rect x="242" y="188" width="209.8" height="18" rx="5" fill="#8b9bab"/>
-  <text x="557" y="204" fill="#f0f6fc" font-size="19" font-weight="700" text-anchor="end">29,97 s</text>
-  <rect x="610" y="188" width="210" height="18" rx="5" fill="#293740"/>
-  <rect x="610" y="188" width="188.5" height="18" rx="5" fill="#8b9bab"/>
-  <text x="928" y="204" fill="#f0f6fc" font-size="19" font-weight="700" text-anchor="end">7,18 GB</text>
-  <text x="32" y="257" fill="#f0f6fc" font-size="21" font-weight="600" text-anchor="start">Automático</text>
-  <rect x="242" y="241" width="210" height="18" rx="5" fill="#293740"/>
-  <rect x="242" y="241" width="76.1" height="18" rx="5" fill="#f7c948"/>
-  <text x="557" y="257" fill="#f0f6fc" font-size="19" font-weight="700" text-anchor="end">10,87 s</text>
-  <rect x="610" y="241" width="210" height="18" rx="5" fill="#293740"/>
-  <rect x="610" y="241" width="193.7" height="18" rx="5" fill="#f7c948"/>
-  <text x="928" y="257" fill="#f0f6fc" font-size="19" font-weight="700" text-anchor="end">7,38 GB</text>
-  <text x="32" y="310" fill="#f0f6fc" font-size="21" font-weight="600" text-anchor="start">Econômico</text>
-  <rect x="242" y="294" width="210" height="18" rx="5" fill="#293740"/>
-  <rect x="242" y="294" width="93.5" height="18" rx="5" fill="#52d4b8"/>
-  <text x="557" y="310" fill="#f0f6fc" font-size="19" font-weight="700" text-anchor="end">13,36 s</text>
-  <rect x="610" y="294" width="210" height="18" rx="5" fill="#293740"/>
-  <rect x="610" y="294" width="169.1" height="18" rx="5" fill="#52d4b8"/>
-  <text x="928" y="310" fill="#f0f6fc" font-size="19" font-weight="700" text-anchor="end">6,44 GB</text>
-  <text x="32" y="389" fill="#bac6d0" font-size="18" font-weight="600" text-anchor="start">4 perguntas simples</text>
-  <text x="242" y="389" fill="#f0f6fc" font-size="21" font-weight="600" text-anchor="start">381 → 26 tokens</text>
-  <text x="928" y="389" fill="#52d4b8" font-size="20" font-weight="700" text-anchor="end">10,45 s → 1,79 s no econômico</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="364" viewBox="0 0 960 364" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, sans-serif">
+<title id="t">Matuta em um Mac de 16 GB</title>
+<desc id="d">Antes: 11 de 16, 39,1 s, 6,35 GB; Depois · econômico: 14 de 16, 38,8 s, 6,35 GB; Depois · automático: 14 de 16, 27,8 s, 6,99 GB.</desc>
+<rect width="960" height="364" rx="22" fill="#101820"/>
+<text x="32" y="40" fill="#bac6d0" font-size="15" font-weight="700" text-anchor="start">MATUTA    /    RUST   +   METAL</text>
+<text x="928" y="40" fill="#bac6d0" font-size="15" font-weight="600" text-anchor="end">9B  •  Apple M6  •  16 pedidos</text>
+<text x="32" y="90" fill="#f0f6fc" font-size="32" font-weight="600" text-anchor="start">Matuta em um Mac de 16 GB</text>
+<path d="M32 116H928" stroke="#8b9bab" stroke-opacity=".45"/>
+<text x="32" y="150" fill="#bac6d0" font-size="17" font-weight="600" text-anchor="start">Configuração</text>
+<text x="300" y="150" fill="#bac6d0" font-size="17" font-weight="600" text-anchor="start">Acertos</text>
+<text x="509" y="150" fill="#bac6d0" font-size="17" font-weight="600" text-anchor="start">Tempo total</text>
+<text x="718" y="150" fill="#bac6d0" font-size="17" font-weight="600" text-anchor="start">Pico de memória</text>
+<text x="32" y="192" fill="#f0f6fc" font-size="19" font-weight="600" text-anchor="start">Antes</text>
+<rect x="300" y="178" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="300" y="178" width="68.1" height="16" rx="5" fill="#8b9bab"/>
+<text x="485" y="192" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">11 de 16</text>
+<rect x="509" y="178" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="509" y="178" width="99.0" height="16" rx="5" fill="#8b9bab"/>
+<text x="694" y="192" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">39,1 s</text>
+<rect x="718" y="178" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="718" y="178" width="89.9" height="16" rx="5" fill="#8b9bab"/>
+<text x="903" y="192" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">6,35 GB</text>
+<text x="32" y="240" fill="#f0f6fc" font-size="19" font-weight="600" text-anchor="start">Depois · econômico</text>
+<rect x="300" y="226" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="300" y="226" width="86.6" height="16" rx="5" fill="#52d4b8"/>
+<text x="485" y="240" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">14 de 16</text>
+<rect x="509" y="226" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="509" y="226" width="98.4" height="16" rx="5" fill="#52d4b8"/>
+<text x="694" y="240" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">38,8 s</text>
+<rect x="718" y="226" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="718" y="226" width="89.9" height="16" rx="5" fill="#52d4b8"/>
+<text x="903" y="240" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">6,35 GB</text>
+<text x="32" y="288" fill="#f0f6fc" font-size="19" font-weight="600" text-anchor="start">Depois · automático</text>
+<rect x="300" y="274" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="300" y="274" width="86.6" height="16" rx="5" fill="#f7c948" stroke="#f7c948"/>
+<text x="485" y="288" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">14 de 16</text>
+<rect x="509" y="274" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="509" y="274" width="70.3" height="16" rx="5" fill="#f7c948" stroke="#f7c948"/>
+<text x="694" y="288" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">27,8 s</text>
+<rect x="718" y="274" width="99" height="16" rx="5" fill="#293740"/>
+<rect x="718" y="274" width="99.0" height="16" rx="5" fill="#f7c948" stroke="#f7c948"/>
+<text x="903" y="288" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="end">6,99 GB</text>
+<text x="32" y="334" fill="#bac6d0" font-size="14" font-weight="400" text-anchor="start">Mediana de 3 rodadas. Memória: pico residente do motor. Dados em testes/verificados.json.</text>
 </svg>

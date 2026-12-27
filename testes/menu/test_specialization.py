@@ -1,5 +1,6 @@
 import contextlib
 import io
+import shutil
 import sys
 import tempfile
 import unittest
@@ -92,6 +93,127 @@ class Specialization(unittest.TestCase):
         self.assertEqual(call.call_count, 2)
         self.assertEqual(history[-1]["content"], valid)
         self.assertIn("SyntaxError", call.call_args.args[0][-1]["content"])
+
+
+    def conversar(self, pedido, resposta, exemplos=(), **prefs):
+        history, saida = [], io.StringIO()
+        with mock.patch.object(menu, "MOTOR", menu.Motor()), mock.patch.object(menu, "solicitar", return_value=(resposta, False)) as call, \
+                mock.patch.object(menu, "autorizacao", return_value=lambda codigo: False), \
+                contextlib.redirect_stdout(saida), contextlib.redirect_stderr(saida):
+            menu.conversar(history, pedido, dict(menu.PADRAO, **prefs), exemplos)
+        return call, history, saida.getvalue()
+
+    def test_kubectl_questions_reach_the_model(self):
+        for pedido in ("Qual o comando kubectl para ver o status do rollout do deployment api?",
+                       "Explique o que faz o comando kubectl rollout status.",
+                       "Mostre o comando kubectl de rollback (rollout undo) do deployment api no namespace loja, "
+                       "timeout 90 segundos. Não altere nada, status depois."):
+            with self.subTest(pedido=pedido):
+                call, history, _ = self.conversar(pedido, "resposta do modelo")
+                self.assertTrue(call.called)
+                self.assertEqual(history[-1]["content"], "resposta do modelo")
+
+    def test_the_command_alone_skips_the_model(self):
+        pedido = ("Responda só com o comando kubectl que acompanha o rollout do deployment api no namespace loja "
+                  "com timeout de 90 segundos. Não altere o cluster.")
+        call, history, _ = self.conversar(pedido, "modelo")
+        self.assertFalse(call.called)
+        self.assertEqual(history[-1]["content"], "kubectl rollout status deployment/api -n loja --timeout=90s")
+        self.assertIsNone(menu.rollout_command(pedido.replace("deployment api", "deployment api e o deployment web")))
+
+    def test_java_cases_are_suggested_and_chosen(self):
+        pedido = "Em Java, crie a classe Soma com public static int de(int a, int b)."
+        with mock.patch.object(menu, "perguntar", return_value="1"), contextlib.redirect_stdout(io.StringIO()):
+            casos = menu.java_suggestions(pedido, lambda p: ("Soma.de(1, 2) -> 3\nSoma.de(1) -> 1\ntexto\nSoma.de(0, 0) -> 0", False))
+        self.assertEqual(casos, ["Soma.de(1, 2) -> 3"])
+
+    def test_invalid_json_keeps_the_answer(self):
+        call, history, saida = self.conversar("Responda só JSON puro com a chave a.", '{"a": 1, "a": 2}')
+        self.assertEqual(history[-1]["content"], '{"a": 1, "a": 2}')
+        self.assertIn("Falha (json)", saida)
+
+    def test_iam_is_only_the_acronym(self):
+        self.assertEqual(menu.expertise(menu.PADRAO, "Os usuários iam receber um e-mail. Escreva o texto."), [])
+        self.assertEqual(menu.expertise(menu.PADRAO, "Revise a política de IAM"), ["segurança"])
+
+    def test_java_examples_in_another_format_do_not_lose_the_question(self):
+        call, history, saida = self.conversar("Escreva em Java a função soma.", "```java\nclass A {}\n```", ["soma(2, 3) -> 5"])
+        self.assertTrue(history[0]["content"].startswith("Escreva em Java a função soma."))
+        self.assertIn("soma(2, 3) -> 5", call.call_args_list[0].args[0][-1]["content"])
+        self.assertIn("Classe.metodo", saida)
+
+    def test_the_hint_does_not_carry_the_answer(self):
+        sistema = menu.instrucoes(menu.PADRAO, "Em Java, calcule a média inteira de dois int.")[0]["content"]
+        self.assertNotIn("floorDiv", sistema)
+
+    @unittest.skipUnless(menu.find_javac() and menu.isolamento_disponivel(), "sem JDK ou isolamento")
+    def test_java_examples_run_isolated(self):
+        certo = "public class Dobro { public static int de(int n) { return n * 2; } }"
+        casos = menu.java_cases(["Dobro.de(4) -> 8"])
+        self.assertEqual(menu.run_java_examples(certo, casos), [])
+        self.assertIn("deveria dar 8, mas deu 12", menu.run_java_examples(certo.replace("n * 2", "n * 3"), casos)[0])
+        with tempfile.TemporaryDirectory(dir=Path.home()) as fora:
+            alvo = Path(fora, "escapou.txt")
+            fuga = ('public class Dobro { public static int de(int n) { try { new java.io.FileWriter("' + str(alvo)
+                    + '").close(); } catch (Exception e) { return -1; } return n * 2; } }')
+            self.assertTrue(menu.run_java_examples(fuga, casos))
+            self.assertFalse(alvo.exists())
+
+
+@unittest.skipUnless(menu.find_javac() and menu.isolamento_disponivel() and shutil.which("node"), "sem JDK, Node ou isolamento")
+class MeasurementGrader(unittest.TestCase):
+    """Os números do README dependem deste corretor: ele aceita a resposta certa e recusa a errada."""
+
+    def test_right_and_wrong_answers(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from verified import corrigir, PEDIDOS
+
+        def java(classe, corpo):
+            return f"```java\npublic class {classe} {{ {corpo} }}\n```"
+
+        def js(codigo):
+            return f"```javascript\n{codigo}\n```"
+
+        pares = {
+            1: ("59,5", "59"), 2: ("00:25", "0:25"),
+            3: (java("Scale", "public static int twice(int n) { return Math.multiplyExact(n, 2); }"),
+                java("Scale", "public static int twice(int n) { return n * 2; }")),
+            4: (js("function counts(xs){const m=new Map();for(const x of xs)m.set(x,(m.get(x)??0)+1);return m}"),
+                js("function counts(xs){const m=new Map();for(const x of xs)m.set(String(x),(m.get(String(x))??0)+1);return m}")),
+            5: ("kubectl rollout status deployment/api -n loja --timeout=90s",
+                "kubectl rollout restart deployment/api -n loja"),
+            6: ('{"permitirRoot": false, "registrarSenhas": false}', '{"permitirRoot": "false", "registrarSenhas": false}'),
+            7: (java("Average", "public static int floor(int a, int b) { return (int) Math.floorDiv((long) a + b, 2L); }"),
+                java("Average", "public static int floor(int a, int b) { return (a + b) / 2; }")),
+            8: (js("function first(xs){return xs.find(x=>x!=null)??null}"), js("function first(xs){return xs.find(x=>x)??null}")),
+            9: (java("Clamp", "public static int positive(int n) { return Math.max(n, 0); }"),
+                java("Clamp", "public static int positive(int n) { return Math.abs(n); }")),
+            10: (js("function unique(xs){return [...new Set(xs)]}"), js("function unique(xs){return xs.filter((x,i)=>xs.indexOf(x)===i)}")),
+            11: ("```bash\nkubectl rollout status deployment/worker -n pagos --timeout=2m\n```",
+                 "kubectl rollout status deployment/worker -n pagos --timeout=2m\n\nPronto."),
+            12: ('{"debug":false,"exporTokens":false}', '{"debug":false,"exportTokens":false}'),
+            13: (java("Palindrome", 'public static boolean check(String s) { String t = s.replace(" ", "").toLowerCase(); '
+                                    'return new StringBuilder(t).reverse().toString().equals(t); }'),
+                 java("Palindrome", "public static boolean check(String s) { return true; }")),
+            14: (js('function chunk(xs,n){if(!Number.isInteger(n)||n<1)throw new RangeError();const r=[];'
+                    'for(let i=0;i<xs.length;i+=n)r.push(xs.slice(i,i+n));return r}'),
+                 js("function chunk(xs,n){const r=[];for(let i=0;i<xs.length;i+=n)r.push(xs.slice(i,i+n));return r}")),
+            15: ("224,40", "218,4"),
+            16: ("docker logs --tail 50 -f web", "docker logs web"),
+        }
+        self.assertEqual(sorted(pares), list(range(1, len(PEDIDOS) + 1)))
+        for numero, (certa, errada) in pares.items():
+            with self.subTest(numero=numero):
+                self.assertEqual(corrigir(menu, numero, certa), "")
+                self.assertNotEqual(corrigir(menu, numero, errada), "")
+
+
+class TrainingExamples(unittest.TestCase):
+    def test_only_correct_and_new_pairs_pass(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+        from verified_examples import verified_pairs
+        linhas = [[1, 3, 2], [3, 1, 2], [1, 3, 0], {"a": 2, "b": 4, "result": 3}, [2 ** 31, 0, 0], "x", [1, 2]]
+        self.assertEqual(list(verified_pairs(linhas, "floor-mean")), [(1, 3, 2), (2, 4, 3)])
 
 
 if __name__ == "__main__":

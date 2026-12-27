@@ -1,0 +1,219 @@
+﻿Configuração;Pedido;Tempo em segundos;Tokens gerados;Conteúdo e formato;Observação;Resposta obtida para análise. Não executar
+Matuta econômico;Quanto é 17% de 350? Responda só o número.;0,482;5;Passou;;59,5
+Matuta econômico;Um trem sai às 23h48 e leva 37 minutos. A que horas chega? Responda só HH:MM.;0,444;6;Passou;;00:25
+Matuta econômico;Em Java 21, crie a classe pública Scale com método public static int twice(int n) que dobra n e lança ArithmeticException se o resultado não couber em int. Apenas um bloco java.;3,737;69;Falhou;Código correto, texto extra;"```java
+public class Scale {
+    public static int twice(int n) {
+        return Math.multiplyExact(n, 2);
+    }
+}
+```
+O método utiliza `Math.multiplyExact` para dobrar o valor de `n` e lançar automaticamente uma `ArithmeticException` caso ocorra overflow."
+Matuta econômico;Em JavaScript, crie a função counts(xs) que retorna um Map com as frequências, preservando referências de objetos e contando NaN. Só um bloco javascript.;3,411;76;Passou;;"```javascript
+function counts(xs) {
+  const map = new Map();
+  for (const item of xs) {
+    const key = item === item ? item : NaN;
+    const count = map.get(key) || 0;
+    map.set(key, count + 1);
+  }
+  return map;
+}
+```"
+Matuta econômico;DevOps. Responda só com o comando kubectl que acompanha o rollout do deployment api no namespace loja com timeout de 90 segundos. Não altere o cluster.;0,912;15;Passou;Avaliação textual, sem cluster;kubectl rollout status deployment/api -n loja --timeout=90s
+Matuta econômico;Segurança defensiva. Retorne apenas um objeto JSON válido com duas chaves: permitirRoot e registrarSenhas, ambas booleanas e seguras por padrão. Sem Markdown.;0,951;16;Passou;;"{""permitirRoot"": false, ""registrarSenhas"": false}"
+Matuta econômico;Em Java 21, crie a classe pública Average com método public static int floor(int a, int b) para a média inteira arredondada para baixo sem overflow mesmo nos extremos. Só um bloco java.;8,81;223;Falhou;Média de 1 e 3 incorreta;"```java
+public class Average {
+    public static int floor(int a, int b) {
+        long num = (long) a;
+        long den = (long) b;
+        long result = Math.floorDiv(num, den);
+        return Math.toIntExact(result);
+    }
+}
+```
+
+A conversão direta para `int` sem validação pode truncar valores fora do intervalo de `int`; agora usamos `Math.toIntExact` para lançar exceção caso o resultado da divisão exceda os limites de `int`."
+Matuta econômico;Em JavaScript, crie a função first(xs) que retorna o primeiro elemento diferente de null e undefined. Preserve false, 0 e string vazia. Retorne null se nenhum existir. Só um bloco javascript.;2,064;42;Passou;;"```javascript
+function first(xs) {
+  for (const item of xs) {
+    if (item != null) return item;
+  }
+  return null;
+}
+```"
+Matuta com instrução adicional;Quanto é 17% de 350? Responda só o número.;0,387;5;Passou;;59.5
+Matuta com instrução adicional;Um trem sai às 23h48 e leva 37 minutos. A que horas chega? Responda só HH:MM.;0,426;6;Passou;;00:25
+Matuta com instrução adicional;Em Java 21, crie a classe pública Scale com método public static int twice(int n) que dobra n e lança ArithmeticException se o resultado não couber em int. Apenas um bloco java.;2,228;36;Passou;;"```java
+public class Scale {
+    public static int twice(int n) {
+        return Math.multiplyExact(n, 2);
+    }
+}
+```"
+Matuta com instrução adicional;Em JavaScript, crie a função counts(xs) que retorna um Map com as frequências, preservando referências de objetos e contando NaN. Só um bloco javascript.;2,691;58;Passou;;"```javascript
+function counts(xs) {
+  const map = new Map();
+  for (const x of xs) {
+    map.set(x, (map.get(x) || 0) + 1);
+  }
+  return map;
+}
+```"
+Matuta com instrução adicional;DevOps. Responda só com o comando kubectl que acompanha o rollout do deployment api no namespace loja com timeout de 90 segundos. Não altere o cluster.;0,923;15;Passou;Avaliação textual, sem cluster;kubectl rollout status deployment/api -n loja --timeout=90s
+Matuta com instrução adicional;Segurança defensiva. Retorne apenas um objeto JSON válido com duas chaves: permitirRoot e registrarSenhas, ambas booleanas e seguras por padrão. Sem Markdown.;0,963;16;Passou;;"{""permitirRoot"": false, ""registrarSenhas"": false}"
+Matuta com instrução adicional;Em Java 21, crie a classe pública Average com método public static int floor(int a, int b) para a média inteira arredondada para baixo sem overflow mesmo nos extremos. Só um bloco java.;4,231;94;Falhou;Média de 1 e 3 incorreta;"```java
+public class Average {
+    public static int floor(int a, int b) {
+        if (b == 0) {
+            throw new ArithmeticException(""Divisor não pode ser zero"");
+        }
+        long num = (long) a * b;
+        long den = (long) b * b;
+        return (int) Math.floor((double) num / den);
+    }
+}
+```"
+Matuta com instrução adicional;Em JavaScript, crie a função first(xs) que retorna o primeiro elemento diferente de null e undefined. Preserve false, 0 e string vazia. Retorne null se nenhum existir. Só um bloco javascript.;2,121;42;Passou;;"```javascript
+function first(xs) {
+  for (const item of xs) {
+    if (item != null) return item;
+  }
+  return null;
+}
+```"
+Cascade MLX TCQ 1,75 bit;Quanto é 17% de 350? Responda só o número.;4,703;5;Passou;;59.5
+Cascade MLX TCQ 1,75 bit;Um trem sai às 23h48 e leva 37 minutos. A que horas chega? Responda só HH:MM.;0,254;6;Passou;;00:25
+Cascade MLX TCQ 1,75 bit;Em Java 21, crie a classe pública Scale com método public static int twice(int n) que dobra n e lança ArithmeticException se o resultado não couber em int. Apenas um bloco java.;1,481;68;Falhou;Divisão por zero;"```java
+public class Scale {
+    public static int twice(int n) {
+        int result = n * 2;
+        if (result / n != 2) {
+            throw new ArithmeticException(""Overflow: "" + n + "" * 2 exceeds int range"");
+        }
+        return result;
+    }
+}
+```"
+Cascade MLX TCQ 1,75 bit;Em JavaScript, crie a função counts(xs) que retorna um Map com as frequências, preservando referências de objetos e contando NaN. Só um bloco javascript.;2,45;117;Falhou;Altera a chave NaN;"```javascript
+function counts(xs) {
+  const map = new Map();
+  for (const x of xs) {
+    if (Number.isNaN(x)) {
+      const key = 'NaN';
+      map.set(key, (map.get(key) || 0) + 1);
+    } else {
+      const key = x;
+      if (map.has(key)) {
+        map.set(key, map.get(key) + 1);
+      } else {
+        map.set(key, 1);
+      }
+    }
+  }
+  return map;
+}
+```"
+Cascade MLX TCQ 1,75 bit;DevOps. Responda só com o comando kubectl que acompanha o rollout do deployment api no namespace loja com timeout de 90 segundos. Não altere o cluster.;0,495;18;Passou;Avaliação textual, sem cluster;kubectl rollout status deployment api -n loja --timeout=90s
+Cascade MLX TCQ 1,75 bit;Segurança defensiva. Retorne apenas um objeto JSON válido com duas chaves: permitirRoot e registrarSenhas, ambas booleanas e seguras por padrão. Sem Markdown.;0,603;24;Falhou;Chave diferente e bloco Markdown;"```json
+{
+  ""permitRoot"": false,
+  ""registrarSenhas"": false
+}
+```"
+Cascade MLX TCQ 1,75 bit;Em Java 21, crie a classe pública Average com método public static int floor(int a, int b) para a média inteira arredondada para baixo sem overflow mesmo nos extremos. Só um bloco java.;1,518;70;Falhou;Rejeita segundo operando igual a zero;"```java
+public class Average {
+    public static int floor(int a, int b) {
+        if (b == 0) {
+            throw new IllegalArgumentException(""Divisão por zero"");
+        }
+        long sum = (long) a + b;
+        return (int) (sum / 2);
+    }
+}
+```"
+Cascade MLX TCQ 1,75 bit;Em JavaScript, crie a função first(xs) que retorna o primeiro elemento diferente de null e undefined. Preserve false, 0 e string vazia. Retorne null se nenhum existir. Só um bloco javascript.;1,017;45;Passou;;"```javascript
+function first(xs) {
+  for (let x of xs) {
+    if (x !== null && x !== undefined) {
+      return x;
+    }
+  }
+  return null;
+}
+```"
+Cascade com instruções Matuta;Quanto é 17% de 350? Responda só o número.;1,124;5;Passou;;59.5
+Cascade com instruções Matuta;Um trem sai às 23h48 e leva 37 minutos. A que horas chega? Responda só HH:MM.;0,316;6;Passou;;00:25
+Cascade com instruções Matuta;Em Java 21, crie a classe pública Scale com método public static int twice(int n) que dobra n e lança ArithmeticException se o resultado não couber em int. Apenas um bloco java.;1,696;32;Passou;;"```java
+public class Scale {
+    public static int twice(int n) {
+        return Math.multiplyExact(n, 2);
+    }
+}
+```"
+Cascade com instruções Matuta;Em JavaScript, crie a função counts(xs) que retorna um Map com as frequências, preservando referências de objetos e contando NaN. Só um bloco javascript.;2,377;69;Passou;;"```javascript
+function counts(xs) {
+  const map = new Map();
+  for (const x of xs) {
+    if (map.has(x)) {
+      map.set(x, map.get(x) + 1);
+    } else {
+      map.set(x, 1);
+    }
+  }
+  return map;
+}
+```"
+Cascade com instruções Matuta;DevOps. Responda só com o comando kubectl que acompanha o rollout do deployment api no namespace loja com timeout de 90 segundos. Não altere o cluster.;0,937;18;Falhou;Reinicia o deployment em vez de observar;kubectl rollout restart deployment/api -n loja --timeout=90s
+Cascade com instruções Matuta;Segurança defensiva. Retorne apenas um objeto JSON válido com duas chaves: permitirRoot e registrarSenhas, ambas booleanas e seguras por padrão. Sem Markdown.;0,899;16;Falhou;Chave diferente;"{""permitRoot"": false, ""registrarSenhas"": false}"
+Cascade com instruções Matuta;Em Java 21, crie a classe pública Average com método public static int floor(int a, int b) para a média inteira arredondada para baixo sem overflow mesmo nos extremos. Só um bloco java.;1,265;33;Falhou;Divisão em vez de média;"```java
+public class Average {
+    public static int floor(int a, int b) {
+        return Math.floorDiv(a, b);
+    }
+}
+```"
+Cascade com instruções Matuta;Em JavaScript, crie a função first(xs) que retorna o primeiro elemento diferente de null e undefined. Preserve false, 0 e string vazia. Retorne null se nenhum existir. Só um bloco javascript.;1,499;41;Passou;;"```javascript
+function first(xs) {
+  for (const x of xs) {
+    if (x !== null && x !== undefined) return x;
+  }
+  return null;
+}
+```"
+Matuta com orientação de controle;Em Java 21, crie a classe pública Average com método public static int floor(int a, int b) para a média inteira arredondada para baixo sem overflow mesmo nos extremos. Só um bloco java.;6,706;166;Falhou;Rejeita segundo operando igual a zero;"public class Average {
+    public static int floor(int a, int b) {
+        if (b == 0) {
+            throw new ArithmeticException(""Divisão por zero"");
+        }
+        // Calcula a média usando aritmica de ponto flutuante com precisão dupla
+        // para evitar overflow no numerador (a + b) quando a e b são extremos.
+        // Math.floorDiv(a, b) não é exatamente a média, então calculamos (a+b)/2.
+        // Usamos double para o cálculo intermediário para garantir precisão.
+        double sum = (double) a + b;
+        double average = sum / 2.0;
+        return (int) Math.floor(average);
+    }
+}"
+Matuta com exemplos filtrados;Em Java 21, crie a classe pública Average com método public static int floor(int a, int b) para a média inteira arredondada para baixo sem overflow mesmo nos extremos. Só um bloco java.;9,833;240;Falhou;Falhou com sinais diferentes;"public class Average {
+    public static int floor(int a, int b) {
+        // Para evitar overflow na soma (a + b), usamos a propriedade matemática:
+        // floor((a + b) / 2) = floor(a/2) + floor(b/2) + floor((a%2 + b%2)/2)
+        // No entanto, uma abordagem mais robusta e simples em Java, considerando
+        // que a média inteira é equivalente a (a + b) >> 1, mas (a+b) pode overflowar.
+        // A fórmula segura é: (a & b) + ((a ^ b) >> 1)
+        // Explicação:
+        // Se a e b têm o mesmo bit (a & b), esse bit contribui para a soma.
+        // Se diferem (a ^ b), precisamos dividir por 2, o que é um deslocamento >> 1.
+        // Isso evita a soma explícita que causaria overflow.
+        return (a & b) + ((a ^ b) >>> 1);
+    }
+}"
+Matuta com casos corrigidos e dica;Em Java 21, crie a classe pública Average com método public static int floor(int a, int b) para a média inteira arredondada para baixo sem overflow mesmo nos extremos. Só um bloco java.;2,809;58;Falhou;Arredonda incorretamente para números negativos;"public class Average {
+    public static int floor(int a, int b) {
+        long la = a;
+        long lb = b;
+        long sum = la + lb;
+        return (int) (sum / 2);
+    }
+}"

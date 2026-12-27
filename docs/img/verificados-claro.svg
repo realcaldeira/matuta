@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="780" viewBox="0 0 960 780" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, sans-serif">
+<title id="t">Antes e depois em 16 pedidos</title>
+<desc id="d">17% de 350: antes certo, depois certo; Chegada do trem: antes certo, depois certo; Java · dobrar sem estourar: antes errou, depois certo; JS · contar repetidos: antes certo, depois certo; kubectl · rollout da api: antes certo, depois certo; JSON de segurança: antes certo, depois certo; Java · média nos extremos: antes errou, depois errou; JS · primeiro valor: antes certo, depois certo; Java · só positivos: antes certo, depois certo; JS · tirar duplicados: antes certo, depois certo; kubectl · rollout do worker: antes errou, depois certo; JSON · duas chaves falsas: antes certo, depois certo; Java · palíndromo: antes errou, depois certo; JS · dividir em pedaços: antes certo, depois certo; Desconto e acréscimo: antes errou, depois errou; docker · acompanhar log: antes certo, depois certo.</desc>
+<rect width="960" height="780" rx="22" fill="#f8f7f1"/>
+<text x="32" y="40" fill="#445659" font-size="15" font-weight="700" text-anchor="start">MATUTA    /    PROVA COM EXECUÇÃO</text>
+<text x="928" y="40" fill="#445659" font-size="15" font-weight="600" text-anchor="end">modo econômico  •  mediana de 3 rodadas</text>
+<text x="32" y="90" fill="#1c2726" font-size="32" font-weight="600" text-anchor="start">De 11 para 14 acertos em 16</text>
+<path d="M32 116H928" stroke="#75848b" stroke-opacity=".45"/>
+<text x="32" y="148" fill="#445659" font-size="17" font-weight="600" text-anchor="start">Pedido</text>
+<text x="360" y="148" fill="#445659" font-size="17" font-weight="600" text-anchor="start">Antes</text>
+<text x="590" y="148" fill="#445659" font-size="17" font-weight="600" text-anchor="start">Depois</text>
+<rect x="24" y="159" width="912" height="31" rx="6" fill="#efeee6"/>
+<text x="32" y="180" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">17% de 350</text>
+<text x="360" y="180" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="180" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,41 s</text>
+<text x="590" y="180" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="180" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,41 s</text>
+<text x="32" y="211" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">Chegada do trem</text>
+<text x="360" y="211" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="211" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,42 s</text>
+<text x="590" y="211" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="211" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,43 s</text>
+<rect x="24" y="221" width="912" height="31" rx="6" fill="#efeee6"/>
+<text x="32" y="242" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">Java · dobrar sem estourar</text>
+<text x="360" y="242" fill="#b3261e" font-size="17" font-weight="700" text-anchor="start">✗ errou</text>
+<text x="510" y="242" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">3,52 s</text>
+<text x="590" y="242" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="242" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">3,53 s</text>
+<text x="32" y="273" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">JS · contar repetidos</text>
+<text x="360" y="273" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="273" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">3,35 s</text>
+<text x="590" y="273" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="273" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">2,85 s</text>
+<rect x="24" y="283" width="912" height="31" rx="6" fill="#efeee6"/>
+<text x="32" y="304" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">kubectl · rollout da api</text>
+<text x="360" y="304" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="304" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,90 s</text>
+<text x="590" y="304" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="304" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,00 s</text>
+<text x="754" y="304" fill="#445659" font-size="14" font-weight="400" text-anchor="start">sem o modelo</text>
+<text x="32" y="335" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">JSON de segurança</text>
+<text x="360" y="335" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="335" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,94 s</text>
+<text x="590" y="335" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="335" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,95 s</text>
+<rect x="24" y="345" width="912" height="31" rx="6" fill="#efeee6"/>
+<text x="32" y="366" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">Java · média nos extremos</text>
+<text x="360" y="366" fill="#b3261e" font-size="17" font-weight="700" text-anchor="start">✗ errou</text>
+<text x="510" y="366" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">8,61 s</text>
+<text x="590" y="366" fill="#b3261e" font-size="17" font-weight="700" text-anchor="start">✗ errou</text>
+<text x="740" y="366" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">13,83 s</text>
+<text x="754" y="366" fill="#445659" font-size="14" font-weight="400" text-anchor="start">avisou</text>
+<text x="32" y="397" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">JS · primeiro valor</text>
+<text x="360" y="397" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="397" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">2,01 s</text>
+<text x="590" y="397" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="397" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">1,83 s</text>
+<rect x="24" y="407" width="912" height="31" rx="6" fill="#efeee6"/>
+<text x="32" y="428" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">Java · só positivos</text>
+<text x="360" y="428" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="428" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">2,10 s</text>
+<text x="590" y="428" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="428" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">2,10 s</text>
+<text x="32" y="459" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">JS · tirar duplicados</text>
+<text x="360" y="459" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="459" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">1,22 s</text>
+<text x="590" y="459" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="459" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">1,24 s</text>
+<rect x="24" y="469" width="912" height="31" rx="6" fill="#efeee6"/>
+<text x="32" y="490" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">kubectl · rollout do worker</text>
+<text x="360" y="490" fill="#b3261e" font-size="17" font-weight="700" text-anchor="start">✗ errou</text>
+<text x="510" y="490" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">2,51 s</text>
+<text x="590" y="490" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="490" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,00 s</text>
+<text x="754" y="490" fill="#445659" font-size="14" font-weight="400" text-anchor="start">sem o modelo</text>
+<text x="32" y="521" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">JSON · duas chaves falsas</text>
+<text x="360" y="521" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="521" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,78 s</text>
+<text x="590" y="521" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="521" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,80 s</text>
+<text x="32" y="554" fill="#445659" font-size="14" font-weight="700" text-anchor="start">Pedidos novos, sem regra escrita para eles</text>
+<rect x="24" y="561" width="912" height="31" rx="6" fill="#efeee6"/>
+<text x="32" y="582" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">Java · palíndromo</text>
+<text x="360" y="582" fill="#b3261e" font-size="17" font-weight="700" text-anchor="start">✗ errou</text>
+<text x="510" y="582" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">6,91 s</text>
+<text x="590" y="582" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="582" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">5,50 s</text>
+<text x="32" y="613" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">JS · dividir em pedaços</text>
+<text x="360" y="613" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="613" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">4,04 s</text>
+<text x="590" y="613" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="613" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">4,06 s</text>
+<rect x="24" y="623" width="912" height="31" rx="6" fill="#efeee6"/>
+<text x="32" y="644" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">Desconto e acréscimo</text>
+<text x="360" y="644" fill="#b3261e" font-size="17" font-weight="700" text-anchor="start">✗ errou</text>
+<text x="510" y="644" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,41 s</text>
+<text x="590" y="644" fill="#b3261e" font-size="17" font-weight="700" text-anchor="start">✗ errou</text>
+<text x="740" y="644" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,41 s</text>
+<text x="32" y="675" fill="#1c2726" font-size="17" font-weight="500" text-anchor="start">docker · acompanhar log</text>
+<text x="360" y="675" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="510" y="675" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,92 s</text>
+<text x="590" y="675" fill="#087968" font-size="17" font-weight="700" text-anchor="start">✓ certo</text>
+<text x="740" y="675" fill="#1c2726" font-size="16" font-weight="500" text-anchor="end">0,93 s</text>
+<path d="M32 698H928" stroke="#75848b" stroke-opacity=".45"/>
+<text x="32" y="730" fill="#1c2726" font-size="19" font-weight="700" text-anchor="start">Total</text>
+<text x="360" y="730" fill="#1c2726" font-size="19" font-weight="700" text-anchor="start">11 de 16</text>
+<text x="510" y="730" fill="#1c2726" font-size="17" font-weight="700" text-anchor="end">39,1 s</text>
+<text x="590" y="730" fill="#1c2726" font-size="19" font-weight="700" text-anchor="start">14 de 16</text>
+<text x="740" y="730" fill="#1c2726" font-size="17" font-weight="700" text-anchor="end">38,8 s</text>
+<text x="32" y="760" fill="#445659" font-size="14" font-weight="400" text-anchor="start">Certo é conteúdo e formato. O código em Java e JavaScript foi executado contra casos de teste.</text>
+</svg>
