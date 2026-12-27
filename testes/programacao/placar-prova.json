@@ -158,5 +158,37 @@
   ],
   "tokens_mediana": 295,
   "tokens_media": 430
+ },
+ "Ornith sem exemplos": {
+  "todas": [
+   47,
+   100
+  ],
+  "python": [
+   25,
+   50
+  ],
+  "javascript": [
+   22,
+   50
+  ],
+  "tokens_mediana": 227,
+  "tokens_media": 277
+ },
+ "Ornith sem limite de formato": {
+  "todas": [
+   11,
+   20
+  ],
+  "python": [
+   7,
+   10
+  ],
+  "javascript": [
+   4,
+   10
+  ],
+  "tokens_mediana": 723,
+  "tokens_media": 755
  }
 }

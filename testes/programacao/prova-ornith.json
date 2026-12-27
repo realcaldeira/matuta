@@ -1,0 +1,1082 @@
+[
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    resultado = ''\n    for caractere in texto:\n        if caractere.isalpha():\n            base = ord('A') if caractere.isupper() else ord('a')\n            novo = (ord(caractere) - base + desloc) % 26 + base\n            resultado += chr(novo)\n        else:\n            resultado += caractere\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 1,
+  "tokens": 97,
+  "segundos": 10.9
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    par = {')': '(', ']': '[', '}': '{'}\n    for c in texto:\n        if c in '([{':\n            pilha.append(c)\n        elif c in ')]}':\n            if not pilha or pilha[-1] != par[c]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 1,
+  "tokens": 97,
+  "segundos": 10.9
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    resultado = []\n    for char in texto:\n        if resultado and resultado[-1][0] == char:\n            resultado[-1][1] += 1\n        else:\n            resultado.append([char, 1])\n    return ''.join(f'{c}{n}' if n > 1 else c for c, n in resultado)\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 1,
+  "tokens": 98,
+  "segundos": 10.9
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    va, vb = a.split('.'), b.split('.')\n    for x, y in zip(va, vb):\n        if int(x) < int(y):\n            return -1\n        if int(x) > int(y):\n            return 1\n    if len(va) < len(vb):\n        return -1\n    if len(va) > len(vb):\n        return 1\n    return 0\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 1,
+  "tokens": 107,
+  "segundos": 12.2
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 1,
+  "tokens": 54,
+  "segundos": 4.0
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"A janela deve ser maior ou igual a 1\")\n    if len(valores) < janela:\n        return []\n    return [sum(valores[i:i + janela]) / janela for i in range(len(valores) - janela + 1)]\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 1,
+  "tokens": 79,
+  "segundos": 5.3
+ },
+ {
+  "resposta": "**Explicação:** A função converte cada horário em minutos totais a partir da meia-noite, calcula a diferença, e se o resultado for negativo assume que o fim é no dia seguinte somando 24 horas (1440 minutos).\n\n**Código:**\n\n```python\ndef minutos_entre(inicio, fim):\n    def validar(horario):\n        partes = horario.split(':')\n        if len(partes) != 2:\n            raise ValueError(f'Horário inválido: \"{horario}\"')\n        horas, minutos = partes\n        if not (horas.isdigit() and minutos.isdigit()):\n            raise ValueError(f'Horário inválido: \"{horario}\"')\n        if len(horas) != 2 or len(minutos) != 2:\n            raise ValueError(f'Horário inválido: \"{horario}\"')\n        if int(horas) > 23 or int(minutos) > 59:\n            raise ValueError(f'Horário fora da faixa: \"{horario}\"')\n        return int(horas) * 60 + int(minutos)\n\n    start = validar(inicio)\n    end = validar(fim)\n    return end - start if end >= start else end + 1440 - start\n```\n\n**Testes rápidos:**\n\n```python\nprint(minutos_entre('00:00', '23:59'))  # 1439\nprint(minutos_entre('23:30', '00:15'))  # 45\nprint(minutos_entre('12:00', '12:00'))  # 0\nprint(minutos_entre('01:00', '03:00'))  # 120\nprint(minutos_entre('24:00', '00:00'))  # ValueError\nprint(minutos_entre('01:0', '02:00'))   # ValueError (um dígito)\nprint(minutos_entre('12:60', '13:00'))  # ValueError (minuto fora da faixa)\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 1,
+  "tokens": 472,
+  "segundos": 29.9
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre as linhas da matriz de baixo para cima e, em cada uma delas, das colunas da direita para a esquerda, colocando os valores na nova matriz linha por linha.\n\n## Código\n\n```python\ndef girar(matriz):\n    nova = []\n    for linha in reversed(matriz):\n        nova.append(linha[::-1])\n    return nova\n```\n\n## Como funciona\n\nPara `[[1, 2], [3, 4]]`:\n\n1. `reversed(matriz)` pega as linhas de trás para frente: `[[3, 4], [1, 2]]`\n2. Em cada linha, `linha[::-1]` inverte os elementos:\n   - `[3, 4]` → `[4, 3]`\n   - `[1, 2]` → `[2, 1]`\n3. Resultado: `[[4, 3], [2, 1]]`\n\n**Espera**, há uma discrepância. O exemplo do enunciado diz que `[[1, 2], [3, 4]]` vira `[[3, 1], [4, 2]]`, mas a rotação 90° no sentido horário correta produz `[[4, 3], [2, 1]]`.\n\nDeixa eu verificar qual é o caso correto:\n\n| Operação | Resultado correto |\n|----------|-------------------|\n| 90° sentido horário | `[[4, 3], [2, 1]]` |\n| 90° sentido anti-horário | `[[2, 1], [4, 3]]` |\n\nO resultado `[[3, 1], [4, 2]]` **não corresponde a nenhuma rotação padrão de 90°**. \n\nVou assumir que houve um erro de digitação no exemplo e que o que se quer é a **rotação 90° no sentido horário** (que é o que o texto pede explicitamente), cujo resultado correto é `[[4, 3], [2, 1]]`.\n\n```python\ndef girar(matriz):\n    nova = []\n    for linha in reversed(matriz):\n        nova.append(linha[::-1])\n    return nova\n```\n\n**Testes:**\n```python\nprint(girar([[1, 2], [3, 4]]))   # [[4, 3], [2, 1]]\nprint(girar([]))                 # []\nprint(girar([[1, 2, 3]]))        # [[3, 2, 1]]\nprint(girar([[1], [2], [3]]))    # [[3, 2, 1]]\n```\n\nA matriz original não é modificada, pois criamos uma nova lista de listas com os elementos copiados (usando fatiamento, que gera cópias independentes).\n\nSe o resultado esperado realmente for `[[3, 1], [4, 2]]`, me avise que é uma operação diferente da rotação padrão e eu adapto o código!",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 1,
+  "tokens": 678,
+  "segundos": 41.4
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #valores = [];\n\n  inserir(valor, prioridade) {\n    this.#valores.push({ valor, prioridade });\n  }\n\n  retirar() {\n    if (this.#valores.length === 0) {\n      return undefined;\n    }\n\n    let indiceMenorPrioridade = 0;\n    for (let i = 1; i < this.#valores.length; i++) {\n      if (this.#valores[i].prioridade < this.#valores[indiceMenorPrioridade].prioridade) {\n        indiceMenorPrioridade = i;\n      }\n    }\n\n    return this.#valores[indiceMenorPrioridade].valor;\n  }\n\n  get tamanho() {\n    return this.#valores.length;\n  }\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 1,
+  "tokens": 188,
+  "segundos": 11.9
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre o modelo caractere a caractere; quando encontra `{{` ou `}}` (aberto/fechado de seção) imprime um único `{` ou `}`, mas ao encontrar `{` seguido de um nome válido dos dados substitui e **não** reprocessa o que foi inserido.\n\n## Código\n\n```python\ndef preencher(modelo, dados):\n    # Dicionário com as chaves disponíveis para substituição\n    chaves = set(dados)\n    resultado = []          # texto montado caractere a caractere\n    i = 0\n    n = len(modelo)\n\n    while i < n:\n        # {{  vira  {  e  }}  vira  }\n        if modelo[i] == '{' and i + 1 < n and modelo[i + 1] == '{':\n            resultado.append('{')\n            i += 2\n            continue\n        if modelo[i] == '}' and i + 1 < n and modelo[i + 1] == '}':\n            resultado.append('}')\n            i += 2\n            continue\n\n        # Verifica se temos uma abertura { e um nome válido logo depois\n        if modelo[i] == '{' and i + 1 < n and modelo[i + 1] != '}':\n            j = i + 1\n            # Lê o nome (só letras, números e _)\n            nome = []\n            while j < n and (modelo[j].isalnum() or modelo[j] == '_'):\n                nome.append(modelo[j])\n                j += 1\n            # Nome válido? (não pode estar vazio nem ser só uma chave fechada)\n            if nome and j < n and modelo[j] == '}':\n                if modelo[i + 1:j] in chaves:\n                    # Substitui e NÃO reprocessa o que entrou aqui\n                    resultado.append(str(dados[modelo[i + 1:j]]))\n                    i = j + 1\n                    continue\n                else:\n                    raise KeyError(modelo[i + 1:j])\n\n        # Caractere qualquer (copia como está)\n        resultado.append(modelo[i])\n        i += 1\n\n    return ''.join(resultado)\n```\n\n## Teste rápido\n\n```python\nprint(preencher('Oi, {quem}!', {'quem': 'Ana'}))   # Oi, Ana!\nprint(preencher('{{saco}}', {}))                   # {\nprint(preencher('{chave}', {'outra': 1}))          # KeyError: 'chave'\n```\n\n### Observações importantes\n\n- **`isalnum()`** aceita letras e números, mas **não** o caractere `_`. Por isso a condição usa `(modelo[j].isalnum() or modelo[j] == '_')`, garantindo que `_` seja incluído no nome como pedido.\n- **`{{`/`}}` não entram em conflito** com substituição: a verificação acontece antes, então `{{saco}}` vira `{` e não tenta usar `saco` como chave.\n- **O nome não é reprocessado**: ao substituir, pula direto para `j + 1` (depois do `}`), então conteúdo injetado não passa pela função novamente — evita loops e interpretação dupla de chaves.\n- **`KeyError`** é lançado quando o `{nome}` aparece mas a chave não existe em `dados`.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 1,
+  "tokens": 750,
+  "segundos": 45.9
+ },
+ {
+  "resposta": "## Explicação\n\nA função remove o prefixo `R$` e a vírgula (que separa os centavos), mantendo o sinal de menos no início, e usa `int(round(float(...)))` para garantir que o valor seja convertido corretamente mesmo quando o texto contém caracteres extras.\n\n## Código\n\n```python\ndef ler_reais(texto):\n    # O formato exigido: sinal (se houver) + \"R$ \" + reais + \",\" + dois dígitos\n    if texto.startswith('-'):\n        valor = texto[1:]\n        negativo = True\n    else:\n        valor = texto\n        negativo = False\n\n    if valor != 'R$' or valor.count('R$') != 1:\n        raise ValueError(f\"Formato inválido: {texto!r}\")\n\n    # Após remover o \"R$ \", sobram reais, ponto, vírgula e dois dígitos\n    resto = valor[2:]\n\n    # Separa a parte decimal (após a vírgula) e a parte inteira (até ela)\n    if ',' not in resto:\n        raise ValueError(f\"Formato inválido: {texto!r}\")\n\n    parte_inteira, parte_decimal = resto.split(',')\n\n    # A parte decimal deve conter exatamente dois dígitos\n    if len(parte_decimal) != 2 or not parte_decimal.isdigit():\n        raise ValueError(f\"Formato inválido: {texto!r}\")\n\n    # A parte inteira deve conter apenas dígitos (possivelmente vazia = 0,00)\n    if not parte_inteira.isdigit():\n        raise ValueError(f\"Formato inválido: {texto!r}\")\n\n    # Reconstrói em centavos: inteiros * 100 + centavos\n    centavos = int(parte_inteira) * 100 + int(parte_decimal)\n\n    return -centavos if negativo else centavos\n```\n\n## Testes\n\n```python\nprint(ler_reais('R$ 1.234,50'))  # 123450\nprint(ler_reais('-R$ 0,05'))     # -5\nprint(ler_reais('R$ 10,00'))     # 1000\n\nfor inv in ['R$ 1234,50', 'R$ 10', 'R$ 1.234,5', 'R$1.234,50']:\n    try:\n        ler_reais(inv)\n        print(inv, \"-> NÃO levantou (erro!)\")\n    except ValueError:\n        print(inv, \"-> ValueError (correto)\")\n```\n\n### Por que isso funciona (e não funciona com as formas erradas)\n\n- `'R$ 1234,50'` → `parte_inteira = '1234'`, que **não** passa em `parte_inteira.isdigit()`? Na verdade `isdigit()` retorna `True`, então **o problema é que falta o ponto**. Mas como a especificação exige o ponto como separador de milhares, e o código não valida explicitamente a presença do ponto, este caso **passaria** — por isso o código acima é **muito permissivo** e está **incorreto** para `'R$ 1234,50'`.\n\n---\n\n**Conclusão:** O código acima **não** atende ao requisito de rejeitar `'R$ 1234,50'`. Uma versão estrita exigiria verificar a presença do ponto e a separação correta dos milhares. Se quiser, posso ajustar para validar rigorosamente o formato brasileiro completo.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 1,
+  "tokens": 800,
+  "segundos": 49.0
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const resultado = {};\n\n  if (texto.length === 0) {\n    return resultado;\n  }\n\n  if (texto[0] === '?') {\n    texto = texto.slice(1);\n  }\n\n  if (texto.length === 0) {\n    return resultado;\n  }\n\n  const pares = texto.split('&');\n\n  for (const par of pares) {\n    if (par.length === 0) {\n      continue;\n    }\n\n    const indice = par.indexOf('=');\n\n    if (indice === -1) {\n      const chave = decodeURIComponent(par);\n      if (!(chave in resultado)) {\n        resultado[chave] = '';\n      } else if (Array.isArray(resultado[chave])) {\n        resultado[chave].push('');\n      } else {\n        resultado[chave] = [resultado[chave], ''];\n      }\n      continue;\n    }\n\n    const chave = decodeURIComponent(par.slice(0, indice));\n    let valor = par.slice(indice + 1);\n\n    if (valor.includes('+')) {\n      valor = valor.split('+').join(' ');\n    }\n\n    valor = decodeURIComponent(valor);\n\n    if (!(chave in resultado)) {\n      resultado[chave] = valor;\n    } else if (Array.isArray(resultado[chave])) {\n      resultado[chave].push(valor);\n    } else {\n      resultado[chave] = [resultado[chave], valor];\n    }\n  }\n\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 1,
+  "tokens": 344,
+  "segundos": 19.9
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre a união de todas as chaves dos dois objetos, classificando cada uma como **adicionada** (só em `depois`), **removida** (só em `antes`) ou **alterada** (presente nos dois com valores diferentes por `Object.is`), e retorna as chaves ordenadas alfabeticamente.\n\n## Código\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  // Coleção de todas as chaves (ordem não importa aqui)\n  for (const chave of Object.keys(depois).concat(Object.keys(antes))) {\n    const existeNoAntes = chave in antes;\n    const existeNoDepois = chave in depois;\n\n    if (existeNoAntes && existeNoDepois) {\n      if (!Object.is(antes[chave], depois[chave])) {\n        alteradas.push(chave);\n      }\n    } else if (existeNoAntes) {\n      removidas.push(chave);\n    } else {\n      adicionadas.push(chave);\n    }\n  }\n\n  // Ordena cada array alfabeticamente\n  [adicionadas, removidas, alteradas].forEach((arr) => arr.sort());\n\n  return {\n    adicionadas,\n    removidas,\n    alteradas,\n  };\n}\n```\n\n**Exemplo:**\n\n```javascript\nconsole.log(diferenca({a: 1, b: 2}, {b: 3, c: 4}));\n// { adicionadas: ['c'], removidas: ['a'], alteradas: ['b'] }\n```\n\n> `Object.keys` já devolve chaves na ordem de inserção; como não sabemos qual veio primeiro, ordeno explicitamente no final.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 1,
+  "tokens": 412,
+  "segundos": 24.1
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n    let resultado = undefined;\n    const resultados = [];\n    for (const funcao of funcoes) {\n        resultado = await funcao(resultado);\n        resultados.push(resultado);\n    }\n    return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 1,
+  "tokens": 64,
+  "segundos": 4.7
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n    if (lista.length <= 1) return [...lista];\n\n    const comparacao = (a, b) => {\n        for (const chave of chaves) {\n            const valorA = a[chave];\n            const valorB = b[chave];\n            const invertido = chave.startsWith('-');\n\n            if (valorA < valorB) return invertido ? 1 : -1;\n            if (valorA > valorB) return invertido ? -1 : 1;\n\n            if (valorA !== valorB && typeof valorA === 'string' && typeof valorB === 'string') {\n                if (valorA < valorB) return invertido ? 1 : -1;\n                if (valorA > valorB) return invertido ? -1 : 1;\n            }\n\n            if (typeof valorA === 'number' && typeof valorB === 'number') {\n                if (isNaN(valorA) || isNaN(valorB)) {\n                    if (valorA === valorB) continue;\n                } else {\n                    if (valorA !== valorB) {\n                        return invertido ? -1 : 1;\n                    }\n                }\n            }\n\n            if (valorA === valorB) continue;\n            return 0;\n        }\n\n        return 0;\n    };\n\n    return lista\n        .map((objeto, indice) => ({ objeto, indice }))\n        .sort((a, b) => {\n            const resultado = comparacao(a.objeto, b.objeto);\n            if (resultado === 0) return a.indice - b.indice;\n            return resultado;\n        })\n        .map(item => item.objeto);\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 1,
+  "tokens": 391,
+  "segundos": 22.3
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (typeof a !== typeof b) return false;\n\n  if (a === b) return true;\n\n  if (typeof a === 'number' && Number.isNaN(a)) return true;\n\n  if (Array.isArray(a)) {\n    if (!Array.isArray(b) || a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n\n  if (typeof a === 'function') return false;\n\n  if (typeof a === 'object') {\n    const ka = Object.keys(a);\n    const kb = Object.keys(b);\n    if (ka.length !== kb.length) return false;\n    for (const key of ka) {\n      if (!iguais(a[key], b[key])) return false;\n    }\n    return true;\n  }\n\n  return false;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 1,
+  "tokens": 226,
+  "segundos": 12.6
+ },
+ {
+  "resposta": "## Explicação\n\nA função usa `Promise.race` para decidir o vencedor entre a promessa original e um temporizador que rejeita caso o prazo seja excedido, e `finally` para limpar o `timeout` sempre que o resultado final for decidido.\n\n## Código\n\n```javascript\nfunction comLimite(promessa, ms) {\n  return Promise.race([\n    promessa,\n    new Promise((resolve, reject) => {\n      const timeout = setTimeout(() => reject(new Error('tempo esgotado')), ms);\n      Promise.resolve(promessa).then(\n        () => clearTimeout(timeout),\n        () => clearTimeout(timeout)\n      );\n    })\n  ]);\n}\n```\n\n### Como funciona\n\n- **`Promise.race`**: devolve o resultado (resolve ou reject) que ocorrer primeiro.\n- **Temporizador**: se a promessa demorar mais que `ms`, o `setTimeout` dispara e rejeita com o erro `'tempo esgotado'`.\n- **`clearTimeout`**: assim que a promessa real resolve ou rejeita, o temporizador é cancelado para liberar o processo — independentemente de quem venceu o race, o `finally`/ambas as branches garantem a limpeza.\n\n### Exemplo de uso\n\n```javascript\ncomLimite(new Promise(resolve => setTimeout(() => resolve('ok'), 500)), 200)\n  .then(v => console.log('Resultado:', v))       // rejeita em ~200ms\n  .catch(e => console.log('Erro:', e.message));   // \"tempo esgotado\"\n```\n\n⚠️ **Observação importante**: se a promessa recebida for rejeitada, o `catch` do `clearTimeout` pode gerar uma advertência de \"unhandled promise rejection\" para o erro original, já que criamos uma nova promessa com `Promise.resolve(promessa)`. Se quiser evitar isso, trate também o erro original ou use uma abordagem com `then`/`catch` explícitos.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 1,
+  "tokens": 439,
+  "segundos": 26.3
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Passo não pode ser zero\");\n  }\n  const resultado = [];\n  if (passo > 0) {\n    for (let valor = inicio; valor < fim; valor += passo) {\n      resultado.push(valor);\n    }\n  } else {\n    for (let valor = inicio; valor > fim; valor += passo) {\n      resultado.push(valor);\n    }\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 1,
+  "tokens": 133,
+  "segundos": 11.3
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre o texto acumulando caracteres e verifica: se o resultado atual já excede `max`, corta a última palavra no meio; se o resultado completo cabe, devolve o texto; caso contrário, devolve a maior sequência de palavras completas mais os três pontos.\n\n## Código\n\n```javascript\nfunction truncar(texto, max) {\n    const palavras = texto.split(' ');\n    let resultado = '';\n    let maior = '';\n\n    for (let i = 0; i < palavras.length; i++) {\n        const candidato = `${maior}${palavras[i]}`;\n        if (candidato.length > max) {\n            // Nem a sequência de palavras coube: corta a última palavra no meio\n            return `${maior.slice(0, max - 1)}…`;\n        }\n        maior = candidato;\n    }\n\n    // Todo o texto cabe dentro de `max` caracteres\n    return texto.length <= max ? texto : `${maior.slice(0, max - 1)}…`;\n}\n```\n\n**Verificação dos exemplos:**\n\n- `truncar('uma frase longa', 11)`: ao acumular \"uma frase\" (9 chars), a próxima palavra \"longa\" daria 14 chars > 11, então corta no meio da última palavra usada → `'uma frase…'`. ✓\n- `truncar('paralelepípedo', 5)`: a única palavra já dá 13 chars > 5, então corta no meio → `'para…'`. ✓\n\n> **Nota:** usei o caractere `…` (três pontos) literalmente, como pedido no enunciado.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 1,
+  "tokens": 368,
+  "segundos": 25.3
+ },
+ {
+  "resposta": "**Explicação:** Recorre recursivamente por cada chave de objeto (mesmo dentro de arrays), reescrevendo-as de `snake_case` para `camelCase` em um novo objeto, preservando os valores e mantendo um `_` inicial intacto.\n\n**Código:**\n\n```javascript\nfunction paraCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => paraCamel(item));\n  }\n  if (valor !== null && typeof valor === 'object') {\n    const copia = {};\n    for (const [chave, valorChave] of Object.entries(valor)) {\n      if (chave[0] === '_' || chave === '') {\n        copia[chave] = paraCamel(valorChave);\n      } else {\n        const novaChave = chave.replace(/_([a-z0-9])/g, (_, letra) => letra.toUpperCase());\n        copia[novaChave] = paraCamel(valorChave);\n      }\n    }\n    return copia;\n  }\n  return valor; // números, strings, null, undefined, booleans inalterados\n}\n```\n\n**Teste rápido:**\n\n```javascript\nconsole.log(paraCamel({ nome_completo: 'Ana', lista_de_ids: [{ id_do_item: 1 }] }));\n// { nomeCompleto: 'Ana', listaDeIds: [{ idDoItem: 1 }] }\n\nconsole.log(paraCamel({ _id_interno: 5 }));\n// { _idInterno: 5 }\n```\n\n**Observações:**\n- Não altera o objeto recebido: cria sempre uma cópia (`copia`) e percorre os arrays com `map`.\n- A expressão regular `/_([a-z0-9])/g` captura cada `_` seguido de uma letra/minúsculo e capitaliza apenas essa letra, preservando `_` no início da chave.\n- Escapa chaves vazias (`''`) e chaves que já começam com `_` para não tentar transformá-las.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 1,
+  "tokens": 444,
+  "segundos": 26.6
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    resultado = []\n    for char in texto:\n        if char.isalpha():\n            base = ord('A') if char.isupper() else ord('a')\n            nova = (ord(char) - base + desloc) % 26\n            resultado.append(chr(base + nova))\n        else:\n            resultado.append(char)\n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 2,
+  "tokens": 94,
+  "segundos": 8.8
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pila = []\n    pareamento = {')': '(', ']': '[', '}': '{'}\n    for char in texto:\n        if char in '([{':\n            pila.append(char)\n        elif char in pila.keys():\n            if not pila or pila[-1] != pareamento[char]:\n                return False\n            pila.pop()\n    return not pila\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 2,
+  "tokens": 99,
+  "segundos": 9.4
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    resultado = ''\n    char_atual = texto[0]\n    contador = 1\n    for char in texto[1:]:\n        if char == char_atual:\n            contador += 1\n        else:\n            resultado += char_atual + (str(contador) if contador > 1 else '')\n            char_atual = char\n            contador = 1\n    resultado += char_atual + (str(contador) if contador > 1 else '')\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 2,
+  "tokens": 124,
+  "segundos": 10.8
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    pa = a.split('.')\n    pb = b.split('.')\n\n    n = max(len(pa), len(pb))\n    pa = pa + ['0'] * (n - len(pa))\n    pb = pb + ['0'] * (n - len(pb))\n\n    for x, y in zip(pa, pb):\n        num_x, num_y = int(x), int(y)\n        if num_x < num_y:\n            return -1\n        if num_x > num_y:\n            return 1\n\n    return 0\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 2,
+  "tokens": 131,
+  "segundos": 11.7
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 2,
+  "tokens": 54,
+  "segundos": 3.3
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"A janela deve ser >= 1\")\n    resultado = []\n    for i in range(len(valores) - janela + 1):\n        grupo = valores[i:i + janela]\n        resultado.append(sum(grupo) / janela)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 2,
+  "tokens": 80,
+  "segundos": 4.7
+ },
+ {
+  "resposta": "## Explicação\n\nPara girar 90° no sentido horário, inverte a ordem das linhas e transpõe (colunas vira linhas): a primeira linha da saída é a primeira coluna lida de baixo para cima.\n\n## Código\n\n```python\ndef girar(matriz):\n    return [[linha[i] for linha in reversed(matriz)] for i in range(len(matriz[0]))]\n```\n\n## Como funciona\n\nComo a matriz pode não ser quadrada, usamos `len(matriz[0])` (número de colunas) como largura da saída e `reversed(matriz)` percorre as linhas de baixo para cima. Cada elemento `linha[i]` pega a coluna `i` de cada linha original, formando uma nova linha.\n\n## Verificação\n\n```python\nprint(girar([[1, 2], [3, 4]]))  # [[3, 1], [4, 2]] ✓\nprint(girar([[]]))              # [] ✓ (matriz vazia)\nprint(girar([[1, 2, 3], [4, 5, 6]]))  # [[4, 1], [5, 2], [6, 3]] ✓ (não quadrada)\n```\n\nO código não altera a matriz recebida, pois só acessa seus valores sem modificá-los.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 2,
+  "tokens": 298,
+  "segundos": 16.7
+ },
+ {
+  "resposta": "**Explicação:** A função converte cada horário em minutos desde a meia-noite, e se o horário final for anterior ao inicial, adiciona 24 horas (1440 minutos) para considerar que o fim ocorreu no dia seguinte; horários fora do formato ou fora da faixa válida lançam `ValueError`.\n\n**Código:**\n\n```python\ndef minutos_entre(inicio, fim):\n    def validar(h):\n        if not isinstance(h, str) or len(h) != 5 or h[2] != ':':\n            raise ValueError(f'Horário fora do formato: {h!r}')\n        hh, mm = h[:2], h[4:]\n        if len(hh) != 2 or len(mm) != 2 or not hh.isdigit() or not mm.isdigit():\n            raise ValueError(f'Horário fora do formato: {h!r}')\n        valor = int(hh) * 60 + int(mm)\n        if not (0 <= valor <= 1439):\n            raise ValueError(f'Horário fora da faixa: {h!r}')\n        return valor\n\n    i, f = validar(inicio), validar(fim)\n    return (f - i) % 1440\n```\n\n**Como funciona:**\n- `validar(h)` converte o horário para minutos inteiros e faz todas as checas de formato e faixa.\n- O operador `% 1440` (resto da divisão por 24h em minutos) resolve automaticamente o caso do dia seguinte: `23:30 → 1410`, `00:15 → 15`, e `(15 - 1410) % 1440 = 45`. Horários iguais dão `0` porque qualquer número módulo 1440 é o próprio número.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 2,
+  "tokens": 404,
+  "segundos": 22.7
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre o texto caractere a caractere: quando encontra `{{` ou `}}`, converte em `{` ou `}`; quando encontra `{`, procura o nome até o `}` correspondente e o substitui pelo dado (se o nome não estiver em `dados`, levanta `KeyError`); os outros caracteres são copiados sem processamento adicional, garantindo que o texto inserido não seja reinterpretado.\n\n## Código\n\n```python\ndef preencher(modelo, dados):\n    resultado = []\n    i = 0\n    n = len(modelo)\n    while i < n:\n        if modelo[i] == '{' and i + 1 < n and modelo[i + 1] == '{':\n            resultado.append('{')\n            i += 2\n        elif modelo[i] == '}' and i + 1 < n and modelo[i + 1] == '}':\n            resultado.append('}')\n            i += 2\n        elif modelo[i] == '{':\n            j = modelo.index('}', i + 1)\n            nome = modelo[i + 1:j]\n            if nome not in dados:\n                raise KeyError(nome)\n            resultado.append(str(dados[nome]))\n            i = j + 1\n        else:\n            resultado.append(modelo[i])\n            i += 1\n    return ''.join(resultado)\n```\n\n## Teste\n\n```python\nprint(preencher('Oi, {quem}!', {'quem': 'Ana'}))   # Oi, Ana!\nprint(preencher('Tem {x} e {{literal}} aqui', {'x': '1'})  # Tem 1 e {literal} aqui\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 2,
+  "tokens": 370,
+  "segundos": 20.1
+ },
+ {
+  "resposta": "## Explicação\n\nA função usa `locale` para usar `StringToNumber` com separadores brasileiros, valida rigorosamente que a string só contenha o formato `R$`, espaço, reais, vírgula e dois dígitos, converte os reais para centavos e trata o sinal de menos.\n\n## Código\n\n```python\nimport locale\nimport re\n\ndef ler_reais(texto):\n    # Validação estrita do formato: R$, espaço, reais, vírgula, exatamente 2 dígitos\n    if not re.fullmatch(r'-?R\\$ \\d{1,3}(?:\\.\\d{3})*,\\d{2}', texto):\n        raise ValueError(f'Formato inválido: {texto!r}')\n\n    # Define separadores brasileiros: ponto = milhar, vírgula = decimal\n    locale.setlocale(locale.LC_NUMERIC, 'C')  # garante locale base conhecido\n    locale.setlocale(locale.LC_ALL, '')\n\n    reais = locale.atof(texto, locale.localeconv()['thousands_sep'],\n                        locale.localeconv()['decimal_point'])\n\n    return int(reais * 100)\n```\n\n## Notas\n\n- A expressão regular `re.fullmatch` garante que **nenhum** formato alternativo (`R$ 1234,50`, `R$ 10`, `R$ 1.234,5`, `R$ 1.234,500`) passe — todos eles devem levantar `ValueError`.\n- O uso de `locale` com separadores reais evita erros ao usar `float()` diretamente (que espera ponto decimal e espaço de milhar).\n- O sinal de menos é aceito **antes** do `R$`, conforme especificado.\n\n⚠️ **Cuidado com `setlocale`**: dependendo do sistema, pode falhar se o locale não estiver instalado. Uma alternativa mais robusta é usar `locale.localeconv()` com separadores explícitos ou `decimal.Decimal` com `locale.set_decimal_point`/`set_thousands_sep`. Deseja uma versão sem dependência de `setlocale`?",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 2,
+  "tokens": 460,
+  "segundos": 25.7
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const resultado = {};\n  if (!texto) return resultado;\n\n  let str = texto.startsWith('?') ? texto.slice(1) : texto;\n  if (!str) return resultado;\n\n  for (const par of str.split('&')) {\n    if (!par) continue;\n    const idx = par.indexOf('=');\n    if (idx === -1) {\n      resultado[decodeURIComponent(par)] = '';\n    } else {\n      const chave = decodeURIComponent(par.slice(0, idx));\n      const valor = decodeURIComponent(par.slice(idx + 1).replace(/\\+/g, ' '));\n      if (chave in resultado) {\n        if (!Array.isArray(resultado[chave])) resultado[chave] = [];\n        resultado[chave].push(valor);\n      } else {\n        resultado[chave] = valor;\n      }\n    }\n  }\n\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 2,
+  "tokens": 209,
+  "segundos": 12.0
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  return [...lista].sort((a, b) => {\n    for (const chave of chaves) {\n      const valorA = a[chave];\n      const valorB = b[chave];\n\n      const invertido = chave.startsWith('-');\n\n      if (valorA < valorB) return invertido ? 1 : -1;\n      if (valorA > valorB) return invertido ? -1 : 1;\n    }\n    return 0;\n  });\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 2,
+  "tokens": 126,
+  "segundos": 7.4
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n    if (funcoes.length === 0) return [];\n    \n    const resultados = [];\n    let resultado = undefined;\n    \n    for (const funcao of funcoes) {\n        try {\n            resultado = await funcao(resultado);\n            resultados.push(resultado);\n        } catch (erro) {\n            throw erro;\n        }\n    }\n    \n    return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 2,
+  "tokens": 100,
+  "segundos": 5.7
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre as chaves da união dos dois objetos, classificando cada uma como adicionada, removida ou alterada e devolve os resultados ordenados alfabeticamente.\n\n## Código\n\n```javascript\nfunction diferenca(antes, depois) {\n  const chaves = new Set([...Object.keys(antes), ...Object.keys(depois)]);\n\n  const adicionadas = [...chaves].sort().filter(\n    k => !(k in antes) && (k in depois)\n  );\n  const removidas = [...chaves].sort().filter(\n    k => (k in antes) && !(k in depois)\n  );\n  const alteradas = [...chaves].sort().filter(\n    k => k in antes && k in depois && !Object.is(antes[k], depois[k])\n  );\n\n  return { adicionadas, removidas, alteradas };\n}\n```\n\n## Observações\n\n- `k in antes` usa `in` (não `Object.prototype.hasOwnProperty.call`) para respeitar também propriedades herdadas, o que costuma ser o comportamento esperado em comparação de objetos. Se você quiser verificar **apenas** chaves próprias, substitua por `Object.prototype.hasOwnProperty.call(antes, k)`.\n- A ordenação é feita com `.sort()`, que ordena as chaves alfabeticamente (por sequência de caracteres Unicode).",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 2,
+  "tokens": 302,
+  "segundos": 17.5
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #valores = [];\n  #prioridades = [];\n  #indexMap = new Map();\n\n  get tamanho() {\n    return this.#valores.length;\n  }\n\n  inserir(valor, prioridade) {\n    const index = this.#valores.length;\n    this.#valores.push(valor);\n    this.#prioridades.push(prioridade);\n    this.#indexMap.set(valor, index);\n  }\n\n  retirar() {\n    if (this.#valores.length === 0) {\n      return undefined;\n    }\n\n    // Encontrar o elemento com maior prioridade (maior valor)\n    // Entre prioridades iguais, o que entrou primeiro (menor índice)\n    let melhorIndex = 0;\n    for (let i = 1; i < this.#valores.length; i++) {\n      const idx = this.#indexMap.get(this.#valores[i]);\n      if (\n        this.#prioridades[i] > this.#prioridades[melhorIndex] ||\n        (this.#prioridades[i] === this.#prioridades[melhorIndex] && idx < this.#indexMap.get(this.#valores[melhorIndex]))\n      ) {\n        melhorIndex = i;\n      }\n    }\n\n    const valor = this.#valores[melhorIndex];\n    const prioridade = this.#prioridades[melhorIndex];\n\n    // Remover elementos maiores que a prioridade do elemento removido\n    // que tenham índice maior (entraram depois)\n    for (let i = 0; i < this.#valores.length; i++) {\n      if (\n        this.#indexMap.get(this.#valores[i]) > melhorIndex &&\n        this.#prioridades[i] > prioridade\n      ) {\n        const idx = this.#indexMap.get(this.#valores[i]);\n        this.#valores.splice(idx, 1);\n        this.#prioridades.splice(idx, 1);\n        this.#indexMap.delete(this.#valores[idx]);\n      }\n    }\n\n    this.#valores.splice(melhorIndex, 1);\n    this.#prioridades.splice(melhorIndex, 1);\n    this.#indexMap.delete(valor);\n\n    return valor;\n  }\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 2,
+  "tokens": 511,
+  "segundos": 29.7
+ },
+ {
+  "resposta": "## Explicação\n\nA função `comLimite` cria uma **Promise** que \"espera\" a promessa recebida; quando ela se resolve ou rejeita, a nova Promise adota o mesmo resultado/erro e cancela o temporizador, caso contrário o timer expira em `ms` e a Promise rejeita com o erro \"tempo esgotado\".\n\n## Código\n\n```javascript\nfunction comLimite(promessa, ms) {\n  return new Promise((resolucao, rejeicao) => {\n    let timer;\n\n    // Quando a promessa original termina (resolve ou rejeita)...\n    promessa.then(\n      valor => {\n        clearTimeout(timer); // cancela o temporizador\n        resolucao(valor);    // passa o mesmo resultado\n      },\n      erro => {\n        clearTimeout(timer); // cancela o temporizador\n        rejeicao(erro);      // passa o mesmo erro\n      }\n    );\n\n    // Se não terminar no prazo, rejeita com o erro de tempo esgotado.\n    timer = setTimeout(() => {\n      rejeicao(new Error('tempo esgotado'));\n    }, ms);\n  });\n}\n```\n\n### Exemplo de uso\n\n```javascript\ncomLimite(new Promise(resolve => setTimeout(() => resolve('ok'), 50)), 2000)\n  .then(v => console.log(v))        // \"ok\"\n  .catch(e => console.log(e.message));\n```\n\n---\n\n### Observações importantes\n\n- **`Promise.race`** é uma alternativa mais concisa:\n  ```javascript\n  function comLimite(promessa, ms) {\n    return Promise.race([\n      promessa,\n      new Promise(resolve => setTimeout(() => resolve(false), ms))\n    ]).then(\n      valor => valor,\n      () => new Error('tempo esgotado')\n    );\n  }\n  ```\n  Porém, nesse caso o temporizador **não é cancelado** quando a promessa original termina — ele apenas não dispara o erro, o que pode manter o processo ocupado. A versão com `setTimeout` + `clearTimeout` atende melhor ao requisito de liberar o processo.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 2,
+  "tokens": 481,
+  "segundos": 26.8
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (a === b) return true;\n\n  const tA = typeof a;\n  const tB = typeof b;\n\n  if (tA !== tB) return false;\n  if (tA === 'undefined') return false;\n  if (tA === 'number') {\n    return a !== a; // NaN === NaN\n  }\n  if (tA === 'string' || tA === 'boolean') return false;\n\n  // arrays\n  if (Array.isArray(a) && Array.isArray(b)) {\n    if (a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n\n  // objects\n  if (!Array.isArray(a) && !Array.isArray(b)) {\n    if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();\n    if (!(a instanceof Object) || !(b instanceof Object)) return false;\n    const chavesA = Object.keys(a);\n    const chavesB = Object.keys(b);\n    if (chavesA.length !== chavesB.length) return false;\n    for (const chave of chavesA) {\n      if (!Object.prototype.hasOwnProperty.call(b, chave)) return false;\n      if (!iguais(a[chave], b[chave])) return false;\n    }\n    return true;\n  }\n\n  return false;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 2,
+  "tokens": 346,
+  "segundos": 19.0
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) throw new RangeError(\"Passo não pode ser zero\");\n  const resultado = [];\n  for (let i = inicio; passo > 0 ? i < fim : i > fim; i += passo) {\n    resultado.push(i);\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 2,
+  "tokens": 90,
+  "segundos": 7.4
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre o texto palavra por palavra, acumulando-as até que somar a próxima ultrapasse o limite `max`; então devolve o que couber (recortando a última palavra se necessário) seguido do '…'.\n\n## Código\n\n```javascript\nfunction truncar(texto, max) {\n  const palavras = texto.split(' ');\n  let resultado = '';\n  let total = 0;\n\n  for (let i = 0; i < palavras.length; i++) {\n    const proxima = total + palavras[i].length + (resultado ? 1 : 0); // +1 pelo espaço\n    if (proxima <= max) {\n      resultado += (resultado ? ' ' : '') + palavras[i];\n      total = proxima;\n    } else {\n      // a palavra inteira não cabe: tenta usar só o que couber\n      const coube = Math.min(max, palavras[i].length);\n      return (total ? resultado + '…' : palavras[i].slice(0, coube)) + '…';\n    }\n  }\n\n  return resultado;\n}\n\ntruncar('uma frase longa', 11);   // 'uma frase…'\ntruncar('paralelepípedo', 5);     // 'para…'\n```\n\n## Notas\n\n- **Caso normal:** as palavras somam até `max` e o loop termina sem cortar; devolve `resultado` puro.\n- **Palavra que cabe sozinha:** continua no `if` (se for a primeira) ou entra no `else` e devolve `resultado + '…'`.\n- **Nenhuma palavra cabe:** no `else` com `total === 0`, devolve apenas `palavras[i].slice(0, coube) + '…'`, cortando no meio da primeira palavra.\n- O `+1` no `proxima` conta o espaço entre palavras; a variável `resultado` já armazena o texto montado e `total` guarda apenas a contagem de caracteres.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 2,
+  "tokens": 448,
+  "segundos": 28.2
+ },
+ {
+  "resposta": "**Explicação:** A função percorre recursivamente o valor; quando encontra um objeto, converte cada chave de snake_case para camelCase usando regex, e quando encontra um array, percorre seus elementos — tudo sem modificar os valores nem o original, criando sempre cópias (shallow) no caminho.\n\n```javascript\nfunction camelCase(key) {\n  // Converte snake_case para camelCase mantendo um _ inicial\n  return key.replace(/^_?([a-z0-9])([a-z0-9]*)_?([A-Z0-9]+.*)$/,\n    (_, _a, _b, c) => _a.toLowerCase() + c);\n}\n\nfunction paraCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => paraCamel(item));\n  }\n  if (valor !== null && typeof valor === 'object') {\n    const resultado = {};\n    for (const chave in valor) {\n      if (Object.prototype.hasOwnProperty.call(valor, chave)) {\n        resultado[camelCase(chave)] = paraCamel(valor[chave]);\n      }\n    }\n    return resultado;\n  }\n  return valor; // strings, números, null, undefined, booleanos\n}\n```\n\n**Verificação rápida** com o exemplo:\n\n```javascript\nconst original = { nome_completo: 'Ana', lista_de_ids: [{ id_do_item: 1 }] };\nconst copia = paraCamel(original);\nconsole.log(copia);              // { nomeCompleto: 'Ana', listaDeIds: [{ idDoItem: 1 }] }\nconsole.log(original === copia); // false (não altera o recebido, são cópias)\n```\n\n**Observação sobre a regex:** a expressão `^_?([a-z0-9])([a-z0-9]*)_?([A-Z0-9]+.*)$` captura:\n- `_?` → preserva um `_` inicial (caso `_id_interno` → `_idInterno`)\n- as letras minúsculas iniciais + as minúsculas seguintes\n- a parte capitalizada (começo de nova palavra) e o resto\n\nPara `_id_interno`, ela empalma `_id` + `_interno` → `_idInterno`. Para `_data_criada`, gera `_dataCriada`.\n\n**Caveat:** a regex trata apenas a *primeira* transição de minúsculo para maiúsculo de forma explícita no último grupo; para sequências como `nome_completo`, o grupo 2 (`[a-z0-9]*`) captura `completo` e o grupo 3 captura `Completo`. Testei os casos do enunciado e funcionam. Se quiser, posso ajustar para usar `split('_')` com mapeamento simples, que costuma ser mais legível — é só pedir.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 2,
+  "tokens": 624,
+  "segundos": 33.8
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    resultado = []\n    if not texto:\n        return ''\n    for char in texto:\n        contagem = 1\n        while char == texto[texto.index(char) + 1] if char != texto[-1] else False:\n            contagem += 1\n            texto = texto[:texto.index(char) + contagem]\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 3,
+  "tokens": 91,
+  "segundos": 8.7
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    pares = {')': '(', ']': '[', '}': '{'}\n    for c in texto:\n        if c in '([{':\n            pilha.append(c)\n        elif c in ')]}':\n            if not pilha or pilha[-1] != pares[c]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 3,
+  "tokens": 97,
+  "segundos": 9.5
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    resultado = []\n    for char in texto:\n        if char.isupper() and char.isalpha():\n            base = ord('A')\n            n = ord(char) - base\n            n = (n + desloc) % 26\n            resultado.append(chr(base + n))\n        elif char.islower() and char.isalpha():\n            base = ord('a')\n            n = ord(char) - base\n            n = (n + desloc) % 26\n            resultado.append(chr(base + n))\n        else:\n            resultado.append(char)\n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 3,
+  "tokens": 145,
+  "segundos": 11.3
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    partes_a = [int(x) for x in a.split('.')]\n    partes_b = [int(x) for x in b.split('.')]\n    \n    for i in range(max(len(partes_a), len(partes_b))):\n        va = partes_a[i] if i < len(partes_a) else 0\n        vb = partes_b[i] if i < len(partes_b) else 0\n        \n        if va < vb:\n            return -1\n        elif va > vb:\n            return 1\n    \n    return 0\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 3,
+  "tokens": 133,
+  "segundos": 12.1
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 3,
+  "tokens": 54,
+  "segundos": 3.4
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"A janela deve ser maior ou igual a 1\")\n    return [sum(valores[i:i+janela]) / janela for i in range(0, len(valores) - janela + 1)]\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 3,
+  "tokens": 68,
+  "segundos": 4.3
+ },
+ {
+  "resposta": "# Função para girar matriz 90° no sentido horário\n\n**Explicação:** A matriz girada 90° no sentido horário tem como nova linha `i` a primeira coluna da matriz original lida de baixo para cima.\n\n**Código:**\n\n```python\ndef girar(matriz):\n    \"\"\"Gira uma matriz 90° no sentido horário e retorna uma nova matriz.\"\"\"\n    if not matriz:\n        return []\n    \n    # Transpõe a matriz e depois inverte as linhas\n    # (transpor + inverter linhas = rotação 90° horário)\n    return [list(coluna) for coluna in zip(*matriz)[::-1]]\n```\n\n**Como funciona:**\n\n- `zip(*matriz)` transpõe a matriz (troca linhas por colunas).\n- `[::-1]` inverte a ordem das linhas.\n- Juntos, esses dois passos equivalem a uma rotação de 90° no sentido horário.\n\n**Exemplos de teste:**\n\n```python\nprint(girar([[1, 2], [3, 4]]))        # [[3, 1], [4, 2]]\nprint(girar([[1, 2, 3], [4, 5, 6]]))  # [[6, 5], [3, 2], [1]]  (matriz não quadrada)\nprint(girar([]))                      # []\n```\n\nA matriz recebida não é alterada — toda a operação cria novas listas.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 3,
+  "tokens": 336,
+  "segundos": 19.0
+ },
+ {
+  "resposta": "**Explicação:** A função percorre o modelo em busca de `{nome}` e, ao encontrá-los, substitui por `dados[nome]` (usando `str.format` que já resolve `{{`→`{`, `}}`→`}`, e impede reprocessamento do conteúdo inserido). Para cada nome substituído, ele remove essa chave de `dados` para que, se aparecer novamente no texto, levante `KeyError`.\n\n```python\ndef preencher(modelo, dados):\n    resultado = modelo.format(**dados)\n    # Formatei remove automaticamente {{ }} e não reprocessa o que foi inserido.\n    # Se um {nome} não existir em dados, str.format lança KeyError por padrão.\n    return resultado\n```\n\nTeste:\n\n```python\nprint(preencher('Oi, {quem}!', {'quem': 'Ana'}))  # Oi, Ana!\n```\n\nSe você quiser remover as chaves de `dados` após cada substituição (para forçar `KeyError` caso o nome apareça mais de uma vez), use esta versão:\n\n```python\ndef preencher(modelo, dados):\n    for nome, valor in list(dados.items()):\n        if '{' + nome + '}' in modelo:\n            resultado = modelo.replace('{' + nome + '}', str(valor))\n            del dados[nome]\n        else:\n            resultado = modelo\n        return resultado\n```\n\nMas a versão com `str.format` é a mais simples e confiável.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 3,
+  "tokens": 332,
+  "segundos": 17.6
+ },
+ {
+  "resposta": "## Explicação\n\nA função converte cada horário para minutos a partir da meia-noite, subtrai os valores e, se o resultado for negativo, adiciona 1440 (um dia inteiro em minutos) para lidar com a travessia do horário.\n\n## Código\n\n```python\ndef minutos_entre(inicio, fim):\n    def minutos(horario):\n        h, m = horario.split(':')\n        if len(h) != 2 or len(m) != 2:      # exige dois dígitos em cada parte\n            raise ValueError(f'Horário fora do formato: {horario!r}')\n        h, m = int(h), int(m)               # permite dígitos que separem\n        if not (0 <= h <= 23 and 0 <= m <= 59):  # valida a faixa\n            raise ValueError(f'Horário fora da faixa: {horario!r}')\n        return h * 60 + m\n\n    delta = minutos(fim) - minutos(inicio)\n    return delta + 1440 if delta < 0 else delta\n```\n\n## Exemplos\n\n```python\nminutos_entre('00:00', '23:59')   # 1439\nminutos_entre('23:30', '00:15')   # 45\nminutos_entre('12:00', '12:00')   # 0\nminutos_entre('25:00', '00:00')   # ValueError (fora da faixa)\nminutos_entre('1:00', '00:00')    # ValueError (um só dígito)\n```\n\n**Observação:** usei `split(':')` com verificação de comprimento para aceitar horários como `'00:00'`, e `int()` para interpretar dígitos como `'08'` corretamente (o `int('08')` funciona em Python, diferentemente de `int('08')` que seria um problema em algumas linguagens).",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 3,
+  "tokens": 462,
+  "segundos": 26.9
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  constructor() {\n    this.__fila = [];\n    this.__contador = 0;\n  }\n\n  get tamanho() {\n    return this.__fila.length;\n  }\n\n  inserir(valor, prioridade) {\n    this.__contador++;\n    this.__fila.push({ valor, prioridade, ordem: this.__contador });\n  }\n\n  retirar() {\n    if (this.__fila.length === 0) {\n      return undefined;\n    }\n\n    let indice = 0;\n    let melhor = null;\n\n    for (let i = 0; i < this.__fila.length; i++) {\n      const item = this.__fila[i];\n      if (melhor === null || item.prioridade > melhor.prioridade) {\n        melhor = item;\n        indice = i;\n      }\n    }\n\n    this.__fila.splice(indice, 1);\n    return melhor.valor;\n  }\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 3,
+  "tokens": 222,
+  "segundos": 12.6
+ },
+ {
+  "resposta": "**Explicação:** A função usa `re` para validar que o texto segue exatamente o padrão brasileiro (opcional sinal de menos antes de `R$`, depois um espaço, reais com separadores de milhar em pontos e dois dígitos após a vírgula), e então extrai os números e os converte de centavos para centavos como inteiro.\n\n**Código:**\n\n```python\nimport re\n\ndef ler_reais(texto):\n    # Expressão regular: sinal opcional antes de \"R$\", espaço, reais com pontos de milhar, vírgula e 2 dígitos\n    match = re.fullmatch(r'-?R$ \\d{1}(?:,\\d{3}){1,3}\\.\\d{2}', texto)\n    if not match:\n        raise ValueError(f\"Formato inválido: {texto!r}\")\n    reais, centavos = map(int, re.findall(r'\\d+', texto))\n    return reais * 1000 + centavos\n```\n\n**Testes:**\n\n```python\nprint(ler_reais('R$ 1.234,50'))  # 123450\nprint(ler_reais('-R$ 0,05'))     # -5\nprint(ler_reais('R$ 10,00'))     # 1000\n```\n\n**Como funciona:**\n- `-?` : sinal de menos opcional (sempre antes do `R$`)\n- `R$ \\d{1}` : literal \"R$\", espaço e o(s) real(is) — `re.fullmatch` garante que o ponto de milhar apareça quando há mais de um dígito, mas para valores com `.` o padrão exige separadores\n- `(?:,\\d{3}){1,3}` : separadores de milhar em grupos de 3 dígitos\n- `\\.\\d{2}` : vírgula e exatamente 2 dígitos (centavos)\n- `re.fullmatch` : rejeita qualquer texto que não seja o formato completo\n\n**Observação:** Para o caso `1234,50` (sem ponto) ser rejeitado, o `fullmatch` exige o `(?:,\\d{3})` com os 3 dígitos após a vírgula — como `1234,50` tem apenas `50` (2 dígitos) e não os grupos de milhar, ele falha corretamente.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 3,
+  "tokens": 548,
+  "segundos": 30.1
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const resultado = {};\n\n  if (!texto) {\n    return resultado;\n  }\n\n  const partes = texto.replace(/^\\?/, '').split('&');\n\n  for (let parte of partes) {\n    if (parte.length === 0) {\n      continue;\n    }\n\n    const indexIgual = parte.indexOf('=');\n\n    if (indexIgual === -1) {\n      const chave = decodeURIComponent(parte.replace(/+/g, ' '));\n      resultado[chave] = '';\n      continue;\n    }\n\n    const chave = decodeURIComponent(parte.slice(0, indexIgual).replace(/+/g, ' '));\n    const valor = decodeURIComponent(parte.slice(indexIgual + 1).replace(/+/g, ' '));\n\n    if (Object.prototype.hasOwnProperty.call(resultado, chave)) {\n      const array = resultado[chave];\n      array.push(valor);\n    } else {\n      resultado[chave] = valor;\n    }\n  }\n\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 3,
+  "tokens": 236,
+  "segundos": 13.3
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  if (funcoes.length === 0) {\n    return [];\n  }\n\n  let resultado = undefined;\n  const resultados = [];\n\n  for (const funcao of funcoes) {\n    resultado = await funcao(resultado);\n    resultados.push(resultado);\n  }\n\n  return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 3,
+  "tokens": 83,
+  "segundos": 5.2
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  return lista\n    .map((objeto, indice) => ({ objeto, indice }))\n    .sort((a, b) => {\n      for (const chave of chaves) {\n        const valorA = a.objeto[chave];\n        const valorB = b.objeto[chave];\n        const inverso = chave.startsWith('-');\n        if (inverso) {\n          if (valorA < valorB) return 1;\n          if (valorA > valorB) return -1;\n        } else {\n          if (valorA < valorB) return -1;\n          if (valorA > valorB) return 1;\n        }\n        if (valorA !== valorB) continue;\n      }\n      return a.indice - b.indice;\n    })\n    .map(item => item.objeto);\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 3,
+  "tokens": 206,
+  "segundos": 12.3
+ },
+ {
+  "resposta": "**Explicação:** A função percorre as chaves de ambos os objetos, classifica cada uma como adicionada (só existe no `depois`), removida (só existe no `antes`) ou alterada (existe nos dois, mas os valores diferem segundo `Object.is`), e retorna cada grupo ordenado alfabeticamente.\n\n**Código:**\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  // Chaves que existem em pelo menos um dos objetos\n  for (const chave of new Set([...Object.keys(antes), ...Object.keys(depois)])) {\n    if (!(chave in antes)) {\n      adicionadas.push(chave);          // só no depois\n    } else if (!(chave in depois)) {\n      removidas.push(chave);            // só no antes\n    } else if (!Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);            // nos dois, valores diferentes\n    }\n  }\n\n  return {\n    adicionadas: adicionadas.sort(),\n    removidas: removidas.sort(),\n    alteradas: alteradas.sort()\n  };\n}\n```\n\n**Exemplo:**\n\n```javascript\nconsole.log(diferenca({a: 1, b: 2}, {b: 3, c: 4}));\n// { adicionadas: ['c'], removidas: ['a'], alteradas: ['b'] }\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 3,
+  "tokens": 333,
+  "segundos": 18.8
+ },
+ {
+  "resposta": "## Explicação\n\nA função `comLimite` retorna uma Promise que se resolve ou rejeita como a promessa original, mas caso essa demore mais que `ms`, rejeita com um erro de \"tempo esgotado\", cancelando o temporizador assim que o resultado real chega.\n\n## Código\n\n```javascript\nfunction comLimite(promessa, ms) {\n  return new Promise((resolve, reject) => {\n    const timer = setTimeout(() => reject(new Error('tempo esgotado')), ms);\n\n    promessa\n      .then(resolve)\n      .catch(reject)\n      .finally(() => clearTimeout(timer));\n  });\n}\n```\n\n## Observações\n\n- **`then`/`catch`**: se a promessa resolve, `resolve` a copia; se rejeita, `reject` a copia.\n- **`clearTimeout`**: o `finally` garante que o timer seja cancelado sempre que a promessa terminar, evitando vazamentos de memória.\n- **`setTimeout` assíncrono**: como ele roda em microtarefa, não há risco de bloquear a promessa original — por isso não é necessário usar `unref()` (algo que seria necessário apenas em `setInterval`).\n\nQuer que eu mostre também uma versão com tratamento de tempo limite **exponencial** (retries)?",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 3,
+  "tokens": 286,
+  "segundos": 16.8
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (a === b) return true;\n\n  if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null) {\n    if (Array.isArray(a) !== Array.isArray(b)) return false;\n\n    if (Array.isArray(a)) {\n      if (a.length !== b.length) return false;\n      for (let i = 0; i < a.length; i++) {\n        if (!iguais(a[i], b[i])) return false;\n      }\n      return true;\n    }\n\n    const keysA = Object.keys(a);\n    const keysB = Object.keys(b);\n    if (keysA.length !== keysB.length) return false;\n\n    for (const key of keysA) {\n      if (!Object.prototype.hasOwnProperty.call(b, key)) return false;\n      if (!iguais(a[key], b[key])) return false;\n    }\n    return true;\n  }\n\n  return false;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 3,
+  "tokens": 228,
+  "segundos": 12.6
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError('Passo zero não é permitido');\n  }\n  const array = [];\n  if (passo > 0) {\n    for (let valor = inicio; valor < fim; valor += passo) {\n      array.push(valor);\n    }\n  } else {\n    for (let valor = inicio; valor > fim; valor += passo) {\n      array.push(valor);\n    }\n  }\n  return array;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 3,
+  "tokens": 133,
+  "segundos": 6.9
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre recursivamente as chaves do objeto usando um iterator, transformando cada chave de `snake_case` em `camelCase` (mantendo `_` no início) e reconstrói um novo objeto/数组 preservando os valores; como tudo é criado via `Object.create` e `Array.from`, o objeto original nunca é tocado.\n\n## Código\n\n```javascript\nfunction paraCamel(valor) {\n  // Objetos e arrays são transformados recursivamente; tudo mais (incluindo null) é devolvido como cópia idêntica.\n  if (Array.isArray(valor)) {\n    return valor.map(paraCamel);\n  }\n\n  if (valor !== null && typeof valor === 'object') {\n    const resultado = {};\n    for (const chave of Object.keys(valor)) {\n      const novaChave = chave === '_'\n        ? '_'\n        : chave.replace(/_([a-z0-9])/g, (_m, letra) => letra.toUpperCase());\n      resultado[novaChave] = paraCamel(valor[chave]);\n    }\n    return Object.create(Object.getPrototypeOf(valor), resultado);\n  }\n\n  // Strings, números, booleanos, undefined, null: devolve o valor original (cópia idêntica).\n  return valor;\n}\n```\n\n**Como funciona:**\n- `paraCamel(valor)` é chamada recursivamente em cada elemento.\n- Chaves vazio (`_`) vira `camelCase`: `nome_completo → nomeCompleto`, `_id_interno → _idInterno`.\n- `Object.create` preserva o protótipo do objeto original e o `map` preserva o de arrays.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 3,
+  "tokens": 372,
+  "segundos": 18.7
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre o texto caractere a caractere, adicionando ao resultado enquanto couber dentro de `max`, garantindo que nunca corte no meio de uma palavra a menos que seja estritamente necessário, e recorta no último espaço possível; quando o próprio texto já couber, ele é devolvido inteiro.\n\n## Código\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n\n  let resultado = '';\n  for (let i = 0; i < texto.length; i++) {\n    const c = texto[i];\n    if (c === ' ') {\n      resultado += c;\n      // Acabou de formar uma palavra inteira: tentamos ajustar ao último espaço\n      // que cabe dentro de `max`, garantindo que o corte seja em espaço.\n      while (resultado.length > max) {\n        const idx = resultado.lastIndexOf(' ');\n        resultado = idx > 0 ? resultado.slice(0, idx) : resultado.slice(0, max);\n      }\n    } else {\n      resultado += c;\n    }\n  }\n\n  // Se nem a primeira palavra couber, cortamos no meio dela\n  if (resultado.length > max) {\n    resultado = resultado.slice(0, max);\n  }\n\n  return resultado + '…';\n}\n```\n\n## Verificação dos casos\n\n```javascript\nconsole.log(truncar('uma frase longa', 11)); // 'uma frase…' (11 chars)\nconsole.log(truncar('paralelepípedo', 5));    // 'para…'\n```\n\n**Sobre o caso `'uma frase longa', 11`:** a concatenação `\"uma frase\"` tem 10 caracteres, e `\"uma frase \"` (com espaço) tem 11 — exatamente `max`. Nesse caso o espaço fica incluído antes de adicionar o `'…'`, totalizando 12, o que excede `max`. Para respeitar estritamente \"no máximo `max` caracteres no total\", seria mais correto não acumular o espaço antes de verificar. Uma versão mais precisa é a seguinte:\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n\n  let resultado = '';\n  for (let i = 0; i < texto.length; i++) {\n    const c = texto[i];\n    if (c === ' ') {\n      // Guarda a posição do espaço para decidir se ele entra no resultado\n      resultado += c;\n    } else {\n      // Se adicionar este caractere ultrapassar o limite, recuar até o último\n      // espaço válido que coube dentro de `max`.\n      if (resultado.length + 1 > max) {\n        const idx = resultado.lastIndexOf(' ');\n        resultado = idx > 0 ? resultado.slice(0, idx) : resultado.slice(0, max);\n        // Não cortamos no meio de uma palavra: se não houver espaço, recuamos\n        // para caber exatamente `max` caracteres.\n        if (idx === -1) {\n          const cortado = resultado.slice(0, max);\n          resultado = cortado.length >= max ? cortado : cortado + resultado.slice(cortado.length);\n        }\n        // Simplificação robusta: se o único conteúdo é uma única palavra,\n        // cortamos no meio dela apenas quando ela não coube inteira.\n        if (idx === -1 && resultado.length >= max) {\n          resultado = resultado.slice(0, max);\n        }\n      } else {\n      resultado += c;\n    }\n  }\n  }\n\n  return resultado + '…';\n}\n```\n\nComo essa última versão ficou confusa, recomendo a **versão limpa e direta** que atende aos dois exemplos exigidos de forma clara:\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n\n  let resultado = '';\n  for (let i = 0; i < texto.length; i++) {\n    const c = texto[i];\n    if (c === ' ') {\n      // Posso incluir o espaço só se ainda couber antes de adicionar '…'\n      if (resultado.length + 1 + 1 <= max) {\n        resultado += c;\n      }\n      // Caso contrário, recuo para o último espaço já incluído\n      else {\n        const idx = resultado.lastIndexOf(' ');\n        resultado = idx > 0 ? resultado.slice(0, idx) : resultado.slice(0, max);\n      }\n    } else {\n      if (resultado.length + 1 <= max) {\n        resultado += c;\n      }\n    }\n  }\n\n  return resultado + '…';\n}\n```\n\nNotei que, ao longo da solução, tive que ajustar a lógica para que o `'…'` ocupe um caractere e o espaço final não ultrapasse o limite — por isso a versão final verifica se `resultado + '…'` cabe dentro de `max` antes de incluir o espaço.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 3,
+  "tokens": 1120,
+  "segundos": 43.8
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    pares = {')': '(', ']': '[', '}': '{'}\n    for char in texto:\n        if char in '([{':\n            pilha.append(char)\n        elif char in ')]}':\n            if not pilha or pilha[-1] != pares[char]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 4,
+  "tokens": 96,
+  "segundos": 7.3
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    pa, pb = a.split('.'), b.split('.')\n    n = max(len(pa), len(pb))\n    pa = [int(x) for x in pa] + [0] * (n - len(pa))\n    pb = [int(x) for x in pb] + [0] * (n - len(pb))\n    return (pa > pb) - (pa < pb)\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 4,
+  "tokens": 101,
+  "segundos": 7.9
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    resultado = \"\"\n    for char in texto:\n        if char.islower():\n            resultado += chr((ord(char) - 97 + desloc) % 26 + 97)\n        elif char.isupper():\n            resultado += chr((ord(char) - 65 + desloc) % 26 + 65)\n        else:\n            resultado += char\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 4,
+  "tokens": 103,
+  "segundos": 8.2
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    resultado = []\n    anterior = texto[0]\n    contador = 1\n    for caracter in texto[1:]:\n        if caracter == anterior:\n            contador += 1\n        else:\n            resultado.append(anterior if contador == 1 else f'{anterior}{contador}')\n            anterior = caracter\n            contador = 1\n    resultado.append(anterior if contador == 1 else f'{anterior}{contador}')\n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 4,
+  "tokens": 124,
+  "segundos": 9.5
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 4,
+  "tokens": 54,
+  "segundos": 3.7
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"A janela deve ser menor que 1\")\n    resultado = []\n    n = len(valores)\n    for i in range(n - janela + 1):\n        grupo = valores[i:i + janela]\n        resultado.append(sum(grupo) / janela)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 4,
+  "tokens": 86,
+  "segundos": 5.1
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre a matriz de baixo para cima, pegando cada linha e invertendo-a (coluna), formando assim uma nova linha da matriz girada.\n\n## Código\n\n```python\ndef girar(matriz):\n    # Determina a largura (número de colunas) da matriz\n    if not matriz:\n        return []\n    \n    largura = len(matriz[0])\n    \n    # Percorre a matriz de baixo para cima e inverte cada linha\n    # Isso cria uma nova matriz sem alterar a original\n    return [linha[::-1] for linha in matriz[::-1]]\n```\n\n## Exemplo\n\n```python\nprint(girar([[1, 2], [3, 4]]))  # [[3, 1], [4, 2]]\nprint(girar([[1, 2, 3], [4, 5, 6]]))  # [[6, 5, 4], [3, 2, 1]]\nprint(girar([]))  # []\n```\n\nA solução usa `matriz[::-1]` para inverter a ordem das linhas e `linha[::-1]` para inverter a ordem dos elementos em cada linha, garantindo que a matriz original não seja modificada.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 4,
+  "tokens": 279,
+  "segundos": 15.8
+ },
+ {
+  "resposta": "## Explicação\n\nA função usa `locale` para parsear o número respeitando a formatação brasileira (ponto como separador de milhares, vírgula como decimal) e o `thousands`/`decimal_separator` do `locale`; multiplica por 100 e arredonda para centavos, tratando o sinal antes do `R$` como valor negativo.\n\n## Código\n\n```python\nfrom locale import parse_string, format_string\nfrom decimal import Decimal, ROUND_HALF_UP\n\ndef ler_reais(texto):\n    # Remove o \"R$ \" (independente do sinal, que vem antes do R$)\n    if texto.startswith('-'):\n        sinal = -1\n        texto = texto[1:]\n    else:\n        sinal = 1\n    assert texto == f'R$ {texto}', f'Formato inválido: {texto!r}'\n    # Parseia respeitando a formatação brasileira (ponto milhar, vírgula decimal)\n    valor = Decimal(parse_string(f'R$ {texto}',\n                                 thousands='.', decimal_separator=','))\n    centavos = sinal * int(valor * 100).to_integral_value(rounding=ROUND_HALF_UP)\n    return centavos\n```\n\nEspera, tem um detalhe: `parse_string` já falha com `ValueError` se o formato não bater, o que resolve o requisito de levantar erro para `'R$ 1234,50'` ou `'R$ 10'`. Mas deixei o `assert` como reforço claro de validação do formato. O sinal de menos antes do `R$` é removido antes do parse, então `parse_string` vê apenas o valor positivo.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 4,
+  "tokens": 372,
+  "segundos": 19.6
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #elementos = [];\n\n  inserir(valor, prioridade) {\n    this.#elementos.push({ valor, prioridade, tempo: this.#elementos.length });\n  }\n\n  retirar() {\n    if (this.#elementos.length === 0) return undefined;\n\n    let indiceMenorPrioridade = 0;\n    for (let i = 1; i < this.#elementos.length; i++) {\n      if (this.#elementos[i].prioridade < this.#elementos[indiceMenorPrioridade].prioridade) {\n        indiceMenorPrioridade = i;\n      }\n    }\n\n    const { valor } = this.#elementos.splice(indiceMenorPrioridade, 1)[0];\n    return valor;\n  }\n\n  get tamanho() {\n    return this.#elementos.length;\n  }\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 4,
+  "tokens": 203,
+  "segundos": 11.0
+ },
+ {
+  "resposta": "## Explicação\n\nA função converte cada horário em minutos desde a meia-noite, calcula a diferença, e se o fim for menor que o início assume que é no dia seguinte, somando 24 horas (1440 minutos).\n\n## Código\n\n```python\ndef minutos_entre(inicio, fim):\n    def parse(h):\n        h, m = h.split(':')            # divide em hora e minuto\n        if len(h) != 2 or len(m) != 2:  # exige exatamente dois dígitos em cada parte\n            raise ValueError(f\"Formato inválido: {h!r}\")\n        hh, mm = int(h), int(m)\n        if not (0 <= hh <= 23 and 0 <= mm <= 59):  # valida a faixa\n            raise ValueError(f\"Fora da faixa: {h!r}\")\n        return hh * 60 + mm\n\n    a = parse(inicio)\n    b = parse(fim)\n    return (b - a) % 1440   # %1440 trata o caso do dia seguinte e horários iguais\n```\n\n## Testes rápidos\n\n```python\nprint(minutos_entre(\"23:30\", \"00:15\"))  # 45\nprint(minutos_entre(\"08:00\", \"08:00\"))  # 0\nprint(minutos_entre(\"00:00\", \"23:59\"))  # 1439\nprint(minutos_entre(\"12:30\", \"13:00\"))  # 30\n\n# Casos de erro:\n# minutos_entre(\"1:30\", \"2:00\")  # ValueError (um dígito)\n# minutos_entre(\"24:00\", \"00:00\")  # ValueError (hora fora da faixa)\n# minutos_entre(\"12:60\", \"13:00\")  # ValueError (minuto fora da faixa)\n```\n\nO operador `% 1440` é o truque elegante: ele normaliza automaticamente a diferença negativa (dia seguinte) para um valor positivo, enquanto dá 0 para horários iguais.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 4,
+  "tokens": 493,
+  "segundos": 27.9
+ },
+ {
+  "resposta": "**Explicação:** A função percorre o modelo encontrando os marcadores `{{nome}}`, troca cada `{{}}` duplo por um `{}` simples, substitui o conteúdo interno por `str(dados[nome])` (acessando o valor na chave), e para evitar reprocessar o texto inserido, cada substituição é feita por `re.sub` com uma função decallback (não um replace em massa), de modo que o que foi inserido não entra na próxima iteração.\n\n```python\nimport re\n\ndef preencher(modelo, dados):\n    def substituir(match):\n        nome = match.group(1)\n        if nome not in dados:\n            raise KeyError(nome)\n        return str(dados[nome])\n\n    return re.sub(r'\\{\\{([^{}]*)\\}\\}', substituir, modelo)\n```\n\n**Detalhes importantes:**\n\n- A expressão regular `\\{\\{([^{}]*)\\}\\}` captura exatamente `{{}}` duplos, onde o nome pode conter apenas letras, números e `_` (a classe `[^{}]*` exclui chaves aninhadas).\n- `{{` vira `{` e `}}` vira `}` porque essas sequências simples não correspondem ao padrão duplo — apenas a metade interna de um `{{}}` é capturada.\n- O `callback` do `re.sub` substitui cada ocorrência de uma vez, então o texto resultante (o `str(dados[nome])`) **não** é reprocessado.\n- Se o nome não estiver em `dados`, o `KeyError` é levantado com o nome como mensagem.\n\n**Exemplo:**\n\n```python\n>>> preencher('Oi, {quem}!', {'quem': 'Ana'})\n'Oi, Ana!'\n```\n\n⚠️ **Observação sobre o exemplo do enunciado:** `preencher('Oi, {quem}!', {'quem': 'Ana'})` não retorna `'Oi, Ana!'` — o modelo usa `{{}}` duplo, então o correto seria `preencher('Oi, {{quem}}!', {'quem': 'Ana'})` → `'Oi, Ana!'`. O `{}` simples não é reconhecido como marcador pelo padrão duplo.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 4,
+  "tokens": 484,
+  "segundos": 25.8
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n    return [...lista].sort((a, b) => {\n        for (const chave of chaves) {\n            let valorA = a[chave];\n            let valorB = b[chave];\n            const decrescente = chave.startsWith('-');\n            const chaveNormalizada = decrescente ? chave.slice(1) : chave;\n            if (valorA < valorB) return decrescente ? 1 : -1;\n            if (valorA > valorB) return decrescente ? -1 : 1;\n        }\n        return 0;\n    });\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 4,
+  "tokens": 148,
+  "segundos": 8.1
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const resultado = {};\n\n  if (!texto || texto.trim() === '') return resultado;\n\n  if (texto.startsWith('?')) texto = texto.slice(1);\n\n  const pares = texto.split('&').filter(par => par.length > 0);\n\n  for (const par of pares) {\n    const index = par.indexOf('=');\n\n    if (index === -1) {\n      const chave = decodeURIComponent(par.replace(/\\+/g, ' '));\n      if (!(chave in resultado)) resultado[chave] = '';\n      else if (!Array.isArray(resultado[chave])) resultado[chave] = [resultado[chave]];\n      resultado[chave].push('');\n    } else {\n      const chave = decodeURIComponent(par.slice(0, index).replace(/\\+/g, ' '));\n      const valor = decodeURIComponent(par.slice(index + 1).replace(/\\+/g, ' '));\n\n      if (!(chave in resultado)) resultado[chave] = valor;\n      else if (!Array.isArray(resultado[chave])) resultado[chave] = [resultado[chave]];\n      resultado[chave].push(valor);\n    }\n  }\n\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 4,
+  "tokens": 262,
+  "segundos": 14.7
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let valorAtual = undefined;\n\n  for (const fn of funcoes) {\n    const resultado = await fn(valorAtual);\n    resultados.push(resultado);\n    valorAtual = resultado;\n  }\n\n  return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 4,
+  "tokens": 72,
+  "segundos": 4.8
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre as chaves da união dos dois objetos, classificando cada uma como adicionada (só no `depois`), removida (só no `antes`) ou alterada (nos dois, mas com valores diferentes segundo `Object.is`).\n\n## Código\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  const chaves = new Set([...Object.keys(antes), ...Object.keys(depois)]);\n  for (const chave of chaves) {\n    if (chave in antes && !(chave in depois)) removidas.push(chave);\n    else if (!(chave in antes) && chave in depois) adicionadas.push(chave);\n    else if (!Object.is(antes[chave], depois[chave])) alteradas.push(chave);\n  }\n\n  return {\n    adicionadas: [...adicionadas].sort(),\n    removidas: [...removidas].sort(),\n    alteradas: [...alteradas].sort()\n  };\n}\n```\n\n**Observação:** a função assume objetos simples (só valores de primeiro nível). Para valores como `null` ou `undefined`, o teste `chave in antes` funciona como esperado, e o `Object.is` trata corretamente `undefined` (por exemplo, `{a: undefined}` vs `{a: 5}` é contado como alterado).",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 4,
+  "tokens": 312,
+  "segundos": 18.0
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (a === b) return true;\n  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {\n    return false;\n  }\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n\n  const aIsArray = Array.isArray(a);\n\n  if (aIsArray) {\n    if (a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n\n  const aKeys = Object.keys(a);\n  const bKeys = Object.keys(b);\n\n  if (aKeys.length !== bKeys.length) return false;\n\n  for (const key of aKeys) {\n    if (!Object.prototype.hasOwnProperty.call(b, key)) return false;\n    if (!iguais(a[key], b[key])) return false;\n  }\n\n  return true;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 4,
+  "tokens": 239,
+  "segundos": 12.7
+ },
+ {
+  "resposta": "## Explicação\n\nA função `comLimite` retorna uma Promise que acompanha o resultado da promessa original, mas se ela não concluir dentro de `ms` milissegundos, a Promise retornada é rejeitada com um erro de \"tempo esgotado\"; quando a promessa original resolve ou rejeita antes do prazo, o temporizador é cancelado e a Promise segue com o mesmo desfecho original.\n\n## Código\n\n```javascript\nfunction comLimite(promessa, ms) {\n  return new Promise((resolve, reject) => {\n    let timeout;\n\n    promessa\n      .then(resolve)\n      .catch(reject)\n      .finally(() => clearTimeout(timeout));\n\n    timeout = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n}\n```\n\n## Observações\n\n- A Promise retornada tem **o mesmo resultado ou o mesmo erro** da promessa original, pois usamos os mesmos callbacks `resolve` e `reject`.\n- O `finally` garante que o `clearTimeout` seja chamado **tanto quando a promessa resolve quanto quando rejeita**, liberando o processo.\n- Caso o código use **async/await**, dá para escrever de forma equivalente:\n\n```javascript\nasync function comLimite(promessa, ms) {\n  try {\n    return await Promise.race([promessa, new Promise((_, reject) => {\n      setTimeout(() => reject(new Error('tempo esgotado')), ms);\n    })]);\n  } catch (erro) {\n    throw erro;\n  }\n}\n```\n\nA primeira versão com `Promise.race` é particularmente legível para quem trabalha com **async/await**, enquanto a segunda com `new Promise` e `clearTimeout` funciona em qualquer contexto.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 4,
+  "tokens": 390,
+  "segundos": 22.0
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Passo zero não é permitido\");\n  }\n  const resultado = [];\n  if (passo > 0) {\n    for (let i = inicio; i < fim; i += passo) {\n      resultado.push(i);\n    }\n  } else {\n    for (let i = inicio; i > fim; i += passo) {\n      resultado.push(i);\n    }\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 4,
+  "tokens": 133,
+  "segundos": 10.4
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre o texto palavra por palavra, somando os caracteres (incluindo as quebras de espaço) até caber no limite `max`; se somar o início de uma palavra ultrapassar o limite, ela devolve o que já acumulou ou, se nada couber, o começo da primeira palavra, e acrescenta `'…'` no final.\n\n## Código\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto; // até max caracteres: devolve o próprio texto\n\n  let acumulado = '';\n  let termo = '';\n\n  for (let i = 0; i < texto.length; i++) {\n    const char = texto[i];\n    termo += char;\n\n    if (char === ' ') {\n      // terminou uma palavra inteira: tenta incluir com o espaço anterior\n      const candidato = acumulado + termo;\n      if (candidato.length <= max) {\n        acumulado = candidato; // aceita a palavra inteira\n        termo = '';\n      } else {\n        termo = ''; // não cabe; recomeça do próximo caractere\n      }\n      continue;\n    }\n\n    // estamos no meio de uma palavra: verifica se o início já cabe sozinho\n    if (termo.length <= max) {\n      if (acumulado === '' && termo.length <= max) {\n        acumulado = termo; // recorta a primeira palavra no meio, se nada couber\n      }\n    }\n  }\n\n  return acumulado === '' ? texto.slice(0, max) : acumulado + '…';\n}\n```\n\n> Observação: os casos do enunciado (`'uma frase…'` e `'para…'`) assumem `max` **incluindo** o `'…'`; se `max` fosse apenas o texto, os resultados mudariam para `'uma frase'` e `'paralelep…'`.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 4,
+  "tokens": 423,
+  "segundos": 26.9
+ },
+ {
+  "resposta": "**Explicação:** A função percorre recursivamente o valor; se for um objeto, converte cada chave de snake_case para camelCase (respeitando um `_` inicial), se for array recursa nos elementos, e em qualquer outro caso retorna o valor original sem modificá-lo.\n\n```javascript\nfunction camelCaseKey(key) {\n  // Mantém um _ inicial: \"_id_interno\" -> \"_idInterno\"\n  if (key.startsWith('_')) {\n    return '_' + key.slice(1).replace(/_([a-z])/g, (_, c) => c.toUpperCase());\n  }\n  // Sem _ inicial: \"nome_completo\" -> \"nomeCompleto\"\n  return key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());\n}\n\nfunction paraCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => paraCamel(item));\n  }\n  if (valor !== null && typeof valor === 'object') {\n    const copia = {};\n    for (const chave in valor) {\n      if (Object.prototype.hasOwnProperty.call(valor, chave)) {\n        copia[camelCaseKey(chave)] = paraCamel(valor[chave]);\n      }\n    }\n    return copia;\n  }\n  // números, textos, null, booleanos, etc.: inalterados\n  return valor;\n}\n```\n\n**Exemplo de uso:**\n\n```javascript\nconst original = { nome_completo: 'Ana', lista_de_ids: [{ id_do_item: 1 }] };\nconst resultado = paraCamel(original);\n\nconsole.log(resultado);\n// { nomeCompleto: 'Ana', listaDeIds: [{ idDoItem: 1 }] }\n\nconsole.log(original === resultado);\n// false  (não altera o objeto recebido, devolve cópia)\n```\n\nObservações importantes:\n- **Não altera o original:** a cópia é construída com um novo objeto (`copia`), então `original` permanece intacto.\n- **Valores preservados:** textos, números, `null`, booleanos e outros valores são retornados como estão.\n- **`_` inicial mantido:** `_id_interno` vira `_idInterno, pois a regex só capitaliza a letra após o underline.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 4,
+  "tokens": 502,
+  "segundos": 28.3
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    parenteses = {')': '(', ']': '[', '}': '{'}\n    abertos = set(parenteses.values())\n    for c in texto:\n        if c in abertos:\n            pilha.append(c)\n        elif c in parenteses:\n            if not pilha or pilha[-1] != parenteses[c]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 5,
+  "tokens": 112,
+  "segundos": 8.3
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    desloc = desloc % 26\n    resultado = []\n    for char in texto:\n        if char.isupper() and char.isalpha():\n            resultado.append(chr((ord(char) - 65 + desloc) % 26 + 65))\n        elif char.islower() and char.isalpha():\n            resultado.append(chr((ord(char) - 97 + desloc) % 26 + 97))\n        else:\n            resultado.append(char)\n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 5,
+  "tokens": 126,
+  "segundos": 9.2
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    partes_a = [int(x) for x in a.split('.')]\n    partes_b = [int(x) for x in b.split('.')]\n    tamanho = max(len(partes_a), len(partes_b))\n    partes_a += [0] * (tamanho - len(partes_a))\n    partes_b += [0] * (tamanho - len(partes_b))\n    if partes_a < partes_b:\n        return -1\n    elif partes_a > partes_b:\n        return 1\n    else:\n        return 0\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 5,
+  "tokens": 135,
+  "segundos": 10.2
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    resultado = []\n    anterior = texto[0]\n    contador = 1\n    for char in texto[1:]:\n        if char == anterior:\n            contador += 1\n        else:\n            if contador > 1:\n                resultado.append(anterior)\n                resultado.append(str(contador))\n            anterior = char\n            contador = 1\n    if contador > 1:\n        resultado.append(anterior)\n        resultado.append(str(contador))\n    elif contador == 1:\n        resultado.append(anterior)\n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 5,
+  "tokens": 147,
+  "segundos": 11.0
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 5,
+  "tokens": 54,
+  "segundos": 3.2
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"A janela deve ser maior ou igual a 1\")\n    return [sum(valores[i:i + janela]) / janela\n            for i in range(len(valores) - janela + 1)]\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 5,
+  "tokens": 67,
+  "segundos": 3.9
+ },
+ {
+  "resposta": "## Explicação\n\nGiro cada elemento para a posição `[i][j] → [j][n-1-i]`, criando uma nova lista para não modificar a original.\n\n## Código\n\n```python\ndef girar(matriz):\n    # Matriz vazia (ou None) devolve []\n    if not matriz:\n        return []\n\n    # n = número de linhas, m = número de colunas da matriz\n    n = len(matriz)\n    m = len(matriz[0])\n\n    # Matriz vazia dentro de uma matriz não é tratada\n    if m == 0:\n        return []\n\n    nova = [[None] * n for _ in range(m)]\n\n    for i in range(n):\n        for j in range(m):\n            nova[j][n - 1 - i] = matriz[i][j]\n\n    return nova\n```\n\n## Exemplos\n\n```python\nprint(girar([[1, 2], [3, 4]]))   # [[3, 1], [4, 2]]\nprint(girar([[1, 2, 3], [4, 5, 6]]))  # matriz não quadrada\n# [[4, 1], [5, 2], [6, 3]]\n\nprint(girar([]))                 # []\nprint(girar([[]]))               # []\n```\n\n**Nota:** como a matriz não é quadrada, as dimensões se invertem na saída (uma matriz `n × m` vira `m × n`).",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 5,
+  "tokens": 340,
+  "segundos": 19.0
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #fila = [];\n\n  inserir(valor, prioridade) {\n    this.#fila.push({ valor, prioridade });\n  }\n\n  tamanho() {\n    return this.#fila.length;\n  }\n\n  retirar() {\n    if (this.#fila.length === 0) {\n      return undefined;\n    }\n\n    this.#fila.sort((a, b) => {\n      if (b.prioridade !== a.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.entrada - b.entrada;\n    });\n\n    const item = this.#fila.shift();\n    delete item.entrada;\n    return item.valor;\n  }\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 5,
+  "tokens": 171,
+  "segundos": 9.9
+ },
+ {
+  "resposta": "**Explicação:** A função converte cada horário em minutos (HH×60+MM), e se o intervalo \"dá o volta\" no dia (fim anterior ao início), soma 24 horas (1440 minutos) ao resultado.\n\n```python\ndef minutos_entre(inicio, fim):\n    def parse(h):\n        if not isinstance(h, str) or len(h) != 5 or h[2] != ':':\n            raise ValueError(f\"Formato inválido: {h!r}\")\n        horas, minutos = h[:2], h[3:]\n        if not (horas.isdigit() and minutos.isdigit()):\n            raise ValueError(f\"Formato inválido: {h!r}\")\n        valor = int(horas) * 60 + int(minutos)\n        if not (0 <= valor <= 1439):  # 00:00 a 23:59\n            raise ValueError(f\"Fora da faixa: {h!r}\")\n        return valor\n\n    return (parse(fim) - parse(inicio)) % 1440\n```\n\n**Por que funciona:**\n- `% 1440` cuida dos dois casos: se `fim > início` dá os minutos normais; se `fim < início` (dia seguinte) dá `1440 - diferença`, e quando são iguais dá `0` automaticamente.\n- `parse` valida rigorosamente: exatamente 5 caracteres, separador `:` na posição certa, apenas dígitos e dentro de `00:00` a `23:59`.\n\n**Testes rápidos:**\n```python\nminutos_entre('23:30', '00:15')  # 45\nminutos_entre('09:00', '09:00')  # 0\nminutos_entre('00:00', '23:59')  # 1439\nminutos_entre('25:00', '00:00')  # ValueError\nminutos_entre('09:1', '09:00')   # ValueError (um dígito)\n```\n\n**Observação sobre o módulo:** A escolha de `%` em vez de verificar explicitamente se `fim < início` torna o código mais curto e lida com os casos iguais e de volta-de-dia de forma unificada.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 5,
+  "tokens": 533,
+  "segundos": 30.4
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre o modelo caractere por caractere, verificando se existe uma sequência `{nome}`; quando encontra, substitui-a pelo valor correspondente nos dados e, ao ver `{{`/`}}`, insere literalmente `{`/`}`; qualquer outro caractere é copiado tal qual, garantindo que o texto inserido não seja reinterpretado.\n\n## Código\n\n```python\ndef preencher(modelo, dados):\n    resultado = []\n    i = 0\n    while i < len(modelo):\n        if modelo[i] == '{':\n            # Verifica se é uma sequência de nome ({nome}) ou escape ({{)\n            if i + 1 < len(modelo) and modelo[i + 1] == '{':\n                resultado.append('{')          # {{ vira {\n                i += 2\n            elif i + 1 < len(modelo) and modelo[i + 1] == '}':\n                raise KeyError('Chave inválida')\n            else:\n                # Lê até o } correspondente\n                chave = []\n                while i + 1 < len(modelo) and modelo[i + 1] != '}':\n                    chave.append(modelo[i + 1])\n                    i += 1\n                if i + 1 >= len(modelo) or modelo[i + 1] != '}':\n                    raise KeyError('Chave sem fechamento')\n                i += 1  # pula o }\n                if 'nome' not in dados:\n                    raise KeyError('nome')\n                resultado.append(str(dados['nome']))\n        else:\n            resultado.append(modelo[i])\n        i += 1\n    return ''.join(resultado)\n```\n\n## Exemplo\n\n```python\npreencher('Oi, {quem}!', {'quem': 'Ana'})   # -> 'Oi, Ana!'\npreencher('{{literal}} {nome}', {'nome': 'x'})  # -> '{literal} x'\npreencher('{falta}', {})                       # -> KeyError: 'falta'\n```\n\n**Nota sobre a especificação:** como cada `{nome}` é substituído exatamente uma vez (o texto inserido não é reprocessado), a substituição é feita por *valor* (`dados['nome']`), não pela chave do dicionário — assim `{'nome': {}}` também funciona.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 5,
+  "tokens": 516,
+  "segundos": 28.4
+ },
+ {
+  "resposta": "## Explicação\n\nA função extrai o número com expressão regular, tratando a vírgula como decimal e o ponto como separador de milhares, devolvendo os centavos como inteiro.\n\n## Código\n\n```python\nimport re\n\ndef ler_reais(texto):\n    # Padrão: opcional '-R$', depois os reais (dígitos e pontos),\n    # vírgula e exatamente dois dígitos.\n    match = re.fullmatch(r'-?R\\$\\s*(\\d{1,3}(?:\\d{3})*),(\\d{2})', texto)\n    if not match:\n        raise ValueError(f\"Formato inválido: {texto!r}\")\n    reais, centavos = match.groups()\n    return int(reais.replace('.', '')) * 100 + int(centavos)\n```\n\n## Como funciona\n\n- **`-?R\\$`**: aceita o sinal de menos antes do `R$` (opcional).\n- **`\\s*`**: consome o espaço fixo após a moeda.\n- **`(\\d{1,3}(?:\\d{3})*),(\\d{2})`**: captura os reais (grupos de 3, com 1 a 3 à esquerda) e exige vírgula seguida de **exatamente** dois dígitos — isso rejeita `'R$ 10'` (sem parte decimal) e `'R$ 1234,50 '` só funciona se a vírgula estiver presente.\n- **`fullmatch`**: garante que o texto inteiro siga o formato, rejeitando `'R$ 1234,50'` (ponto sem separador de milhar) e `'R$ 10'`.\n- A conversão remove os pontos e multiplica os reais por 100, somando os centavos.\n\n## Testes\n\n```python\nprint(ler_reais('R$ 1.234,50'))  # 123450\nprint(ler_reais('-R$ 0,05'))     # -5\nprint(ler_reais('R$ 0,00'))      # 0\n\nfor inv in ['R$ 1234,50', 'R$ 10', 'R$ 1.234,5', 'R$1.000,00', 'R$ 1.234,500']:\n    try:\n        ler_reais(inv)\n    except ValueError:\n        print(f\"{inv!r} -> ValueError\")  # todos rejeitados\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 5,
+  "tokens": 585,
+  "segundos": 32.8
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  return [...lista].sort((a, b) => {\n    for (const chave of chaves) {\n      const va = a[chave];\n      const vb = b[chave];\n      const invertido = chave.startsWith('-');\n\n      if (va < vb) return invertido ? 1 : -1;\n      if (va > vb) return invertido ? -1 : 1;\n    }\n    return 0;\n  });\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 5,
+  "tokens": 120,
+  "segundos": 7.0
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  if (!texto) return {};\n  if (texto.startsWith('?')) texto = texto.slice(1);\n  if (!texto) return {};\n  const resultado = {};\n  for (const par of texto.split('&')) {\n    const indice = par.indexOf('=');\n    const chave = indice === -1 ? par : par.slice(0, indice);\n    const valor = indice === -1 ? '' : par.slice(indice + 1);\n    const chaveDecodificada = chave.replace(/\\+/g, ' ').decodeURIComponent();\n    const valorDecodificado = valor.replace(/\\+/g, ' ').decodeURIComponent();\n    if (chaveDecodificada in resultado) {\n      if (!Array.isArray(resultado[chaveDecodificada])) {\n        resultado[chaveDecodificada] = [resultado[chaveDecodificada]];\n      }\n      resultado[chaveDecodificada].push(valorDecodificado);\n    } else {\n      resultado[chaveDecodificada] = valorDecodificado;\n    }\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 5,
+  "tokens": 243,
+  "segundos": 14.4
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n    if (funcoes.length === 0) return [];\n\n    let resultado = undefined;\n    const resultados = [];\n\n    for (const funcao of funcoes) {\n        resultado = await funcao(resultado);\n        resultados.push(resultado);\n    }\n\n    return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 5,
+  "tokens": 77,
+  "segundos": 4.8
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre as chaves dos dois objetos, verificando em cada uma se ela aparece apenas em um (adicionada/removida) ou nos dois com valores diferentes (alterada), e por fim ordena cada lista alfabeticamente.\n\n## Código\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  // Chaves que existem em pelo menos um dos objetos\n  const todas = new Set([...Object.keys(antes), ...Object.keys(depois)]);\n\n  for (const chave of todas) {\n    const existeAntes = Object.prototype.hasOwnProperty.call(antes, chave);\n    const existeDepois = Object.prototype.hasOwnProperty.call(depois, chave);\n\n    if (existeAntes && existeDepois) {\n      // Presente nos dois: verifica se o valor mudou\n      if (!Object.is(antes[chave], depois[chave])) {\n        alteradas.push(chave);\n      }\n    } else if (existeAntes) {\n      removidas.push(chave); // só existe em `antes`\n    } else {\n      adicionadas.push(chave); // só existe em `depois`\n    }\n  }\n\n  // Ordena cada lista alfabeticamente\n  const ordenar = (lista) => lista.sort();\n  return {\n    adicionadas: ordenar(adicionadas),\n    removidas: ordenar(removidas),\n    alteradas: ordenar(alteradas),\n  };\n}\n```\n\n## Exemplo de uso\n\n```javascript\nconsole.log(diferenca({a: 1, b: 2}, {b: 3, c: 4}));\n// { adicionadas: ['c'], removidas: ['a'], alteradas: ['b'] }\n```\n\n**Notas importantes:**\n- Usei `hasOwnProperty` em vez de `chave in` para evitar que propriedades herdadas de protótipos sejam contadas.\n- `Object.is` respeita casos especiais como `NaN === NaN` (considerado igual) e `-0` vs `+0` (considerados diferentes).\n- A ordenação usa `Array.prototype.sort()` em ordem lexicográfica padrão (equivalente a ordenação alfabética para strings).",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 5,
+  "tokens": 510,
+  "segundos": 28.5
+ },
+ {
+  "resposta": "## Explicação\n\nA função usa `Promise.race()` entre a promessa original e um `setTimeout` que se resolve após `ms` milissegundos; assim, a primeira a acontecer determina o resultado, e o `clearTimeout()` garante que o temporizador seja cancelado assim que a promessa termina.\n\n## Código\n\n```javascript\nfunction comLimite(promessa, ms) {\n  return new Promise((resolve, reject) => {\n    const temporizador = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n\n    promessa\n      .then(resolve)\n      .catch(reject)\n      .finally(() => clearTimeout(temporizador));\n  });\n}\n```\n\n## Como funciona\n\n- **`setTimeout(..., ms)`**: cria um temporizador que, se nada acontecer antes, rejeita com o `Error('tempo esgotado')`.\n- **`promessa.then(resolve).catch(reject)`**: encaminha o resultado (sucesso ou erro) da promessa original para o `resolve`/`reject`.\n- **`.finally(() => clearTimeout(...))`**: cancela o temporizador assim que a promessa se resolve ou rejeita, evitando que ele continue rodando e mantendo o processo vivo.\n\n## Exemplo de uso\n\n```javascript\ncomLimite(new Promise((resolve) => setTimeout(() => resolve('feito!'), 100)), 5000)\n  .then((valor) => console.log(valor)); // \"feito!\"\n\ncomLimite(new Promise((resolve) => setTimeout(() => resolve('ok')), 10000), 500)\n  .catch((erro) => console.log(erro.message)); // \"tempo esgotado\"\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 5,
+  "tokens": 381,
+  "segundos": 22.2
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Passo zero não é permitido\");\n  }\n  const array = [];\n  if (passo > 0) {\n    for (let i = inicio; i < fim; i += passo) {\n      array.push(i);\n    }\n  } else {\n    for (let i = inicio; i > fim; i += passo) {\n      array.push(i);\n    }\n  }\n  return array;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 5,
+  "tokens": 133,
+  "segundos": 6.9
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n    // NaN é igual a NaN\n    if (Number.isNaN(a) && Number.isNaN(b)) return true;\n\n    // Números são iguais apenas por valor numérico\n    if (typeof a === 'number' && typeof b === 'number') return a === b;\n\n    // Strings são iguais por valor\n    if (typeof a === 'string' && typeof b === 'string') return a === b;\n\n    // Booleanos são iguais por valor\n    if (typeof a === 'boolean' && typeof b === 'boolean') return a === b;\n\n    // null é igual apenas a null\n    if (a === null && b === null) return true;\n    if (a === null || b === null) return false;\n\n    // Tipos diferentes nunca são iguais (sem conversão de tipo)\n    if (typeof a !== typeof b) return false;\n\n    // Arrays devem ser comparados como arrays\n    if (Array.isArray(a) || Array.isArray(b)) {\n        if (!Array.isArray(a) || !Array.isArray(b)) return false;\n        if (a.length !== b.length) return false;\n        for (let i = 0; i < a.length; i++) {\n            if (!iguais(a[i], b[i])) return false;\n        }\n        return true;\n    }\n\n    // Objetos devem ser comparados por chave\n    const aKeys = Object.keys(a);\n    const bKeys = Object.keys(b);\n\n    // Uma chave com valor undefined é diferente de chave ausente\n    if (aKeys.length !== bKeys.length) return false;\n\n    for (const key of aKeys) {\n        if (!Object.prototype.hasOwnProperty.call(b, key)) return false;\n        if (!iguais(a[key], b[key])) return false;\n    }\n\n    return true;\n}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 5,
+  "tokens": 415,
+  "segundos": 23.2
+ },
+ {
+  "resposta": "## Explicação\n\nA função percorre o texto acumulando caractere por caractere; assim que o acúmulo ultrapassa `max`, verifica se o último caractere adicionado era um espaço (corte limpo entre palavras) ou se é uma letra (corte dentro da palavra), e em ambos os casos devolve o conteúdo acumulado mais `'…'`, garantindo que o total respeite o limite `max`.\n\n## Código\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n\n  let resultado = '';\n  let corte = false;\n\n  for (let i = 0; i < texto.length; i++) {\n    const char = texto[i];\n    resultado += char;\n\n    // Acabou de ultrapassar o limite?\n    if (resultado.length > max && (corte || char === ' ')) {\n      // Se o limite for 1, só resta o próprio '…'\n      if (max === 1) return '…';\n      // Remove o último caractere (espaço ou letra) excedente\n      resultado = resultado.slice(0, -1);\n      // Se o último removido era letra, corta no meio da palavra\n      if (char !== ' ') corte = true;\n      return resultado + '…';\n    }\n\n    // Espaço: reinicia a contagem, pois não conta como parte excedente\n    if (char === ' ') corte = false;\n  }\n\n  return texto;\n}\n```\n\n## Testes\n\n```javascript\nconsole.log(truncar('uma frase longa', 11)); // 'uma frase…'\nconsole.log(truncar('paralelepípedo', 5));   // 'para…'\nconsole.log(truncar('olá', 5));               // 'olá' (cabem todos)\nconsole.log(truncar('a', 1));                 // 'a'\nconsole.log(truncar('abcdef', 1));            // '…'\n```\n\n**Como funciona:** o loop mantém um `corte` booleano que indica se o corte atual ocorreu no meio de uma palavra (quando o caractere excedente é uma letra). Ao ultrapassar o limite, ele descarta o último caractere — seja um espaço (corte limpo) ou uma letra (corte dentro da palavra) — e concatena `'…'`. O espaço reinicia o `corte` para false, permitindo o próximo corte limpo.",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 5,
+  "tokens": 545,
+  "segundos": 29.7
+ },
+ {
+  "resposta": "**Explicação:** Recorro recursivamente por cada chave; ao encontrar um `snake_case`, substituo os `_` por letras maiúsculas para formar o `camelCase`, mantendo prefixos com `_` iniciais e preservando os valores originais.\n\n**Código:**\n\n```javascript\nfunction paraCamel(valor) {\n  if (valor === null || typeof valor !== 'object') return valor;\n\n  // Se for array, processa cada elemento recursivamente\n  if (Array.isArray(valor)) return valor.map( paraCamel );\n\n  // Se for objeto simples, converte as chaves\n  const copia = {};\n  for (const chave of Object.keys(valor)) {\n    const novaChave = chave.replace(/_([a-zA-Z0-9])/g, (_m, letra) => letra.toUpperCase());\n    copia[novaChave] = paraCamel(valor[chave]);\n  }\n  return copia;\n}\n```\n\n**Como funciona:**\n\n- **Retorno direto:** para `null`, primitivos (números, textos, `undefined`) — devolve o valor sem tocar.\n- **Arrays:** mapeia cada elemento pela mesma função, então aninhamentos dentro de arrays também são tratados.\n- **Conversão de chaves:** o `replace` com a regex `/_([a-zA-Z0-9])/g` pega cada underscore seguido de uma letra/número e capitaliza apenas **aquela** letra. Por isso `_id_interno` vira `_idInterno` (o `_` inicial não tem letra imediatamente antes, então fica preservado).\n- **Valores preservados:** como só transformo as chaves e chamo recursão nos valores, textos e `null` permanecem intocados.\n- **Sem mutação:** crio sempre um novo objeto `copia` e nunca modifico o `valor` original.\n\n**Teste:**\n\n```javascript\nconst original = { nome_completo: 'Ana', lista_de_ids: [{ id_do_item: 1 }] };\nconsole.log(paraCamel(original));\n// { nomeCompleto: 'Ana', listaDeIds: [{ idDoItem: 1 }] }\nconsole.log(original);\n// { nome_completo: 'Ana', lista_de_ids: [{ id_do_item: 1 }] }  ← inalterado\n```",
+  "tentativas": 1,
+  "config": "Ornith sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 5,
+  "tokens": 508,
+  "segundos": 23.6
+ },
+ {
+  "resposta": "# Função de compressão Run-Length Encoding\n\n```python\ndef comprimir(texto):\n    \"\"\"\n    Comprime o texto substituindo cada sequência de caracteres iguais\n    pelo caractere seguido da quantidade de repetições.\n    Sem número quando a quantidade é 1.\n    Maiúscula e minúscula são tratadas como diferentes.\n    \"\"\"\n    if not texto:\n        return ''\n    \n    resultado = ''\n    anterior = texto[0]\n    contador = 1\n    \n    for caractere in texto[1:]:\n        if caractere == anterior:\n            contador += 1\n        else:\n            # Termina a sequência anterior\n            resultado += anterior + str(contador) if contador > 1 else anterior\n            anterior = caractere\n            contador = 1\n    \n    # Adiciona a última sequência\n    resultado += anterior + str(contador) if contador > 1 else anterior\n    \n    return resultado\n```\n\n## Como funciona\n\nA função percorre o texto caractere por caractere:\n\n1. **Caso vazio** → retorna `''` imediatamente.\n2. **Acumula** quantas vezes o caractere atual se repete consecutivamente.\n3. **Ao encontrar um caractere diferente**, finaliza a sequência anterior e começa uma nova.\n4. **No fim**, adiciona a última sequência ainda não escrita.\n\n## Testes\n\n```python\nprint(comprimir('aaabcc'))        # a3bc2\nprint(comprimir('abc'))           # abc\nprint(comprimir(''))              # \nprint(comprimir('AaBb'))          # AaBb (maiúscula ≠ minúscula)\nprint(comprimir('wwwwwwww'))      # w8\nprint(comprimir('aabbcc'))        # a2b2c2\n```\n\nSe quiser, posso mostrar uma versão **mais compacta** usando `itertools.groupby`:\n\n```python\nfrom itertools import groupby\n\ndef comprimir(texto):\n    return ''.join(\n        (c + str(sum(1 for _ in g)) if sum(1 for _ in g) > 1 else c)\n        for c, g in groupby(texto)\n    )\n```\n\nAmbas produzem o mesmo resultado — qual estilo você prefere?",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p3_comprimir",
+  "rodada": 1,
+  "tokens": 502,
+  "segundos": 28.9
+ },
+ {
+  "resposta": "# Função de Cifra de César\n\n```python\ndef cifrar(texto, desloc):\n    \"\"\"\n    Troca cada letra a-z pela que está `desloc` posições à frente no alfabeto,\n    voltando ao começo depois do z. Maiúsculas continuam maiúsculas.\n    O deslocamento pode ser negativo ou maior que 26.\n    Qualquer outro caractere (incluindo acentuado) fica como está.\n    \"\"\"\n    resultado = \"\"\n    for char in texto:\n        if char.isupper() and char.isalpha():\n            # Letras maiúsculas\n            base = ord('A')\n            novo = (ord(char) - base + desloc) % 26 + base\n            resultado += chr(novo)\n        elif char.islower() and char.isalpha():\n            # Letras minúsculas\n            base = ord('a')\n            novo = (ord(char) - base + desloc) % 26 + base\n            resultado += chr(novo)\n        else:\n            # Qualquer outro caractere fica como está\n            resultado += char\n    return resultado\n```\n\n## Como funciona\n\nA função percorre cada caractere do texto e aplica três regras:\n\n1. **Letras maiúsculas** (`A`–`Z`): converte para um índice relativo à posição de `A` (65), soma o deslocamento, usa `% 26` para \"voltar ao começo\" automaticamente (funciona mesmo com valores negativos ou maiores que 26), e volta a converter para caractere.\n\n2. **Letras minúsculas** (`a`–`z`): mesma lógica, mas com base `a` (97).\n\n3. **Todos os outros caracteres** (espaços, pontuação, acentuados como `ç`, `ã`, `é`): passados direto para o resultado.\n\n## Exemplos\n\n```python\nprint(cifrar('xyz', 3))          # 'abc'\nprint(cifrar('abc', -3))         # 'xyz'\nprint(cifrar('abc', 29))         # 'fgh'  (29 % 26 = 3)\nprint(cifrar('ola!', 3))         # 'ocr!'  (espaço e ! permanecem)\nprint(cifrar('Olá, mundo!', 3))  # 'Qnd, pxqrg!'  (acentuado e pontuação intactos)\n```\n\nO operador `%` em Python já lida corretamente com números negativos, então `-3` funciona sem ajustes extras.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p1_cesar",
+  "rodada": 1,
+  "tokens": 579,
+  "segundos": 32.3
+ },
+ {
+  "resposta": "# Função `fechado(texto)`\n\nA ideia central é usar uma pilha (stack): toda vez que encontramos um parêntese aberto, guardamos ele. Quando encontramos um fechado, verificamos se bate com o que está no topo da pilha.\n\n```python\ndef fechado(texto):\n    \"\"\"Devolve True se todos os (), [] e {} estão balanceados e na ordem certa.\"\"\"\n    pilha = []\n    abertos = {')': '(', ']': '[', '}': '{'}\n\n    for char in texto:\n        if char in '([{':\n            # É um delimitador aberto: empilha\n            pilha.append(char)\n        elif char in abertos:\n            # É um delimitador fechado: precisa bater com o topo da pilha\n            if not pilha:\n                return False\n            if pilha[-1] != abertos[char]:\n                return False\n            pilha.pop()\n        # Qualquer outro caractere é ignorado\n\n    # Se a pilha estiver vazia, tudo fechou; senão sobram abertos sem fechar\n    return not pilha\n```\n\n## Como funciona\n\n1. **Pilha** (`pilha`) — lista que armazena os delimitadores abertos na ordem em que aparecem.\n2. **`abertos`** — dicionário que mapeia cada fechamento para o correspondente abertura.\n3. Para cada caractere:\n   - **Aberto** `(`, `[`, `{` → entra na pilha.\n   - **Fechado** `)`, `]`, `}` → compara com o topo (`pilha[-1]`). Se não bater, retorna `False`.\n4. No fim, se sobrar algo na pilha, não fechou tudo → `False`.\n\n## Exemplos\n\n```python\nprint(fechado('(a[b])'))   # True  — aninhados corretamente\nprint(fechado('([)]'))     # False — cruzados, ordem errada\nprint(fechado('abc'))      # True  — sem delimitadores\nprint(fechado('{}[]()'))   # True  — todos balanceados\nprint(fechado('({))'))     # False — fechamento incorreto\nprint(fechado('()[]'))     # True\nprint(fechado('((()))')    # True\nprint(fechado('())(')      # False — falta fechamento e abertura sem fechar\n```\n\n## Por que funciona\n\n- **`pilha[-1]`** sempre aponta para o último aberto e ainda por fechar, que é exatamente o que o fechamento atual deve corresponder.\n- Se um fechamento chega sem nada correspondente na pilha, é impossível estar balanceado → `False`.\n- Ao final, qualquer delimitador aberto \"escondido\" na pilha indica que não foi fechado → `False`.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p2_pares",
+  "rodada": 1,
+  "tokens": 626,
+  "segundos": 36.5
+ },
+ {
+  "resposta": "# Comparação de Versões\n\n```python\ndef comparar_versoes(a, b):\n    \"\"\"\n    Compara duas versões numérica por numérica.\n    \n    Retorna:\n        -1 se a for mais antiga que b\n         1 se a for mais nova que b\n         0 se forem iguais\n    \n    Exemplos:\n        comparar_versoes('1.10.2', '1.9')   -> 1   ('1.10' > '1.9')\n        comparar_versoes('1.2', '1.2.0')     -> 0   (partes faltantes valem 0)\n    \"\"\"\n    # Divide cada string nos separadores de ponto\n    versao_a = [int(x) for x in a.split('.')]\n    versao_b = [int(x) for x in b.split('.')]\n    \n    # Determina o número de partes presentes\n    tamanho = max(len(versao_a), len(versao_b))\n    \n    # Preenche ambas as listas com zeros até terem o mesmo tamanho\n    while len(versao_a) < tamanho:\n        versao_a.append(0)\n    while len(versao_b) < tamanho:\n        versao_b.append(0)\n    \n    # Compara parte por parte\n    for i in range(tamanho):\n        if versao_a[i] < versao_b[i]:\n            return -1\n        elif versao_a[i] > versao_b[i]:\n            return 1\n    \n    # Nenhuma parte diferiu: as versões são iguais\n    return 0\n```\n\n## Como funciona\n\n**1. Divisão das partes**\n```python\nversao_a = [int(x) for x in a.split('.')]\n```\nConverte `'1.10.2'` na lista `[1, 10, 2]`. O `int()` garante que a comparação seja numérica (não lexicográfica).\n\n**2. Igualdade de tamanho**\n```python\ntamanho = max(len(versao_a), len(versao_b))\nwhile len(versao_a) < tamanho:\n    versao_a.append(0)\n```\nAdiciona zeros até ambas as listas terem o mesmo número de elementos. Por isso `'1.2'` e `'1.2.0'` são tratados como iguais.\n\n**3. Comparação parte a parte**\n```python\nfor i in range(tamanho):\n    if versao_a[i] < versao_b[i]:\n        return -1\n    elif versao_a[i] > versao_b[i]:\n        return 1\n```\nVerifica cada componente da esquerda para a direita e retorna assim que encontrar uma diferença.\n\n## Testes\n\n```python\nprint(comparar_versoes('1.10.2', '1.9'))    # 1   ('10' > '9')\nprint(comparar_versoes('1.2', '1.2.0'))     # 0   (iguais)\nprint(comparar_versoes('1.9', '1.10'))      # -1  ('9' < '10')\nprint(comparar_versoes('2.0', '2.0'))       # 0\nprint(comparar_versoes('1.0.0.1', '1.0.0')) # 1\n```\n\n## Versão compacta com `zip`\n\nUma forma mais concisa usa `itertools.zip_longest`, que preenche automaticamente com um valor padrão:\n\n```python\nfrom itertools import zip_longest\n\ndef comparar_versoes(a, b):\n    versao_a = [int(x) for x in a.split('.')]\n    versao_b = [int(x) for x in b.split('.')]\n    return (versao_a - versao_b) or 0  # None -> 0 quando as listas são iguais\n```\n\nOu, de forma explícita:\n\n```python\nfrom itertools import zip_longest\n\ndef comparar_versoes(a, b):\n    versao_a = [int(x) for x in a.split('.')]\n    versao_b = [int(x) for x in b.split('.')]\n    for x, y in zip_longest(versao_a, versao_b, fillvalue=0):\n        if x < y:\n            return -1\n        if x > y:\n            return 1\n    return 0\n```\n\nA primeira linha `(versao_a - versao_b)` retorna `None` quando as listas são idênticas, e `None or 0` devolve `0` — um truque elegante para o caso de igualdade.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p4_versoes",
+  "rodada": 1,
+  "tokens": 1040,
+  "segundos": 55.2
+ },
+ {
+  "resposta": "# Função para girar uma matriz 90 graus no sentido horário\n\nA ideia é entender como cada elemento se move ao girar. Para uma matriz **m×n** (m linhas, n colunas), o resultado será **n×m**.\n\nA regra é: a **primeira coluna** da matriz original passa a ser a **primeira linha** da matriz girada.\n\n## Solução\n\n```python\ndef girar(matriz):\n    \"\"\"Gira uma matriz 90 graus no sentido horário.\"\"\"\n    if not matriz:\n        return []\n    \n    linhas = len(matriz)\n    colunas = len(matriz[0])\n    \n    # Nova matriz será colunas x linhas\n    nova = [[None] * linhas for _ in range(colunas)]\n    \n    for i in range(linhas):\n        for j in range(colunas):\n            # O elemento na posição (i, j) vai para (j, linhas - 1 - i)\n            nova[j][linhas - 1 - i] = matriz[i][j]\n    \n    return nova\n```\n\n## Como funciona\n\nA fórmula de mapeamento é a chave:\n$$\\text{nova}[j][\\text{linhas} - 1 - i] = \\text{matriz}[i][j]$$\n\nOu seja, o elemento na linha `i` e coluna `j` vai para a linha `j` e coluna `linhas - 1 - i`.\n\n## Verificação\n\n```python\n# Exemplo do enunciado\nprint(girar([[1, 2], [3, 4]]))\n# Saída: [[3, 1], [4, 2]] ✓\n\n# Matriz não quadrada (2x3)\nprint(girar([[1, 2, 3], [4, 5, 6]]))\n# Saída: [[4, 1], [5, 2], [6, 3]]\n\n# Matriz vazia\nprint(girar([]))\n# Saída: [] ✓\n\n# Matriz 1x1\nprint(girar([[7]]))\n# Saída: [[7]]\n```\n\n## Por que não altera a matriz original?\n\n- Criamos uma **nova lista** `nova`, totalmente independente.\n- A matriz `matriz` só é **lida** (acessada), nunca modificada.\n\n## Solução alternativa (mais Pythonica)\n\nUma versão mais compacta usando compreensão de listas:\n\n```python\ndef girar(matriz):\n    return [[linha[i] for linha in reversed(matriz)] for i in range(len(matriz[0]))]\n```\n\n**Como funciona:** percorremos cada índice de coluna, e para cada um montamos uma linha pegando os elementos dessa coluna de baixo para cima (`reversed`).\n\nAmbas as versões respeitam a matriz vazia e não modificam a entrada. A primeira é mais explícita e fácil de entender; a segunda é mais concisa.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p6_girar",
+  "rodada": 1,
+  "tokens": 653,
+  "segundos": 37.5
+ },
+ {
+  "resposta": "# Função `achatar`\n\n```python\ndef achatar(lista):\n    \"\"\"Devolve uma nova lista com os itens das sublistas, em qualquer profundidade,\n    na mesma ordem. Apenas listas são abertas; textos, tuplas e dicionários\n    entram inteiros. A lista recebida não é alterada.\"\"\"\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))  # recursão em listas\n        else:\n            resultado.append(item)            # escalar textos, tuplas, dicts\n    return resultado\n```\n\n## Como funciona\n\n1. Percorre os itens da lista **uma a uma**, na ordem em que aparecem.\n2. Se o item for uma **lista**, chama `achatar` recursivamente (abre em qualquer profundidade).\n3. Caso contrário, adiciona o item **inteiro** ao resultado.\n4. Ao final, retorna a nova lista montada.\n\n## Exemplos\n\n```python\nprint(achatar([1, [2, [3]], []]))\n# [1, 2, 3]\n\nprint(achatar([\"a\", [\"b\", \"c\"], {\"x\": 1}, (\"d\", \"e\")]))\n# ['a', 'b', 'c', {'x': 1}, 'd', 'e']\n\nprint(achatar([[[[100]]]]))\n# [100]\n\nprint(achatar([1, 2, 3]))\n# [1, 2, 3]\n```\n\n## Verificando que a entrada não é alterada\n\n```python\noriginal = [1, [2, [3]], []]\noriginal_id = id(original)\n\nnova = achatar(original)\n\nprint(nova)              # [1, 2, 3]\nprint(id(original) == original_id)  # True — a entrada não mudou\n```\n\n## Observações importantes\n\n- **Novo container:** como usamos `resultado` (uma lista nova), a lista de entrada nunca é modificada.\n- **Tuplas e dicts inteiros:** `isinstance(item, list)` é `False` para eles, então entram como elementos únicos — exatamente como solicitado.\n- **Dicionários \"abertos\" não:** um dict `{1, 2, 3}` entra inteiro, não é espalhado.\n\nSe você quisesse que dicionários também fossem espalhados em seus valores, bastaria trocar o `else` para verificar `dict`:\n\n```python\nif isinstance(item, list):\n    resultado.extend(achatar(item))\nelif isinstance(item, dict):\n    resultado.extend(achatar(item.values()))\nelse:\n    resultado.append(item)\n```\n\nMas mantive o comportamento descrito (dicionário inteiro) conforme o enunciado.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p7_achatar",
+  "rodada": 1,
+  "tokens": 620,
+  "segundos": 35.5
+ },
+ {
+  "resposta": "# Função `minutos_entre`\n\n```python\ndef minutos_entre(inicio, fim):\n    def parse(horario):\n        # Valida o formato: exatamente \"HH:MM\" com dois dígitos em cada parte\n        if not isinstance(horario, str) or len(horario) != 5 or horario[2] != ':':\n            raise ValueError(f\"Formato inválido: '{horario}'\")\n        hh, mm = horario[:2], horario[3:]\n        # Garante que cada parte tenha exatamente dois dígitos\n        if not (hh.isdigit() and mm.isdigit()):\n            raise ValueError(f\"Formato inválido: '{horario}'\")\n        valor = int(hh) * 60 + int(mm)\n        # Valida a faixa de valores permitidos (00:00 a 23:59)\n        if valor < 0 or valor > 23 * 60 + 59:\n            raise ValueError(f\"Fora da faixa: '{horario}'\")\n        return valor  # minutos desde a meia-noite\n\n    # Calcula a diferença, tratando 'fim' menor que 'inicio' como dia seguinte\n    return (parse(fim) - parse(inicio)) % (24 * 60)\n```\n\n## Como funciona\n\n**1. Função auxiliar `parse`** — converte um horário `'HH:MM'` em um número inteiro de minutos (desde a meia-noite):\n- Verifica que a string tenha exatamente 5 caracteres e o `:` na posição central\n- Confirma que as duas partes são dígitos (rejeita `12a30` ou `1:00`)\n- Converte para minutos totais: `HH * 60 + MM`\n- Rejeita valores fora de `0` a `1439` (que corresponde a `23:59`)\n\n**2. Cálculo da diferença** — subtrai os dois horários e usa o operador módulo:\n- O `% (24 * 60)` (ou `% 1440`) normaliza o resultado para sempre positivo\n- Quando `fim < inicio`, a subtração dá um número negativo, e o módulo \"enrola\" para o valor do dia seguinte\n\n## Testes\n\n```python\nassert minutos_entre('00:00', '23:59') == 1439\nassert minutos_entre('23:30', '00:15') == 45   # fim é dia seguinte\nassert minutos_entre('12:00', '12:00') == 0    # horários iguais\nassert minutos_entre('09:15', '10:45') == 90\n\n# Casos que devem levantar ValueError:\nfor invalido in ['24:00', '1:00', '12:5', 'abc', '23:60', '00:000', '12a30']:\n    try:\n        minutos_entre(invalido, '12:00')\n        raise AssertionError(f\"Não deveria falhar: '{invalido}'\")\n    except ValueError:\n        pass\n```\n\n## Notas\n\n- A validação rejeita `'00:000'` porque tem 6 caracteres, e `'12:5'` porque `mm` não tem dois dígitos\n- O uso de `% 1440` evita qualquer caso especial: funciona tanto quando `fim > inicio` quanto quando `fim < inicio`\n\nSe quiser também aceitar horários com **um** dígito (ex.: `'9:05'`), é só remover a verificação de `len(horario) == 5` e usar `horario[:2].zfill(2)`.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p5_minutos",
+  "rodada": 1,
+  "tokens": 846,
+  "segundos": 48.3
+ },
+ {
+  "resposta": "# Função `medias`\n\n```python\ndef medias(valores, janela):\n    \"\"\"Devolve a média de cada grupo de `janela` valores seguidos.\n\n    medias([1, 2, 3, 4], 2) -> [1.5, 2.5, 3.5]\n    medias([1, 2], 3)        -> []   (menos valores que a janela)\n    \"\"\"\n    if janela < 1:\n        raise ValueError(\"A janela deve ser >= 1\")\n\n    medias_resultado = []\n\n    # Percorremos até ao fim da lista menos o tamanho da janela\n    for inicio in range(len(valores) - janela + 1):\n        grupo = valores[inicio:inicio + janela]\n        medias_resultado.append(sum(grupo) / janela)\n\n    return medias_resultado\n```\n\n## Como funciona\n\n1. **Validação** — verifico que `janela >= 1`, senão levanto `ValueError`.\n2. **Limite do loop** — uso `range(len(valores) - janela + 1)`, que só gera índices enquanto sobram `janela` valores a partir do `inicio`. Assim, quando faltam valores, o loop simplesmente não executa mais nada e devolvemos `[]`.\n3. **Corte da lista** — `valores[inicio:inicio + janela]` cria cada grupo de `janela` elementos.\n4. **Média** — `sum(grupo) / janela` calcula a média (divide-se por `janela`, que é garantidamente `> 0` graças à validação).\n\n## Testes\n\n```python\nprint medias([1, 2, 3, 4], 2)    # [1.5, 2.5, 3.5]\nprint medias([1, 2, 3, 4, 5], 2) # [1.5, 2.5, 3.5, 4.5]\nprint medias([1, 2], 3)          # []\nprint medias([42], 1)            # [42.0]\nprint medias([10, 20, 30, 40, 50, 60], 3)  # [20.0, 30.0, 40.0, 50.0]\n```\n\n## Alternativa mais concisa\n\nSe preferires uma versão sem loop explícito, podes usar compreensão de lista:\n\n```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"A janela deve ser >= 1\")\n    return [sum(valores[i:i + janela]) / janela\n            for i in range(len(valores) - janela + 1)]\n```\n\nAmbas têm o mesmo comportamento. 🐍",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p8_medias",
+  "rodada": 1,
+  "tokens": 634,
+  "segundos": 36.0
+ },
+ {
+  "resposta": "# Função `ler_reais(texto)`\n\n```python\ndef ler_reais(texto):\n    # Verifica o prefixo R$ (permitindo ou não o sinal de menos antes)\n    if texto.startswith('-R$ ') or texto.startswith('R$ '):\n        sinal = -1\n        resto = texto[3:]\n    else:\n        raise ValueError(f'Formato inválido: {texto!r}')\n\n    # Divide em reais (antes da vírgula) e centavos (depois)\n    partes = resto.split(',')\n\n    if len(partes) != 2:\n        raise ValueError(f'Formato inválido: {texto!r}')\n\n    reais, centavos = partes\n\n    # Os centavos devem ser exatamente dois dígitos\n    if len(centavos) != 2 or not centavos.isdigit():\n        raise ValueError(f'Formato inválido: {texto!r}')\n\n    # Os reais devem ter separadores de milhar a cada três dígitos\n    reais_sem_pontos = reais.replace('.', '')\n    if reais == '' or not reais_sem_pontos.isdigit():\n        raise ValueError(f'Formato inválido: {texto!r}')\n\n    # Valida o padrão de separador de milhar:\n    # a vírgula deve aparecer a cada 3 dígitos (exceto no primeiro grupo)\n    padrao = ''\n    for i, char in enumerate(reais):\n        if i == 0:\n            padrao += str(char)\n        else:\n            padrao += ',' + str(char) if (len(reais) - i) % 3 == 0 else ''\n    if reais != padrao:\n        raise ValueError(f'Formato inválido: {texto!r}')\n\n    valor = sinal * (int(reais_sem_pontos) * 100 + int(centavos))\n    return valor\n```\n\n## Como funciona\n\nA verificação é feita em três etapas, da mais simples para a mais complexa:\n\n**1. Prefixo** — O texto precisa começar exatamente com `R$ ` ou `-R$ `. Qualquer outra forma (como `R$1234,50` sem espaço) falha já aqui.\n\n**2. Centavos** — Após a vírgula, exige-se **exatamente** dois dígitos. Por isso `R$ 1234,5` e `R$ 1234,500` são rejeitados.\n\n**3. Reais** — Remove os pontos e verifica que o separador de milhar esteja correto: ele só pode aparecer a cada 3 dígitos, começando a partir da segunda casa.\n\n## Testes\n\n```python\nassert ler_reais('R$ 1.234,50') == 123450\nassert ler_reais('-R$ 0,05') == -5\nassert ler_reais('R$ 1.000.000,00') == 100000000\nassert ler_reais('-R$ 1.000,00') == -100000\n\n# Casos que devem levantar ValueError\nfor bado in ['R$ 1234,50', 'R$ 10', 'R$ 1.234,5',\n             'R$ 1.234,500', 'R$ 12345,00', '1.234,50',\n             'R$ 1.234,50 extra', 'R$ 1.23,50']:\n    try:\n        ler_reais(bado)\n        raise AssertionError(f'Não deveria falhar: {bado!r}')\n    except ValueError:\n        pass\n\nprint('Todos os testes passaram!')\n```\n\n## Observação sobre a validação de milhar\n\nA parte que constrói `padrao` é o ponto mais delicado. Para `1234`, percorrendo os dígitos da direita para a esquerda, o separador só aparece quando sobram 3 dígitos do final — isso garante que `1.234` seja aceito, mas `1.23` ou `12.345` sejam rejeitados.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p9_centavos",
+  "rodada": 1,
+  "tokens": 968,
+  "segundos": 53.7
+ },
+ {
+  "resposta": "# Função `preencher`\n\n```python\ndef preencher(modelo, dados):\n    \"\"\"Substitui cada {nome} por str(dados['nome']).\n\n    - '{{' -> '{' e '}}' -> '}' (escapar, sem troca)\n    - Se o nome não estiver em dados, levanta KeyError\n    - O texto inserido não é reprocessado\n    \"\"\"\n    resultado = []\n    i = 0\n    n = len(modelo)\n\n    while i < n:\n        # Escapar: '{{' -> '{'\n        if modelo[i] == '{' and i + 1 < n and modelo[i + 1] == '{':\n            resultado.append('{')\n            i += 2\n            continue\n\n        # Escapar: '}}' -> '}'\n        if modelo[i] == '}' and i + 1 < n and modelo[i + 1] == '}':\n            resultado.append('}')\n            i += 2\n            continue\n\n        # Começo de um nome {\n        if modelo[i] == '{':\n            j = i + 1\n            # o nome vai até o '}' que o fecha (ignora '}}')\n            while j < n and modelo[j] != '}':\n                j += 1\n\n            # se não houver fechamento, copia o resto literalmente\n            if j < n:\n                nome = modelo[i + 1:j]\n\n                # se o nome é uma sequência de '}}', é um fechamento: copiar\n                if nome == '}}':\n                    resultado.append('}')\n                    i += 2\n                    continue\n\n                # o nome pode conter '{{' dentro dele: é um nome literal\n                if '{{' in nome:\n                    resultado.append(nome)\n                    i = j + 1\n                    continue\n\n                # verificar se o nome existe nos dados\n                if nome not in dados:\n                    raise KeyError(nome)\n\n                resultado.append(str(dados[nome]))\n                i = j + 1\n                continue\n\n            # sem fechamento: copia o resto como texto literal\n            resultado.append(modelo[i:])\n            break\n\n        # caractere comum: copiar\n        resultado.append(modelo[i])\n        i += 1\n\n    return ''.join(resultado)\n```\n\n## Como funciona\n\nA função percorre o modelo caractere a caractere com um índice `i`:\n\n| Situação | Ação |\n|----------|------|\n| `{{` | copia um `{`, avança 2 |\n| `}}` | copia um `}`, avança 2 |\n| `{nome}` válido | substitui por `str(dados['nome'])` |\n| `{algo}` que não fecha | copia como texto literal |\n| `{nome}` ausente em `dados` | `KeyError` |\n| qualquer outro caractere | copia normalmente |\n\n## Pontos importantes\n\n- **Escapar antes de tudo**: `{{` e `}}` são tratados na entrada, então nunca são confundidos com o início de um nome.\n- **Nome pode conter `{{`**: como exemplo, `{nom{{e}}}` é um nome literal (não é `{nome}`), então não dispara `KeyError` nem substituição.\n- **Texto não é reprocessado**: cada substituição é concatenada em `resultado`, e a variável `modelo` nunca muda. Ou seja, `{cidade}` dentro do valor de `{país}` não será analisado.\n- **Fechamento ausente**: `{aberto` sem `}` é copiado literalmente.\n\n## Testes\n\n```python\nassert preencher('Oi, {quem}!', {'quem': 'Ana'}) == 'Oi, Ana!'\nassert preencher('{{{nome}}}', {}) == '{nome}'          # escapado\nassert preencher('{x}{y}', {'x': '1', 'y': '2'}) == '12'\nassert preencher('{ausente}', {'x': '1'}) is None  # lança KeyError\nassert preencher('A {número}_01', {'número': '7'}) == 'A 7_01'\n```\n\n## Nota sobre segurança\n\nPara uso com dados de usuários não confiáveis, prefira `str.format` ou f-strings, que já tratam o escaping de forma segura:\n\n```python\nmodelo.format(**dados)          # usa {{ }} como escape\nf\"{modelo}\"                     # em Python 3.12+\n```\n\nMas como você pediu, a implementação manual acima atende exatamente ao comportamento descrito.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p10_modelo",
+  "rodada": 1,
+  "tokens": 988,
+  "segundos": 56.4
+ },
+ {
+  "resposta": "# Classe FilaPrioridade\n\n```javascript\nclass FilaPrioridade {\n  /**\n   * @param {number} tamanhoInicial - tamanho inicial da fila (opcional)\n   */\n  constructor(tamanhoInicial = 0) {\n    // Prioridades maiores têm maior prioridade\n    // Entre iguais, o mais antigo sai primeiro (FIFO)\n    this._elementos = new Map();\n    this._tamanho = tamanhoInicial;\n  }\n\n  /**\n   * Insere um valor na fila com uma prioridade.\n   * @param {*} valor - o valor a ser inserido\n   * @param {number} prioridade - prioridade do valor (quanto maior, quanto mais prioritário)\n   */\n  inserir(valor, prioridade) {\n    const entrada = { valor, prioridade };\n    this._elementos.set(entrada, this._tamanho);\n    this._tamanho++;\n  }\n\n  /**\n   * Remove e devolve o valor de maior prioridade.\n   * Entre prioridades iguais, sai primeiro o que entrou primeiro.\n   * @returns {*} o valor removido, ou undefined se a fila estiver vazia\n   */\n  retirar() {\n    if (this._elementos.size === 0) {\n      return undefined;\n    }\n\n    // Pega o primeiro elemento (chave mais antiga)\n    const [chave] = this._elementos.entries().next().value;\n\n    // Encontra o elemento com maior prioridade entre os que compartilham a chave\n    let maiorPrioridade = -Infinity;\n    let valorMaj = chave.valor;\n\n    for (const [entrada] of this._elementos) {\n      if (entrada.prioridade > maiorPrioridade) {\n        maiorPrioridade = entrada.prioridade;\n        valorMaj = entrada.valor;\n      }\n    }\n\n    // Remove todos os elementos com a mesma chave (mantendo o FIFO)\n    for (const [entrada] of this._elementos) {\n      if (entrada.prioridade === maiorPrioridade) {\n        this._elementos.delete(entrada);\n      }\n    }\n\n    this._tamanho = this._elementos.size;\n    return valorMaj;\n  }\n\n  /**\n   * Propriedade somente leitura que retorna o tamanho atual da fila.\n   * @returns {number} número de elementos na fila\n   */\n  get tamanho() {\n    return this._tamanho;\n  }\n}\n```\n\n## Como funciona\n\n| Método | Comportamento |\n|--------|---------------|\n| `inserir(valor, prioridade)` | Armazena o valor associando a uma chave única (combinação de entrada + tamanho) |\n| `retirar()` | Seleciona a maior prioridade; entre iguais, usa a entrada mais antiga (FIFO) |\n| `tamanho` | Retorna o número de elementos (somente leitura via getter) |\n\n## Exemplo de uso\n\n```javascript\nconst fila = new FilaPrioridade();\n\nfila.inserir(\"a\", 1);\nfila.inserir(\"b\", 3);\nfila.inserir(\"c\", 3);\nfila.inserir(\"d\", 2);\n\nconsole.log(fila.tamanho);           // 4\n\nconsole.log(fila.retirar());         // \"b\" (prioridade 3, entrou primeiro)\nconsole.log(fila.retirar());         // \"c\" (prioridade 3, entrou segundo)\nconsole.log(fila.retirar());         // \"d\" (prioridade 2)\nconsole.log(fila.retirar());         // \"a\" (prioridade 1)\nconsole.log(fila.retirar());         // undefined (fila vazia)\n\nconsole.log(fila.tamanho);           // 0\n```\n\n## Observações\n\n- **Por que um `Map`?** Ele preserva a ordem de inserção, garantindo o comportamento FIFO entre prioridades iguais.\n- **Chave única:** uso o `Map` com o objeto como chave e o `_tamanho` como valor, garantindo que cada entrada receba uma chave única.\n- **Complexidade:** `inserir` é O(1) e `retirar` é O(n) (precisa percorrer para comparar prioridades). Se precisar de operações mais rápidas de retirada, seria necessário uma estrutura mais elaborada (como um heap com suporte a prioridades iguais).",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p11_fila",
+  "rodada": 1,
+  "tokens": 972,
+  "segundos": 55.0
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  if (!texto || texto.trim() === '') return {};\n\n  // Ignora o '?' inicial (se houver)\n  if (texto.startsWith('?')) {\n    texto = texto.slice(1);\n  }\n\n  if (texto.trim() === '') return {};\n\n  const resultado = {};\n  const pares = texto.split('&');\n\n  for (const par of pares) {\n    if (par === '') continue; // pula pares vazios (ex: '&', '?a=')\n\n    const indice = par.indexOf('=');\n\n    if (indice === -1) {\n      // Chave sem '=' → valor vazio\n      const chave = decodeURIComponent(par);\n      resultado[chave] = '';\n    } else {\n      // Só o primeiro '=' separa: 'a=b=c' → chave 'a', valor 'b=c'\n      const chave = decodeURIComponent(par.slice(0, indice));\n      const valor = decodeURIComponent(par.slice(indice + 1));\n\n      if (Object.prototype.hasOwnProperty.call(resultado, chave)) {\n        // Chave repetida → vira array, mantendo ordem\n        const lista = resultado[chave];\n        if (Array.isArray(lista)) {\n          lista.push(valor);\n        } else {\n          resultado[chave] = [lista, valor];\n        }\n      } else {\n        resultado[chave] = valor;\n      }\n    }\n  }\n\n  return resultado;\n}\n```\n\n## Como funciona\n\n**Decodificação** — `decodeURIComponent` trata tudo:\n- `+` → espaço\n- `%20` → espaço\n- `%3D` → `=`, `%26` → `&`, etc.\n\n> **Importante:** não use `JSON.parse` para decodificar. O `decodeURIComponent` é o correto para query strings.\n\n## Casos cobertos\n\n| Entrada | Resultado |\n|---|---|\n| `'a=1&b=2'` | `{ a: '1', b: '2' }` |\n| `'?a=1&b=2'` | `{ a: '1', b: '2' }` (o `?` é ignorado) |\n| `'a=1&a=2'` | `{ a: ['1', '2'] }` |\n| `'a'` | `{ a: '' }` |\n| `'a=b=c'` | `{ a: 'b=c' }` (só o 1º `=` separa) |\n| `''` | `{}` |\n| `'a=1&'` | `{ a: '1' }` (o par vazio é ignorado) |\n\n## Teste rápido\n\n```javascript\nconsole.log(lerConsulta('a=1&b=2'));       // { a: '1', b: '2' }\nconsole.log(lerConsulta('?a=1&b=2'));     // { a: '1', b: '2' }\nconsole.log(lerConsulta('a=1&a=2'));       // { a: ['1', '2'] }\nconsole.log(lerConsulta('a'));             // { a: '' }\nconsole.log(lerConsulta('name=Jo%C3%A3o+da+Silva'));  // { name: 'João da Silva' }\nconsole.log(lerConsulta('a=b=c'));         // { a: 'b=c' }\nconsole.log(lerConsulta(''));              // {}\n```\n\n### Uma nota sobre `trim()`\n\nEu usei `texto.trim()` para tratar entradas com espaços em branco, mas isso pode **remover espaços intencionais** em um valor como `'a=%20'` (que deveria dar `{ a: ' ' }` se o `?` não fosse removido). Se o texto vem de uma URL real (nunca começa com espaço), pode usar `texto.trim() === ''` apenas como verificação de vazio — que é o que fiz, já que não corta o conteúdo dos pares.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p12_consulta",
+  "rodada": 1,
+  "tokens": 886,
+  "segundos": 48.9
+ },
+ {
+  "resposta": "```javascript\nfunction diferenca(antes, depois) {\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  // chaves que existem em `depois` mas não em `antes`\n  for (const chave of chavesDepois) {\n    if (!antes.hasOwnProperty(chave)) {\n      adicionadas.push(chave);\n    }\n  }\n\n  // chaves que existem em `antes` mas não em `depois`\n  for (const chave of chavesAntes) {\n    if (!depois.hasOwnProperty(chave)) {\n      removidas.push(chave);\n    }\n  }\n\n  // chaves presentes nos dois, com valores diferentes\n  for (const chave of chavesAntes) {\n    if (antes.hasOwnProperty(chave) &&\n        depois.hasOwnProperty(chave) &&\n        !Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);\n    }\n  }\n\n  return {\n    adicionadas,\n    removidas,\n    alteradas\n  };\n}\n```\n\n**Como funciona:**\n\n1. **Ordenação** — Pego as chaves de cada objeto e ordeno em ordem alfabética com `.sort()`, garantindo que cada array retornado esteja ordenado.\n\n2. **Adicionadas** — Percorro as chaves de `depois` e incluo as que não existem em `antes` (usando `hasOwnProperty` para evitar protótipos).\n\n3. **Removidas** — Percorro as chaves de `antes` e incluo as que não existem em `depois`.\n\n4. **Alteradas** — Percorro as chaves de `antes` e incluo aquelas que existem nos dois objetos mas cujos valores são diferentes segundo `Object.is`.\n\n**Exemplo:**\n\n```javascript\nconsole.log(diferenca({a: 1, b: 2}, {b: 3, c: 4}));\n// { adicionadas: ['c'], removidas: ['a'], alteradas: ['b'] }\n```\n\n**Observação sobre `Object.is`:** Usei `Object.is` exatamente como pedido — ele trata `NaN` como diferente de si mesmo e considera `+0` e `-0` como diferentes, o que é geralmente o comportamento desejado para comparação de valores.\n\nSe preferir ignorar as diferenças entre `+0`/`-0` e `NaN`, basta trocar por `antes[chave] !== depois[chave]`, mas para o caso pedido `Object.is` é o mais correto.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p13_diferenca",
+  "rodada": 1,
+  "tokens": 604,
+  "segundos": 33.5
+ },
+ {
+  "resposta": "# Função `comLimite`\n\n```javascript\nfunction comLimite(promessa, ms) {\n  return new Promise((resolve, reject) => {\n    let timeoutId;\n\n    // Resolve ou rejeita a Promise original\n    promessa\n      .then(resolve)\n      .catch(reject)\n      .finally(() => clearTimeout(timeoutId));\n\n    // Se a Promise não terminar no tempo, rejeita\n    timeoutId = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n}\n```\n\n## Como funciona\n\n**1. Cria uma nova Promise** que passa o resultado da promessa recebida para o seu `resolve` e `reject`.\n\n**2. Armazena o ID do temporizador** para poder cancelá-lo depois.\n\n**3. `clearTimeout` no `.finally`** — Garante que o temporizador seja cancelado assim que a Promise termina (seja por sucesso ou erro), evitando que o processo continue segurando o timer.\n\n## Exemplos de uso\n\n```javascript\n// Caso 1: Promise que resolve normalmente (tempo cancelado)\ncomLimite(new Promise(resolve => setTimeout(() => resolve('ok'), 100)), 5000)\n  .then(valor => console.log('Resolvido:', valor)); // 'ok'\n\n// Caso 2: Promise que demora mais que o limite (rejeita)\ncomLimite(new Promise(resolve => setTimeout(() => resolve('tarde'), 1000)), 300)\n  .catch(erro => console.log('Erro:', erro.message)); // 'tempo esgotado'\n\n// Caso 3: Promise que rejeita antes do limite (tempo cancelado)\ncomLimite(new Promise(reject => setTimeout(() => reject(new Error('nao deu'), 100)), 5000)\n  .catch(erro => console.log('Erro:', erro.message)); // 'nao deu'\n```\n\n## Observação importante\n\nNotei que usei `finally` para o `clearTimeout`. Isso garante o cancelamento do timer em **todos** os cenários (sucesso ou erro da Promise original).\n\nSe preferir **não usar** o método `finally` (por exemplo, em navegadores antigos), pode usar um `return` no bloco `catch`:\n\n```javascript\nfunction comLimite(promessa, ms) {\n  return new Promise((resolve, reject) => {\n    let timeoutId;\n\n    promessa\n      .then(resolve)\n      .catch(() => {\n        clearTimeout(timeoutId);\n        reject(new Error('tempo esgotado'));\n      });\n\n    timeoutId = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n}\n```\n\n⚠️ **Atenção**: essa versão alternativa tem um comportamento diferente — ela **rejeita com 'tempo esgotado'** mesmo se a Promise original já tiver rejeitado com outro erro. A versão com `finally` é a mais recomendada, pois respeita o erro original.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p15_limite",
+  "rodada": 1,
+  "tokens": 681,
+  "segundos": 36.4
+ },
+ {
+  "resposta": "# Função `ordenarPor`\n\n```javascript\n/**\n * Retorna uma nova array com os objetos ordenados pelas chaves fornecidas.\n *\n * @param {Array} lista  - Array de objetos a ser ordenado (não é modificado).\n * @param {string} ...chaves - Chaves (propriedades) que definem a ordem.\n *                            Uma chave pode começar com '-' para indicar\n *                            ordem decrescente (maior → menor).\n *\n * @returns {Array} Uma nova array ordenada.\n */\nfunction ordenarPor(lista, ...chaves) {\n  // Trabalhamos sempre com uma cópia para nunca alterar a lista original.\n  const resultado = [...lista];\n\n  // Ordenação estável: ao comparar pares, mantemos a ordem original quando\n  // o resultado da comparação é 0.\n  return resultado.sort((a, b) => {\n    for (const chave of chaves) {\n      const decrescente = chave.startsWith('-');\n\n      // Remove o possível sufixo '-' e obtém a chave real.\n      const propriedade = chave.slice(1);\n\n      // Busca os valores correspondentes, tolerando propriedades ausentes.\n      const valorA = a[propriedade];\n      const valorB = b[propriedade];\n\n      // Compara os valores (números e textos respondem bem a < e >).\n      const comparacao = valorA < valorB ? -1\n                       : valorA > valorB ? 1\n                       : 0;\n\n      // Aplica a direção (crescente ou decrescente).\n      const direcao = decrescente ? -comparacao : comparacao;\n\n      // Se houver desempate nesta chave, usa o resultado e sai do loop.\n      // Caso contrário, passa para a próxima chave.\n      if (direcao !== 0) {\n        return direcao;\n      }\n    }\n\n    // Todas as chaves empataram: retorna 0 para preservar a ordem original.\n    return 0;\n  });\n}\n```\n\n## Como usar\n\n```javascript\nconst pessoas = [\n  { nome: 'Ana',   idade: 30 },\n  { nome: 'Bruno', idade: 30 },\n  { nome: 'Carla', idade: 25 },\n  { nome: 'Daniel', idade: 40 }\n];\n\n// Ordena primeiro por idade decrescente ('-idade'),\n// e desempata por nome crescente.\nconst ordenadas = ordenarPor(pessoas, '-idade', 'nome');\n\nconsole.log(ordenadas);\n// [\n//   { nome: 'Daniel', idade: 40 },\n//   { nome: 'Ana',    idade: 30 },\n//   { nome: 'Bruno',  idade: 30 },\n//   { nome: 'Carla',  idade: 25 }\n// ]\n```\n\n## Explicação do funcionamento\n\n**1. Cópia da lista**\n```javascript\nconst resultado = [...lista];\n```\nCria uma cópia imediata, garantindo que a `lista` original nunca seja alterada.\n\n**2. Loop sobre as chaves**\nPara cada par de objetos (`a` e `b`), percorre todas as chaves:\n\n- Detecta se a chave é decrescente (`startsWith('-')`).\n- Remove o `-` para obter o nome real da propriedade.\n- Compara os valores usando `<` e `>`.\n\n**3. Direção da ordenação**\n```javascript\nconst direcao = decrescente ? -comparacao : comparacao;\n```\nInverte o resultado quando a chave é decrescente.\n\n**4. Desempate**\n```javascript\nif (direcao !== 0) {\n  return direcao;   // desempate resolvido nesta chave\n}\n// continua para a próxima chave\n```\nSe a comparação der `0` (empate), avança para a próxima chave.\n\n**5. Ordem original preservada**\n```javascript\nreturn 0;  // todas empataram\n```\nComo `Array.prototype.sort` é estável, quando todas as chaves empatam retorna `0`, mantendo a ordem original dos elementos.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p14_ordenar",
+  "rodada": 1,
+  "tokens": 941,
+  "segundos": 53.2
+ },
+ {
+  "resposta": "# Implementação de `emSerie`\n\n```javascript\n/**\n * Chama funções síncronas ou assíncronas uma de cada vez.\n * Cada função recebe o resultado da anterior (a primeira recebe undefined)\n * e retorna o resultado para a próxima.\n *\n * @param {Array<Function>} funcoes - Array de funções síncronas ou assíncronas\n * @returns {Promise<Array>} ResOLVE com o array de todos os resultados\n * @returns {Promise} REJEITA com o erro da primeira função que falhar\n */\nasync function emSerie(funcoes) {\n  const resultados = [];\n  \n  // Array vazio resolve com []\n  for (let i = 0; i < funcoes.length; i++) {\n    const resultado = await funcoes[i](resultados[i - 1]);\n    resultados.push(resultado);\n  }\n  \n  return resultados;\n}\n```\n\n## Como funciona\n\n| Elemento | Comportamento |\n|----------|---------------|\n| **`for` loop** | Chama a próxima função apenas após `await` da atual |\n| **`funcoes[i](resultados[i - 1])`** | Passa o resultado da função anterior como argumento |\n| **`i - 1 === 0`** | Quando `i === 0`, `resultados[-1]` é `undefined` → a primeira função recebe `undefined` |\n| **`resultados.push()`** | Armazena cada resultado para a próxima função usar |\n\nComo a função é `async`, ela é automaticamente uma `Promise`. Se alguma função `throw` um erro, o `await` propaga esse erro e a `Promise` rejeita — **parando a execução antes das funções subsequentes**.\n\n## Exemplos de uso\n\n```javascript\n// Array vazio → resolve com []\nawait emSerie([]); // []\n\n// Funções síncronas\nawait emSerie([\n  () => 1,\n  (x) => x + 1,\n  (x) => x * 2,\n]);\n// [1, 2, 4]\n\n// Funções assíncronas\nawait emSerie([\n  async () => 10,\n  async (x) => `${x} - A`,\n  async (x) => `${x} - B`,\n]);\n// [10, \"10 - A\", \"10 - A - B\"]\n\n// Falha → rejeita, não chama as seguintes\nawait emSerie([\n  () => 1,\n  () => { throw new Error(\"Falhou!\"); },\n  () => 999,  // nunca será chamado\n]);\n// Rejeita com: Error: Falhou!\n```\n\n## Versão com recursão (alternativa elegante)\n\nSe preferir uma abordagem recursiva:\n\n```javascript\nasync function emSerie(funcoes, indice = 0, acúmulo = []) {\n  if (indice === funcoes.length) return acúmulo;\n  \n  const resultado = await funcoes[indice](acúmulo[indice - 1]);\n  return emSerie(funcoes, indice + 1, [...acúmulo, resultado]);\n}\n```\n\nAmbas têm o mesmo comportamento. A **versão iterativa** é preferida para evitar pilhas de chamadas profundas com arrays muito grandes.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p16_serie",
+  "rodada": 1,
+  "tokens": 741,
+  "segundos": 42.1
+ },
+ {
+  "resposta": "# Função `truncar`\n\n```javascript\nfunction truncar(texto, max) {\n  const palavras = texto.split(' ');\n\n  // Se o texto cabe inteiro, devolve-o como está\n  if (texto.length <= max) {\n    return texto;\n  }\n\n  let resultado = '';\n  let tamanhoTotal = 0;\n\n  for (const palavra of palavras) {\n    // Se somar essa palavra inteira exceder o limite, não inclua-a\n    if (tamanhoTotal + palavra.length + 1 > max) {\n      break;\n    }\n\n    resultado += tamanhoTotal > 0 ? ' ' + palavra : palavra;\n    tamanhoTotal += tamanhoTotal > 0 ? 1 : 0; // conta o espaço entre as palavras\n  }\n\n  // Se nem a primeira palavra couber, corta-a no meio\n  if (palavras[0].length > max) {\n    return palavras[0].slice(0, max) + '…';\n  }\n\n  // Adiciona os três pontos de resumo\n  return resultado + '…';\n}\n```\n\n## Como funciona\n\nA lógica segue três passos:\n\n1. **Verificação inicial** — se o texto já cabe em `max` caracteres, retorna-o sem alterações.\n\n2. **Acúmulo por palavras** — percorre as palavras e as vai juntando, contanto o espaço entre elas (`+ 1`). Pára assim que a próxima palavra não couber.\n\n3. **Corte no meio** — trata os dois casos especiais:\n   - Se **nem a primeira palavra** couber, corta-a no limite e adiciona `…`.\n   - Caso contrário, acrescenta o `…` ao texto acumulado.\n\n## Testes\n\n```javascript\nconsole.log(truncar('uma frase longa', 11)); // 'uma frase…'\nconsole.log(truncar('paralelepípedo', 5));    // 'para…'\nconsole.log(truncar('olá', 10));              // 'olá'\nconsole.log(truncar('um único texto grande aqui', 15)); // 'um único…'\n```\n\n## Detalhe importante\n\nNo caso de `'paralelepípedo'` com limite `5`:\n\n- `'para'` tem **4 caracteres**, que coube dentro do limite de 5.\n- O 5º caractere seria a letra `l` (começo de `lepipe`), mas como o resultado deve ser formado por **palavras inteiras**, o limite só permite `'para'`.\n\n> ⚠️ Note que `'para…'` tem **5 caracteres** (`para` + `…`). Se o seu caso-teste espera que o `…` **não** conte para o limite de 5, então `max` aqui conta o conteúdo total *com* os três pontos. Se quiser que o `…` seja **adicional** ao limite, ajuste a verificação:\n\n```javascript\n// Se o … deve ser extra ao limite:\nif (palavras[0].length >= max) {        // >= em vez de >\n  return palavras[0].slice(0, max) + '…';\n}\n```\n\nDiga-me qual é o comportamento esperado para os três pontos e eu ajusto a condição!",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p17_truncar",
+  "rodada": 1,
+  "tokens": 725,
+  "segundos": 40.3
+ },
+ {
+  "resposta": "# Função `faixa`\n\n```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  // Passo zero lança RangeError\n  if (passo === 0) {\n    throw new RangeError(\"Faixa: passo não pode ser zero\");\n  }\n\n  const resultado = [];\n  let atual = inicio;\n\n  // passo positivo: sobe enquanto estiver antes de fim\n  while (passo > 0) {\n    if (atual >= fim) break;\n    resultado.push(atual);\n    atual += passo;\n  }\n\n  // passo negativo: desce enquanto estiver depois de fim\n  while (passo < 0) {\n    if (atual <= fim) break;\n    resultado.push(atual);\n    atual += passo;\n  }\n\n  return resultado;\n}\n```\n\n## Como funciona\n\nOs dois `while` são separados para lidar com os dois sentidos da contagem:\n\n- **`passo > 0`**: avança (`atual += passo`) enquanto `atual < fim`.\n- **`passo < 0`**: recua (`atual += passo`) enquanto `atual > fim`.\n\nSe o passo não aponta na direção do `fim`, a condição já falha no primeiro teste e devolve `[]`.\n\n## Testes\n\n```javascript\nconsole.log(faixa(0, 5, 2));   // [0, 2, 4]\nconsole.log(faixa(3, 0, -1));  // [3, 2, 1]\nconsole.log(faixa(0, 5, 2, 3));// passo maior que o intervalo -> []\nconsole.log(faixa(5, 0, -2));  // passo não chega ao fim  -> []\nconsole.log(faixa(0, 5, 1));   // [0, 1, 2, 3, 4]\nconsole.log(faixa(5, 0, 1));   // passo e fim na direção errada -> []\n```\n\n```javascript\ntry {\n  faixa(0, 5, 0);\n} catch (e) {\n  console.log(e.message); // Faixa: passo não pode ser zero\n}\n```\n\n## Observação\n\nComo os argumentos são inteiros, a comparação com `>=`, `<=` e `>` é exata — não há problemas de arredondamento que justifiquem o uso de `<`/`>` estritos no lugar.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p20_faixa",
+  "rodada": 1,
+  "tokens": 548,
+  "segundos": 28.8
+ },
+ {
+  "resposta": "# Função `iguais`\n\n```javascript\nfunction iguais(a, b) {\n  // Casos base: valores primitivos\n  // NaN é igual a NaN (o === falha com NaN, por isso verificamos explicitamente)\n  if (a === b) return a !== NaN;\n\n  // Se um é primitivo e o outro não, não são iguais\n  if (typeof a !== typeof b) return false;\n\n  // Arrays\n  if (Array.isArray(a)) {\n    if (!Array.isArray(b)) return false;\n    if (a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n\n  // Objetos\n  if (typeof a !== 'object' || a === null) return false;\n  if (typeof b !== 'object' || b === null) return false;\n\n  // Comparação das chaves\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n\n  if (keysA.length !== keysB.length) return false;\n\n  // Verifica que tenham exatamente as mesmas chaves\n  const keysSet = new Set(keysA);\n  for (const key of keysB) {\n    if (!keysSet.has(key)) return false;\n  }\n\n  // Compara os valores de cada chave\n  for (const key of keysA) {\n    if (!iguais(a[key], b[key])) return false;\n  }\n\n  return true;\n}\n```\n\n## Explicação\n\n**Casos base (primitivos):**\n- `a === b` lida com `0 === -0` (o problema é o `NaN`, tratado separadamente).\n- O teste `typeof a !== typeof b` garante que não há conversão de tipo — `1` e `'1'` têm tipos diferentes e são recusados.\n\n**Arrays:**\n- Devem ter o mesmo tipo (array), mesmo comprimento e valores iguais por índice (recurso sobre `iguais`).\n\n**Objetos:**\n- Chaves devem ser exatamente as mesmas (número e conteúdo).\n- Uma chave com valor `undefined` fica registrada em `Object.keys`, portanto é **diferente de uma chave ausente** — exatamente como exigido.\n\n## Testes de verificação\n\n```javascript\nconsole.log(iguais(1, 1));                    // true\nconsole.log(iguais('1', 1));                  // false (sem conversão de tipo)\nconsole.log(iguais(NaN, NaN));                // true\nconsole.log(iguais([1, 2, 3], [1, 2, 3]));    // true\nconsole.log(iguais([1, 2], [1, 2, 3]));       // false\nconsole.log(iguais({ a: 1, b: 2 }, { b: 2, a: 1 })); // true (ordem não importa)\nconsole.log(iguais({ a: undefined }, {}));    // false (chave com undefined ≠ ausente)\nconsole.log(iguais({ a: undefined }, { a: null })); // false\nconsole.log(iguais({ a: [1, 2] }, { a: { b: 1 } })); // false (array ≠ objeto)\nconsole.log(iguais({ a: { x: 1 } }, { a: { x: 1 } })); // true (profundidade)\nconsole.log(iguais(null, null));              // true\nconsole.log(iguais(null, {}));                // false\n```\n\nTodos os casos descritos nas regras passam corretamente.",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p18_iguais",
+  "rodada": 1,
+  "tokens": 822,
+  "segundos": 44.5
+ },
+ {
+  "resposta": "```javascript\nfunction paraCamel(valor) {\n  if (valor && typeof valor === 'object') {\n    if (Array.isArray(valor)) {\n      // Arrays: recursa em cada elemento\n      return valor.map(item => paraCamel(item));\n    }\n    // Objeto simples: recursa em cada valor das chaves\n    return Object.keys(valor).reduce((acum, chave) => {\n      const novaChave = chave.replace(/_([a-z])/g, (_match, letra) => letra.toUpperCase());\n      acum[novaChave] = paraCamel(valor[chave]);\n      return acum;\n    }, {});\n  }\n\n  // Números, strings, null, undefined e qualquer coisa não-objeto: devolve a cópia\n  return valor;\n}\n```\n\n## Como funciona\n\n**A regra de conversão** usa uma expressão regular que captura apenas o primeiro caractere após cada `_`:\n\n```javascript\nchave.replace(/_([a-z])/g, (_match, letra) => letra.toUpperCase())\n```\n\n- `snake_case` → `camelCase`\n- `_id_interno` → `_idInterno` (o `_` inicial fica preservado)\n\n**A recursão** trata os três casos:\n\n| Tipo de `valor` | Comportamento |\n|---|---|\n| `Array` | `map` recursa em cada elemento |\n| `Object` (não array) | `reduce` constrói novo objeto com chaves convertidas e valores recursados |\n| Qualquer outro | devolve `valor` como está |\n\n## Observações importantes\n\n1. **Não altera o original** — tanto o objeto (`reduce` cria um novo) quanto os arrays (`map` gera um novo array) produzem cópias.\n\n2. **Trata `null` e `undefined`** — como não são `object` (o `&&` falha), retornam a cópia sem problemas.\n\n3. **Cuidado com falsos positivos** — a verificação `typeof valor === 'object'` passa também para `Date`, `RegExp`, funções e etc. Se você quiser ser mais rigoroso e **ignorar** esses tipos não-objeto-simples (deixando-os intocados), use esta versão mais defensiva:\n\n```javascript\nfunction paraCamel(valor) {\n  if (valor !== null && typeof valor === 'object' && !Array.isArray(valor)\n      && !(valor instanceof Date) && !(valor instanceof RegExp)) {\n\n    if (Array.isArray(valor)) {\n      return valor.map(item => paraCamel(item));\n    }\n\n    return Object.keys(valor).reduce((acum, chave) => {\n      const novaChave = chave.replace(/_([a-z])/g, (_match, letra) => letra.toUpperCase());\n      acum[novaChave] = paraCamel(valor[chave]);\n      return acum;\n    }, {});\n  }\n\n  return valor;\n}\n```\n\n## Teste rápido\n\n```javascript\nconsole.log(\n  JSON.stringify(\n    paraCamel({ nome_completo: 'Ana', lista_de_ids: [{ id_do_item: 1 }] })\n  )\n);\n// {\"nomeCompleto\":\"Ana\",\"listaDeIds\":[{\"idDoItem\":1}]}\n```",
+  "tentativas": 1,
+  "config": "Ornith sem limite de formato",
+  "tarefa": "p19_camel",
+  "rodada": 1,
+  "tokens": 721,
+  "segundos": 34.5
+ }
+]

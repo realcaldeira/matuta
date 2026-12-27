@@ -1,6 +1,6 @@
 """Mede os tokens por segundo do perfil com e sem a aceleração por repetição, num servidor à parte (porta 11501).
 
-Uso: python3 testes/velocidade.py [saida.json] [--modos normal ngram-simple] [--modelo qwen3.5-pt-codigo]
+Uso: python3 testes/velocidade.py [saida.json] [--modos normal ngram-simple rust] [--modelo qwen3.5-pt-codigo]
 O motor do Ollama sabe propor de uma vez um trecho que já apareceu na conversa e só conferir se é o que o modelo
 escreveria, o que é mais rápido quando há repetição. O texto nem sempre sai igual: conferir vários tokens juntos muda
 o arredondamento das contas, e uma palavra diferente leva a resposta por outro caminho. Por isso o relatório conta
@@ -8,6 +8,7 @@ também as respostas iguais às do modo normal e as que passam nos testes oculto
 do menu, na temperatura do menu:
   do zero    escrever uma função nova
   corrigir   o menu devolve o erro e o modelo reescreve o código com a correção
+O modo rust usa o motor do /motor rust, sem servidor. Ele precisa estar compilado em menu/matuta.
 Feche os modelos carregados antes (ollama stop). O Ollama aberto no Mac não é tocado.
 """
 import argparse
@@ -62,6 +63,25 @@ def medir(modo, modelo, erradas):
         medidas.append(dict(uso=atual["uso"], tarefa=atual["tarefa"], tokens=r["eval_count"],
                             segundos=r["eval_duration"] / 1e9, texto=r["message"]["content"]))
         return r["message"]["content"], False
+
+    def percorrer():
+        menu.consultar([dict(role="user", content="oi")], False, dict(num_ctx=8192, num_predict=4))
+        for tid in DO_ZERO:
+            atual.update(uso="do zero", tarefa=tid)
+            pedir([dict(role="user", content=PEDIDOS[tid])], 2)
+        for tid, errada in erradas.items():
+            atual.update(uso="corrigir", tarefa=tid, errada=errada)
+            menu.resolver_com_exemplos(pedir, PEDIDOS[tid], EXEMPLOS[tid], "geral", 2, lambda codigo: True)
+    if modo == "rust":
+        menu.MOTOR.ligado = True
+        try:
+            percorrer()
+            if menu.MOTOR.avisado:
+                raise SystemExit("O motor Rust falhou: " + menu.MOTOR.avisado)
+        finally:
+            menu.MOTOR.ligado = False
+            menu.MOTOR.fechar()
+        return medidas
     with open(os.path.join(tempfile.gettempdir(), f"matuta-velocidade-{modo}.log"), "w") as log:
         servidor = subprocess.Popen([OLLAMA, "serve"], env=amb, stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -71,13 +91,7 @@ def medir(modo, modelo, erradas):
                     break
                 except OSError:
                     time.sleep(0.5)
-            menu.consultar([dict(role="user", content="oi")], False, dict(num_ctx=8192, num_predict=4))
-            for tid in DO_ZERO:
-                atual.update(uso="do zero", tarefa=tid)
-                pedir([dict(role="user", content=PEDIDOS[tid])], 2)
-            for tid, errada in erradas.items():
-                atual.update(uso="corrigir", tarefa=tid, errada=errada)
-                menu.resolver_com_exemplos(pedir, PEDIDOS[tid], EXEMPLOS[tid], "geral", 2, lambda codigo: True)
+            percorrer()
         finally:
             servidor.terminate()
             servidor.wait(20)

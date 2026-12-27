@@ -119,7 +119,7 @@ PERGUNTAS = {
 
 def limpar(resposta):
     """Tira a formatação que atrapalha a busca: negrito, crases, LaTeX e espaços especiais."""
-    return re.sub(r"[*`\\{}$]", "", resposta.replace("\u00a0", " ").replace("\u202f", " "))
+    return re.sub(r"[*`\\{}]|(?<!R)\$", "", resposta.replace("\u00a0", " ").replace("\u202f", " "))
 
 
 def sem_codigo(resposta):

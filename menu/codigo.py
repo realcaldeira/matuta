@@ -1,6 +1,7 @@
 """Consulta o Qwen local com trechos do projeto e saída opcional dos testes."""
 import argparse
 import ast
+import codecs
 import contextlib
 import functools
 import http.client
@@ -62,7 +63,7 @@ def motivo(e):
 
 
 # Depois de password: um trecho longo sem espaço. "A senha precisa ter 8 caracteres" é uma mensagem do programa.
-SEGREDO = re.compile(r"-----BEGIN .*PRIVATE KEY-----|(?i:api[_-]?key|password|secret|token)\s*[:=]\s*['\"](?:[^'\"\s]{12,}['\"]|[^'\"]*[^'\"\s]{20,})")
+SEGREDO = re.compile(r"-----BEGIN .*PRIVATE KEY-----|(?i:api[_-]?key|password|secret|token)\s*[:=]\s*['\"](?:[^'\"\s]{12,}['\"]|[^'\"\n]*[^'\"\s]{20,})")
 
 
 class Privado(ValueError):
@@ -250,6 +251,10 @@ def mostrar(v):
         return f"um {type(v).__name__} que não dá para mostrar ({nome(e)})"
 def rodar(texto, modo):
     faltam = {k: v for k, v in nomes.items() if modo == "eval" and k in texto and k not in g}  # true é True escrito como no JavaScript
+    for k, (de, nome_la) in DE_FORA.items():  # date(2026, 1, 1) sem o import
+        if modo == "eval" and k not in g and re.search(rf"\b{k}\s*[(.]", texto):
+            modulo_de_fora = __import__(de)
+            faltam[k] = modulo_de_fora if k == "datetime" and re.search(r"\bdatetime\.", texto) else getattr(modulo_de_fora, nome_la)
     v = eval(compile(texto, "exemplo", modo, ast.PyCF_ALLOW_TOP_LEVEL_AWAIT), g, *([faltam] if faltam else []))
     if not hasattr(type(v), "__await__"):
         return v
@@ -259,6 +264,8 @@ def rodar(texto, modo):
     async def esperar():
         return await v
     return laco.run_until_complete(esperar())
+DE_FORA = {"date": ("datetime", "date"), "datetime": ("datetime", "datetime"), "time": ("datetime", "time"),
+           "timedelta": ("datetime", "timedelta"), "Decimal": ("decimal", "Decimal"), "Fraction": ("fractions", "Fraction")}
 nomes = {"true": True, "false": False, "null": None, "undefined": None, "inf": float("inf"), "Infinity": float("inf"), "nan": float("nan"), "NaN": float("nan")}
 def esperado(b):
     try:
@@ -281,7 +288,17 @@ def igual(v, b):
         e = (float if isinstance(v, (int, float)) else type(v))(b.replace(".", "").replace(",", "."))
     else:
         e = esperado(b)
-    return bool(v == e) or bool(v != v and e != e)
+    return bool(v == e) or bool(v != v and e != e) or mesmos(v, e)
+def mesmos(a, b):  # dois objetos de uma classe da solução sem __eq__: valem os atributos
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, (list, tuple)):
+        return len(a) == len(b) and all(map(mesmos, a, b))
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(mesmos(a[k], b[k]) for k in a)
+    if type(a).__eq__ is object.__eq__ and type(a).__module__ == "solucao" and getattr(a, "__dict__", None):
+        return mesmos(vars(a), vars(b))
+    return bool(a == b)
 def e_o_erro(e, tipo, mensagem):
     return tipo in [c.__name__ for c in type(e).__mro__] and mensagem in str(e)
 def sem_querer(e):  # nome que não existe, na solução ou no próprio exemplo, é defeito do código, e não o erro pedido
@@ -290,7 +307,11 @@ def sem_querer(e):  # nome que não existe, na solução ou no próprio exemplo,
         onde = onde.tb_next
     return isinstance(e, NameError) or isinstance(e, AttributeError) and onde.tb_frame.f_code.co_filename == "exemplo"
 try:
-    exec(compile(open("solucao.py", encoding="utf-8").read(), "solucao.py", "exec"), g)
+    fonte = open("solucao.py", encoding="utf-8").read()
+    if "unittest" in fonte:  # os testes que a resposta traz não rodam, e o main() deles encerraria o programa
+        import unittest
+        unittest.main = lambda *a, **k: None
+    exec(compile(fonte, "solucao.py", "exec"), g)
 except Exception as e:
     falhas.append("ao carregar, o código lançou " + nome(e))
 else:
@@ -408,10 +429,18 @@ def define(codigo, nome):
 OUTRAS = set("go golang java kotlin swift c cpp c++ h csharp cs c# rust rs ruby rb php scala dart lua perl elixir haskell r sql bash sh shell zsh html css".split())
 
 
+ABRE_BLOCO = re.compile(r"(?m)(?:^[ \t]*(?:(?:[-*>]|\d+[.)])[ \t]+)*|:[ \t]*|(?<=```)(?=```\w))```([\w+#-]*)[^\n`]*\n")
+
+
 def blocos(texto):
     """Os blocos entre cercas da resposta: [(marca em minúsculas, código)]. Um ``` no meio de uma linha do código não fecha o bloco."""
-    return [(marca.lower(), codigo) for marca, codigo in re.findall(
-        r"(?ms)(?:^[ \t]*(?:(?:[-*>]|\d+[.)])[ \t]+)*|:[ \t]*|(?<=```)(?=```\w))```([\w+#-]*)[^\n]*\n(.*?)(?:^[ \t]*```|```[ \t]*$|\Z)", texto)]
+    achados, pos = [], 0
+    while abre := ABRE_BLOCO.search(texto, pos):
+        recuo = len(abre[0].split("```")[0])  # uma cerca mais para dentro é do próprio código, como o exemplo de uma docstring
+        fecha = re.compile(rf"(?m)^[ \t]{{0,{recuo + 3}}}```|(?<=[^ \t\n`])```[ \t]*$").search(texto, abre.end())
+        achados.append((abre[1].lower(), texto[abre.end():fecha.start() if fecha else len(texto)]))
+        pos = fecha.end() if fecha else len(texto)
+    return achados
 
 
 def niveis(codigo):
@@ -463,9 +492,14 @@ def extrair_codigo(texto, nome=None, ling=None, pedido=""):
     todos = candidatos(texto, [nome] if isinstance(nome, str) else nome or [], ling, pedido)
     if not todos:
         return texto, None
-    marca, codigo = max(todos, key=lambda b: len(b[1]))
-    if codigo[:1].isspace():  # bloco dentro de uma lista vem recuado
-        codigo = textwrap.dedent(codigo)
+    maior = max(todos, key=lambda b: len(b[1]))
+    marca, partes = maior[0], [maior]
+    for bloco in todos:  # soma em um bloco e sub em outro: os exemplos chamam as duas
+        if CERCAS.get(bloco[0]) == CERCAS.get(marca) and any(
+                define(bloco[1], n) and not any(define(c, n) for _, c in partes) for n in ([nome] if isinstance(nome, str) else nome or [])):
+            partes.append(bloco)
+    # bloco dentro de uma lista vem recuado
+    codigo = "\n".join(textwrap.dedent(c) if c[:1].isspace() else c for _, c in sorted(partes, key=todos.index))
     return codigo, "outra" if marca in OUTRAS else CERCAS.get(marca)
 
 
@@ -534,7 +568,8 @@ def codigo_da_pessoa(pedido, ling):
     """O código que veio com o pedido, em arquivo ou colado, para rodar com a resposta que só traz a função mudada."""
     achados = [conteudo for _, arquivo, conteudo in separar_anexos(pedido) if arquivo and CERCAS.get(Path(arquivo).suffix[1:].lower()) == ling]
     texto = pedido.partition(AVISO_DOS_ANEXOS)[0]
-    colados = [codigo for marca, codigo in blocos(texto) if CERCAS.get(marca, ling) == ling]
+    erro = erro_de_sintaxe_py if ling == "py" else lambda c: erro_de_sintaxe_js(c, ling)
+    colados = [codigo for marca, codigo in blocos(texto) if CERCAS.get(marca, ling) == ling and not erro(codigo)]  # um traceback não é código
     if not blocos(texto):  # colado sem cercas, com a pergunta antes ou depois
         linhas = texto.splitlines()
         inicio = next((i for i, x in enumerate(linhas) if re.match(r"(?:import|from|def|class|async|const|let|var|function|export|interface|type)\b|@\w", x)), len(linhas))
@@ -620,7 +655,10 @@ def completar_leitura(lido, pedido, historico, foco):
     if pede and not (nome and (re.search(rf"(?i)(?<![\w$]){re.escape(nome)}(?![\w$])", texto) or FALA_DE_OUTRA.search(texto) or any(define(c, nome) for c in codigos))):
         definidos = [n for *_, c in anexos for n in nomes_definidos(c)] or next(filter(None, (
             nomes_definidos("\n".join(c for _, c in blocos(m["content"])) or m["content"]) for m in reversed(historico) if m["role"] == "assistant")), [])
-        nome = nome if not definidos else definidos[0] if len(definidos) == 1 else None
+        # "verifique se um número é primo" pede coisa nova, e o primo de eh_primo está no pedido
+        novo = nome and re.search(r"(?i)\buma?\b", texto) and any(
+            len(p) >= 4 and re.search(rf"(?i)\b{re.escape(p)}\b", texto) for p in re.split(r"_|(?<=[a-z])(?=[A-Z])", nome))
+        nome = nome if novo or not definidos else definidos[0] if len(definidos) == 1 else None
     return ling, nome, pede
 
 
@@ -636,10 +674,27 @@ TITULO = re.compile(r"\s*(?!(?:else|try|finally|except)\b)[^\W\d]+(?:[ \t]+[^\W\
 
 
 
+def sem_impressao(expr, ling):
+    """print(soma(1, 2)) confere o mesmo que soma(1, 2): o que o print devolve não diz nada."""
+    dentro = re.fullmatch(r"print\((.+)\)" if ling == "py" else r"console\.log\((.+)\)", expr)
+    if not dentro:
+        return expr
+    nivel = 0
+    for c in re.sub(TEXTO, "_", dentro[1]):
+        nivel += (c in "([{") - (c in ")]}")
+        if nivel < 0 or c == "," and not nivel:  # mais de um valor, ou o parêntese do fim é de outra chamada
+            return expr
+    return dentro[1]
+
+
 def ler_exemplos(linhas, ling):
     """Separa os exemplos em ("valor", expressão, esperado), ("erro", expressão, tipo[, mensagem]) e ("codigo", texto, "")."""
     itens, sem_textos = [], lambda s: re.sub(TEXTO, lambda a: "_" * len(a[0]), s)
-    for linha in textwrap.dedent("\n".join(linhas)).split("\n"):
+    linhas = textwrap.dedent("\n".join(linhas)).split("\n")
+    numeros = [re.match(r"\s*(\d+)\s+-\s+", x) for x in linhas if " -> " in x]
+    if len(numeros) > 1 and all(numeros) and [int(m[1]) for m in numeros] == list(range(1, len(numeros) + 1)):
+        linhas = [re.sub(r"^\s*\d+\s+-\s+", "", x) if " -> " in x else x for x in linhas]  # 1 - soma(1, 2) -> 3
+    for linha in linhas:
         if TITULO.fullmatch(linha) and not itens:
             continue
         seta = sem_textos(linha).rfind(" -> ")  # a que está dentro de um texto não separa nada
@@ -651,7 +706,7 @@ def ler_exemplos(linhas, ling):
             elif linha.strip():
                 itens.append(["codigo", linha, ""])
             continue
-        expr, esperado = MARCADOR.sub("", linha[:seta]).strip(), linha[seta + 4:].strip()
+        expr, esperado = sem_impressao(MARCADOR.sub("", linha[:seta]).strip(), ling), linha[seta + 4:].strip()
         comentario = re.search(r"\s#" if ling == "py" else r"\s(?:#|//)", sem_textos(esperado))
         esperado = esperado[:comentario and comentario.start()].rstrip("; ")
         if ling != "py":  # Promise { 1 } e Map([...]) são como o Node mostra o valor, não como se escreve
@@ -692,10 +747,10 @@ def conferir_escrita(exemplos, ling):
 
     É a do pedido, `ling`, se eles valem nela. Se não, a primeira em que valem, porque o menu pode ter entendido mal o pedido.
     """
-    if not any(" -> " in e or re.match(r"\s*assert\b", e) for e in exemplos):
+    if not any(" -> " in e or re.match(r"\s*(?:await\s+)?assert\b", e) for e in exemplos):
         raise ValueError("Nenhum exemplo diz o resultado esperado. Escreva um por linha, como em soma(2, 3) -> 5.")
     for e in exemplos:
-        if " -> " not in e and not re.match(r"\s*assert\b", e) and COMPARA.match(e):
+        if " -> " not in e and not re.match(r"\s*(?:await\s+)?assert\b", e) and COMPARA.match(e):
             raise ValueError(f"Esta linha não confere nada: {e.strip()}. Escreva o resultado depois de ->, como em soma(2, 3) -> 5.")
     if not ling or ling == "outra":
         return ling
@@ -709,6 +764,11 @@ def conferir_escrita(exemplos, ling):
         except ValueError as e:
             erros.append(e)
     raise erros[0]
+
+
+def _com_await(itens):
+    """assert.rejects sem await passaria sempre: o programa sai antes de a Promise ser rejeitada."""
+    return [(t, re.sub(r"(?m)^(\s*)(?=assert\.(?:rejects|doesNotReject)\b)", r"\1await ", a) if t == "codigo" else a, *r) for t, a, *r in itens]
 
 
 def _conferir_js(itens, ling):
@@ -729,7 +789,7 @@ def _montar_js(itens, ling, textos):
     # quem escreve o espaço especial ou o -0 no exemplo quer que eles contem
     exato = json.dumps(any(re.search(r"(?i)\\u00a0|\\xa0|\\u202f|(?<![\w.)\]])-0(?![\w.])", a + " " + b) for _, a, b, *_ in itens))
     linhas = []
-    for tipo, a, b, *mensagem in itens:  # a quebra de linha antes do ")" é para um // comentário no fim do exemplo
+    for tipo, a, b, *mensagem in _com_await(itens):  # a quebra de linha antes do ")" é para um // comentário no fim do exemplo
         if tipo == "codigo":
             linhas.append(a)
         elif tipo == "valor":
@@ -804,11 +864,20 @@ def _rodar_isolado(argv, pasta, limite):
     return passou_do_tempo, *textos
 
 
+TRECHOS_JS = re.compile(r"""//[^\n]*|/\*[\s\S]*?\*/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|(`(?:\\.|[^`\\])*`)""")
+
+
+def _fora_de_texto(padrao, troca, codigo):
+    """re.sub que não mexe no que está dentro de um texto entre crases."""
+    textos = [m.span(1) for m in TRECHOS_JS.finditer(codigo) if m[1]]
+    return re.sub(padrao, lambda m: m[0] if any(a < m.start() < b for a, b in textos) else m.expand(troca), codigo)
+
+
 def _sem_export(codigo):
     """Não há para quem exportar, e com export o Node recusaria o require. Sozinho, { nome: 1 } seria um bloco."""
-    codigo = re.sub(r"(?m)^[ \t]*export\s*\{[^}]*\}(?!\s*from\b)", "", codigo)
-    codigo = re.sub(r"(?m)^[ \t]*export\s+default\s+(?=[\[{])", ";void ", codigo)
-    codigo = re.sub(r"(?m)^[ \t]*export\s+(?:default\s+)?(?=[\w(])", ";", codigo)
+    codigo = _fora_de_texto(r"(?m)^[ \t]*export\s*\{[^}]*\}(?!\s*from\b)", "", codigo)
+    codigo = _fora_de_texto(r"(?m)^[ \t]*export\s+default\s+(?=[\[{])", ";void ", codigo)
+    codigo = _fora_de_texto(r"(?m)^[ \t]*export\s+(?:default\s+)?(?=[\w(])", ";", codigo)
     # o programa principal da resposta não roda, como o `if __name__ == "__main__"` do Python
     return re.sub(r"\brequire\.main\s*={2,3}\s*module\b|\bmodule\s*={2,3}\s*require\.main\b|\bimport\.meta\.main\b", "false", codigo)
 
@@ -899,7 +968,8 @@ def nome_pedido(pedido):
 def arrumar_caso(caso, nome, ling):
     """O caso com os deslizes de escrita do modelo desfeitos, ou None se ele usa um objeto que ninguém criou."""
     acao, _, resultado = caso[-1].rpartition(" -> ")
-    resultado = re.sub(r"""^(["'`]?)erro (?:Tipo|(\w+))\1$""", lambda a: "erro " + a[2] if a[2] else "erro", resultado)  # "Tipo" é do formato que ele recebe
+    resultado = re.sub(r"""^(["'`]?)erro (?:Tipo|(\w+))\1$""",  # "Tipo" é do formato que ele recebe. "erro grave", entre aspas, é um texto
+                       lambda a: a[0] if a[1] and a[2] and not a[2][0].isupper() else "erro " + a[2] if a[2] else "erro", resultado)
     compara = re.fullmatch(r"([\w$.]+\(.*\)) ={2,3} (.+)", resultado)  # c.por('Pão', 2) -> c.total() == 2
     caso = [*caso[:-1], acao, f"{compara[1]} -> {compara[2]}"] if compara else [*caso[:-1], f"{acao} -> {resultado}"]
     if not nome[:1].isupper():
@@ -977,6 +1047,10 @@ SO_ESTAS = "Só sei conferir código em Python, JavaScript e TypeScript."
 JSX = re.compile(r"(?:\breturn|=>|[=(?]|&&)\s*<(?:\w[\w.]*[\s/>]|>)(?s:.*)(?:</|/>)")
 
 
+OUTRO_NOME = dict(bs4="beautifulsoup4?", PIL="pillow", sklearn="scikit-learn", yaml="pyyaml", cv2="opencv(?:-python)?",
+                  dateutil="python-dateutil", dotenv="python-dotenv", Crypto="pycryptodome", jwt="pyjwt", serial="pyserial")
+
+
 def sem_como_conferir(falhas, pedido, codigo):
     """Por que o código não pode ser executado aqui quando a culpa não é dele, ou None.
 
@@ -984,6 +1058,10 @@ def sem_como_conferir(falhas, pedido, codigo):
     """
     if PRIVADOS in falhas[-1]:
         return f"o exemplo {falhas[-1]}. Confira pelo que um método devolve."
+    if "EOFError" in falhas[-1] and re.search(r"\binput\s*\(", codigo):
+        return "ele lê do teclado com input(). Peça só a função."
+    if re.search(r"serve_forever|\.listen\s*\(", codigo) and re.search(r"PermissionError|EPERM|passou de \d+ s", falhas[-1]):
+        return "ele abre um servidor, e a conferência roda sem rede. Peça só a função."
     if "SyntaxError" in falhas[-1] and JSX.search(codigo):
         return "o Node não executa JSX, as tags no meio do JavaScript."
     if "ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX" in falhas[-1]:
@@ -994,7 +1072,7 @@ def sem_como_conferir(falhas, pedido, codigo):
         return f"ele usa {vizinho[1]}, que é outro arquivo do seu projeto."
     achado = re.search(r"No module named '([\w.]+)'|Cannot find (?:module|package) '([^'./][^']*)'", falhas[-1])
     modulo = achado and (achado[1] or achado[2]).split(".")[0]
-    if modulo and re.search(rf"(?i)(?<!\w){re.escape(modulo)}(?!\w)", pedido):
+    if modulo and re.search(rf"(?i)(?<!\w)(?:{re.escape(modulo)}|{OUTRO_NOME.get(modulo, re.escape(modulo))})(?!\w)", pedido):
         return f"{modulo} não está instalado aqui."
 
 
@@ -1041,7 +1119,7 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, 
             continue
         codigo, marca = extrair_codigo(resposta, nomes, previsto, vistos)
         versoes = [c for _, c in candidatos(resposta, nomes, previsto, vistos) if any(define(c, x) for x in nomes)]
-        if len(versoes) > 1:
+        if len(versoes) > 1 and not all(textwrap.dedent(v) in codigo for v in versoes):
             atual["versao"] = versoes.index(max(versoes, key=len)) + 1, len(versoes)
         vistos += "\n" + codigo  # a próxima resposta pode citar este código antes do corrigido
         marca = marca or lingua_do_codigo(codigo)
@@ -1087,15 +1165,24 @@ AUTO = {False: 0.2, True: 0.6}
 # Para sugerir casos vale variar. Com temperatura baixa o modelo repetia o mesmo caso até o limite.
 OPCOES_DOS_CASOS = dict(temperature=0.6, presence_penalty=1.0, num_predict=900)
 OPCOES_DA_LEITURA = dict(temperature=0, num_predict=150)
+BINARIO = Path(__file__).with_name("matuta")
+AUXILIAR = Path.home() / ".cache" / "matuta" / "Qwen3.5-0.8B-Q4_K_M.gguf"
+
+
+def motor_padrao():
+    """O Rust, se o instalador deixou o motor e o modelo auxiliar no lugar. As medidas estão em docs/estudo.md."""
+    return "rust" if BINARIO.is_file() and AUXILIAR.is_file() else "ollama"
+
+
 PADRAO = dict(idioma="pt-br", foco="geral", estilo="equilibrado", temperatura="auto",
-              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42, tentativas=3, casos="não")
+              contexto=8192, pensar="não", revisao="não", limite=2048, semente=42, tentativas=3, casos="não", motor=motor_padrao())
 ESCOLHAS = dict(idioma=["pt-br","inglês","espanhol"], foco=["geral","javascript","typescript","python","sql"],
-                estilo=["equilibrado","curto","detalhado","só código"], pensar=["não","sim"],
+                estilo=["equilibrado","curto","detalhado","só código"], pensar=["não","sim","auto"],
                 contexto=[4096,8192,16384], revisao=["sim","não"], limite=[700,1024,2048,4096], semente=[42,73,-1], tentativas=[1,2,3,4],
-                casos=["sim","não"])
+                casos=["sim","não"], motor=["ollama","rust"])
 NOMES = dict(idioma="Idioma", foco="Foco", estilo="Estilo", pensar="Raciocínio",
              temperatura="Temperatura", contexto="Contexto", revisao="Revisão de código", limite="Limite da resposta", semente="Semente", tentativas="Tentativas com exemplos",
-             casos="Sugerir casos de teste")
+             casos="Sugerir casos de teste", motor="Motor")
 COMANDOS = {*PADRAO, *"revisão raciocínio bloco padrao padrão aplicar salvar limpar exemplos arquivo buscar teste anexos descartar sair bye config configurar ajuda ?".split()}
 
 
@@ -1154,7 +1241,8 @@ def painel(prefs):
         print(f"  /{k:<12} {str(prefs[k]):<14} " + ("auto · 0 a 1" if k == "temperatura" else " · ".join(map(str,ESCOLHAS[k]))))
     print("""
   Semente -1 usa a escolha do Ollama. A revisão verifica respostas com código.
-  Com /pensar sim o raciocínio aparece antes da resposta, em português.
+  Com /pensar sim o raciocínio aparece antes da resposta, em português. Com auto, só em conta e dedução.
+  /motor rust responde mais rápido, fora do Ollama, e é o padrão quando está instalado. Se ele falhar, o Ollama assume.
   Altere uma opção com /foco javascript ou /idioma pt-br
   /salvar    /aplicar    /padrao    /limpar    /sair
   /arquivo caminho   /buscar termo   /teste comando   /anexos   /descartar
@@ -1224,8 +1312,247 @@ def pedido_de_revisao(pedido, resposta, cortada):
     )
 
 
-PAROU_NO_MEIO = "O Ollama parou no meio da resposta. Tente de novo."
+PAROU_NO_MEIO = "O modelo parou no meio da resposta. Tente de novo."
 REPETIU = "token repeat limit"  # o erro do Ollama quando o modelo fica repetindo o mesmo trecho e ele interrompe
+
+
+MODELOS = Path(os.environ.get("OLLAMA_MODELS") or Path.home() / ".ollama" / "models")
+PENSAR_LIGADO = "<think>\nCerto, vou pensar em português do Brasil, passo a passo.\n\nPrimeiro,"
+PENSAR_DESLIGADO = "<think>\n\n</think>\n\n"
+FIM_DO_RACIOCINIO = "</think>"
+
+
+class MotorFalhou(Exception):
+    """O motor Rust não existe, não abriu ou parou. O pedido ainda pode ir para o Ollama."""
+
+
+def ler_perfil():
+    try:
+        return _ler_perfil()
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        raise MotorFalhou("não consegui ler o perfil instalado") from None
+
+
+def _ler_perfil():
+    """Os pesos, a instrução e os parâmetros do perfil instalado no Ollama, lidos do disco."""
+    for base in ("manifests-v2/ollama.com/library", "manifests/registry.ollama.ai/library"):
+        manifesto = MODELOS / base / MODELO / "latest"
+        if manifesto.exists():
+            break
+    else:
+        raise MotorFalhou("o perfil não está instalado")
+    partes = {c["mediaType"].rsplit(".", 1)[-1]: MODELOS / "blobs" / c["digest"].replace(":", "-")
+              for c in json.loads(manifesto.read_text())["layers"]}
+    formato = Path(__file__).with_name("Modelfile.codigo").read_text(encoding="utf-8").split('TEMPLATE """')[1].split('"""')[0]
+    if not {"model", "system", "params", "template"} <= partes.keys() or partes["template"].read_text(encoding="utf-8") != formato:
+        raise MotorFalhou("o perfil instalado usa outro formato de conversa")
+    return partes["model"], partes["system"].read_text(encoding="utf-8"), json.loads(partes["params"].read_text())
+
+
+def montar_prompt(mensagens, pensar, sistema):
+    """O texto que o Ollama monta com o TEMPLATE do perfil, em duas partes.
+
+    A primeira se repete na pergunta seguinte, e o motor guarda o estado dela.
+    """
+    sistemas, juntas = [m["content"] for m in mensagens if m["role"] == "system"], []
+    for m in mensagens:
+        if m["role"] not in ("system", "user", "assistant") or m.get("tool_calls"):
+            raise MotorFalhou("o pedido usa ferramentas")
+        if m["role"] == "system":
+            continue
+        if juntas and juntas[-1][0] == m["role"]:  # o Ollama junta mensagens seguidas de quem escreveu
+            juntas[-1][1] += "\n\n" + m["content"]
+        else:
+            juntas.append([m["role"], m["content"]])
+    todas = [("system", "\n\n".join(sistemas) or sistema), *juntas]
+    return ("".join(f"<|im_start|>{papel}\n{texto}<|im_end|>\n" for papel, texto in todas),
+            "<|im_start|>assistant\n" + (PENSAR_LIGADO if pensar else PENSAR_DESLIGADO))
+
+
+def gramatica(formato):
+    """A gramática do llama.cpp para um objeto de textos e sim ou não, que é o que o menu pede."""
+    if not formato:
+        return ""
+    tipos = {"string": "texto", "boolean": "logico"}
+    campos = formato.get("properties", {})
+    if formato.get("type") != "object" or set(formato.get("required", ())) != set(campos) or not campos or any(
+            set(c) != {"type"} or c["type"] not in tipos for c in campos.values()):
+        raise MotorFalhou("este formato de resposta só existe no Ollama")
+    pares = ' "," espaco '.join(f'"\\"{nome}\\"" espaco ":" espaco {tipos[c["type"]]}' for nome, c in campos.items())
+    return (f'root ::= "{{" espaco {pares} "}}" espaco\n'
+            'espaco ::= | " " | "\\n"{1,2} [ \\t]{0,20}\n'
+            'logico ::= ("true" | "false") espaco\n'
+            'texto ::= "\\"" letra* "\\"" espaco\n'
+            'letra ::= [^"\\\\\\x7F\\x00-\\x1F] | [\\\\] (["\\\\bfnrt] | "u" [0-9a-fA-F]{4})\n')
+
+
+def liberar_ollama():
+    """Tira o perfil da memória do Ollama. Com 16 GB, os dois motores juntos fazem o Mac usar o disco e tudo trava."""
+    pedido = urllib.request.Request(OLLAMA + "/api/generate", json.dumps(dict(model=MODELO, keep_alive=0)).encode(),
+                                    {"Content-Type": "application/json"})
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(pedido, timeout=10) as r:
+            r.read()
+    except (OSError, http.client.HTTPException):
+        pass  # Ollama fechado: não há o que liberar
+
+
+class Separador:
+    """Separa o raciocínio da resposta enquanto o texto chega, como o Ollama faz."""
+
+    def __init__(self, pensar, entregar):
+        self.juntos, self.entregar = dict(thinking="", content=""), entregar
+        self.tipo, self.espera = "thinking" if pensar else "content", ""
+
+    def _sair(self, trecho):
+        if trecho:
+            self.juntos[self.tipo] += trecho
+            self.entregar(self.tipo, trecho)
+
+    def receber(self, trecho, fim=False):
+        self.espera += trecho
+        if self.tipo == "thinking":
+            antes, achou, depois = self.espera.partition(FIM_DO_RACIOCINIO)
+            if achou:
+                self._sair(antes.rstrip())
+                self.tipo, self.espera = "content", depois
+            else:  # espaços e um pedaço da marca de fim esperam o que vem depois
+                pronto = re.sub(r"\s*(?:<(?:/(?:t(?:h(?:i(?:n(?:k)?)?)?)?)?)?)?$", "", antes) if not fim else antes
+                self.espera = antes[len(pronto):]
+                return self._sair(pronto)
+        if not self.juntos["content"] and self.juntos["thinking"]:
+            self.espera = self.espera.lstrip()
+        pronto, self.espera = self.espera, ""
+        self._sair(pronto)
+
+
+class Motor:
+    """O motor Rust, um processo filho que responde pela entrada e saída padrão. Sai da memória depois de 2 min parado."""
+
+    OCIOSO, LIMITE = 120, 300
+    ligado, avisado, falha = False, None, None
+
+    def __init__(self):
+        self.processo, self.sobra, self.perfil = None, b"", None
+
+    def abrir(self):
+        for arquivo, falta in ((BINARIO, "não foi instalado"), (AUXILIAR, "está sem o modelo auxiliar")):
+            if not arquivo.is_file():
+                raise MotorFalhou(falta)
+        if self.falha:
+            raise MotorFalhou(self.falha)
+        self.perfil = ler_perfil()
+        liberar_ollama()
+        try:  # em outra sessão, para o Ctrl+C do terminal chegar só ao menu
+            self.processo = subprocess.Popen(
+                [BINARIO, self.perfil[0], "--serve", str(self.OCIOSO), "--draft", AUXILIAR], bufsize=0,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError as e:
+            raise MotorFalhou(f"não abriu ({e.strerror})") from None
+        self.sobra = b""
+        try:
+            if self._linha() != ["P"]:
+                raise MotorFalhou("não abriu")
+        except MotorFalhou as e:
+            self.falha = str(e)
+            raise
+
+    def fechar(self):
+        if self.processo:
+            self.processo.kill()
+            self.processo.wait()
+            self.processo.stdin.close()
+            self.processo.stdout.close()
+            self.processo = None
+
+    def _ler(self, pronto, prazo=LIMITE):
+        """Lê até `pronto(sobra)` dizer quantos bytes formam o próximo pedaço, e devolve esse pedaço."""
+        while not (n := pronto(self.sobra)):
+            if not select.select([self.processo.stdout], [], [], prazo)[0]:
+                raise MotorFalhou("não respondeu a tempo")
+            lido = os.read(self.processo.stdout.fileno(), 65536)
+            if not lido:
+                raise MotorFalhou("parou")
+            self.sobra += lido
+        pedaco, self.sobra = self.sobra[:n], self.sobra[n:]
+        return pedaco
+
+    def _linha(self, prazo=LIMITE):
+        return self._ler(lambda s: s.find(b"\n") + 1, prazo).decode().split()
+
+    def _quadro(self, prazo=LIMITE):
+        """A próxima linha do motor e o texto que vem com ela. Saem juntos: um Ctrl+C entre os dois desencontraria o cano."""
+        def pronto(s):
+            fim = s.find(b"\n") + 1
+            partes = s[:fim].split()
+            total = fim + (int(partes[1]) if partes[:1] == [b"T"] else 0)
+            return total if fim and len(s) >= total else 0
+        linha, _, texto = self._ler(pronto, prazo).partition(b"\n")
+        return linha.decode().split(), texto
+
+    def _enviar(self, dados):
+        """Manda o pedido e devolve a primeira linha da resposta. O processo pode ter saído por ficar parado."""
+        for tentativa in (1, 2):
+            novo = not self.processo or self.processo.poll() is not None
+            if novo:
+                self.fechar()
+                self.abrir()
+            try:
+                resto = memoryview(dados)
+                while resto:
+                    resto = resto[self.processo.stdin.write(resto):]
+                return self._quadro()
+            except (MotorFalhou, OSError) as e:
+                with contextlib.suppress(subprocess.TimeoutExpired):
+                    self.processo.wait(2)  # ele pode estar saindo agora, por ficar parado
+                if novo or tentativa == 2 or self.processo.poll() is None:
+                    raise MotorFalhou(str(e)) from None
+
+    def gerar(self, mensagens, pensar, opcoes, entregar, formato=None):
+        """O mesmo objeto que o Ollama devolveria. `entregar(tipo, trecho)` recebe a resposta aos pedaços."""
+        regras = gramatica(formato).encode()
+        if not self.perfil:
+            self.perfil = ler_perfil()
+        tudo = {**self.perfil[2], **opcoes}
+        comeco, fim = (t.encode() for t in montar_prompt(mensagens, pensar, self.perfil[1]))
+        semente = tudo.get("seed", -1)
+        cabecalho = (tudo.get("num_predict", 2048), tudo.get("num_ctx", 8192), tudo.get("temperature", 0.6), tudo.get("top_k", 20),
+                     tudo.get("top_p", 0.95), tudo.get("min_p", 0), tudo.get("presence_penalty", 0),
+                     semente if semente >= 0 else secrets.randbelow(2**32 - 1), len(comeco), len(fim), len(regras))
+        separador, decodificar = Separador(pensar, entregar), codecs.getincrementaldecoder("utf-8")("replace").decode
+        try:
+            linha, texto = self._enviar(" ".join(map(str, cabecalho)).encode() + b"\n" + comeco + fim + regras)
+            while linha[0] == "T":
+                separador.receber(decodificar(texto))
+                linha, texto = self._quadro()
+        except MotorFalhou:
+            self.fechar()
+            raise
+        except KeyboardInterrupt:
+            self.cancelar()
+            raise
+        except BaseException:  # o resto da resposta ficaria no cano, na frente da próxima
+            self.fechar()
+            raise
+        if linha[0] == "E":
+            raise ValueError("A conversa não cabe no contexto. Use /limpar e reenvie uma pergunta menor, ou aumente /contexto.")
+        separador.receber(decodificar(b"", True), fim=True)
+        _, razao, entrada, reuso, leitura, escritos, segundos, *_ = linha
+        return dict(message=separador.juntos, done=True, done_reason=razao, prompt_eval_count=int(entrada),
+                    prompt_eval_cached_count=int(reuso), prompt_eval_duration=int(float(leitura) * 1e9),
+                    eval_count=int(escritos) + (razao == "stop"), eval_duration=int(float(segundos) * 1e9))
+
+    def cancelar(self):
+        """Manda parar e joga fora o que ainda vinha, para a próxima pergunta começar limpa."""
+        try:
+            self.processo.send_signal(signal.SIGUSR1)
+            while self._quadro(5)[0][0] == "T":
+                pass
+        except (MotorFalhou, OSError, AttributeError, KeyboardInterrupt):
+            self.fechar()
+
+
+MOTOR = Motor()
 
 
 class Interrompida(KeyboardInterrupt):
@@ -1258,7 +1585,26 @@ def consultar(mensagens, pensar, opcoes, limite=300, ao_vivo=None, formato=None)
 
     `ao_vivo(tipo, trecho)`, se houver, recebe cada trecho assim que sai. O tipo é "thinking" ou "content".
     `formato`, se houver, é o JSON Schema que a resposta tem de seguir.
+    Com o motor Rust ligado, o pedido vai para ele, e só vai para o Ollama se ele falhar antes da primeira palavra.
     """
+    if MOTOR.ligado:
+        mostrados = []
+
+        def entregar(tipo, trecho):
+            if ao_vivo:
+                mostrados.append(tipo)
+                ao_vivo(tipo, trecho)
+        try:
+            return MOTOR.gerar(mensagens, pensar, opcoes, entregar, formato)
+        except MotorFalhou as e:
+            if mostrados:
+                raise ValueError(PAROU_NO_MEIO) from None
+            MOTOR.fechar()
+            if MOTOR.avisado != str(e):
+                MOTOR.avisado = str(e)
+                print(f"Motor Rust indisponível: {e}. Usando o Ollama.", flush=True)
+    else:
+        MOTOR.fechar()  # depois de /motor ollama, os dois modelos juntos não cabem na memória
     payload = dict(model=MODELO, messages=mensagens, stream=bool(ao_vivo), think=pensar,
                    keep_alive="2m", truncate=False, options=opcoes, **({"format": formato} if formato else {}))
     req = urllib.request.Request(OLLAMA + "/api/chat", json.dumps(payload).encode(),
@@ -1331,7 +1677,11 @@ def autorizacao():
         print("Este código foi escrito pelo modelo. " + (
             "Ele roda sem rede, não mexe em outros programas e só grava em uma pasta temporária." if isolamento_disponivel()
             else "Ele roda com as permissões do seu usuário, sem isolamento."))
-        r = perguntar("Executar para conferir os exemplos? [s = sim, t = todas as tentativas, N = não] ").strip().lower()
+        try:
+            r = perguntar("Executar para conferir os exemplos? [s = sim, t = todas as tentativas, N = não] ").strip().lower()
+        except KeyboardInterrupt:  # vale como "não", e a pergunta e o código ficam na conversa
+            print()
+            return False
         liberado = r in ("t", "todas")
         return liberado or r in ("s", "sim")
     return autorizar
@@ -1412,11 +1762,30 @@ def instrucoes(prefs, pedido):
     return [dict(role="system", content=base + "\n" + "\n".join(extras))]
 
 
+# O raciocínio custa várias vezes mais tokens. Em código ele atrapalhou mais do que ajudou (docs/estudo.md).
+PEDE_CODIGO = re.compile(r"(?i)```|\b(?:c[oó]digo|fun[cç][aã]o|classe|m[eé]todo|script|programa|query|consulta sql|regex|sql|python|"
+                         r"java ?script|typescript|html|css|bug|refator\w*|implement\w*)\b")
+PEDE_CONTA = re.compile(r"(?i)\bquant[oa]s?\b|\bcalcul\w*|\bporcentagem\b|\bprobabilidade\b|\bm[eé]dia\b|\d\s*%|\d\s*[-+*/x×÷]\s*\d|\bquando se\b")
+PEDE_DEDUCAO = re.compile(r"(?i)\bpr[oó]xim[oa] (?:n[uú]mero|termo|letra)\b|\bsequ[eê]ncia\b|\benigma\b|\bcharada\b|\bdeduz\w*|\bl[oó]gica\b|"
+                          r"\bmais (?:velh|nov|alt|baix|pesad|lev|r[aá]pid)\w* (?:d?o )?que\b|\b(?:se )?tod[oa]s?\b.*\bent[aã]o\b|\b(?:sempre )?mente[m]?\b.*\bverdade\b")
+
+
+def precisa_pensar(pedido):
+    """Diz se vale ligar o raciocínio: conta com números ou dedução. Código, conversa e pergunta direta ficam sem ele."""
+    texto = pedido.partition(AVISO_DOS_ANEXOS)[0]
+    if PEDE_CODIGO.search(texto):
+        return False
+    return bool(PEDE_DEDUCAO.search(texto) or re.search(r"\d", texto) and PEDE_CONTA.search(texto))
+
+
 def conversar(historico, pedido, prefs, exemplos=()):
+    MOTOR.ligado = prefs["motor"] == "rust"
+    if not MOTOR.ligado:
+        MOTOR.falha = None  # /motor ollama e depois /motor rust tenta abrir de novo
     mensagens = [*instrucoes(prefs, pedido), *historico]
     if prefs["estilo"] == "só código":
         pedido = acrescentar(pedido, "\nSó código sem Markdown.")
-    pensar = prefs["pensar"] == "sim"
+    pensar = prefs["pensar"] == "sim" or prefs["pensar"] == "auto" and precisa_pensar(pedido)
     temperatura = AUTO[pensar] if prefs["temperatura"] == "auto" else prefs["temperatura"]
     opcoes = dict(temperature=temperatura, num_ctx=prefs["contexto"],
                   num_predict=min(prefs["contexto"] // 2, prefs["limite"]))
@@ -1475,7 +1844,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
                     resposta, cortada = revisada, False
                 else:
                     print("Revisão incompleta. Mostrando a primeira tentativa.")
-            except (OSError, ValueError):
+            except (OSError, ValueError, KeyboardInterrupt):
                 print("Revisão indisponível. Mostrando a primeira tentativa.")
     if not ao_vivo:
         print("Qwen ›", resposta)

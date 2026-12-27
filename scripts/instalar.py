@@ -6,6 +6,8 @@ Uso:
 
 Baixa o qwen3.5:9b-q4_K_M (6,6 GB) se ainda não estiver no Ollama.
 
+Com o Rust e o llama.cpp do Homebrew instalados, compila também o motor do /motor rust.
+
 Precisa do Ollama aberto. Testado no Ollama 0.40.25, no macOS.
 """
 import argparse
@@ -15,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -24,6 +27,7 @@ PASTA_MENU = Path.home() / "Library" / "Application Support" / "QwenPTCodigo"
 BIN = Path.home() / ".local" / "bin"
 BASE = "qwen3.5:9b-q4_K_M"
 PERFIL = "qwen3.5-pt-codigo"
+AUXILIAR = Path.home() / ".cache" / "matuta" / "Qwen3.5-0.8B-Q4_K_M.gguf"
 
 
 def ollama(*args, **kw):
@@ -93,9 +97,50 @@ def tirar_renderer(nome):
 
 def copiar(origem, destino, modo=0o644):
     destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.unlink(missing_ok=True)  # um atalho seria seguido, e o macOS encerra um executável assinado sobrescrito
     shutil.copyfile(origem, destino)
     destino.chmod(modo)
     print(f"• instalado {destino}")
+
+
+def nosso(arquivo, marca):
+    try:
+        with open(arquivo, "rb") as f:
+            return marca.encode() in f.read(4096)
+    except OSError:
+        return False
+
+
+def instalar_atalhos():
+    """Instala `ollama` e `ia`. O que já estava no lugar e não é daqui fica guardado, com .antes no nome."""
+    for origem, modo, marca in ((RAIZ / "menu" / "ollama", 0o700, "# Menu local somente para a conversa interativa"),
+                                (RAIZ / "bin" / "ia", 0o755, '"""ia: conversa com o Qwen3.5 9B local')):
+        destino = BIN / origem.name
+        if (destino.exists() or destino.is_symlink()) and not nosso(destino, marca):
+            guardado, n = destino.with_name(destino.name + ".antes"), 1
+            while guardado.exists() or guardado.is_symlink():
+                n += 1
+                guardado = destino.with_name(f"{destino.name}.antes{n}")
+            destino.rename(guardado)
+            print(f"• o {destino.name} que já existia ficou em {guardado}")
+        copiar(origem, destino, modo)
+
+
+def instalar_motor():
+    """Compila o motor Rust. Sem ele o menu funciona do mesmo jeito, só pelo Ollama."""
+    llama = Path(os.environ.get("LLAMA_PREFIX", "/opt/homebrew/opt/llama.cpp"))
+    if not shutil.which("rustc") or not (llama / "include" / "llama.h").exists():
+        print("• motor Rust não instalado: faltam o Rust ou o llama.cpp (brew install rust llama.cpp)")
+        return
+    with tempfile.TemporaryDirectory() as pasta:
+        binario = Path(pasta, "matuta")
+        proc = subprocess.run(["bash", RAIZ / "prototipo" / "build.sh", binario], text=True, capture_output=True)
+        if proc.returncode:
+            print("• motor Rust não instalado: a compilação falhou\n" + proc.stderr[-600:])
+            return
+        copiar(binario, PASTA_MENU / "matuta", 0o700)
+    if not AUXILIAR.exists():
+        print(f"  Para usar /motor rust, falta o modelo auxiliar em {AUXILIAR}")
 
 
 def main():
@@ -111,8 +156,8 @@ def main():
         sys.exit(f"O perfil {PERFIL} ainda usa o montador interno. O pensamento sairia em inglês.")
     copiar(RAIZ / "menu" / "codigo.py", PASTA_MENU / "codigo.py", 0o600)
     copiar(RAIZ / "menu" / "Modelfile.codigo", PASTA_MENU / "Modelfile.codigo", 0o600)
-    copiar(RAIZ / "menu" / "ollama", BIN / "ollama", 0o700)
-    copiar(RAIZ / "bin" / "ia", BIN / "ia", 0o755)
+    instalar_motor()
+    instalar_atalhos()
 
     print(f"\nPronto. Experimente:  ollama run {PERFIL}")
     if str(BIN) not in os.environ.get("PATH", ""):

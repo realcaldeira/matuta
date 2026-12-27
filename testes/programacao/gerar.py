@@ -75,7 +75,7 @@ def main():
     args = ap.parse_args()
     ordem = [nome for nome, _, _ in PLANO]
     antigas = json.loads(args.saida.read_text(encoding="utf-8")) if args.saida.exists() else []
-    res = [r for r in antigas if r["config"] not in args.configs]
+    res = [r for r in antigas if r["config"] not in args.configs or r["tarefa"] not in args.tarefas]
     for nome, como, rodadas in PLANO:
         if nome not in args.configs:
             continue

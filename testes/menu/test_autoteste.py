@@ -28,6 +28,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
 import codigo as menu  # noqa: E402
 
+menu.PADRAO["motor"] = "ollama"  # estes testes trocam o Ollama por um servidor de mentira, mesmo com o motor Rust instalado
+
 PY_CERTO = "```python\ndef dobro(x):\n    return x * 2\n```"
 PY_ERRADO = "```python\ndef dobro(x):\n    return x + 2\n```"
 
@@ -1468,6 +1470,196 @@ class AoVivo(unittest.TestCase):
         r, saida = self.pedir(self.trecho("a"), dict(error="out of memory"))
         self.assertEqual((r, saida), ("out of memory", "Qwen › a\n"))
         self.assertIn("parou no meio", self.pedir(self.trecho("a"))[0])
+
+
+class RaciocinioAutomatico(unittest.TestCase):
+    def test_liga_em_conta_e_deducao(self):
+        for pedido in ("Um trem sai às 14h a 80 km/h e outro às 15h a 100 km/h. Quando se encontram?",
+                       "Quanto é 15% de 240 mais 30?",
+                       "Quantos dias faltam entre 3 de março e 20 de maio?",
+                       "Se todo gato mia e Mimi é um gato, então Mimi mia?",
+                       "Qual é o próximo número da sequência 2, 6, 12, 20?",
+                       "Ana é mais velha que Bia e mais nova que Caio. Quem é o mais velho?"):
+            with self.subTest(pedido):
+                self.assertTrue(menu.precisa_pensar(pedido))
+
+    def test_fica_desligado_em_codigo_e_pergunta_direta(self):
+        for pedido in ("Escreva em Python a função media(a, b), que calcula a média de 2 números.",
+                       "Corrige este código:\n```python\nx = 10 / 0\n```",
+                       "Quanto é 2 + 2? Responda com uma query SQL.",
+                       "Qual é a capital da França?",
+                       "Explique o que é uma API REST.",
+                       "Obrigado!"):
+            with self.subTest(pedido):
+                self.assertFalse(menu.precisa_pensar(pedido))
+
+    def test_anexo_nao_decide(self):
+        self.assertFalse(menu.precisa_pensar("Resuma o texto." + menu.AVISO_DOS_ANEXOS + "\nQuanto é 15% de 240?"))
+
+    def test_conversar_segue_a_preferencia(self):
+        conta, simples = "Quanto é 15% de 240?", "Qual é a capital da França?"
+        for modo, pedido, esperado in (("auto", conta, True), ("auto", simples, False), ("não", conta, False), ("sim", simples, True)):
+            with self.subTest(modo=modo, pedido=pedido), mock.patch.object(menu, "solicitar", return_value=("ok", False)) as pedir, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                menu.conversar([], pedido, dict(menu.PADRAO, pensar=modo))
+                self.assertEqual(pedir.call_args.args[1], esperado)
+                self.assertEqual(pedir.call_args.args[2]["temperature"], menu.AUTO[esperado])
+
+
+MOTOR_FALSO = """#!{python}
+import os, signal, sys, time
+parar = []
+signal.signal(signal.SIGUSR1, lambda *a: parar.append(1))
+def sair(texto):
+    dados = texto.encode()
+    sys.stdout.buffer.write(b"T %d\\n" % len(dados) + dados)
+    sys.stdout.buffer.flush()
+def linha(texto):
+    print(texto, flush=True)
+linha("P")
+while cabecalho := sys.stdin.buffer.readline():
+    parar.clear()
+    tamanhos = [int(n) for n in cabecalho.split()[-3:]]
+    comeco, fim, regras = (sys.stdin.buffer.read(n).decode() for n in tamanhos)
+    if "CAIR ANTES" in comeco: sys.exit(1)
+    if "CHEIO" in comeco: linha("E overflow"); continue
+    if "SEM FIM" in comeco:
+        while not parar: sair("a"); time.sleep(0.01)
+        linha("F cancel 1 0 0 1 1 0 0"); continue
+    if "ACENTO" in comeco:
+        b = "é".encode()
+        for i in (0, 1): sys.stdout.buffer.write(b"T 1\\n" + b[i:i+1])
+    elif "CABECALHO" in comeco: sair(cabecalho.decode())
+    elif "PENSA" in comeco:
+        for t in (" vou somar", "\\n\\n</thi", "nk>\\n", "\\n5"): sair(t)
+    else: sair("oi")
+    if "CAIR NO MEIO" in comeco: sys.exit(1)
+    linha("F stop 9 4 0.5 3 1.5 0 0")
+    if "SAIR DEPOIS" in comeco: sys.exit(0)
+"""
+
+
+class MotorRust(unittest.TestCase):
+    """A conversa com o motor Rust, trocado por um programa de mentira que fala o mesmo protocolo."""
+
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        binario = Path(pasta.name, "matuta")
+        binario.write_text(MOTOR_FALSO.format(python=sys.executable))
+        binario.chmod(0o700)
+        self.motor = menu.Motor()
+        self.motor.ligado = True
+        self.addCleanup(self.motor.fechar)
+        perfil = (Path("pesos"), "Instrução.", dict(top_k=20, top_p=0.95, temperature=0.6))
+        self.ollama = mock.Mock(side_effect=lambda *a, **k: io.BytesIO(json.dumps(AoVivo.FIM | dict(message=dict(content="do ollama"))).encode()))
+        for alvo, valor in dict(MOTOR=self.motor, BINARIO=binario, AUXILIAR=binario, ler_perfil=lambda: perfil, liberar_ollama=lambda: None).items():
+            p = mock.patch.object(menu, alvo, valor)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.object(menu.urllib.request, "build_opener")
+        p.start().return_value.open = self.ollama
+        self.addCleanup(p.stop)
+
+    def pedir(self, texto, pensar=False, ao_vivo=None, **opcoes):
+        self.saida = io.StringIO()
+        with contextlib.redirect_stdout(self.saida):
+            return menu.consultar([dict(role="user", content=texto)], pensar, opcoes, ao_vivo=ao_vivo)
+
+    def test_devolve_o_mesmo_objeto_que_o_ollama(self):
+        r = self.pedir("olá")
+        self.assertEqual((r["message"]["content"], r["done_reason"], r["prompt_eval_count"], r["eval_count"]), ("oi", "stop", 9, 4))
+        self.assertEqual(r["eval_duration"], 1_500_000_000)
+        self.ollama.assert_not_called()
+
+    def test_opcoes_do_menu_valem_sobre_as_do_perfil(self):
+        campos = self.pedir("CABECALHO", temperature=0.2, seed=42, num_ctx=4096, num_predict=700)["message"]["content"].split()
+        self.assertEqual(campos[:8], ["700", "4096", "0.2", "20", "0.95", "0", "0", "42"])
+        self.assertGreaterEqual(int(self.pedir("CABECALHO", seed=-1)["message"]["content"].split()[7]), 0)
+
+    def test_letra_partida_em_dois_pedacos_sai_inteira(self):
+        self.assertEqual(self.pedir("ACENTO")["message"]["content"], "é")
+
+    def test_raciocinio_sai_separado_da_resposta(self):
+        trechos = []
+        r = self.pedir("PENSA", pensar=True, ao_vivo=lambda *t: trechos.append(t))
+        self.assertEqual(r["message"], dict(thinking=" vou somar", content="5"))
+        self.assertEqual(trechos, [("thinking", " vou somar"), ("content", "5")])
+
+    def test_ctrl_c_para_o_motor_e_a_proxima_pergunta_sai_limpa(self):
+        def parar(tipo, trecho):
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.pedir("SEM FIM", ao_vivo=parar)
+        processo = self.motor.processo
+        self.assertEqual(self.pedir("olá")["message"]["content"], "oi")
+        self.assertIs(self.motor.processo, processo)
+
+    def test_reabre_quando_o_motor_saiu_por_ficar_parado(self):
+        self.pedir("SAIR DEPOIS")
+        self.motor.processo.wait()
+        self.assertEqual(self.pedir("olá")["message"]["content"], "oi")
+        self.ollama.assert_not_called()
+
+    def test_queda_antes_da_resposta_vai_para_o_ollama_e_avisa_uma_vez(self):
+        self.assertEqual(self.pedir("CAIR ANTES", ao_vivo=lambda *t: None)["message"]["content"], "do ollama")
+        self.assertIn("Usando o Ollama", self.saida.getvalue())
+        self.pedir("CAIR ANTES")
+        self.assertEqual(self.saida.getvalue(), "")
+
+    def test_queda_no_meio_nao_repete_o_que_ja_apareceu(self):
+        with self.assertRaisesRegex(ValueError, "parou no meio"):
+            self.pedir("CAIR NO MEIO", ao_vivo=lambda *t: None)
+        self.ollama.assert_not_called()
+        self.assertEqual(self.pedir("CAIR NO MEIO")["message"]["content"], "do ollama")  # nada apareceu, então dá para repetir
+
+    def test_contexto_cheio_diz_o_que_fazer(self):
+        with self.assertRaisesRegex(ValueError, "/limpar"):
+            self.pedir("CHEIO")
+        self.ollama.assert_not_called()
+
+    def test_so_e_o_padrao_com_o_motor_e_o_auxiliar_instalados(self):
+        self.assertEqual(menu.motor_padrao(), "rust")
+        for alvo in ("BINARIO", "AUXILIAR"):
+            with mock.patch.object(menu, alvo, Path("/nao/existe")):
+                self.assertEqual(menu.motor_padrao(), "ollama")
+
+    def test_motor_que_nao_esta_instalado_vai_para_o_ollama(self):
+        with mock.patch.object(menu, "BINARIO", Path("/nao/existe")):
+            self.assertEqual(self.pedir("olá")["message"]["content"], "do ollama")
+
+    def test_ferramentas_e_formatos_diferentes_vao_para_o_ollama(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            r = menu.consultar([dict(role="tool", content="22 graus")], False, {})
+            self.assertEqual(r["message"]["content"], "do ollama")
+            r = menu.consultar([dict(role="user", content="olá")], False, {}, formato=dict(type="array"))
+        self.assertEqual(r["message"]["content"], "do ollama")
+
+    def test_desligado_nem_abre(self):
+        self.motor.ligado = False
+        self.assertEqual(self.pedir("olá")["message"]["content"], "do ollama")
+        self.assertIsNone(self.motor.processo)
+
+
+class PromptDoMotor(unittest.TestCase):
+    """O texto tem de ser igual ao que o Ollama monta com o TEMPLATE do perfil."""
+
+    def montar(self, *mensagens, pensar=False):
+        return menu.montar_prompt([dict(role=p, content=t) for p, t in mensagens], pensar, "S")
+
+    def test_igual_ao_do_ollama(self):  # o esperado foi copiado de um pedido com _debug_render_only
+        comeco, fim = self.montar(("user", "oi"), ("assistant", " olá \n"), ("user", "a"), ("user", "b\n"))
+        self.assertEqual(comeco, "<|im_start|>system\nS<|im_end|>\n<|im_start|>user\noi<|im_end|>\n<|im_start|>assistant\n olá \n<|im_end|>\n"
+                                 "<|im_start|>user\na\n\nb\n<|im_end|>\n")
+        self.assertEqual(fim, "<|im_start|>assistant\n<think>\n\n</think>\n\n")
+        self.assertTrue(self.montar(("user", "x"), pensar=True)[1].endswith("passo a passo.\n\nPrimeiro,"))
+
+    def test_instrucao_do_pedido_troca_a_do_perfil(self):
+        self.assertTrue(self.montar(("system", "A"), ("system", "B"), ("user", "x"))[0].startswith("<|im_start|>system\nA\n\nB<|im_end|>"))
+
+    def test_a_pergunta_seguinte_comeca_com_a_anterior(self):
+        antes = self.montar(("user", "a"))[0]
+        self.assertTrue(self.montar(("user", "a"), ("assistant", "b"), ("user", "c"))[0].startswith(antes))
 
 
 class ComandoDireto(unittest.TestCase):

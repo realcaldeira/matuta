@@ -51,6 +51,8 @@ def medir(nome, forma, tid, rodada, tentativas, opcoes):
     def pedir(mensagens, semente, **extra):
         opc = dict(dict(opcoes, num_ctx=8192, num_predict=2048, seed=semente), **extra)
         r = menu.consultar(mensagens, False, opc, 900)
+        if menu.MOTOR.ligado and menu.MOTOR.avisado:
+            raise SystemExit("O motor Rust falhou: " + menu.MOTOR.avisado)
         tokens.append(r.get("eval_count") or opc["num_predict"])  # interrompida por repetição: o Ollama não conta, vale o limite
         return menu.texto_seguro(r["message"]["content"]), r.get("done_reason") == "length"
 
@@ -73,6 +75,7 @@ def medir(nome, forma, tid, rodada, tentativas, opcoes):
 
 
 def descarregar():
+    menu.MOTOR.fechar()
     """Solta o modelo entre as rodadas, porque o cache de prompts do Ollama cresce a cada pedido."""
     corpo = json.dumps(dict(model=menu.MODELO, keep_alive=0)).encode()
     urllib.request.urlopen(urllib.request.Request(menu.OLLAMA + "/api/generate", corpo), timeout=60).read()
@@ -91,7 +94,11 @@ def main():
     ap.add_argument("--temperatura", type=float)
     ap.add_argument("--juntos", type=int, default=1, help="pedidos ao mesmo tempo (o servidor precisa de OLLAMA_NUM_PARALLEL)")
     ap.add_argument("--porta", type=int, default=11434)
+    ap.add_argument("--rust", action="store_true", help="usa o motor do /motor rust, um pedido por vez, no lugar do Ollama")
     args = ap.parse_args()
+    if args.rust and args.juntos > 1:
+        ap.error("o motor Rust atende um pedido por vez")
+    menu.MOTOR.ligado = args.rust
     menu.MODELO, menu.OLLAMA = args.modelo, f"http://127.0.0.1:{args.porta}"
     nome, opcoes = args.nome or args.modelo, {} if args.temperatura is None else dict(temperature=args.temperatura)
     escolhidas = [tid for item in args.tarefas for tid in GRUPOS.get(item, [item])]

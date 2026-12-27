@@ -1,0 +1,902 @@
+[
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    resultado = []\n    desloc = desloc % 26\n    for char in texto:\n        if 'a' <= char <= 'z':\n            resultado.append(chr((ord(char) - ord('a') + desloc) % 26 + ord('a')))\n        elif 'A' <= char <= 'Z':\n            resultado.append(chr((ord(char) - ord('A') + desloc) % 26 + ord('A')))\n        else:\n            resultado.append(char)\n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 1,
+  "tokens": 128,
+  "segundos": 3.5
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    pares = {')': '(', ']': '[', '}': '{'}\n    for char in texto:\n        if char in '([{':\n            pilha.append(char)\n        elif char in ')]}':\n            if not pilha or pilha[-1] != pares[char]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 1,
+  "tokens": 97,
+  "segundos": 2.5
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    \n    resultado = []\n    contador = 1\n    \n    for i in range(len(texto)):\n        if i + 1 < len(texto) and texto[i] == texto[i + 1]:\n            contador += 1\n        else:\n            if contador == 1:\n                resultado.append(texto[i])\n            else:\n                resultado.append(f\"{texto[i]}{contador}\")\n            contador = 1\n            \n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 1,
+  "tokens": 122,
+  "segundos": 2.8
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    def parsear(versao):\n        return [int(x) for x in versao.split('.')]\n\n    partes_a = parsear(a)\n    partes_b = parsear(b)\n\n    tamanho_max = max(len(partes_a), len(partes_b))\n\n    for i in range(tamanho_max):\n        val_a = partes_a[i] if i < len(partes_a) else 0\n        val_b = partes_b[i] if i < len(partes_b) else 0\n\n        if val_a < val_b:\n            return -1\n        elif val_a > val_b:\n            return 1\n\n    return 0\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 1,
+  "tokens": 156,
+  "segundos": 3.4
+ },
+ {
+  "resposta": "```python\ndef minutos_entre(inicio, fim):\n    inicio_h, inicio_m = map(int, inicio.split(':'))\n    fim_h, fim_m = map(int, fim.split(':'))\n    \n    if not (0 <= inicio_h <= 23 and 0 <= inicio_m <= 59):\n        raise ValueError(\"Horário de início inválido.\")\n    if not (0 <= fim_h <= 23 and 0 <= fim_m <= 59):\n        raise ValueError(\"Horário de fim inválido.\")\n    \n    inicio_total = inicio_h * 60 + inicio_m\n    fim_total = fim_h * 60 + fim_m\n    \n    if fim_total < inicio_total:\n        fim_total += 24 * 60\n    \n    return fim_total - inicio_total\n```\n\nA função converte os horários para minutos totais desde a meia-noite, ajusta o horário de fim se for menor que o de início (indicando dia seguinte) e retorna a diferença em minutos.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 1,
+  "tokens": 218,
+  "segundos": 4.9
+ },
+ {
+  "resposta": "```python\ndef girar(matriz):\n    if not matriz:\n        return []\n    colunas = len(matriz[0])\n    linhas = len(matriz)\n    nova_matriz = [[0] * linhas for _ in range(colunas)]\n    for i in range(linhas):\n        for j in range(colunas):\n            nova_matriz[j][linhas - 1 - i] = matriz[i][j]\n    return nova_matriz\n```\nA função verifica se a matriz está vazia e, caso contrário, constrói uma nova matriz onde cada elemento `matriz[i][j]` é movido para a posição `nova_matriz[j][linhas - 1 - i]`, realizando a rotação de 90 graus no sentido horário sem modificar a matriz original.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 1,
+  "tokens": 174,
+  "segundos": 4.4
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 1,
+  "tokens": 54,
+  "segundos": 1.2
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"Janela deve ser maior ou igual a 1.\")\n    if len(valores) < janela:\n        return []\n    return [sum(valores[i:i+janela]) / janela for i in range(0, len(valores) - janela + 1, 1)]\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 1,
+  "tokens": 85,
+  "segundos": 2.1
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef ler_reais(texto):\n    \"\"\"Converte string no padrão brasileiro 'R$ X.XXX,XX' para centavos (int).\"\"\"\n    # Validação rigorosa do formato: deve começar com 'R$', ter espaço, \n    # milhares separados por ponto, vírgula decimal e exatamente dois dígitos.\n    padrao = r'^R$ (\\d{1,3}(?:\\.\\d{3})*),(\\d{2})$'\n    match = re.match(padrao, texto)\n    if not match:\n        raise ValueError(f\"Formato inválido: '{texto}'. Esperado: 'R$ X.XXX,XX'.\")\n    \n    reais, centavos = match.groups()\n    valor_reais = int(reais.replace('.', ''))\n    valor_centavos = int(centavos)\n    \n    return valor_reais * 100 + valor_centavos\n```\nA função usa uma expressão regular para validar estritamente o formato brasileiro (com espaços, pontos nos milhares e dois dígitos decimais), convertendo o valor para centavos e levantando `ValueError` se o padrão não for atendido.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 1,
+  "tokens": 267,
+  "segundos": 7.6
+ },
+ {
+  "resposta": "```python\ndef preencher(modelo, dados):\n    resultado = modelo\n    for chave in dados:\n        marcador = '{' + chave + '}'\n        if marcador in resultado:\n            resultado = resultado.replace(marcador, str(dados[chave]), 1)\n    return resultado\n```\nA função substitui sequências do tipo `{nome}` pelo valor correspondente em `dados`, ignorando `{` e `}` isolados e parando após a primeira ocorrência de cada marcador para evitar reprocessamento.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 1,
+  "tokens": 112,
+  "segundos": 3.3
+ },
+ {
+  "resposta": "class FilaPrioridade {\n  constructor() {\n    this._elementos = [];\n  }\n\n  inserir(valor, prioridade) {\n    const item = { valor, prioridade, timestamp: Date.now() };\n    this._elementos.push(item);\n    this._ordenar();\n  }\n\n  _ordenar() {\n    this._elementos.sort((a, b) => {\n      if (b.prioridade !== a.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.timestamp - b.timestamp;\n    });\n  }\n\n  retirar() {\n    if (this._elementos.length === 0) {\n      return undefined;\n    }\n    return this._elementos.shift().valor;\n  }\n\n  get tamanho() {\n    return this._elementos.length;\n  }\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 1,
+  "tokens": 197,
+  "segundos": 3.9
+ },
+ {
+  "resposta": "function lerConsulta(texto) {\n  const params = {};\n  if (!texto) return params;\n  const parts = texto.replace(/^\\?/, '').split('&');\n  for (const part of parts) {\n    const [key, value] = part.split('=', 2);\n    const decodedKey = decodeURIComponent(key.replace(/\\+/g, ' '));\n    const decodedValue = value ? decodeURIComponent(value.replace(/\\+/g, ' ')) : '';\n    if (!key) continue;\n    if (params[decodedKey] === undefined) {\n      params[decodedKey] = decodedValue;\n    } else {\n      if (!Array.isArray(params[decodedKey])) {\n        params[decodedKey] = [params[decodedKey]];\n      }\n      params[decodedKey].push(decodedValue);\n    }\n  }\n  return params;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 1,
+  "tokens": 191,
+  "segundos": 4.8
+ },
+ {
+  "resposta": "```javascript\nfunction diferenca(antes, depois) {\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n  const conjuntoAntes = new Set(chavesAntes);\n  const conjuntoDepois = new Set(chavesDepois);\n\n  const adicionadas = chavesDepois.filter(chave => !conjuntoAntes.has(chave));\n  const removidas = chavesAntes.filter(chave => !conjuntoDepois.has(chave));\n  const alteradas = chavesAntes.filter(chave => chave in depois && !Object.is(antes[chave], depois[chave]));\n\n  return { adicionadas, removidas, alteradas };\n}\n```\n\nA função converte as chaves dos objetos em arrays ordenados alfabeticamente, identifica as chaves presentes apenas em um dos objetos e verifica as chaves comuns usando `Object.is` para detectar alterações nos valores.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 1,
+  "tokens": 211,
+  "segundos": 5.1
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  return [...lista].sort((a, b) => {\n    for (const chave of chaves) {\n      const valorA = a[chave];\n      const valorB = b[chave];\n      const ordem = chave.startsWith('-') ? -1 : 1;\n      const chaveReal = chave.startsWith('-') ? chave.slice(1) : chave;\n      \n      if (valorA < valorB) return ordem * -1;\n      if (valorA > valorB) return ordem;\n    }\n    return 0;\n  });\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 1,
+  "tokens": 141,
+  "segundos": 3.3
+ },
+ {
+  "resposta": "```javascript\nfunction comLimite(promessa, ms) {\n  return Promise.race([\n    promessa.then(v => v).catch(e => e),\n    new Promise((_, reject) =>\n      setTimeout(() => reject(new Error('tempo esgotado')), ms)\n    )\n  ]);\n}\n```\nA função usa `Promise.race` para comparar a promessa original com um temporizador que rejeita após o tempo limite, garantindo que o temporizador seja cancelado automaticamente se a promessa resolver antes.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 1,
+  "tokens": 115,
+  "segundos": 3.6
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let valorAtual = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      const resultado = await funcao(valorAtual);\n      resultados.push(resultado);\n      valorAtual = resultado;\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 1,
+  "tokens": 94,
+  "segundos": 2.1
+ },
+ {
+  "resposta": "```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n  \n  const palavras = texto.split(' ');\n  let resultado = '';\n  \n  for (let palavra of palavras) {\n    if (resultado.length + palavra.length + 1 <= max) {\n      resultado += palavra + ' ';\n    } else {\n      const espacoRestante = max - resultado.length - 3; // 3 para '…' e espaço de segurança\n      const corte = espacoRestante > 0 ? palavra.substring(0, espacoRestante) : palavra.substring(0, max - 3);\n      return resultado.trim() + '…';\n    }\n  }\n  \n  return resultado.trim() + '…';\n}\n```\nA função verifica se o texto cabe no limite; se não, itera pelas palavras, acumulando-as até que adicionar a próxima ultrapasse o limite, então corta a última palavra no tamanho exato necessário para atingir `max` caracteres incluindo os três pontos finais.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 1,
+  "tokens": 227,
+  "segundos": 6.9
+ },
+ {
+  "resposta": "function iguais(a, b) {\n  if (a === b) return true;\n  if (typeof a !== typeof b) return false;\n  if (a === null || b === null) return false;\n  if (typeof a !== 'object') return false;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  if (Array.isArray(a)) {\n    if (a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n  const keysA = Object.keys(a).sort();\n  const keysB = Object.keys(b).sort();\n  if (keysA.length !== keysB.length) return false;\n  for (let i = 0; i < keysA.length; i++) {\n    const key = keysA[i];\n    if (key !== keysB[i]) return false;\n    if (!iguais(a[key], b[key])) return false;\n  }\n  return true;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 1,
+  "tokens": 248,
+  "segundos": 5.1
+ },
+ {
+  "resposta": "```javascript\nfunction paraCamel(objeto) {\n  if (objeto === null || typeof objeto !== 'object') return objeto;\n  \n  const resultado = {};\n  for (const chave in objeto) {\n    if (objeto.hasOwnProperty(chave)) {\n      const novaChave = chave.replace(/^_/, '_').replace(/_([a-z])/g, (match, letra) => letra.toUpperCase());\n      const valor = objeto[chave];\n      resultado[novaChave] = Array.isArray(valor) \n        ? valor.map(item => typeof item === 'object' && item !== null ? paraCamel(item) : item)\n        : (typeof valor === 'object' && valor !== null ? paraCamel(valor) : valor);\n    }\n  }\n  return resultado;\n}\n```\n\nA função percorre recursivamente o objeto, convertendo chaves de snake_case para camelCase respeitando o prefixo `_` e mantendo arrays e valores primitivos intactos, retornando sempre uma nova cópia sem modificar a entrada original.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 1,
+  "tokens": 227,
+  "segundos": 6.1
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Passo não pode ser zero\");\n  }\n  const resultado = [];\n  let atual = inicio;\n  if (passo > 0) {\n    while (atual < fim) {\n      resultado.push(atual);\n      atual += passo;\n    }\n  } else {\n    while (atual > fim) {\n      resultado.push(atual);\n      atual += passo;\n    }\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 1,
+  "tokens": 138,
+  "segundos": 3.1
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    resultado = []\n    desloc = desloc % 26\n    for char in texto:\n        if 'a' <= char <= 'z':\n            resultado.append(chr((ord(char) - ord('a') + desloc) % 26 + ord('a')))\n        elif 'A' <= char <= 'Z':\n            resultado.append(chr((ord(char) - ord('A') + desloc) % 26 + ord('A')))\n        else:\n            resultado.append(char)\n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 2,
+  "tokens": 128,
+  "segundos": 3.7
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    parens = {')': '(', ']': '[', '}': '{'}\n    for char in texto:\n        if char in '([{':\n            pilha.append(char)\n        elif char in ')]}':\n            if not pilha or pilha[-1] != parens[char]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 2,
+  "tokens": 99,
+  "segundos": 2.5
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    \n    resultado = []\n    contador = 1\n    \n    for i in range(len(texto)):\n        if i + 1 < len(texto) and texto[i] == texto[i + 1]:\n            contador += 1\n        else:\n            resultado.append(texto[i])\n            if contador > 1:\n                resultado.append(str(contador))\n            contador = 1\n            \n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 2,
+  "tokens": 114,
+  "segundos": 2.6
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    partes_a = [int(x) for x in a.split('.')]\n    partes_b = [int(x) for x in b.split('.')]\n    max_len = max(len(partes_a), len(partes_b))\n    partes_a.extend([0] * (max_len - len(partes_a)))\n    partes_b.extend([0] * (max_len - len(partes_b)))\n    \n    for pa, pb in zip(partes_a, partes_b):\n        if pa < pb:\n            return -1\n        if pa > pb:\n            return 1\n    return 0\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 2,
+  "tokens": 144,
+  "segundos": 3.0
+ },
+ {
+  "resposta": "```python\ndef minutos_entre(inicio, fim):\n    \"\"\"Calcula a diferença em minutos entre dois horários, considerando que o fim pode ser do dia seguinte.\"\"\"\n    def validar_horario(h):\n        partes = h.split(':')\n        if len(partes) != 2:\n            raise ValueError(\"Formato inválido.\")\n        horas, minutos = map(int, partes)\n        if not (0 <= horas <= 23 and 0 <= minutos <= 59):\n            raise ValueError(\"Horário fora da faixa válida.\")\n        return horas, minutos\n\n    h_inicio, m_inicio = validar_horario(inicio)\n    h_fim, m_fim = validar_horario(fim)\n\n    minutos_inicio = h_inicio * 60 + m_inicio\n    minutos_fim = h_fim * 60 + m_fim\n\n    diferenca = minutos_fim - minutos_inicio\n    if diferenca < 0:\n        diferenca += 24 * 60\n    return diferenca\n```\nA função converte os horários para minutos totais desde a meia-noite, calcula a diferença e adiciona 1440 minutos (um dia) se o resultado for negativo, tratando corretamente o caso em que o horário final é do dia seguinte.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 2,
+  "tokens": 279,
+  "segundos": 6.6
+ },
+ {
+  "resposta": "```python\ndef girar(matriz):\n    if not matriz:\n        return []\n    linhas = len(matriz)\n    colunas = len(matriz[0]) if linhas > 0 else 0\n    nova_matriz = [[0] * linhas for _ in range(colunas)]\n    for i in range(linhas):\n        for j in range(colunas):\n            nova_matriz[j][linhas - 1 - i] = matriz[i][j]\n    return nova_matriz\n```\nA função verifica se a matriz está vazia, calcula as dimensões e preenche uma nova matriz onde o elemento na posição `(i, j)` da original vai para `(j, linhas - 1 - i)` na girada, respeitando matrizes não quadradas.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 2,
+  "tokens": 170,
+  "segundos": 4.2
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 2,
+  "tokens": 54,
+  "segundos": 1.1
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"Janela deve ser maior ou igual a 1.\")\n    if len(valores) < janela:\n        return []\n    return [sum(valores[i:i+janela]) / janela for i in range(0, len(valores) - janela + 1, 1)]\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 2,
+  "tokens": 85,
+  "segundos": 2.0
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef ler_reais(texto):\n    \"\"\"\n    Converte uma string no formato brasileiro 'R$ X.XXX,XX' para centavos (int).\n    Levanta ValueError se o formato não for estritamente seguido (ex: falta espaço após R$).\n    \"\"\"\n    # Regex para validar o formato exato: R$, espaço, números com pontos de milhar, vírgula e dois dígitos.\n    # O grupo captura o número como string para processamento posterior.\n    padrao = r'^R\\$ (\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})?)$'\n    match = re.match(padrao, texto)\n    \n    if not match:\n        raise ValueError(f\"Formato inválido: '{texto}'. Esperado: 'R$ X.XXX,XX'\")\n    \n    valor_str = match.group(1)\n    \n    # Substitui pontos por vazio e remove a vírgula para converter para float\n    valor_float = float(valor_str.replace('.', '').replace(',', '.'))\n    \n    # Converte para centavos e arredonda para evitar erros de ponto flutuante\n    centavos = int(round(valor_float * 100))\n    \n    return centavos\n```\n\nA função usa uma expressão regular para validar estritamente o formato brasileiro (incluindo o espaço obrigatório após o 'R$'), converte a string para um número flutuante, multiplica por 100 e arredonda para obter o valor em centavos como inteiro.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 2,
+  "tokens": 346,
+  "segundos": 10.5
+ },
+ {
+  "resposta": "```python\ndef preencher(modelo, dados):\n    for chave, valor in dados.items():\n        modelo = modelo.replace('{' + chave + '}', str(valor), 1)\n    modelo = modelo.replace('{{', '{').replace('}}', '}')\n    return modelo\n```\nA função substitui sequencialmente cada chave do dicionário `dados` dentro do `modelo` pelo valor correspondente, evita processar o texto inserido novamente e trata os delimitadores duplos `{{` e `}}` apenas no final.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 2,
+  "tokens": 117,
+  "segundos": 3.9
+ },
+ {
+  "resposta": "class FilaPrioridade {\n  constructor() {\n    this._elementos = [];\n  }\n\n  inserir(valor, prioridade) {\n    const item = { valor, prioridade, timestamp: Date.now() };\n    this._elementos.push(item);\n    this._ordenar();\n  }\n\n  _ordenar() {\n    this._elementos.sort((a, b) => {\n      if (b.prioridade !== a.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.timestamp - b.timestamp;\n    });\n  }\n\n  retirar() {\n    if (this._elementos.length === 0) {\n      return undefined;\n    }\n    return this._elementos.shift().valor;\n  }\n\n  get tamanho() {\n    return this._elementos.length;\n  }\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 2,
+  "tokens": 197,
+  "segundos": 4.0
+ },
+ {
+  "resposta": "function lerConsulta(texto) {\n  const params = {};\n  if (!texto || texto.trim() === '') return params;\n  \n  const cleanText = texto.replace(/^\\?/, '');\n  const pairs = cleanText.split('&');\n  \n  for (const pair of pairs) {\n    if (!pair) continue;\n    const [key, ...valueParts] = pair.split('=');\n    const keyDecoded = decodeURIComponent(key.replace(/\\+/g, ' '));\n    const valueDecoded = valueParts.length > 0 \n      ? decodeURIComponent(valueParts.join('=').replace(/\\+/g, ' ')) \n      : '';\n    \n    if (params.hasOwnProperty(keyDecoded)) {\n      if (!Array.isArray(params[keyDecoded])) {\n        params[keyDecoded] = [params[keyDecoded]];\n      }\n      params[keyDecoded].push(valueDecoded);\n    } else {\n      params[keyDecoded] = valueDecoded;\n    }\n  }\n  \n  return params;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 2,
+  "tokens": 222,
+  "segundos": 5.2
+ },
+ {
+  "resposta": "```javascript\nfunction diferenca(antes, depois) {\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n  const setAntes = new Set(chavesAntes);\n  const setDepois = new Set(chavesDepois);\n\n  const adicionadas = chavesDepois.filter(c => !setAntes.has(c));\n  const removidas = chavesAntes.filter(c => !setDepois.has(c));\n  const alteradas = chavesAntes.filter(c => setDepois.has(c) && !Object.is(antes[c], depois[c]));\n\n  return { adicionadas, removidas, alteradas };\n}\n```\nA função converte as chaves dos objetos em arrays ordenados, usa conjuntos para identificar rapidamente chaves ausentes e verifica as chaves comuns comparando seus valores com `Object.is` para detectar alterações.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 2,
+  "tokens": 203,
+  "segundos": 4.8
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const comparador = (a, b) => {\n    for (const chave of chaves) {\n      const valorA = a[chave];\n      const valorB = b[chave];\n      const invertido = chave.startsWith('-');\n      const chaveReal = chave.startsWith('-') ? chave.slice(1) : chave;\n\n      if (valorA === valorB) continue;\n\n      let comparacao;\n      if (typeof valorA === 'number' && typeof valorB === 'number') {\n        comparacao = valorA - valorB;\n      } else {\n        comparacao = String(valorA).localeCompare(String(valorB));\n      }\n\n      if (comparacao === 0) continue;\n\n      if (invertido) comparacao = -comparacao;\n      return comparacao;\n    }\n    return 0;\n  };\n\n  return [...lista].sort(comparador);\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 2,
+  "tokens": 221,
+  "segundos": 5.9
+ },
+ {
+  "resposta": "```javascript\nfunction comLimite(promessa, ms) {\n  return Promise.race([\n    promessa.then(valor => {\n      clearTimeout(timer);\n      return valor;\n    }),\n    promessa.catch(erro => {\n      clearTimeout(timer);\n      return Promise.reject(erro);\n    }),\n    new Promise((_, reject) => {\n      const timer = setTimeout(() => {\n        reject(new Error('tempo esgotado'));\n      }, ms);\n    })\n  ]);\n}\n```\nA função usa `Promise.race` para comparar a conclusão da promessa original com um temporizador que rejeita após o tempo limite, garantindo que o temporizador seja sempre cancelado ao resolver ou rejeitar a promessa original.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 2,
+  "tokens": 162,
+  "segundos": 4.6
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let valorAtual = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      const resultado = await funcao(valorAtual);\n      resultados.push(resultado);\n      valorAtual = resultado;\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 2,
+  "tokens": 94,
+  "segundos": 2.0
+ },
+ {
+  "resposta": "```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n  \n  const palavras = texto.split(' ');\n  let resultado = '';\n  \n  for (let palavra of palavras) {\n    if (resultado.length + palavra.length + 1 <= max) {\n      resultado += palavra + ' ';\n    } else {\n      const espacoRestante = max - resultado.length;\n      resultado += palavra.substring(0, espacoRestante) + '…';\n      break;\n    }\n  }\n  \n  return resultado.trim();\n}\n```\nA função verifica se o texto cabe no limite; se não, itera pelas palavras acumulando-as até que adicionar a próxima ultrapasse o limite, cortando a palavra atual para ajustar exatamente ao tamanho máximo e adicionando os pontos de reticências.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 2,
+  "tokens": 185,
+  "segundos": 5.3
+ },
+ {
+  "resposta": "function iguais(a, b) {\n  if (a === b) return true;\n  if (typeof a !== typeof b) return false;\n  if (a === null || b === null) return false;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  if (Array.isArray(a)) {\n    if (a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n  if (keysA.length !== keysB.length) return false;\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(b, key)) return false;\n    if (!iguais(a[key], b[key])) return false;\n  }\n  return true;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 2,
+  "tokens": 216,
+  "segundos": 4.2
+ },
+ {
+  "resposta": "```javascript\nfunction paraCamel(valor) {\n  if (valor === null || valor === undefined || typeof valor !== 'object') {\n    return valor;\n  }\n\n  // Cria uma cópia rasa do objeto para não alterar o original\n  const copia = Array.isArray(valor) ? [] : {};\n\n  for (const chave of Object.keys(valor)) {\n    const novaChave = chave.replace(/^_+/, '_').replace(/_([a-z])/g, (_, letra) => letra.toUpperCase());\n    copia[novaChave] = paraCamel(valor[chave]);\n  }\n\n  return copia;\n}\n```\n\nA função cria uma cópia recursiva do objeto ou array, convertendo as chaves de snake_case para camelCase (mantendo o prefixo `_` se existir) e aplicando a transformação em qualquer profundidade de aninhamento.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 2,
+  "tokens": 188,
+  "segundos": 5.1
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Passo não pode ser zero\");\n  }\n  const resultado = [];\n  let atual = inicio;\n  while (passo > 0 ? atual < fim : atual > fim) {\n    resultado.push(atual);\n    atual += passo;\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 2,
+  "tokens": 102,
+  "segundos": 2.6
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    def rotacionar(letra, desloc):\n        base = ord('a') if letra.islower() else ord('A')\n        codigo = ord(letra) - base\n        codigo = (codigo + desloc) % 26\n        return chr(base + codigo)\n\n    return ''.join(rotacionar(c, desloc) if c.isalpha() else c for c in texto)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 3,
+  "tokens": 98,
+  "segundos": 3.4
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    parens = {')': '(', ']': '[', '}': '{'}\n    for char in texto:\n        if char in '([{':\n            pilha.append(char)\n        elif char in ')]}':\n            if not pilha or pilha[-1] != parens[char]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 3,
+  "tokens": 99,
+  "segundos": 2.5
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    \n    resultado = []\n    contador = 1\n    \n    for i in range(len(texto)):\n        if i + 1 < len(texto) and texto[i] == texto[i + 1]:\n            contador += 1\n        else:\n            resultado.append(texto[i])\n            if contador > 1:\n                resultado.append(str(contador))\n            contador = 1\n            \n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 3,
+  "tokens": 114,
+  "segundos": 2.6
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    partes_a = [int(x) for x in a.split('.')]\n    partes_b = [int(x) for x in b.split('.')]\n    \n    max_partes = max(len(partes_a), len(partes_b))\n    partes_a.extend([0] * (max_partes - len(partes_a)))\n    partes_b.extend([0] * (max_partes - len(partes_b)))\n    \n    for pa, pb in zip(partes_a, partes_b):\n        if pa < pb:\n            return -1\n        if pa > pb:\n            return 1\n    \n    return 0\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 3,
+  "tokens": 148,
+  "segundos": 3.1
+ },
+ {
+  "resposta": "```python\ndef minutos_entre(inicio, fim):\n    \"\"\"Calcula a diferença em minutos entre dois horários, considerando que o fim pode ser do dia seguinte.\"\"\"\n    h1, m1 = map(int, inicio.split(':'))\n    h2, m2 = map(int, fim.split(':'))\n    \n    if not (0 <= h1 <= 23 and 0 <= m1 <= 59 and 0 <= h2 <= 23 and 0 <= m2 <= 59):\n        raise ValueError(\"Horário fora da faixa válida (00:00 a 23:59).\")\n    \n    minutos_inicio = h1 * 60 + m1\n    minutos_fim = h2 * 60 + m2\n    \n    diferenca = minutos_fim - minutos_inicio\n    if diferenca < 0:\n        diferenca += 24 * 60\n    \n    return diferenca\n```\nA função converte os horários para minutos totais desde a meia-noite, calcula a diferença e adiciona 24 horas (1440 minutos) se o resultado for negativo, tratando assim o caso onde o horário final é do dia seguinte.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 3,
+  "tokens": 260,
+  "segundos": 5.8
+ },
+ {
+  "resposta": "```python\ndef girar(matriz):\n    return [list(coluna) for coluna in zip(*matriz[::-1])]\n```\n\nA função inverte a ordem das linhas da matriz e usa `zip` para transpor as colunas em linhas, resultando na rotação de 90 graus no sentido horário.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 3,
+  "tokens": 69,
+  "segundos": 2.3
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 3,
+  "tokens": 54,
+  "segundos": 1.2
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"Janela deve ser maior ou igual a 1.\")\n    if len(valores) < janela:\n        return []\n    return [sum(valores[i:i+janela]) / janela for i in range(0, len(valores) - janela + 1, 1)]\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 3,
+  "tokens": 85,
+  "segundos": 2.1
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef ler_reais(texto):\n    \"\"\"\n    Converte uma string no formato brasileiro 'R$ X.XXX,XX' para centavos (int).\n    Levanta ValueError se o formato não for estritamente 'R$ ' seguido de números, vírgula e dois dígitos.\n    \"\"\"\n    # Regex para validar o formato estrito: R$, espaço, números (com pontos opcionais), vírgula e dois dígitos.\n    padrao = r'^R$ (\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})|,\\d{2})$'\n    \n    match = re.match(padrao, texto)\n    if not match:\n        raise ValueError(f\"Formato inválido: {texto}\")\n    \n    valor_str = match.group(1)\n    \n    # Substitui pontos por vazio e remove a vírgula para converter para float\n    valor_float = float(valor_str.replace('.', '').replace(',', '.'))\n    \n    # Converte para int (centavos)\n    return int(round(valor_float * 100))\n```\n\nA função utiliza uma expressão regular para validar estritamente o formato brasileiro (incluindo a separação de milhares com pontos e exatamente dois dígitos após a vírgula), converte a string para um número float e, por fim, multiplica por 100 para obter o valor em centavos como inteiro.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 3,
+  "tokens": 320,
+  "segundos": 9.4
+ },
+ {
+  "resposta": "```python\ndef preencher(modelo, dados):\n    for chave, valor in dados.items():\n        modelo = modelo.replace(f'{{{chave}}}', str(valor))\n    modelo = modelo.replace('{{', '{').replace('}}', '}')\n    return modelo\n```\nA função substitui primeiro todas as ocorrências de `{chave}` pelos valores correspondentes de `dados` e, por fim, converte os delimitadores duplos `{{` e `}}` em `{` e `}` para evitar que os valores inseridos sejam processados novamente.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 3,
+  "tokens": 119,
+  "segundos": 3.7
+ },
+ {
+  "resposta": "class FilaPrioridade {\n  constructor() {\n    this._elementos = [];\n  }\n\n  inserir(valor, prioridade) {\n    const item = { valor, prioridade, dataInsercao: Date.now() };\n    this._elementos.push(item);\n    this._ordenar();\n  }\n\n  _ordenar() {\n    this._elementos.sort((a, b) => {\n      if (b.prioridade !== a.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.dataInsercao - b.dataInsercao;\n    });\n  }\n\n  retirar() {\n    if (this._elementos.length === 0) {\n      return undefined;\n    }\n    return this._elementos.shift().valor;\n  }\n\n  get tamanho() {\n    return this._elementos.length;\n  }\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 3,
+  "tokens": 206,
+  "segundos": 4.2
+ },
+ {
+  "resposta": "function lerConsulta(texto) {\n  const params = {};\n  if (!texto || texto.trim() === '') return params;\n  const query = texto.startsWith('?') ? texto.substring(1) : texto;\n  const pairs = query.split('&');\n  for (const pair of pairs) {\n    const [key, value] = pair.split('=')[0] === pair ? [pair, ''] : pair.split('=');\n    const decodedKey = decodeURIComponent(key.replace(/\\+/g, ' '));\n    const decodedValue = decodeURIComponent(value.replace(/\\+/g, ' '));\n    if (params.hasOwnProperty(decodedKey)) {\n      if (!Array.isArray(params[decodedKey])) params[decodedKey] = [params[decodedKey]];\n      params[decodedKey].push(decodedValue);\n    } else {\n      params[decodedKey] = decodedValue;\n    }\n  }\n  return params;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 3,
+  "tokens": 200,
+  "segundos": 4.8
+ },
+ {
+  "resposta": "```javascript\nfunction diferenca(antes, depois) {\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  const conjuntoAntes = new Set(chavesAntes);\n  const conjuntoDepois = new Set(chavesDepois);\n\n  chavesDepois.forEach(chave => {\n    if (!conjuntoAntes.has(chave)) {\n      adicionadas.push(chave);\n    } else if (!Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);\n    }\n  });\n\n  chavesAntes.forEach(chave => {\n    if (!conjuntoDepois.has(chave)) {\n      removidas.push(chave);\n    }\n  });\n\n  return {\n    adicionadas,\n    removidas,\n    alteradas\n  };\n}\n```\n\nA função compara as chaves de dois objetos no nível superficial, identificando quais foram adicionadas, removidas ou alteradas com base na desigualdade de valores usando `Object.is`, retornando os resultados ordenados alfabeticamente.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 3,
+  "tokens": 269,
+  "segundos": 5.9
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const listaOrdenada = [...lista];\n  listaOrdenada.sort((a, b) => {\n    for (const chave of chaves) {\n      const valorA = a[chave];\n      const valorB = b[chave];\n      const ordem = chave.startsWith('-') ? -1 : 1;\n      const chaveLimpa = chave.startsWith('-') ? chave.slice(1) : chave;\n      \n      if (valorA < valorB) return ordem * -1;\n      if (valorA > valorB) return ordem;\n    }\n    return 0;\n  });\n  return listaOrdenada;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 3,
+  "tokens": 158,
+  "segundos": 3.6
+ },
+ {
+  "resposta": "```javascript\nfunction comLimite(promessa, ms) {\n  return Promise.race([\n    promessa.then(v => v).catch(e => e),\n    new Promise((_, reject) => \n      setTimeout(() => reject(new Error('tempo esgotado')), ms)\n    )\n  ]);\n}\n```\nA função usa `Promise.race` para competir entre a promessa original e um temporizador que rejeita após o tempo limite, garantindo que o temporizador seja cancelado automaticamente se a promessa resolver antes.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 3,
+  "tokens": 116,
+  "segundos": 3.5
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let valorAtual = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      const resultado = await funcao(valorAtual);\n      resultados.push(resultado);\n      valorAtual = resultado;\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 3,
+  "tokens": 94,
+  "segundos": 2.0
+ },
+ {
+  "resposta": "```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n  \n  const palavras = texto.split(' ');\n  let resultado = '';\n  \n  for (const palavra of palavras) {\n    if (resultado.length + palavra.length + 1 <= max) {\n      resultado += palavra + ' ';\n    } else {\n      const espacoRestante = max - resultado.length - 3; // 3 para '…' e espaço opcional\n      const parteCortada = palavra.substring(0, espacoRestante);\n      return resultado.trim() + '…';\n    }\n  }\n  \n  return resultado.trim() + '…';\n}\n```\nA função verifica se o texto cabe no limite; se não, itera pelas palavras, acumulando-as até que adicionar a próxima ultrapasse o tamanho máximo, cortando a palavra atual se necessário e finalizando com '…'.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 3,
+  "tokens": 204,
+  "segundos": 6.0
+ },
+ {
+  "resposta": "function iguais(a, b) {\n  if (a === b) return true;\n  if (typeof a !== typeof b) return false;\n  if (a === null || b === null) return false;\n  if (typeof a !== 'object') return false;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  if (Array.isArray(a)) {\n    if (a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n  if (keysA.length !== keysB.length) return false;\n  for (const key of keysA) {\n    if (!keysB.includes(key)) return false;\n    if (!iguais(a[key], b[key])) return false;\n  }\n  return true;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 3,
+  "tokens": 226,
+  "segundos": 4.5
+ },
+ {
+  "resposta": "```javascript\nfunction paraCamel(valor) {\n  if (valor === null || valor === undefined || typeof valor !== 'object') {\n    return valor;\n  }\n\n  // Cria uma cópia rasa do objeto para não alterar o original\n  const copia = Array.isArray(valor) ? [] : {};\n  \n  for (const chave in valor) {\n    if (valor.hasOwnProperty(chave)) {\n      const novaChave = chave.replace(/^_+/, '_').replace(/_([a-z])/g, (match, letra) => letra.toUpperCase());\n      copia[novaChave] = paraCamel(valor[chave]);\n    }\n  }\n\n  return copia;\n}\n```\nA função cria uma cópia recursiva do objeto, substituindo sublinhados no meio das chaves por letras maiúsculas para converter de snake_case para camelCase, enquanto preserva sublinhados iniciais e mantém todos os valores intactos.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 3,
+  "tokens": 207,
+  "segundos": 5.8
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Passo não pode ser zero\");\n  }\n  const resultado = [];\n  let atual = inicio;\n  if (passo > 0) {\n    while (atual < fim) {\n      resultado.push(atual);\n      atual += passo;\n    }\n  } else {\n    while (atual > fim) {\n      resultado.push(atual);\n      atual += passo;\n    }\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 3,
+  "tokens": 138,
+  "segundos": 3.1
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    resultado = []\n    desloc = desloc % 26\n    for char in texto:\n        if 'a' <= char <= 'z':\n            resultado.append(chr((ord(char) - ord('a') + desloc) % 26 + ord('a')))\n        elif 'A' <= char <= 'Z':\n            resultado.append(chr((ord(char) - ord('A') + desloc) % 26 + ord('A')))\n        else:\n            resultado.append(char)\n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 4,
+  "tokens": 128,
+  "segundos": 3.8
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    pares = {')': '(', ']': '[', '}': '{'}\n    for char in texto:\n        if char in '([{':\n            pilha.append(char)\n        elif char in ')]}':\n            if not pilha or pilha[-1] != pares[char]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 4,
+  "tokens": 97,
+  "segundos": 2.4
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    \n    resultado = []\n    contador = 1\n    \n    for i in range(len(texto)):\n        if i + 1 < len(texto) and texto[i] == texto[i + 1]:\n            contador += 1\n        else:\n            if contador == 1:\n                resultado.append(texto[i])\n            else:\n                resultado.append(f\"{texto[i]}{contador}\")\n            contador = 1\n            \n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 4,
+  "tokens": 122,
+  "segundos": 2.8
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    partes_a = [int(x) for x in a.split('.')]\n    partes_b = [int(x) for x in b.split('.')]\n    max_len = max(len(partes_a), len(partes_b))\n    partes_a.extend([0] * (max_len - len(partes_a)))\n    partes_b.extend([0] * (max_len - len(partes_b)))\n    \n    for pa, pb in zip(partes_a, partes_b):\n        if pa < pb:\n            return -1\n        if pa > pb:\n            return 1\n    return 0\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 4,
+  "tokens": 144,
+  "segundos": 3.0
+ },
+ {
+  "resposta": "```python\ndef minutos_entre(inicio, fim):\n    \"\"\"Calcula a diferença em minutos entre dois horários, considerando que o fim pode ser do dia seguinte.\"\"\"\n    h1, m1 = map(int, inicio.split(':'))\n    h2, m2 = map(int, fim.split(':'))\n    \n    if not (0 <= h1 <= 23 and 0 <= m1 <= 59 and 0 <= h2 <= 23 and 0 <= m2 <= 59):\n        raise ValueError(\"Horário fora da faixa válida (00:00 a 23:59).\")\n    \n    minutos_inicio = h1 * 60 + m1\n    minutos_fim = h2 * 60 + m2\n    \n    diferenca = (minutos_fim - minutos_inicio) % (24 * 60)\n    return diferenca\n```\nA função converte os horários para minutos totais desde a meia-noite, calcula a diferença e usa o operador módulo para garantir que, se o horário de fim for anterior ao de início, o resultado reflita a duração até o mesmo horário no dia seguinte.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 4,
+  "tokens": 252,
+  "segundos": 6.2
+ },
+ {
+  "resposta": "```python\ndef girar(matriz):\n    if not matriz:\n        return []\n    linhas = len(matriz)\n    colunas = len(matriz[0])\n    nova_matriz = [[0] * linhas for _ in range(colunas)]\n    for i in range(linhas):\n        for j in range(colunas):\n            nova_matriz[j][linhas - 1 - i] = matriz[i][j]\n    return nova_matriz\n```\nA função verifica se a matriz está vazia e, caso contrário, constrói uma nova matriz onde cada elemento `matriz[i][j]` é posicionado em `nova_matriz[j][linhas - 1 - i]` para realizar a rotação de 90 graus no sentido horário.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 4,
+  "tokens": 168,
+  "segundos": 4.1
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 4,
+  "tokens": 54,
+  "segundos": 1.2
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"Janela deve ser maior ou igual a 1.\")\n    if len(valores) < janela:\n        return []\n    return [sum(valores[i:i+janela]) / janela for i in range(0, len(valores) - janela + 1, 1)]\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 4,
+  "tokens": 85,
+  "segundos": 2.2
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef ler_reais(texto):\n    \"\"\"\n    Converte uma string no formato brasileiro 'R$ X.XXX,XX' para centavos (int).\n    Levanta ValueError se o formato não for estritamente 'R$ ', seguido de dígitos, vírgula e dois dígitos.\n    \"\"\"\n    # Expressão regular para validar o formato exato: R$ , espaço, dígitos (com pontos opcionais), vírgula, dois dígitos.\n    # O grupo de captura pega apenas os números.\n    padrao = r'^R\\$ (\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})|,\\d{2})$'\n    \n    match = re.match(padrao, texto)\n    if not match:\n        raise ValueError(f\"Formato inválido: '{texto}'. Esperado: 'R$ X.XXX,XX'\")\n    \n    valor_str = match.group(1)\n    \n    # Substitui pontos por vazio e remove a vírgula para converter para float\n    valor_float = float(valor_str.replace('.', '').replace(',', '.'))\n    \n    # Converte para int (centavos)\n    return int(round(valor_float * 100))\n```\n\nA função usa uma expressão regular para validar rigorosamente o formato brasileiro (incluindo a separação de milhares e a vírgula decimal), converte a string para um número flutuante e multiplica por 100 para obter o valor em centavos como inteiro.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 4,
+  "tokens": 343,
+  "segundos": 10.8
+ },
+ {
+  "resposta": "```python\ndef preencher(modelo, dados):\n    for chave in dados:\n        modelo = modelo.replace('{' + chave + '}', str(dados[chave]))\n    return modelo.replace('{{', '{').replace('}}', '}')\n```\nA função substitui sequências do tipo `{nome}` pelo valor correspondente em `dados` e, por fim, converte `{{` e `}}` em `{` e `}` para lidar com chaves de escape, sem reprocessar o texto inserido.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 4,
+  "tokens": 112,
+  "segundos": 3.8
+ },
+ {
+  "resposta": "class FilaPrioridade {\n  constructor() {\n    this._elementos = [];\n  }\n\n  inserir(valor, prioridade) {\n    const item = { valor, prioridade, timestamp: Date.now() };\n    this._elementos.push(item);\n    this._ordenar();\n  }\n\n  retirar() {\n    if (this._elementos.length === 0) {\n      return undefined;\n    }\n    return this._elementos.shift().valor;\n  }\n\n  get tamanho() {\n    return this._elementos.length;\n  }\n\n  _ordenar() {\n    this._elementos.sort((a, b) => {\n      if (b.prioridade !== a.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.timestamp - b.timestamp;\n    });\n  }\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 4,
+  "tokens": 197,
+  "segundos": 4.1
+ },
+ {
+  "resposta": "function lerConsulta(texto) {\n  const params = {};\n  if (!texto) return params;\n  const parts = texto.replace(/^\\?/, '').split('&');\n  for (const part of parts) {\n    const [key, value] = part.split('=', 2);\n    const decodedKey = decodeURIComponent(key.replace(/\\+/g, ' '));\n    const decodedValue = value ? decodeURIComponent(value.replace(/\\+/g, ' ')) : '';\n    if (key === undefined || key === '') {\n      if (!params['']) params[''] = [];\n      params[''].push(decodedValue);\n    } else {\n      if (params[decodedKey] === undefined) params[decodedKey] = [];\n      params[decodedKey].push(decodedValue);\n    }\n  }\n  for (const key in params) {\n    if (params[key].length === 1) params[key] = params[key][0];\n  }\n  return params;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 4,
+  "tokens": 216,
+  "segundos": 5.8
+ },
+ {
+  "resposta": "```javascript\nfunction diferenca(antes, depois) {\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n  const setAntes = new Set(chavesAntes);\n  const setDepois = new Set(chavesDepois);\n\n  const adicionadas = chavesDepois.filter(chave => !setAntes.has(chave));\n  const removidas = chavesAntes.filter(chave => !setDepois.has(chave));\n  const alteradas = chavesAntes.filter(chave => setDepois.has(chave) && !Object.is(antes[chave], depois[chave]));\n\n  return { adicionadas, removidas, alteradas };\n}\n```\n\nA função converte as chaves dos objetos em arrays ordenados, usa conjuntos para identificar rapidamente quais chaves existem apenas em um dos objetos e filtra as chaves comuns para verificar se seus valores são diferentes usando `Object.is`.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 4,
+  "tokens": 215,
+  "segundos": 5.4
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const comparador = (a, b) => {\n    for (const chave of chaves) {\n      const valorA = a[chave];\n      const valorB = b[chave];\n      \n      if (valorA === valorB) continue;\n      \n      const invertido = chave.startsWith('-');\n      const chaveReal = chave.startsWith('-') ? chave.slice(1) : chave;\n      \n      if (invertido) return valorA < valorB ? 1 : -1;\n      return valorA < valorB ? -1 : 1;\n    }\n    return 0;\n  };\n\n  return [...lista].sort(comparador);\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 4,
+  "tokens": 165,
+  "segundos": 4.1
+ },
+ {
+  "resposta": "```javascript\nfunction comLimite(promessa, ms) {\n  return Promise.race([\n    promessa.then(v => v).catch(e => e),\n    new Promise((_, reject) => setTimeout(() => reject(new Error('tempo esgotado')), ms))\n  ]);\n}\n```\nA função usa `Promise.race` para competir entre a promessa original e um temporizador que rejeita após o tempo limite, garantindo que o temporizador seja cancelado automaticamente se a promessa resolver antes.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 4,
+  "tokens": 111,
+  "segundos": 3.6
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let valorAtual = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      const resultado = await funcao(valorAtual);\n      resultados.push(resultado);\n      valorAtual = resultado;\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 4,
+  "tokens": 94,
+  "segundos": 2.1
+ },
+ {
+  "resposta": "```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n  \n  const palavras = texto.split(' ');\n  let resultado = '';\n  let totalCaracteres = 0;\n\n  for (let palavra of palavras) {\n    const teste = totalCaracteres > 0 ? `${resultado} ${palavra}` : `${palavra}`;\n    if (teste.length <= max) {\n      resultado = teste;\n      totalCaracteres = teste.length;\n    } else {\n      // Se a palavra inteira não couber, corta a palavra atual para caber no limite\n      const sobra = max - totalCaracteres;\n      if (sobra > 0) {\n        resultado += palavra.slice(0, sobra);\n      }\n      break;\n    }\n  }\n\n  return resultado.length > 0 ? `${resultado}…` : '…';\n}\n```\n\nA função verifica se o texto cabe no limite; se não, acumula palavras inteiras até que a próxima não couber, então corta a palavra atual para atingir exatamente o limite `max` e adiciona os três pontos finais.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 4,
+  "tokens": 258,
+  "segundos": 7.4
+ },
+ {
+  "resposta": "function iguais(a, b) {\n  if (a === b) return true;\n  if (typeof a !== typeof b) return false;\n  if (a === null || b === null) return false;\n  if (typeof a !== 'object') return false;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  if (Array.isArray(a)) {\n    if (a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n  if (keysA.length !== keysB.length) return false;\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(b, key)) return false;\n    if (!iguais(a[key], b[key])) return false;\n  }\n  return true;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 4,
+  "tokens": 229,
+  "segundos": 4.7
+ },
+ {
+  "resposta": "```javascript\nfunction paraCamel(valor) {\n  if (valor === null || valor === undefined || typeof valor !== 'object') {\n    return valor;\n  }\n\n  if (Array.isArray(valor)) {\n    return valor.map(item => paraCamel(item));\n  }\n\n  const resultado = {};\n  for (const chave in valor) {\n    if (valor.hasOwnProperty(chave)) {\n      const novaChave = chave\n        .split('_')\n        .map((parte, indice) => (indice === 0 ? parte : parte.charAt(0).toUpperCase() + parte.slice(1)))\n        .join('');\n      resultado[novaChave] = paraCamel(valor[chave]);\n    }\n  }\n  return resultado;\n}\n```\n\nA função verifica recursivamente se o valor é um array ou objeto, mapeia as chaves convertendo subsegmentos após o primeiro caractere para maiúsculo (mantendo `_` inicial) e aplica a transformação em todos os níveis de profundidade.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 4,
+  "tokens": 225,
+  "segundos": 5.8
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Passo não pode ser zero\");\n  }\n  const resultado = [];\n  let atual = inicio;\n  while (passo > 0 ? atual < fim : atual > fim) {\n    resultado.push(atual);\n    atual += passo;\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 4,
+  "tokens": 102,
+  "segundos": 2.6
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    def rotacionar(letra, desloc):\n        base = ord('a') if letra.islower() else ord('A')\n        codigo = ord(letra) - base\n        codigo = (codigo + desloc) % 26\n        return chr(base + codigo)\n\n    return ''.join(rotacionar(letra, desloc) if letra.isalpha() else letra for letra in texto)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 5,
+  "tokens": 99,
+  "segundos": 3.9
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    pilha = []\n    parens = {')': '(', ']': '[', '}': '{'}\n    for char in texto:\n        if char in '([{':\n            pilha.append(char)\n        elif char in ')]}':\n            if not pilha or pilha[-1] != parens[char]:\n                return False\n            pilha.pop()\n    return not pilha\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 5,
+  "tokens": 99,
+  "segundos": 2.5
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return ''\n    \n    resultado = []\n    contador = 1\n    \n    for i in range(len(texto)):\n        if i + 1 < len(texto) and texto[i] == texto[i + 1]:\n            contador += 1\n        else:\n            resultado.append(texto[i])\n            if contador > 1:\n                resultado.append(str(contador))\n            contador = 1\n            \n    return ''.join(resultado)\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 5,
+  "tokens": 114,
+  "segundos": 2.6
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    partes_a = [int(x) for x in a.split('.')]\n    partes_b = [int(x) for x in b.split('.')]\n    max_partes = max(len(partes_a), len(partes_b))\n    partes_a.extend([0] * (max_partes - len(partes_a)))\n    partes_b.extend([0] * (max_partes - len(partes_b)))\n    \n    for pa, pb in zip(partes_a, partes_b):\n        if pa < pb:\n            return -1\n        if pa > pb:\n            return 1\n    return 0\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 5,
+  "tokens": 147,
+  "segundos": 3.2
+ },
+ {
+  "resposta": "```python\ndef minutos_entre(inicio, fim):\n    \"\"\"Calcula a diferença em minutos entre dois horários, considerando que o fim pode ser do dia seguinte.\"\"\"\n    def validar_horario(h):\n        partes = h.split(':')\n        if len(partes) != 2:\n            raise ValueError(\"Horário inválido: formato esperado 'HH:MM'.\")\n        horas, minutos = map(int, partes)\n        if not (0 <= horas <= 23 and 0 <= minutos <= 59):\n            raise ValueError(\"Horário inválido: valores fora da faixa 00:00 a 23:59.\")\n        return horas, minutos\n\n    inicio_h, inicio_m = validar_horario(inicio)\n    fim_h, fim_m = validar_horario(fim)\n\n    inicio_total = inicio_h * 60 + inicio_m\n    fim_total = fim_h * 60 + fim_m\n\n    if fim_total < inicio_total:\n        fim_total += 24 * 60\n\n    return fim_total - inicio_total\n```\n\nA função converte os horários para minutos totais desde a meia-noite, adiciona 24 horas ao horário final se ele for menor que o inicial (indicando que é do dia seguinte) e retorna a diferença em minutos.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 5,
+  "tokens": 284,
+  "segundos": 7.5
+ },
+ {
+  "resposta": "```python\ndef girar(matriz):\n    if not matriz:\n        return []\n    colunas = len(matriz[0])\n    linhas = len(matriz)\n    nova_matriz = [[0] * linhas for _ in range(colunas)]\n    for i in range(linhas):\n        for j in range(colunas):\n            nova_matriz[j][linhas - 1 - i] = matriz[i][j]\n    return nova_matriz\n```\nA função verifica se a matriz está vazia e, caso contrário, constrói uma nova matriz onde cada elemento `matriz[i][j]` é posicionado em `nova_matriz[j][linhas - 1 - i]` para realizar a rotação de 90 graus no sentido horário.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 5,
+  "tokens": 168,
+  "segundos": 4.2
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    resultado = []\n    for item in lista:\n        if isinstance(item, list):\n            resultado.extend(achatar(item))\n        else:\n            resultado.append(item)\n    return resultado\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 5,
+  "tokens": 54,
+  "segundos": 1.2
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"Janela deve ser maior ou igual a 1.\")\n    if len(valores) < janela:\n        return []\n    return [sum(valores[i:i+janela]) / janela for i in range(0, len(valores) - janela + 1, 1)]\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 5,
+  "tokens": 85,
+  "segundos": 2.1
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef ler_reais(texto):\n    \"\"\"\n    Converte uma string no formato brasileiro 'R$ X.XXX,XX' para centavos (int).\n    Levanta ValueError se o formato não for estritamente 'R$ ' seguido de números com ponto para milhares e vírgula para decimais.\n    \"\"\"\n    # Regex para validar o formato estrito: R$, espaço, dígitos opcionais com pontos, vírgula e exatamente dois dígitos.\n    # O grupo de captura extrai apenas os números.\n    padrao = r'^R\\$ (\\d{1,3}(?:\\.\\d{3})*(?:,\\d{2})?|,\\d{2})$'\n    \n    match = re.match(padrao, texto)\n    if not match:\n        raise ValueError(f\"Formato inválido: '{texto}'. Esperado: 'R$ X.XXX,XX'\")\n    \n    valor_str = match.group(1)\n    \n    # Substitui pontos por vazio e remove a vírgula para converter para float\n    valor_float = float(valor_str.replace('.', '').replace(',', '.'))\n    \n    # Converte para int (centavos)\n    return int(round(valor_float * 100))\n```\n\nA função usa uma expressão regular para validar estritamente o formato brasileiro (incluindo a presença obrigatória dos pontos de milhar e a vírgula decimal), converte a string para um número float e, finalmente, multiplica por 100 para obter o valor em centavos como inteiro.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 5,
+  "tokens": 348,
+  "segundos": 10.9
+ },
+ {
+  "resposta": "```python\ndef preencher(modelo, dados):\n    \"\"\"\n    Substitui {nome} no modelo por dados['nome'], tratando {{ e }} como literais.\n    Levanta KeyError se 'nome' não estiver em dados.\n    \"\"\"\n    import re\n    \n    # Regex para encontrar {nome} que não sejam partes de {{ ou }}\n    # O grupo (.*?) captura o nome entre as chaves, ignorando as duplas\n    padrao = r'\\{([^{}]+)\\}'\n    \n    def substituidor(match):\n        nome = match.group(1)\n        if nome not in dados:\n            raise KeyError(f\"Chave '{nome}' não encontrada em 'dados'\")\n        return str(dados[nome])\n    \n    return re.sub(padrao, substituidor, modelo)\n```\n\nA função usa `re.sub` com uma expressão regular que ignora as chaves duplas `{{` e `}}`, substituindo apenas as ocorrências de `{nome}` válidas por `str(dados['nome'])`, levantando `KeyError` se a chave não existir.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 5,
+  "tokens": 242,
+  "segundos": 6.7
+ },
+ {
+  "resposta": "class FilaPrioridade {\n  constructor() {\n    this._elementos = [];\n  }\n\n  inserir(valor, prioridade) {\n    const item = { valor, prioridade, timestamp: Date.now() };\n    this._elementos.push(item);\n    this._ordenar();\n  }\n\n  _ordenar() {\n    this._elementos.sort((a, b) => {\n      if (b.prioridade !== a.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.timestamp - b.timestamp;\n    });\n  }\n\n  retirar() {\n    if (this._elementos.length === 0) {\n      return undefined;\n    }\n    const item = this._elementos.shift();\n    return item.valor;\n  }\n\n  get tamanho() {\n    return this._elementos.length;\n  }\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 5,
+  "tokens": 203,
+  "segundos": 4.0
+ },
+ {
+  "resposta": "function lerConsulta(texto) {\n  const params = {};\n  if (!texto) return params;\n  const parts = texto.replace(/^\\?/, '').split('&');\n  for (const part of parts) {\n    const [key, ...valParts] = part.split('=');\n    const keyDecoded = decodeURIComponent(key.replace(/\\+/g, ' '));\n    const valDecoded = decodeURIComponent(valParts.join('=').replace(/\\+/g, ' '));\n    if (keyDecoded === '') continue;\n    if (params[keyDecoded] === undefined) {\n      params[keyDecoded] = valDecoded;\n    } else {\n      if (!Array.isArray(params[keyDecoded])) {\n        params[keyDecoded] = [params[keyDecoded]];\n      }\n      params[keyDecoded].push(valDecoded);\n    }\n  }\n  return params;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 5,
+  "tokens": 197,
+  "segundos": 5.0
+ },
+ {
+  "resposta": "```javascript\nfunction diferenca(antes, depois) {\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n  const setAntes = new Set(chavesAntes);\n  const setDepois = new Set(chavesDepois);\n\n  const adicionadas = chavesDepois.filter(chave => !setAntes.has(chave));\n  const removidas = chavesAntes.filter(chave => !setDepois.has(chave));\n  const alteradas = chavesAntes.filter(chave => setDepois.has(chave) && !Object.is(antes[chave], depois[chave]));\n\n  return { adicionadas, removidas, alteradas };\n}\n```\n\nA função converte as chaves dos objetos em arrays ordenados, usa Sets para identificar rapidamente quais chaves existem apenas em um dos objetos e filtra as chaves comuns para verificar se seus valores são diferentes usando `Object.is`.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 5,
+  "tokens": 214,
+  "segundos": 5.2
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const comparador = (a, b) => {\n    for (const chave of chaves) {\n      const valorA = a[chave];\n      const valorB = b[chave];\n      \n      if (valorA === valorB) continue;\n      \n      const ordem = chave.startsWith('-') ? -1 : 1;\n      const comparacao = valorA < valorB ? -1 : (valorA > valorB ? 1 : 0);\n      \n      return ordem * comparacao;\n    }\n    return 0;\n  };\n  \n  return [...lista].sort(comparador);\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 5,
+  "tokens": 154,
+  "segundos": 3.8
+ },
+ {
+  "resposta": "```javascript\nfunction comLimite(promessa, ms) {\n  return Promise.race([\n    promessa.then(v => v).catch(e => e),\n    new Promise((_, reject) => setTimeout(() => reject(new Error('tempo esgotado')), ms))\n  ]);\n}\n```\nA função usa `Promise.race` para comparar a conclusão da promessa original com um temporizador que rejeita após o tempo limite, garantindo que o temporizador seja cancelado automaticamente se a promessa resolver antes.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 5,
+  "tokens": 112,
+  "segundos": 3.6
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let valorAtual = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      const resultado = await funcao(valorAtual);\n      resultados.push(resultado);\n      valorAtual = resultado;\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 5,
+  "tokens": 94,
+  "segundos": 2.1
+ },
+ {
+  "resposta": "```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) return texto;\n  \n  const palavras = texto.split(' ');\n  let resultado = '';\n  \n  for (let palavra of palavras) {\n    if (resultado.length + palavra.length + 1 <= max) {\n      resultado += palavra + ' ';\n    } else {\n      const espacoRestante = max - resultado.length;\n      resultado += palavra.substring(0, espacoRestante);\n      break;\n    }\n  }\n  \n  return resultado.trim() + '…';\n}\n```\nA função verifica se o texto cabe no limite; caso contrário, acumula palavras inteiras até que adicionar a próxima ultrapasse o tamanho máximo, cortando a última palavra no meio se necessário e adicionando os pontos de reticência.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 5,
+  "tokens": 182,
+  "segundos": 5.1
+ },
+ {
+  "resposta": "function iguais(a, b) {\n  if (a === b) return true;\n  if (typeof a !== typeof b) return false;\n  if (a === null || b === null) return false;\n  if (typeof a !== 'object') return false;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  if (Array.isArray(a)) {\n    if (a.length !== b.length) return false;\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) return false;\n    }\n    return true;\n  }\n  const keysA = Object.keys(a).sort();\n  const keysB = Object.keys(b).sort();\n  if (keysA.length !== keysB.length) return false;\n  for (let i = 0; i < keysA.length; i++) {\n    if (keysA[i] !== keysB[i]) return false;\n    if (!iguais(a[keysA[i]], b[keysB[i]])) return false;\n  }\n  return true;\n}",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 5,
+  "tokens": 247,
+  "segundos": 5.1
+ },
+ {
+  "resposta": "```javascript\nfunction paraCamel(objeto) {\n  if (objeto === null || typeof objeto !== 'object') {\n    return objeto;\n  }\n\n  const resultado = {};\n  for (const chave in objeto) {\n    if (objeto.hasOwnProperty(chave)) {\n      const novaChave = chave.replace(/^_/, '_') + chave.slice(1).replace(/_([a-z])/g, (match, letra) => letra.toUpperCase());\n      const valor = objeto[chave];\n      resultado[novaChave] = Array.isArray(valor) ? valor.map(item => typeof item === 'object' ? paraCamel(item) : item) : (typeof valor === 'object' && valor !== null ? paraCamel(valor) : valor);\n    }\n  }\n  return resultado;\n}\n```\nA função percorre recursivamente o objeto, convertendo chaves de snake_case para camelCase respeitando o prefixo `_` e mantendo arrays e valores primitivos intactos, retornando sempre uma nova cópia sem modificar o original.",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 5,
+  "tokens": 229,
+  "segundos": 5.9
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Passo não pode ser zero\");\n  }\n  const resultado = [];\n  let atual = inicio;\n  if (passo > 0) {\n    while (atual < fim) {\n      resultado.push(atual);\n      atual += passo;\n    }\n  } else {\n    while (atual > fim) {\n      resultado.push(atual);\n      atual += passo;\n    }\n  }\n  return resultado;\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta no motor Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 5,
+  "tokens": 138,
+  "segundos": 3.1
+ }
+]

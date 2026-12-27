@@ -1,0 +1,272 @@
+[
+ {
+  "motor": "rust",
+  "caracteres": 2000,
+  "primeira_pergunta_s": 4.41,
+  "seguintes_s": 0.57,
+  "seguintes_primeira_palavra_s": 0.21,
+  "perguntas": [
+   {
+    "segundos": 4.41,
+    "primeira_palavra": 3.88,
+    "tokens": 18,
+    "tokens_do_contexto": 811,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 0.57,
+    "primeira_palavra": 0.21,
+    "tokens": 20,
+    "tokens_do_contexto": 852,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 0.58,
+    "primeira_palavra": 0.21,
+    "tokens": 19,
+    "tokens_do_contexto": 894,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ },
+ {
+  "motor": "rust sem auxiliar",
+  "caracteres": 2000,
+  "primeira_pergunta_s": 2.17,
+  "seguintes_s": 1.07,
+  "seguintes_primeira_palavra_s": 0.21,
+  "perguntas": [
+   {
+    "segundos": 2.17,
+    "primeira_palavra": 1.5,
+    "tokens": 18,
+    "tokens_do_contexto": 811,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 1.13,
+    "primeira_palavra": 0.21,
+    "tokens": 20,
+    "tokens_do_contexto": 852,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 1.01,
+    "primeira_palavra": 0.21,
+    "tokens": 19,
+    "tokens_do_contexto": 894,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ },
+ {
+  "motor": "ollama",
+  "caracteres": 2000,
+  "primeira_pergunta_s": 4.74,
+  "seguintes_s": 0.99,
+  "seguintes_primeira_palavra_s": 0.21,
+  "perguntas": [
+   {
+    "segundos": 4.74,
+    "primeira_palavra": 4.03,
+    "tokens": 18,
+    "tokens_do_contexto": 811,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 1.01,
+    "primeira_palavra": 0.21,
+    "tokens": 20,
+    "tokens_do_contexto": 852,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 0.97,
+    "primeira_palavra": 0.21,
+    "tokens": 19,
+    "tokens_do_contexto": 894,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ },
+ {
+  "motor": "rust",
+  "caracteres": 9000,
+  "primeira_pergunta_s": 7.18,
+  "seguintes_s": 0.68,
+  "seguintes_primeira_palavra_s": 0.24,
+  "perguntas": [
+   {
+    "segundos": 7.18,
+    "primeira_palavra": 6.35,
+    "tokens": 18,
+    "tokens_do_contexto": 2778,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 0.71,
+    "primeira_palavra": 0.24,
+    "tokens": 20,
+    "tokens_do_contexto": 2819,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 0.65,
+    "primeira_palavra": 0.25,
+    "tokens": 19,
+    "tokens_do_contexto": 2861,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ },
+ {
+  "motor": "rust sem auxiliar",
+  "caracteres": 9000,
+  "primeira_pergunta_s": 4.58,
+  "seguintes_s": 1.1,
+  "seguintes_primeira_palavra_s": 0.23,
+  "perguntas": [
+   {
+    "segundos": 4.58,
+    "primeira_palavra": 3.91,
+    "tokens": 18,
+    "tokens_do_contexto": 2778,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 1.17,
+    "primeira_palavra": 0.23,
+    "tokens": 20,
+    "tokens_do_contexto": 2819,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 1.03,
+    "primeira_palavra": 0.22,
+    "tokens": 19,
+    "tokens_do_contexto": 2861,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ },
+ {
+  "motor": "ollama",
+  "caracteres": 9000,
+  "primeira_pergunta_s": 7.19,
+  "seguintes_s": 0.98,
+  "seguintes_primeira_palavra_s": 0.22,
+  "perguntas": [
+   {
+    "segundos": 7.19,
+    "primeira_palavra": 6.52,
+    "tokens": 18,
+    "tokens_do_contexto": 2778,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 1.02,
+    "primeira_palavra": 0.24,
+    "tokens": 20,
+    "tokens_do_contexto": 2819,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 0.94,
+    "primeira_palavra": 0.21,
+    "tokens": 19,
+    "tokens_do_contexto": 2861,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ },
+ {
+  "motor": "rust",
+  "caracteres": 18000,
+  "primeira_pergunta_s": 11.68,
+  "seguintes_s": 0.71,
+  "seguintes_primeira_palavra_s": 0.26,
+  "perguntas": [
+   {
+    "segundos": 11.68,
+    "primeira_palavra": 10.27,
+    "tokens": 18,
+    "tokens_do_contexto": 5555,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 0.75,
+    "primeira_palavra": 0.27,
+    "tokens": 20,
+    "tokens_do_contexto": 5596,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 0.67,
+    "primeira_palavra": 0.25,
+    "tokens": 19,
+    "tokens_do_contexto": 5638,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ },
+ {
+  "motor": "rust sem auxiliar",
+  "caracteres": 18000,
+  "primeira_pergunta_s": 8.31,
+  "seguintes_s": 1.18,
+  "seguintes_primeira_palavra_s": 0.27,
+  "perguntas": [
+   {
+    "segundos": 8.31,
+    "primeira_palavra": 7.62,
+    "tokens": 18,
+    "tokens_do_contexto": 5555,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 1.24,
+    "primeira_palavra": 0.26,
+    "tokens": 20,
+    "tokens_do_contexto": 5596,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 1.11,
+    "primeira_palavra": 0.27,
+    "tokens": 19,
+    "tokens_do_contexto": 5638,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ },
+ {
+  "motor": "ollama",
+  "caracteres": 18000,
+  "primeira_pergunta_s": 10.91,
+  "seguintes_s": 0.98,
+  "seguintes_primeira_palavra_s": 0.23,
+  "perguntas": [
+   {
+    "segundos": 10.91,
+    "primeira_palavra": 10.2,
+    "tokens": 18,
+    "tokens_do_contexto": 5555,
+    "resposta": "```python\ndef soma(a, b):\n    return a + b\n```"
+   },
+   {
+    "segundos": 1.01,
+    "primeira_palavra": 0.23,
+    "tokens": 20,
+    "tokens_do_contexto": 5596,
+    "resposta": "```python\ndef subtrai(a, b):\n    return a - b\n```"
+   },
+   {
+    "segundos": 0.95,
+    "primeira_palavra": 0.22,
+    "tokens": 19,
+    "tokens_do_contexto": 5638,
+    "resposta": "```python\ndef multiplica(a, b):\n    return a * b\n```"
+   }
+  ]
+ }
+]

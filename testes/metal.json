@@ -1,0 +1,163 @@
+{
+  "weights": "sha256-02d45dc1cf451ba2475ac33b301c2dd8f985abe4c182ce04a1f2f5bf0260278d",
+  "context": 8192,
+  "temperature": 0,
+  "think": false,
+  "ollama": {
+    "samples": [
+      {
+        "task": "n3_faixas",
+        "input_tokens": 248,
+        "tokens": 96,
+        "seconds": 4.2675,
+        "tokens_s": 22.5,
+        "footprint_mb": 1609.4,
+        "rss_mb": 6628.3,
+        "process_j": 0.621,
+        "output_sha256": "a12da552ef569cc1bbf6c2246a696b35a441f85209e0a2d8244908d78c41ceb4"
+      },
+      {
+        "task": "n7_mesclar",
+        "input_tokens": 292,
+        "tokens": 96,
+        "seconds": 4.3657,
+        "tokens_s": 21.99,
+        "footprint_mb": 1728.8,
+        "rss_mb": 6636.8,
+        "process_j": 0.6,
+        "output_sha256": "e4b6e3b8123f8743005dddb4b751016da43ed1f3813a4e5f718a3a9d4c360835"
+      },
+      {
+        "task": "n3_faixas",
+        "input_tokens": 248,
+        "tokens": 96,
+        "seconds": 3.9479,
+        "tokens_s": 24.32,
+        "footprint_mb": 1726.1,
+        "rss_mb": 6692.7,
+        "process_j": 0.657,
+        "output_sha256": "a12da552ef569cc1bbf6c2246a696b35a441f85209e0a2d8244908d78c41ceb4"
+      },
+      {
+        "task": "n7_mesclar",
+        "input_tokens": 292,
+        "tokens": 96,
+        "seconds": 3.9483,
+        "tokens_s": 24.31,
+        "footprint_mb": 1722.6,
+        "rss_mb": 6691.7,
+        "process_j": 0.626,
+        "output_sha256": "e4b6e3b8123f8743005dddb4b751016da43ed1f3813a4e5f718a3a9d4c360835"
+      },
+      {
+        "task": "n3_faixas",
+        "input_tokens": 248,
+        "tokens": 96,
+        "seconds": 3.9319,
+        "tokens_s": 24.42,
+        "footprint_mb": 1724.0,
+        "rss_mb": 6693.6,
+        "process_j": 0.633,
+        "output_sha256": "a12da552ef569cc1bbf6c2246a696b35a441f85209e0a2d8244908d78c41ceb4"
+      },
+      {
+        "task": "n7_mesclar",
+        "input_tokens": 292,
+        "tokens": 96,
+        "seconds": 3.9278,
+        "tokens_s": 24.44,
+        "footprint_mb": 1722.7,
+        "rss_mb": 6700.6,
+        "process_j": 0.633,
+        "output_sha256": "e4b6e3b8123f8743005dddb4b751016da43ed1f3813a4e5f718a3a9d4c360835"
+      }
+    ],
+    "median": {
+      "seconds": 3.9481,
+      "tokens_s": 24.314999999999998,
+      "footprint_mb": 1723.35,
+      "rss_mb": 6692.2,
+      "process_j": 0.6295
+    },
+    "metal_layers": 33
+  },
+  "rust": {
+    "samples": [
+      {
+        "task": "n3_faixas",
+        "input_tokens": 248,
+        "tokens": 96,
+        "seconds": 4.2155,
+        "tokens_s": 22.77,
+        "footprint_mb": 514.2,
+        "rss_mb": 6150.7,
+        "process_j": 0.637,
+        "output_sha256": "a12da552ef569cc1bbf6c2246a696b35a441f85209e0a2d8244908d78c41ceb4"
+      },
+      {
+        "task": "n7_mesclar",
+        "input_tokens": 292,
+        "tokens": 96,
+        "seconds": 4.3903,
+        "tokens_s": 21.87,
+        "footprint_mb": 514.4,
+        "rss_mb": 6151.0,
+        "process_j": 0.627,
+        "output_sha256": "e4b6e3b8123f8743005dddb4b751016da43ed1f3813a4e5f718a3a9d4c360835"
+      },
+      {
+        "task": "n3_faixas",
+        "input_tokens": 248,
+        "tokens": 96,
+        "seconds": 4.2737,
+        "tokens_s": 22.46,
+        "footprint_mb": 514.4,
+        "rss_mb": 6151.0,
+        "process_j": 0.642,
+        "output_sha256": "a12da552ef569cc1bbf6c2246a696b35a441f85209e0a2d8244908d78c41ceb4"
+      },
+      {
+        "task": "n7_mesclar",
+        "input_tokens": 292,
+        "tokens": 96,
+        "seconds": 4.3357,
+        "tokens_s": 22.14,
+        "footprint_mb": 514.4,
+        "rss_mb": 6151.0,
+        "process_j": 0.633,
+        "output_sha256": "e4b6e3b8123f8743005dddb4b751016da43ed1f3813a4e5f718a3a9d4c360835"
+      },
+      {
+        "task": "n3_faixas",
+        "input_tokens": 248,
+        "tokens": 96,
+        "seconds": 4.1771,
+        "tokens_s": 22.98,
+        "footprint_mb": 514.5,
+        "rss_mb": 6151.1,
+        "process_j": 0.621,
+        "output_sha256": "a12da552ef569cc1bbf6c2246a696b35a441f85209e0a2d8244908d78c41ceb4"
+      },
+      {
+        "task": "n7_mesclar",
+        "input_tokens": 292,
+        "tokens": 96,
+        "seconds": 4.3289,
+        "tokens_s": 22.18,
+        "footprint_mb": 514.5,
+        "rss_mb": 6151.1,
+        "process_j": 0.629,
+        "output_sha256": "e4b6e3b8123f8743005dddb4b751016da43ed1f3813a4e5f718a3a9d4c360835"
+      }
+    ],
+    "median": {
+      "seconds": 4.3012999999999995,
+      "tokens_s": 22.32,
+      "footprint_mb": 514.4,
+      "rss_mb": 6151.0,
+      "process_j": 0.631
+    },
+    "metal_layers": 33
+  },
+  "matching_outputs": 6
+}
