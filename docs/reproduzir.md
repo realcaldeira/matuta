@@ -44,12 +44,26 @@ python3 comparar.py minha-prova.json --placar placar-prova.json
 cd ../..
 ```
 
-O `laco.py` com `--so livre` faz o pedido comum, e o `comparar.py` corrige e imprime as tabelas. Com `--placar`, ele grava as contagens que as figuras da comparação usam. As respostas da minha prova estão em [`prova.json`](../testes/programacao/prova.json), e `python3 testes/programacao/comparar.py testes/programacao/prova.json` refaz as contas sem chamar o modelo. Para a forma "Matuta antes", instale o perfil do commit `50e8922`, que tem a instrução antiga, volte o código para esta versão e rode o primeiro `laco.py` com `--modelo qwen3.5-pt-codigo --nome "Matuta antes"`. O pedido comum do Qwen e do Matuta antes é o `laco.py` com `--so livre`, com o modelo e o nome deles, sem `--temperatura`.
+O `laco.py` com `--so livre` faz o pedido comum, e o `comparar.py` corrige e imprime as tabelas. Com `--placar`, ele grava as contagens que as figuras da comparação usam. As respostas da minha prova estão em [`prova.json`](../testes/programacao/prova.json), e `python3 testes/programacao/comparar.py testes/programacao/prova.json` refaz as contas sem chamar o modelo. Para a forma "Matuta antes", instale o perfil do commit `50e8922`, que tem a instrução antiga, volte o código para esta versão e rode o primeiro `laco.py` com `--modelo qwen3.5-pt-codigo --nome "Matuta antes"`. O pedido comum do Qwen e do Matuta antes é o `laco.py` com `--so livre`, com o modelo e o nome deles, sem `--temperatura`. O Ornith é igual ao Qwen, com `--modelo ornith-1.5:9b --nome Ornith`. As respostas dele estão em [`prova-ornith.json`](../testes/programacao/prova-ornith.json), e o `comparar.py` aceita os arquivos juntos: `comparar.py prova.json prova-omnicoder.json prova-ornith.json`.
 
 A velocidade, com e sem a aceleração por repetição, tem um programa próprio, de uns 9 minutos com o Mac parado. A minha medida está em [`velocidade.json`](../testes/velocidade.json):
 
 ```bash
 python3 testes/velocidade.py
+```
+
+O [motor em Rust](guia.md#motor-em-rust) se mede com os mesmos programas, depois de compilado em `menu/matuta`:
+
+```bash
+bash prototipo/build.sh "$PWD/menu/matuta"
+python3 testes/velocidade.py minha-velocidade.json --modos ngram-simple rust
+cd testes/programacao && python3 laco.py minha-prova-rust.json --rust --tarefas prova --rodadas 5 --so sem --temperatura 0.2 --nome "Matuta no motor Rust" && python3 testar.py minha-prova-rust.json; cd ../..
+```
+
+O tempo das perguntas de uma conversa, no motor e no Ollama, leva uns 3 minutos:
+
+```bash
+python3 testes/conversas.py minhas-conversas.json
 ```
 
 A memória dos modelos, todos carregados do mesmo jeito, leva cerca de um minuto:

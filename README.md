@@ -22,16 +22,79 @@ O trecho em amarelo já vai escrito no prompt. O modelo continua no idioma em qu
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/resultados-escuro.svg">
-  <img src="docs/img/resultados-claro.svg" alt="Código certo em 100 pedidos: Matuta 53, Qwen 45, Ornith não fez a prova. Tamanho da resposta em tokens: Matuta 265, Qwen 949, Ornith não fez a prova. Perguntas gerais certas, de 40: Matuta 36, Qwen 36, Ornith 39. Tempo de resposta: Matuta 16,6 s, Qwen 38,0 s, Ornith 12,6 s." width="100%">
+  <img src="docs/img/resultados-claro.svg" alt="Código certo em 100 pedidos: Matuta 53, Qwen 45, Ornith 47. Tamanho da resposta em tokens: Matuta 265, Qwen 949, Ornith 723. Perguntas gerais certas, de 40: Matuta 36, Qwen 36, Ornith 39. Tempo de resposta: Matuta 16,6 s, Qwen 38,0 s, Ornith 12,6 s." width="100%">
 </picture>
 
-O Qwen é a base do Matuta (`qwen3.5:9b-q4_K_M`). O Ornith é um modelo de fora, voltado a programação (`ornith-1.5:9b`). Os três rodaram no mesmo Mac.
+O Qwen é a base do Matuta (`qwen3.5:9b-q4_K_M`). O Ornith é um modelo de fora, voltado a programação (`ornith-1.5:9b`). Os três têm 9B com pesos Q4_K_M e foram medidos no mesmo Mac: Apple M6 com 16 GB, macOS 27.3, Ollama 0.40.25 e 0.40.26, entre 21 e 27 de dezembro de 2026.
 
-- **O que está claro:** para o mesmo pedido de código, o Matuta escreve bem menos que o Qwen. Foi assim nas 20 tarefas da prova.
-- **O que não está:** se ele programa melhor. Os 8 pontos a mais que o Qwen podem ser acaso.
-- **O que falta:** o Ornith saiu deste Mac antes da prova nova de código. Na medição anterior, com o Matuta de antes dos ajustes, os três empataram: Ornith 31 de 60, Matuta 29 e Qwen 28.
+### Programação
+
+20 tarefas, 10 em Python e 10 em JavaScript, separadas das usadas para ajustar o menu. Quem decide o acerto são testes que o modelo não vê.
+
+| | Matuta | Qwen | Ornith |
+|---|---|---|---|
+| Certas em 100 pedidos (20 tarefas, 5 vezes cada) | **53** | 45 | 47 |
+| Python, de 50 | 34 | 28 | 25 |
+| JavaScript, de 50 | 19 | 17 | 22 |
+| Com `/casos sim`, de 100 | 59 | não medido | não medido |
+| Certas em 20 pedidos comuns, um por tarefa | 12 | 8 | 11 |
+| Tokens da resposta típica nesses 20 | **265** | 949 | 723 |
+
+Os 100 pedidos terminam com uma frase que limita o formato da resposta. Os 20 comuns vão sem ela.
+
+- **O que está claro:** para o mesmo pedido, o Matuta escreve bem menos que o Qwen. Foi assim nas 20 tarefas.
+- **O que não está:** se ele programa melhor. Com 100 pedidos, a prova só enxerga com segurança diferenças de uns 15 pontos. A de 8 pontos para o Qwen e a de 6 para o Ornith podem ser acaso.
+
+### Perguntas gerais
+
+40 perguntas, uma rodada, com o raciocínio ligado. No menu ele vem desligado.
+
+| | Matuta | Qwen | Ornith |
+|---|---|---|---|
+| Certas, de 40 | 36 | 36 | **39** |
+| Fatos, de 10 | 10 | 10 | 10 |
+| Contas, de 10 | 9 | 10 | 10 |
+| Lógica, de 10 | 8 | 9 | 10 |
+| Armadilhas, em que o certo é admitir que não sabe, de 10 | 9 | 7 | 9 |
+| Sem resposta | 1 | 4 | 0 |
+| Raciocínio em português | 40 de 40 | 0 de 40 | 8 de 37 |
+| Tempo típico por resposta | 16,6 s | 38,0 s | 12,6 s |
+| Memória de GPU com o modelo carregado | 5,7 GB | 5,6 GB | 5,6 GB |
+
+Cada modelo usa mais 0,65 GB fora da GPU. O Matuta foi medido com janela de contexto de 8.192 tokens, e os outros dois, com 4.096.
+
+**A correção confere só o fato perguntado.** Detalhe inventado a mais não tira ponto, e há respostas contadas como certas que inventam: o Qwen cita obras que Machado de Assis não escreveu, e o Ornith afirma que uma pesquisadora inventada na pergunta é professora da USP. Não confie nos detalhes sem conferir.
 
 [Ver todos os resultados](docs/resultados.md)
+
+## Motor em Rust
+
+O menu tem um motor próprio, sobre o llama.cpp, que usa os mesmos pesos e um modelo auxiliar de 0,8B para adivinhar as próximas palavras. Medido em 27/12/2026, com o Ollama 0.40.26:
+
+| 100 pedidos de código | Motor em Rust | Ollama |
+|---|---|---|
+| Certas | 54 | 53 |
+| Tokens por segundo | 40,5 | 23,4 |
+| Tempo por resposta, média | 4,1 s | 7,2 s |
+| Primeira palavra, mediana | 0,24 s | 0,39 s |
+| Energia da GPU por token | 0,349 J | 0,327 J |
+
+As certas do Ollama são as das cinco rodadas da prova acima, e o tempo dele, de três rodadas refeitas no mesmo dia. Em 13 pedidos de correção de código, o motor escreveu 57,9 tokens por segundo, contra 44,5 do Ollama com a aceleração por repetição.
+
+Em uma conversa, o ganho aparece a partir da segunda pergunta ([`testes/conversas.py`](testes/conversas.py), uma rodada, respostas de 18 a 20 tokens):
+
+| Tokens no contexto | Pergunta | Rust | Rust sem o auxiliar | Ollama |
+|---|---|---|---|---|
+| 811 | a primeira | 4,4 s | 2,2 s | 4,7 s |
+| 811 | as seguintes | 0,57 s | 1,07 s | 0,99 s |
+| 2.778 | a primeira | 7,2 s | 4,6 s | 7,2 s |
+| 2.778 | as seguintes | 0,68 s | 1,10 s | 0,98 s |
+| 5.555 | a primeira | 11,7 s | 8,3 s | 10,9 s |
+| 5.555 | as seguintes | 0,71 s | 1,18 s | 0,98 s |
+
+Os 100 pedidos da primeira tabela foram medidos antes da última revisão do motor. Depois dela, refiz os 100: 54 certas, 99 textos idênticos e 4,2 s de média. Os dados estão em [`prova-rust.json`](testes/programacao/prova-rust.json) e [`prova-rust-revisao.json`](testes/programacao/prova-rust-revisao.json).
+
+A memória total do motor em Rust não foi comparada com a do Ollama.
 
 ## Como funciona
 
@@ -39,6 +102,8 @@ O Qwen é a base do Matuta (`qwen3.5:9b-q4_K_M`). O Ornith é um modelo de fora,
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/pilha-escuro.svg">
   <img src="docs/img/pilha-claro.svg" alt="Um jabuti carrega três camadas. Feitas neste projeto: o menu de terminal, que anexa arquivos, roda testes e executa o código, e o perfil qwen3.5-pt-codigo, com instrução curta e pensamento que já começa em português. Igual ao original: os pesos do Qwen3.5 9B, sem treino novo. Tudo no seu Mac, pelo Ollama, sem internet." width="100%">
 </picture>
+
+Com o motor em Rust instalado, quem responde no menu é ele, no lugar do Ollama. O `ia` e os outros apps continuam no Ollama.
 
 Com `/casos sim`, o código passa por testes antes de chegar a você:
 
@@ -51,13 +116,20 @@ Quem confirma é você porque um em cada sete testes sugeridos vem errado. Na pr
 
 ## Instalar
 
-Precisa do Ollama aberto e de Python 3. O instalador baixa os pesos (6,6 GB), e em uso o modelo ocupa uns 6,4 GB de memória.
+Precisa de macOS, do Ollama aberto e de Python 3. O instalador baixa os pesos (6,6 GB), e em uso o modelo ocupa uns 6,4 GB de memória pelo Ollama.
 
 ```bash
 git clone https://github.com/realcaldeira/matuta.git
 cd matuta
 python3 scripts/instalar.py
 ```
+
+O [motor em Rust](docs/guia.md#motor-em-rust) é opcional e precisa de duas coisas:
+
+1. `brew install rust llama.cpp` antes de rodar o instalador, que então compila o motor.
+2. O modelo auxiliar, de 533 MB, em `~/.cache/matuta/Qwen3.5-0.8B-Q4_K_M.gguf`. É o Qwen3.5-0.8B em Q4_K_M, na conversão da Unsloth. **O instalador não baixa esse arquivo.**
+
+Sem um dos dois, o menu usa o Ollama.
 
 Ele cria o perfil no Ollama e dois comandos em `~/.local/bin`: o `ia` e um atalho chamado `ollama`, que abre o menu quando você pede o Matuta e repassa todo o resto ao Ollama. O guia mostra [o que muda no seu Mac](docs/guia.md#instalação) e um [ajuste opcional de memória e velocidade](docs/guia.md#memória-e-velocidade).
 
@@ -78,15 +150,18 @@ ia "Quanto é 15% de 80?"
 | `/exemplos` | executa o código contra os exemplos que você escrever |
 | `/casos sim` | o modelo sugere os testes e você confirma |
 | `/pensar sim` | liga o raciocínio, que aparece antes da resposta |
+| `/pensar auto` | liga o raciocínio só em conta e dedução, e responde o resto direto |
+| `/motor rust` | responde pelo motor próprio; já vem ligado se estiver instalado |
 | `/config` | lista todas as opções |
 
 [Ver todos os comandos](docs/guia.md#uso)
 
 ## Limites
 
-- Teste o código antes de usar. Na prova, o melhor resultado foi 59 de 100.
+- Teste o código antes de usar. Na prova, o melhor resultado do Matuta foi 59 de 100.
 - Em conta fora de programação, às vezes ele entrega um programa em vez do número. Para essas perguntas existe o `ia`.
 - Com o raciocínio ligado, 3 de 80 respostas não saíram, porque o pensamento encheu a janela de contexto.
+- O motor em Rust gasta 7% mais energia de GPU por token, e a primeira pergunta com um texto grande pode demorar mais que no Ollama.
 - Só foi testado em um Mac M6 com 16 GB de RAM.
 
 [Ver a lista completa](docs/guia.md#limites-conhecidos)
@@ -99,7 +174,18 @@ ia "Quanto é 15% de 80?"
 | [Estudo](docs/estudo.md) | as hipóteses, o método escrito antes de medir e o que deu |
 | [Como reproduzir](docs/reproduzir.md) | os comandos para refazer cada medida |
 | [Guia](docs/guia.md) | instalação, comandos, como funciona por dentro e limites |
-| [Pendências](PENDENCIAS.md) | o que falta fazer |
+| [Pendências](PENDENCIAS.md) | o que falta fazer e os defeitos conhecidos |
+
+## Testes
+
+```bash
+python3 -m unittest discover -s testes/menu        # 342 testes do menu e do instalador
+python3 -m unittest testes/programacao/test_comparar.py   # 18 testes das contas
+python3 testes/programacao/validar_corretor.py     # 284 conferências do corretor de código
+python3 testes/gerais/validar_criterios.py         # 40 critérios das perguntas gerais
+```
+
+Os testes de JavaScript precisam do Node. Os 8 testes do motor em Rust não têm um comando próprio no repositório.
 
 <details>
 <summary>O que tem em cada pasta</summary>
@@ -107,12 +193,15 @@ ia "Quanto é 15% de 80?"
 ```
 menu/                menu de programação, o Modelfile do perfil e o atalho do ollama run
 bin/ia               chat de terminal com pensamento em português
+prototipo/           o motor em Rust e o build.sh
 scripts/instalar.py  cria o perfil e instala os comandos
 mac/                 ajuste de login que libera a memória em 2 minutos, limita o cache e acelera as repetições
 testes/menu/         testes do menu e do comando ia, e a medida da leitura do pedido
 testes/cache.py      mede a memória do cache de conversas
 testes/velocidade.py mede os tokens por segundo com e sem a aceleração por repetição (a medida está em velocidade.json)
 testes/memoria.py    mede a memória de cada modelo carregado (a medida está em memoria.json)
+testes/conversas.py  mede conversas no motor em Rust e no Ollama (a medida está em conversas.json)
+testes/metal*        medições do motor durante o desenvolvimento
 testes/ambiente.py   lê a máquina e a ficha de cada modelo
 testes/gerais/       as 40 perguntas, os critérios, as respostas e o resultado
 testes/programacao/  tarefas, corretor, respostas e resultado

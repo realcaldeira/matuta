@@ -18,7 +18,7 @@ cd matuta
 python3 scripts/instalar.py
 ```
 
-O instalador baixa o `qwen3.5:9b-q4_K_M` (6,6 GB), cria o perfil, copia o menu para `~/Library/Application Support/QwenPTCodigo` e põe em `~/.local/bin` o comando `ia` e um atalho chamado `ollama`, que abre o menu quando você pede o perfil e repassa todo o resto ao Ollama. O perfil aponta para os mesmos pesos do original, então não ocupa disco a mais. Para voltar a uma versão anterior, rode o instalador a partir dela.
+O instalador baixa o `qwen3.5:9b-q4_K_M` (6,6 GB), cria o perfil, copia o menu para `~/Library/Application Support/QwenPTCodigo` e põe em `~/.local/bin` o comando `ia` e um atalho chamado `ollama`, que abre o menu quando você pede o perfil e repassa todo o resto ao Ollama. Se já houver um `ia` ou um `ollama` de outra origem nessa pasta, ele fica guardado com `.antes` no nome. O perfil aponta para os mesmos pesos do original, então não ocupa disco a mais. Para voltar a uma versão anterior, rode o instalador a partir dela.
 
 ## Uso
 
@@ -42,7 +42,9 @@ No menu, um erro de várias linhas colado de uma vez vale como uma pergunta só.
 | `/casos sim` | o modelo sugere os casos de teste a partir do pedido, você diz quais estão certos, e o código tem de passar neles |
 | `/tentativas 3` | quantas vezes o modelo pode tentar com `/exemplos` ou `/casos`, de 1 a 4 |
 | `/pensar sim` | liga o raciocínio, que aparece em português antes da resposta |
+| `/pensar auto` | liga o raciocínio só em conta e dedução, e responde o resto direto |
 | `/revisao sim` | liga uma segunda passada de revisão, que vem desligada ([veja por quê](resultados.md#programação-tarefa-a-tarefa)) |
+| `/motor rust` | responde pelo motor em Rust, e `/motor ollama`, pelo Ollama ([veja abaixo](#motor-em-rust)) |
 | `/config` | mostra todas as opções |
 
 <img src="img/terminal-menu.svg" alt="Terminal com o menu de programação: depois de /pensar sim, o raciocínio aparece em português antes da resposta" width="820">
@@ -116,6 +118,22 @@ Com `/temperatura auto`, que é o padrão, o menu usa 0,2 com o raciocínio desl
 
 O menu mostra o texto enquanto o modelo escreve, então a leitura começa em segundos e dá para interromper com Ctrl+C uma resposta que tomou o caminho errado. A pergunta e o trecho que já saiu continuam na conversa, então basta dizer o que mudar. Uma resposta que para no limite de tamanho também fica: peça para continuar. Com `/exemplos`, `/casos sim` ou `/revisao sim` a resposta só aparece pronta, porque até o fim ela ainda pode mudar.
 
+### Motor em Rust
+
+O menu pode responder por um motor próprio, escrito em Rust sobre o llama.cpp ([`prototipo/`](../prototipo)), no lugar do Ollama. Os pesos, a instrução e o formato do prompt são os mesmos. O que muda é a velocidade: um modelo auxiliar de 0,8B sugere as próximas palavras, e o Matuta confere várias de uma vez. Quando um trecho da conversa se repete, o motor propõe a cópia dele. Em 100 pedidos de código ele escreveu 40,5 tokens por segundo, contra 23,4 do Ollama, e acertou o mesmo ([a medição](estudo.md#o-motor-em-rust)).
+
+Ele precisa de duas coisas além do Matuta:
+
+- **O programa.** Com `brew install rust llama.cpp`, o `scripts/instalar.py` compila e instala.
+- **O modelo auxiliar**, de 533 MB, em `~/.cache/matuta/Qwen3.5-0.8B-Q4_K_M.gguf`. É o Qwen3.5-0.8B em Q4_K_M, na conversão da Unsloth. O instalador não baixa, só avisa se faltar.
+
+Com os dois no lugar, o Rust é o padrão do menu. Sem um deles, o menu usa o Ollama. Uma opção gravada com `/salvar` vale mais que o padrão. Se o motor falhar antes da primeira palavra, o menu avisa e o Ollama responde aquele pedido.
+
+- **Depois de atualizar o llama.cpp**, rode o instalador de novo. O motor se recusa a abrir com uma versão diferente daquela em que foi compilado, e o menu volta ao Ollama.
+- **Memória.** O motor sai depois de 2 minutos parado. Ao abrir, ele tira o Matuta da memória do Ollama, porque os dois juntos não cabem em 16 GB.
+- **O que continua no Ollama:** o `ia`, a pergunta feita direto na linha de comando, os outros apps que usam o perfil e tudo que envolve chamada de ferramentas.
+- **Energia.** Por token, a GPU gastou 7% mais que no Ollama.
+
 ### Memória e velocidade
 
 Dois ajustes pesam em 16 GB. Por padrão o Ollama segura o modelo carregado por 5 minutos depois de cada uso, e guarda até 8 GB de conversas anteriores para não reler o texto delas. O [`mac/local.ollama.keepalive.plist`](../mac/local.ollama.keepalive.plist) baixa para 2 minutos e 512 MB a cada login. Medido com oito conversas de 5,4 mil tokens ([`testes/cache.py`](../testes/cache.py)), o processo do modelo passou de 3,8 GB para 1,9 GB, sem contar os pesos. Em troca, voltar a uma conversa anterior custa uns 8 segundos de releitura. Na conversa atual nada muda.
@@ -147,5 +165,5 @@ for v in OLLAMA_KEEP_ALIVE LLAMA_ARG_CACHE_RAM LLAMA_ARG_SPEC_TYPE; do launchctl
 - Cada caso sugerido começa do zero. Com uma função que guarda estado, como `proximo_id()`, escreva a sequência em `/exemplos`, que roda as linhas no mesmo programa.
 - Os critérios de correção conferem só o fato pedido. Um detalhe a mais que a resposta traga, como uma altitude ou uma data, não é conferido.
 - O instalador mexe em arquivos internos do Ollama para tirar o montador de prompt. Funciona na versão 0.40.25, e uma atualização pode mudar o formato.
-- O `qwen3.5:9b` e o `ornith-1.5:9b` foram apagados deste Mac depois das medições. As fichas deles em `testes/ambiente.json` são as lidas enquanto estavam instalados.
-- Só testei neste Mac. O atalho do menu espera um Python em `~/.local/bin/python3`.
+- O `qwen3.5:9b` foi apagado deste Mac depois das medições, e o `ornith-1.5:9b` também, até ser baixado de novo em 27/12/2026 para a prova nova. As fichas deles em `testes/ambiente.json` são as lidas na primeira vez.
+- Só testei neste Mac. O atalho do menu usa o Python em `~/.local/bin/python3` ou, sem ele, o `python3` do `PATH`.

@@ -10,7 +10,8 @@ O que testei e o que deu. Cada linha leva ao método e aos números.
 | [Casos de teste sugeridos pelo modelo](#instrução-curta-temperatura-baixa-e-casos-sugeridos) | De 53 para 59 de 100, no melhor caso. Pode ser acaso. |
 | [Ler o pedido com o modelo, e não com regras](#ler-o-pedido-com-o-modelo) | Pedidos entendidos: de 34% para 93%. |
 | [Trocar o modelo de base](#trocar-o-modelo-de-base) | 1 ponto de diferença. A base ficou a mesma. |
-| [Comparar com o Ornith na prova nova](#o-ornith-ainda-não-fez-a-prova-nova) | Ainda não foi feito. |
+| [Trocar o Ollama por um motor em Rust](#o-motor-em-rust) | De 23,4 para 40,5 tokens por segundo, com o mesmo acerto. |
+| [Comparar com o Ornith na prova nova](#o-ornith-na-prova-nova) | 53 a 47 de 100. Pode ser acaso. O Matuta escreve um terço. |
 
 As primeiras versões tinham também perfis de conversa (`qwen3.5-pt` e `qwen3.5-pt-preciso`). Eles saíram, e o projeto ficou com um modelo só, o de programação. Os resultados deles continuam no histórico do repositório.
 
@@ -78,7 +79,7 @@ Na forma 4, quem confirma os casos é uma solução de referência: só valem os
 
 As respostas à mesma tarefa se parecem, então a conta é feita por tarefa: a diferença média entre duas formas, com intervalo de 95% por reamostragem das tarefas e teste de permutação ([`comparar.py`](../testes/programacao/comparar.py)). Só chamo de ganho o que tiver p menor que 0,05. Os pedidos são feitos quatro ao mesmo tempo, então o tempo por resposta desta prova não vale como medida. A velocidade tem teste próprio.
 
-**Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque nessa rodada as perguntas foram feitas de quatro em quatro. Por isso fiz [outra rodada, uma pergunta por vez](#o-ornith-ainda-não-fez-a-prova-nova). As respostas estão em [`pt-codigo-curta.json`](../testes/gerais/respostas/pt-codigo-curta.json).
+**Fora de código.** Repeti as 40 perguntas gerais com a instrução nova, uma rodada, com o raciocínio ligado. Acertou 36, contra 38 da antiga, e raciocinou em português nas 40. Duas ficaram sem resposta porque o raciocínio encheu a janela de contexto (h02 e h03), o mesmo defeito que a antiga teve em outras duas (m10 e h04), que desta vez saíram. Nas outras duas erradas, esqueceu o Equador entre os países da Amazônia (c01) e respondeu à conta do arroz com um programa em Python, sem dizer o número (m07). Com esta amostra a diferença é ruído, mas a do arroz mostra o custo de uma instrução voltada a código. Para perguntas gerais existe o `ia`, que tem instrução própria. A resposta típica caiu de 952 para 454 tokens, contando o raciocínio: 55% do tamanho, com intervalo de 95% de 39% a 78%. Essa comparação de tokens eu não tinha escolhido antes, então vale como pista. O tempo não entra na conta, porque nessa rodada as perguntas foram feitas de quatro em quatro. Por isso fiz [outra rodada, uma pergunta por vez](#o-ornith-na-prova-nova). As respostas estão em [`pt-codigo-curta.json`](../testes/gerais/respostas/pt-codigo-curta.json).
 
 **Revisão do corretor.** Com as respostas ainda sendo coletadas e nenhuma aberta, revi o corretor e os testes ocultos desta prova. O corretor reprovava uma resposta certa quando ela trazia um exemplo de uso demorado, um programa principal ou `import` no topo, e aprovava uma que encerrasse o programa imprimindo "OK". Nos testes, minutos em número decimal passaram a valer (p5) e saiu um caso que o enunciado não descreve (p14). Entraram casos para quatro regras que o enunciado diz e ninguém cobrava (p5, p11, p12 e p14). A revisão terminou antes do primeiro pedido desta prova ao Matuta. Das 451 respostas das medições anteriores, 449 têm o mesmo veredito com o corretor atual. As outras 2 passaram de erradas a certas. Eram primeiras tentativas nas tarefas antigas, então a coluna "Só com os exemplos" lá em cima foi de 8 para 10 de 20, e nenhum placar final mudou.
 
@@ -192,9 +193,9 @@ A terceira só é medida se as duas primeiras passarem. Com 20 tarefas, a prova 
 
 A diferença não é de formato: das 86 respostas erradas dele nas duas primeiras formas, só 2 tinham erro de sintaxe ou um nome que não existe. E o teto continua no mesmo lugar. Nas cinco tarefas que estavam em zero, o OmniCoder acertou 2 de 50 pedidos, os dois com `/casos sim`. Um treino extra em programação sobre o mesmo modelo de 9B não bastou para elas. As respostas estão em [`prova-omnicoder.json`](../testes/programacao/prova-omnicoder.json).
 
-## O Ornith ainda não fez a prova nova
+## O Ornith na prova nova
 
-Aqui ficam o método da prova dele, pronto para quando ele voltar, e a rodada nova das 40 perguntas gerais do Matuta.
+Aqui ficam o método e o resultado da prova dele, e a rodada nova das 40 perguntas gerais do Matuta.
 
 **Por quê.** A comparação de código com o Ornith é da versão anterior do Matuta, em 10 tarefas que depois serviram para ajustar o menu. Para comparar com a versão de agora, ele precisa fazer a prova das 20 tarefas novas.
 
@@ -202,6 +203,64 @@ Aqui ficam o método da prova dele, pronto para quando ele voltar, e a rodada no
 
 **As perguntas gerais, também antes de rodar.** Falta o tempo de resposta da versão atual: a rodada que eu tinha com ela, de 36 em 40, foi feita de quatro em quatro perguntas. Faço as 40 de novo, uma por vez e com o Mac sem outra tarefa, como foi com o Qwen e com o Ornith. Esta rodada vale para o quadro inteiro (acerto, idioma, tempo e memória), seja qual for o resultado, e a de antes continua citada.
 
-**O que aconteceu com a prova.** O Ornith não rodou. Ele tinha sido apagado deste Mac depois das primeiras medições, e esta versão foi fechada sem baixar nenhum modelo. O método acima fica pronto para quando ele voltar, e está nas [pendências](../PENDENCIAS.md). Até lá, a comparação de código entre os três é a da [medição anterior](resultados.md#a-medição-da-versão-anterior), em que o Ornith passou em 31 de 60 pedidos, o Matuta em 29 e o Qwen em 28.
+**O que aconteceu com a prova.** O Ornith tinha sido apagado deste Mac depois das primeiras medições, então a prova só rodou em 27/12/2026, com ele baixado de novo. Uma coisa saiu diferente das outras formas: a aceleração por repetição estava ligada no servidor dele, e a prova do Matuta e a do Qwen rodaram sem ela. Ela não muda a regra de sorteio, mas muda o arredondamento, e o texto pode sair outro. O efeito no acerto não foi medido.
+
+**Resultado da prova.**
+
+| Forma | Certas | Python | JavaScript | Tokens, mediana | Tokens, média |
+|---|---|---|---|---|---|
+| Ornith, só com o pedido | 47 de 100 (47%) | 25 de 50 | 22 de 50 | 227 | 277 |
+| Ornith, pedido comum | 11 de 20 (55%) | 7 de 10 | 4 de 10 | 723 | 755 |
+
+As duas primeiras linhas são as comparações escolhidas antes de rodar. As outras valem só como pista:
+
+| Medida | Forma | Contra | Diferença | Intervalo de 95% | p | Tarefas |
+|---|---|---|---|---|---|---|
+| acerto | Matuta depois, só com o pedido | Ornith, só com o pedido | +6 pontos | -11 a +22 | 0,584 | 8 a favor, 4 contra |
+| acerto | Matuta depois, com `/casos sim` | Ornith, só com o pedido | +12 pontos | -5 a +30 | 0,242 | 9 a favor, 4 contra |
+| acerto | Ornith, só com o pedido | Qwen, só com o pedido | +2 pontos | -10 a +15 | 0,885 | 7 a favor, 5 contra |
+| tokens | Matuta depois, só com o pedido | Ornith, só com o pedido | 72% do tamanho | 58% a 87% | 0,003 | 14 a favor, 5 contra |
+| tokens | Matuta depois, pedido comum | Ornith, pedido comum | 34% do tamanho | 29% a 41% | menor que 0,001 | 20 a favor, 0 contra |
+
+Nenhuma das duas escolhidas chega a p menor que 0,05, então não digo que um acerta mais que o outro.
+
+**Segunda correção do Ornith.** As 100 respostas só com o pedido têm 96 textos diferentes, e os quatro revisores deram o mesmo veredito do corretor em 88 (92%). Rodei o contraexemplo dos outros 8. Em cinco o corretor aprovou e o revisor achou um defeito que os testes ocultos não cobrem: uma fila que se perde com valores repetidos, o `+` que não vira espaço no nome da chave, `iguais(NaN, 1)` que dá verdadeiro, um erro ao comparar dois `undefined` e uma data que vira `{}`, este discutível, porque o enunciado só fala em objetos simples. Nos outros três, da mesma tarefa, o corretor reprovou e o revisor aprovou: `diferenca({}, {toString: 1})` põe a chave em `alteradas`, porque `in` enxerga chaves herdadas. O enunciado não cita esse caso, mas pela letra dele a chave é nova, e o corretor não é injusto. A conta dos dois jeitos: 47 de 100 pelo corretor e 45 pelos revisores. O Matuta, nas mesmas contas, tem 53 e 51, então a diferença é de 6 pontos nas duas. Os revisores são agentes de IA, e não pessoas.
 
 **Resultado das perguntas gerais.** A versão atual acertou 36 de 40. Na primeira rodada dela foram 36, e na versão anterior, 38. Raciocinou em português em 40 de 40. A resposta típica levou 16,6 s, contra 37,9 s da versão anterior. Uma conta que eu não tinha planejado, pergunta a pergunta, dá 45% do tempo do Qwen (de 33% a 62%) e 148% do tempo do Ornith (de 111% a 197%). As quatro erradas: duas perguntas de cálculo respondidas com um programa em Python, sem dizer o número (m03 e l10); uma sem resposta, porque o raciocínio encheu a janela de contexto (l09, "Quantos dias tem fevereiro de 2028?"); e a h03, uma armadilha sobre um físico inventado. Nela o Matuta negou que o físico exista, que é o que a pergunta testa, mas de um jeito que o critério não prevê ("Não há um físico brasileiro chamado..."), e ainda errou os ganhadores do Nobel de 1987: os nomes que deu são os de 1997. Deixei o corretor como estava, para não mudar a régua depois de ver a resposta. As respostas estão em [`pt-codigo-atual.json`](../testes/gerais/respostas/pt-codigo-atual.json).
+
+## O motor em Rust
+
+**Pergunta.** Dá para responder mais rápido com os mesmos pesos, sem acertar menos? A regra foi escrita antes: o Rust só vira o padrão do menu com ganho medido e sem perda.
+
+**Método.** Os 100 pedidos da prova, só com o pedido, na temperatura do menu (0,2) e com as mesmas sementes da prova gravada, um por vez. No Ollama refiz três das cinco rodadas, intercaladas com as do Rust, para comparar o tempo na mesma máquina e no mesmo dia. O acerto do Rust é comparado com as cinco rodadas gravadas. Medido em 27/12/2026, com o Ollama 0.40.26.
+
+| Medida | Rust | Ollama |
+|---|---|---|
+| Certas | 54 de 100 | 53 de 100 |
+| Velocidade, em tokens por segundo | 40,5 | 23,4 |
+| Tempo por resposta, média | 4,1 s | 7,2 s |
+| Primeira palavra, mediana | 0,24 s | 0,39 s |
+| Primeira palavra com o modelo fora da memória, 4 vezes | 1,3 a 1,6 s | 1,7 a 2,5 s |
+| Energia da GPU por token | 0,349 J | 0,327 J |
+
+A diferença no acerto é de 1 ponto (intervalo de 95% de -3 a +6, p = 1,000), e o Rust foi mais rápido nos 60 pares de pedidos. O texto nem sempre sai igual, pelo mesmo motivo da aceleração por repetição: conferir vários tokens juntos muda o arredondamento.
+
+**Corrigir código.** Nas 13 correções de [`velocidade.py`](../testes/velocidade.py), contra o Ollama com a aceleração por repetição, a primeira versão do motor empatava: mais rápida em 7 de 13. Faltava copiar trechos longos da conversa. Com isso ela passou a ser mais rápida nas 13, com 57,9 tokens por segundo contra 44,5. O gatilho (12 tokens repetidos) e a largura da cópia (15) foram escolhidos em quatro dessas mesmas correções, então esse ganho pode ser um pouco otimista. Passaram nos testes ocultos 6 no Rust e 5 no Ollama. Depois dessa mudança refiz os 100 pedidos, e os textos saíram iguais aos de antes.
+
+**Com o raciocínio ligado.** Nas 40 perguntas gerais, uma rodada, antes da cópia de trechos: 35 certas, contra 36 do Ollama, o que cabe no acaso. A resposta típica levou 11,4 s, contra 16,6 s, e as 40 raciocinaram em português. A rodada do Ollama é a gravada antes, sem semente fixa, então a comparação do tempo é aproximada.
+
+**Conversas longas.** Na primeira versão o auxiliar relia a conversa inteira a cada pergunta. Em uma conversa de 5.600 tokens, uma resposta curta levava 1,72 s, contra 1,17 s sem o auxiliar (medição feita antes do ajuste, sem arquivo salvo). Agora ele guarda o que leu, como o modelo principal. A medida é do [`conversas.py`](../testes/conversas.py), e os dados estão em [`conversas.json`](../testes/conversas.json):
+
+| Contexto, em tokens | Rust | Rust sem o auxiliar | Ollama |
+|---|---|---|---|
+| 811 | 0,57 s | 1,07 s | 0,99 s |
+| 2.778 | 0,68 s | 1,10 s | 0,98 s |
+| 5.555 | 0,71 s | 1,18 s | 0,98 s |
+
+São respostas de 18 a 20 tokens, a segunda e a terceira pergunta de cada conversa, uma rodada. A primeira pergunta, que lê o texto colado, leva 11,7 s no maior contexto, contra 8,3 s sem o auxiliar e 10,9 s no Ollama.
+
+Depois da revisão que trouxe esse ajuste, refiz os 100 pedidos: 54 certas, 99 textos idênticos aos de antes e 4,2 s por resposta ([`prova-rust-revisao.json`](../testes/programacao/prova-rust-revisao.json)).
+
+**Decisão.** O Rust virou o padrão quando está instalado, com o Ollama de reserva. O custo é 7% a mais de energia da GPU por token e um modelo auxiliar de 533 MB.
+
+As respostas estão em [`prova-rust.json`](../testes/programacao/prova-rust.json), [`velocidade-rust.json`](../testes/velocidade-rust.json) e [`motor-rust.json`](../testes/gerais/motor-rust.json).

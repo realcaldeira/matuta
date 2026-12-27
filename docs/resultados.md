@@ -17,9 +17,9 @@ O Matuta de hoje ao lado de dois modelos do mesmo porte, com os mesmos pedidos e
 <!-- tabela:atual -->
 | Teste | Matuta (qwen3.5-pt-codigo) | Qwen (qwen3.5:9b-q4_K_M, a base do Matuta) | Ornith (ornith-1.5:9b, outro modelo) |
 |---|---|---|---|
-| **Programação**: Python, 10 tarefas × 5 vezes | 68% (com /casos sim: 74%) | 56% | não fez |
-| **Programação**: JavaScript, 10 tarefas × 5 vezes | 38% (com /casos sim: 44%) | 34% | não fez |
-| **Tamanho da resposta**: Pedido comum de código, em tokens | 265 | 949 | não fez |
+| **Programação**: Python, 10 tarefas × 5 vezes | 68% (com /casos sim: 74%) | 56% | 50% |
+| **Programação**: JavaScript, 10 tarefas × 5 vezes | 38% (com /casos sim: 44%) | 34% | 44% |
+| **Tamanho da resposta**: Pedido comum de código, em tokens | 265 | 949 | 723 |
 | **Programação, medição anterior**: 10 tarefas × 6 vezes | 48% (versão de antes) | 47% | 52% |
 | **Conhecimento**: Fatos do Brasil e do mundo, 10 perguntas | 100% | 100% | 100% |
 | **Matemática**: Contas do dia a dia, 10 perguntas | 90% | 100% | 100% |
@@ -35,7 +35,7 @@ O Matuta de hoje ao lado de dois modelos do mesmo porte, com os mesmos pedidos e
 O que dá para concluir:
 
 - **Código, contra a base.** Na prova de 20 tarefas novas, só com o pedido, o Matuta acertou 53 de 100 e o Qwen 45. Com `/casos sim`, em que o modelo sugere testes, você confirma, e o menu executa o código e devolve o erro, foram 59. Esse é o melhor caso: na prova, quem confirmou os testes foi a solução de referência, que nunca erra. A vantagem ainda não está provada. A prova só enxerga com segurança diferenças de uns 15 pontos, e a maior, de 14, eu não tinha escolhido antes ([as contas](estudo.md#instrução-curta-temperatura-baixa-e-casos-sugeridos)).
-- **Código, contra o Ornith.** Só existe a medição anterior, de 10 tarefas, com o Matuta de antes dos ajustes: Ornith 31 de 60, Matuta 29 e Qwen 28. É empate dentro da variação de uma rodada para outra. O Ornith não fez a prova nova porque não está mais neste Mac ([o que falta](../PENDENCIAS.md)).
+- **Código, contra o Ornith.** Na prova nova, só com o pedido, o Matuta acertou 53 de 100 e o Ornith 47. É empate dentro do que a prova enxerga (p = 0,584). Na medição anterior, com o Matuta de antes dos ajustes, também foi: Ornith 31 de 60, Matuta 29 e Qwen 28. O que muda é o tamanho: num pedido comum, a resposta do Matuta tem 34% dos tokens da do Ornith, e foi menor nas 20 tarefas ([a prova dele](estudo.md#o-ornith-na-prova-nova)).
 - **Tamanho da resposta.** Em código, é a diferença mais clara contra a base. Num pedido comum, a resposta típica do Matuta tem 265 tokens e a do Qwen, 949. Foi menor nas 20 tarefas.
 - **Perguntas gerais.** Matuta 36 de 40, Qwen 36 e Ornith 39. Com uma rodada de 40 perguntas, diferenças assim podem ser acaso. Duas das erradas do Matuta mostram o custo de uma instrução voltada a código: em perguntas de cálculo, ele entregou um programa sem dizer o número. Para perguntas gerais existe o `ia`.
 - **Idioma.** O Matuta raciocinou em português em 40 de 40 perguntas, o Qwen em 0 de 40 e o Ornith em 8 de 37.

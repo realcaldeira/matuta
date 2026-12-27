@@ -275,7 +275,7 @@ def confronto(gerais, placar):
 ATUAIS = [("Matuta", "qwen3.5-pt-codigo", "pt-codigo-atual", "Matuta depois"),
           ("Qwen", "qwen3.5:9b-q4_K_M, a base do Matuta", "original-q4", "Qwen original"),
           ("Ornith", "ornith-1.5:9b, outro modelo", "ornith", "Ornith")]
-FALTA = (None, "não fez")  # o Ornith tinha saído deste Mac antes da prova
+FALTA = (None, "não fez")  # para um modelo que não está no placar-prova.json
 
 
 def confronto_atual(gerais, prova, placar):
@@ -364,7 +364,7 @@ def rodape_comparativo(ambiente, placar):
 def rodape_atual(ambiente, placar):
     return [rodape_comparativo(ambiente, placar)[0], "Prova nova de programação sem raciocínio, em tarefas que não serviram para ajustar nada. "
             "Perguntas gerais com o raciocínio ligado, uma rodada.",
-            "O Ornith não fez a prova nova. A única linha de código com os três é a da medição anterior."]
+            "Na linha da medição anterior, o Matuta é o de antes dos ajustes."]
 
 
 def figuras(t, gerais, placar, tempos, pico, ambiente, prova):

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 476" width="760" height="476" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">O Matuta ao lado do Qwen e do Ornith</title>
-<desc id="d">Código certo, acertos em 100 pedidos; a diferença pode ser acaso: Matuta 53, Qwen 45, Ornith não fez esta prova. Tamanho da resposta, tokens num pedido comum; menor é melhor: Matuta 265, Qwen 949, Ornith não fez esta prova. Perguntas gerais, acertos em 40 perguntas; a diferença pode ser acaso: Matuta 36, Qwen 36, Ornith 39. Tempo de resposta, mediana, com o raciocínio ligado; menor é melhor: Matuta 16,6 s, Qwen 38,0 s, Ornith 12,6 s.</desc>
+<desc id="d">Código certo, acertos em 100 pedidos; a diferença pode ser acaso: Matuta 53, Qwen 45, Ornith 47. Tamanho da resposta, tokens num pedido comum; menor é melhor: Matuta 265, Qwen 949, Ornith 723. Perguntas gerais, acertos em 40 perguntas; a diferença pode ser acaso: Matuta 36, Qwen 36, Ornith 39. Tempo de resposta, mediana, com o raciocínio ligado; menor é melhor: Matuta 16,6 s, Qwen 38,0 s, Ornith 12,6 s.</desc>
 <rect width="760" height="476" fill="#0d1117"/>
 <text x="0" y="26" fill="#f0f6fc" font-size="20" font-weight="700" text-anchor="start" >Código certo</text>
 <text x="0" y="52" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >acertos em 100 pedidos;</text>
@@ -12,7 +12,8 @@
 <path d="M326 42h158.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-158.0z" fill="#6e7681"/>
 <text x="498.0" y="56" fill="#f0f6fc" font-size="18" font-weight="400" text-anchor="start" >45</text>
 <text x="252" y="86" fill="#f0f6fc" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
-<text x="326" y="86" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >não fez esta prova</text>
+<path d="M326 72h165.2a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-165.2z" fill="#6e7681"/>
+<text x="505.2" y="86" fill="#f0f6fc" font-size="18" font-weight="400" text-anchor="start" >47</text>
 <line x1="0" y1="118" x2="760" y2="118" stroke="#3d444d"/>
 <text x="0" y="148" fill="#f0f6fc" font-size="20" font-weight="700" text-anchor="start" >Tamanho da resposta</text>
 <text x="0" y="174" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >tokens num pedido comum;</text>
@@ -24,7 +25,8 @@
 <path d="M326 164h356.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-356.0z" fill="#6e7681"/>
 <text x="696.0" y="178" fill="#f0f6fc" font-size="18" font-weight="400" text-anchor="start" >949</text>
 <text x="252" y="208" fill="#f0f6fc" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
-<text x="326" y="208" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >não fez esta prova</text>
+<path d="M326 194h270.3a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-270.3z" fill="#6e7681"/>
+<text x="610.3" y="208" fill="#f0f6fc" font-size="18" font-weight="400" text-anchor="start" >723</text>
 <line x1="0" y1="240" x2="760" y2="240" stroke="#3d444d"/>
 <text x="0" y="270" fill="#f0f6fc" font-size="20" font-weight="700" text-anchor="start" >Perguntas gerais</text>
 <text x="0" y="296" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >acertos em 40 perguntas;</text>
