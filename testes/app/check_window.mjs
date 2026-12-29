@@ -78,19 +78,17 @@ function saved(text) {
 
 async function checkWithKeys() {
   const app = spawn(program, [], { env, stdio: "ignore" });
-  const chooser = "'Escolha a pasta que o Matuta pode ler'";
-  const activate = (window) => `if (-not (New-Object -ComObject WScript.Shell).AppActivate(${window})) { exit 1 }; Start-Sleep -Milliseconds 400;`;
-  const keys = async (order, time, window = app.pid) => {
-    execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms; ${activate(window)} [System.Windows.Forms.SendKeys]::SendWait('${order}')`]);
+  const keys = async (order, time, front = true) => {
+    const activate = front ? `if (-not (New-Object -ComObject WScript.Shell).AppActivate(${app.pid})) { exit 1 }; Start-Sleep -Milliseconds 400;` : "";
+    execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms; ${activate} [System.Windows.Forms.SendKeys]::SendWait('${order}')`]);
     await pause(time);
   };
-  const isOpen = (window) => {
-    try {
-      execFileSync("powershell", ["-NoProfile", "-Command", activate(window)], { stdio: "ignore" });
-      return true;
-    } catch {
-      return false;
-    }
+  const look = `$user = Add-Type -PassThru -Name User -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string kind, string title);'
+[Console]::Out.Write($user::FindWindow('#32770', 'Escolha a pasta que o Matuta pode ler') -ne [IntPtr]::Zero)`;
+  const isChoosing = () => {
+    const answer = String(execFileSync("powershell", ["-NoProfile", "-EncodedCommand", Buffer.from(look, "utf16le").toString("base64")], { stdio: ["ignore", "pipe", "ignore"] })).trim();
+    assert.match(answer, /^(True|False)$/);
+    return answer === "True";
   };
   await until(serverIsAlive, "o servidor abrir");
   await pause(6000);
@@ -107,14 +105,14 @@ $place.Top -ge $room.Top -and $place.Bottom -le $room.Bottom + 10`], { stdio: ["
   await pause(1500);
   picture("2-resposta");
   await keys("{TAB}{TAB} ", 0);
-  await until(() => isOpen(chooser), "a escolha da pasta abrir");
+  await until(isChoosing, "a escolha da pasta abrir");
   await pause(2000);
   picture("3-escolha");
-  for (let tries = 0; tries < 3 && isOpen(chooser); tries++) {
-    await keys(project.replace(/[+^%~(){}[\]]/g, "{$&}") + "{ENTER}", 2000, chooser);
-    if (isOpen(chooser)) await keys("{ENTER}", 2000, chooser);
+  for (let tries = 0; tries < 3 && isChoosing(); tries++) {
+    await keys(project.replace(/[+^%~(){}[\]]/g, "{$&}") + "{ENTER}", 2000, false);
+    if (isChoosing()) await keys("{ENTER}", 2000, false);
   }
-  assert.equal(isOpen(chooser), false, "a escolha da pasta não fechou");
+  assert.equal(isChoosing(), false, "a escolha da pasta não fechou");
   await pause(2000);
   picture("4-pasta");
   await keys("Quanto custa o frete?{ENTER}", 0);
