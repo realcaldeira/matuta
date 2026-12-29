@@ -818,7 +818,7 @@ function setFolder(next) {
   setFiles(files);
 }
 
-async function chooseFolder(chosen) {
+async function chooseFolder(chosen, more = false) {
   if (!chosen.length) return;
   const notice = $("#notice");
   notice.textContent = "Lendo a pasta";
@@ -828,7 +828,7 @@ async function chooseFolder(chosen) {
     return;
   }
   setFolder(found);
-  notice.textContent = found.more ? "A pasta é grande: parte dela ficou de fora." : "O Matuta só lê, e usa os arquivos que combinam com a pergunta.";
+  notice.textContent = found.more || more ? "A pasta é grande: parte dela ficou de fora." : "O Matuta só lê, e usa os arquivos que combinam com a pergunta.";
   input.focus();
 }
 
@@ -935,7 +935,11 @@ $("#chromeGo").addEventListener("click", () => {
   $("#chrome").close();
   send();
 });
-$("#attachFolder").addEventListener("click", () => $("#folderPicker").click());
+window.takeFolder = async ({ name, files: read, more }) => {
+  if (!read.length) $("#notice").textContent = `Não achei arquivos de texto em ${name}.`;
+  await chooseFolder(read.map(({ path, text }) => ({ webkitRelativePath: path, size: folderTools.weigh(text), text: async () => text })), more);
+};
+$("#attachFolder").addEventListener("click", () => (window.pickFolder ? window.pickFolder() : $("#folderPicker").click()));
 $("#folderPicker").addEventListener("change", async (event) => {
   await chooseFolder([...event.target.files]);
   event.target.value = "";

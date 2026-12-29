@@ -126,9 +126,58 @@ fn choose_folders(window: &WebviewWindow) -> tauri::Result<()> {
     })
 }
 
+#[cfg(not(target_os = "linux"))]
+fn read_folder(root: &std::path::Path) -> serde_json::Value {
+    const SKIPPED: [&str; 10] =
+        ["node_modules", "bower_components", "__pycache__", "venv", "dist", "build", "target", "coverage", "vendor", "Pods"];
+    const LARGEST: u64 = 200_000;
+    let name = root.file_name().map_or("pasta".into(), |name| name.to_string_lossy().into_owned());
+    let mut waiting = std::collections::VecDeque::from([(root.to_path_buf(), name.clone())]);
+    let (mut files, mut room, mut looks, mut more) = (Vec::new(), 16_000_000, 20_000, false);
+    while let Some((folder, place)) = waiting.pop_front() {
+        for item in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+            if looks == 0 || room == 0 {
+                more = true;
+                waiting.clear();
+                break;
+            }
+            looks -= 1;
+            let title = item.file_name().to_string_lossy().into_owned();
+            let Ok(about) = item.metadata() else { continue };
+            if title.starts_with('.') {
+                continue;
+            }
+            let path = format!("{place}/{title}");
+            if about.is_dir() && !SKIPPED.contains(&title.as_str()) {
+                waiting.push_back((item.path(), path));
+            } else if about.is_file() && about.len() <= LARGEST {
+                if let Ok(text) = std::fs::read_to_string(item.path()) {
+                    room = usize::saturating_sub(room, text.len());
+                    files.push(serde_json::json!({ "path": path, "text": text }));
+                }
+            }
+        }
+    }
+    serde_json::json!({ "name": name, "files": files, "more": more })
+}
+
+#[cfg(not(target_os = "linux"))]
+fn pick_folder(app: &AppHandle) {
+    let Some(window) = window(app) else { return };
+    let dialog = app.dialog().file().set_title("Escolha a pasta que o Matuta pode ler").set_parent(&window);
+    dialog.pick_folder(move |chosen| {
+        if let Some(folder) = chosen.and_then(|folder| folder.into_path().ok()) {
+            let _ = window.eval(format!("window.takeFolder({})", read_folder(&folder)));
+        }
+    });
+}
+
 fn build(app: &mut tauri::App) -> std::result::Result<(), Box<dyn std::error::Error>> {
     let (inside, outside) = (app.handle().clone(), app.handle().clone());
-    let page = WebviewWindowBuilder::new(app, "main", WebviewUrl::External("about:blank".parse()?))
+    let page = WebviewWindowBuilder::new(app, "main", WebviewUrl::External("about:blank".parse()?));
+    #[cfg(not(target_os = "linux"))]
+    let page = page.initialization_script("window.pickFolder = () => { location.href = 'matuta:pasta'; };");
+    let page = page
         .title("Matuta")
         .inner_size(1080.0, 760.0)
         .min_inner_size(436.0, 600.0)
@@ -136,6 +185,11 @@ fn build(app: &mut tauri::App) -> std::result::Result<(), Box<dyn std::error::Er
         .center()
         .background_color(Color(0x17, 0x13, 0x47, 0xff))
         .on_navigation(move |address| {
+            #[cfg(not(target_os = "linux"))]
+            if address.as_str() == "matuta:pasta" {
+                pick_folder(&inside);
+                return false;
+            }
             let ours = is_ours(&inside, address);
             if !ours {
                 open_outside(&inside, address);
