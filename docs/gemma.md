@@ -68,6 +68,10 @@ Prova de 20 tarefas, 5 pedidos cada, temperatura 0,2, no motor em Rust (`testes/
 - Em um texto de 1.168 tokens a escrita foi de 17,6 para 44,1 tokens por segundo. Com 2.521 tokens de entrada, de 17,0 para 25,3.
 - Pedidos com formato JSON obrigatório não usam o auxiliar.
 
+## Contas com porcentagens em sequência (29/12/2026)
+
+Em "15% de desconto e depois 10% de acréscimo" o modelo errava a conta de cabeça. Em oito pedidos desse tipo, sem raciocínio ele acertou 2, e com raciocínio, 8. O menu passou a ligar o raciocínio quando a conta tem duas ou mais porcentagens. Depois da mudança, no modo padrão, acertou 8 de 8 em outra lista, com sete pedidos novos e o do exemplo. O tempo foi de 1,5 s para 5 a 6 s por pergunta, no motor em Rust com MTP. O comando `ia` não tem essa regra.
+
 ### Pendências
 
 - O pedido de `paraCamel` sai como `forCamel`. O Gemma puro faz o mesmo.

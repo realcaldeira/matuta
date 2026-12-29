@@ -43,7 +43,7 @@ No menu, um erro de várias linhas colado de uma vez vale como uma pergunta só.
 | `/casos sim` | o modelo sugere os casos de teste a partir do pedido, você diz quais estão certos, e o código tem de passar neles |
 | `/tentativas 3` | quantas vezes o modelo pode tentar com `/exemplos` ou `/casos`, de 1 a 4 |
 | `/pensar sim` | liga o raciocínio, que aparece em português antes da resposta |
-| `/pensar auto` | liga o raciocínio só em conta e dedução, e responde o resto direto |
+| `/pensar auto` | liga o raciocínio só em conta e dedução, e responde o resto direto. Conta com duas ou mais porcentagens usa o raciocínio em qualquer modo |
 | `/revisao sim` | liga uma segunda passada de revisão, que vem desligada ([veja por quê](resultados.md#programação-tarefa-a-tarefa), medido na versão anterior) |
 | `/motor rust` | responde pelo motor em Rust, e `/motor ollama`, pelo Ollama ([veja abaixo](#motor-em-rust)) |
 | `/config` | mostra todas as opções |

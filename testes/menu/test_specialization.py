@@ -346,6 +346,29 @@ class ExplicitFunction(unittest.TestCase):
             self.assertEqual(read.call_count, reads)
 
 
+class ChainedPercentages(unittest.TestCase):
+    def thinks(self, request, **prefs):
+        with mock.patch.object(menu, "solicitar", return_value=("ok", False)) as call, contextlib.redirect_stdout(io.StringIO()):
+            menu.conversar([], request, dict(menu.PADRAO, **prefs))
+        return call.call_args_list[0].args[1]
+
+    def test_two_percentages_turn_reasoning_on(self):
+        for request in ("Uma ação valia R$ 50, caiu 30% e depois subiu 30%. Quanto vale?",
+                        "Um tênis de R$ 90 subiu 10 por cento e caiu 5 por cento. Qual o preço?",
+                        "Calcule 200 menos 12,5% e depois mais 3%."):
+            with self.subTest(request=request):
+                self.assertTrue(self.thinks(request))
+
+    def test_other_requests_keep_the_choice(self):
+        for request in ("Um produto de R$ 80 tem 15% de desconto. Quanto custa?",
+                        "Escreva em Python uma função que calcula 10% de desconto e depois 5% de taxa.",
+                        "Resuma: 80% dos projetos atrasam e 20% terminam no prazo.",
+                        "Quanto é 10% de 50 mais 5% de 20? Responda só JSON.",
+                        "Qual é a causa?" + menu.AVISO_DOS_ANEXOS + "10% e 20%"):
+            with self.subTest(request=request):
+                self.assertFalse(self.thinks(request))
+
+
 class TrainingExamples(unittest.TestCase):
     def test_only_correct_and_new_pairs_pass(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))

@@ -1272,6 +1272,7 @@ def painel(prefs):
     print("""
   Semente -1 usa a escolha do Ollama. A revisão verifica respostas com código.
   Com /pensar sim o raciocínio aparece antes da resposta, em português. Com auto, só em conta e dedução.
+  Conta com duas ou mais porcentagens usa o raciocínio mesmo com /pensar não.
   /motor rust responde fora do Ollama. Com o auxiliar MTP instalado ele escreve mais rápido e é o padrão. O Ollama assume se o motor falhar.
   /memoria economica limita o contexto a 4096 tokens.
   Altere uma opção com /foco javascript ou /idioma pt-br
@@ -1948,6 +1949,13 @@ def precisa_pensar(pedido):
     return bool(PEDE_DEDUCAO.search(text) or re.search(r"\d", text) and PEDE_CONTA.search(text))
 
 
+def chained_percentages(request):
+    text = request.partition(AVISO_DOS_ANEXOS)[0]
+    return (len(re.findall(r"(?i)\d\s*(?:%|por cento\b)", text)) > 1
+            and bool(re.search(r"(?i)\b(?:quant[oa]s?|calcul\w*|qual)\b", text))
+            and not PEDE_CODIGO.search(text) and not json_only(text))
+
+
 def find_javac():
     home = os.environ.get("JAVA_HOME")
     paths = [Path(home, "bin", "javac")] if home else []
@@ -2308,7 +2316,8 @@ def conversar(historico, pedido, prefs, exemplos=()):
     mensagens = [*instrucoes(prefs, pedido), *historico]
     if prefs["estilo"] == "só código":
         pedido = acrescentar(pedido, "\nSó código sem Markdown.")
-    pensar = prefs["pensar"] == "sim" or prefs["pensar"] == "auto" and precisa_pensar(pedido)
+    pensar = (prefs["pensar"] == "sim" or prefs["pensar"] == "auto" and precisa_pensar(pedido)
+              or not exemplos and chained_percentages(pedido))
     temperatura = AUTO[pensar] if prefs["temperatura"] == "auto" else prefs["temperatura"]
     opcoes = dict(temperature=temperatura, num_ctx=prefs["contexto"],
                   num_predict=response_budget(prefs, pedido, pensar) if not exemplos else min(prefs["contexto"] // 2, prefs["limite"]))
