@@ -16,6 +16,27 @@ Precisa do Ollama aberto, de Python 3 e de uns 15 GB livres durante a instalaç�
 
 ## Resultados
 
+### O que a revisão de JavaScript corrigiu
+
+O verificador recuperou **10 das 25 respostas que falhavam**. As 75 que já passavam continuaram corretas. Reaplicamos a verificação local às mesmas soluções, sem pedir outra resposta ao modelo.
+
+As 10 são da mesma tarefa, `paraCamel`: o modelo escreve a função com o nome `forCamel`, e o menu devolve o nome pedido. O número mostra que esse erro foi resolvido, e não um ganho geral em JavaScript. As outras 15 falhas (`diferenca` e `truncar`) continuam.
+
+![JavaScript em 100 respostas gravadas. Ollama passou de 37 para 42 acertos em 50 e Rust de 38 para 43 em 50. O total passou de 75 para 85, sem regressões.](docs/img/js-review.png)
+
+<details>
+<summary>Três pedidos no Mac e 722 verificações do software</summary>
+
+![A soma levou 0,44 s, a comparação de objetos 23,98 s com duas gerações e a conversão de chaves 22,85 s. Passaram 390 testes Python, 284 casos do corretor, 40 critérios e 8 testes Rust.](docs/img/local-checks.png)
+
+[Dados da revisão](testes/programacao/review-results.json) · [Respostas do Ollama](testes/programacao/prova-gemma.json) · [Respostas do Rust](testes/programacao/prova-gemma-rust.json)
+
+</details>
+
+### Comparação original dos modelos
+
+A prova abaixo mistura Python e JavaScript e foi feita antes da revisão. Os **85 acertos com casos sugeridos** e os **85 acertos da reavaliação** vêm de provas diferentes.
+
 Medidos num Mac com Apple M6 e 16 GB. "Anterior" é o Matuta sobre o Qwen3.5 9B. Qwen e Ornith rodam como saem do `ollama run`.
 
 ![Matuta com Gemma, anterior, Qwen e Ornith: código certo em 100 pedidos, 76, 53, 45 e 47; com /casos sim, 85 e 59; pedido comum em 20, 14, 12, 8 e 11; perguntas gerais em 40, 33, 36, 36 e 39; tempo típico com raciocínio, 29,6 s, 16,6 s, 38,0 s e 12,6 s.](docs/img/resultados.png)
@@ -23,13 +44,18 @@ Medidos num Mac com Apple M6 e 16 GB. "Anterior" é o Matuta sobre o Qwen3.5 9B.
 Contra o Matuta anterior, só com o pedido: **+23 pontos**, intervalo de 95% de +6 a +42, p = 0,035 (teste de permutação sobre as 20 tarefas). Os 76 não são totalmente às cegas: a primeira rodada deu **72**, depois a instrução ganhou uma frase sobre não traduzir nomes, e a prova rodou de novo. Com `/casos sim`, quem confirma os casos é a solução de referência, que nunca erra, então 85 é o melhor caso possível.
 
 <details>
-<summary>Números da programação</summary>
+<summary>Programação por linguagem, tempo, tokens e intervalos de confiança</summary>
+
+![Programação em sete configurações. Em 100 pedidos o Gemma acertou 76 com Ollama, 77 com Rust e 85 com casos. Em 20 pedidos livres, Ollama e Rust acertaram 14 cada.](docs/img/programming.png)
+
+![Ganho sobre o Matuta anterior em pontos percentuais. Ollama ganhou 23, com intervalo de 95% de 6 a 42. Rust ganhou 24, de 6 a 43. Com casos, o ganho foi 26, de 4 a 47.](docs/img/gains.png)
 
 O código de cada resposta é executado contra testes ocultos. Temperatura 0,2 e raciocínio desligado no Matuta. No motor em Rust, +24 pontos contra o anterior, de +6 a +43, p = 0,031; com `/casos sim` nos dois, +26, de +4 a +47, p = 0,041.
 
 | Forma | Certas de 100 | Python (de 50) | JavaScript (de 50) | Tokens, mediana |
 |---|---|---|---|---|
 | **Matuta (Gemma), só com o pedido** | **76** | 39 | 37 | 236 |
+| **Matuta (Gemma), motor em Rust com MTP** | **78** | 39 | 39 | 226 |
 | **Matuta (Gemma), motor em Rust** | **77** | 39 | 38 | 240 |
 | **Matuta (Gemma) com `/casos sim`** | **85** | 46 | 39 | 518 |
 | Matuta anterior, só com o pedido | 53 | 34 | 19 | 155 |
@@ -42,6 +68,7 @@ O código de cada resposta é executado contra testes ocultos. Temperatura 0,2 e
 | Modelo | Certas de 20 | Python (de 10) | JavaScript (de 10) | Tokens, mediana |
 |---|---|---|---|---|
 | **Matuta (Gemma)** | **14** | 7 | 7 | 228 |
+| Matuta (Gemma), motor em Rust | 14 | 7 | 7 | 228 |
 | Matuta anterior | 12 | 7 | 5 | 265 |
 | Ornith 1.5 9B | 11 | 7 | 4 | 723 |
 | Qwen3.5 9B original | 8 | 5 | 3 | 949 |
@@ -50,7 +77,7 @@ O código de cada resposta é executado contra testes ocultos. Temperatura 0,2 e
 
 ### Tarefa a tarefa
 
-![Acertos em 5 pedidos em cada uma das 20 tarefas, para Matuta com Gemma, anterior, Qwen e Ornith. Totais em 100: 76, 53, 45 e 47. A tabela abaixo tem os mesmos números.](docs/img/tarefas.png)
+![Acertos em cinco rodadas de cada uma das 20 tarefas. Gemma com Ollama, Rust e casos marcou 76, 77 e 85. Matuta anterior direto e com casos marcou 53 e 59. Ornith e Qwen marcaram 47 e 45.](docs/img/task-grid.png)
 
 <details>
 <summary>Números por tarefa, com /casos sim e motor em Rust</summary>
@@ -98,6 +125,8 @@ Aqui o Gemma **ficou atrás**.
 <details>
 <summary>Números das 40 perguntas</summary>
 
+![Perguntas gerais. Gemma, anterior, Qwen e Ornith acertaram 33, 36, 36 e 39 de 40. Ficaram sem resposta 0, 1, 4 e 0 perguntas, respectivamente.](docs/img/general.png)
+
 | Categoria | Matuta (Gemma) | Matuta anterior | Qwen3.5 9B original | Ornith 1.5 9B |
 |---|---|---|---|---|
 | Conhecimento | 10 de 10 | 10 de 10 | 10 de 10 | 10 de 10 |
@@ -115,19 +144,71 @@ Em "Que dia é hoje?" o Gemma inventou uma data, e sobre um físico que não exi
 
 ### Motor em Rust e memória
 
-![Ollama e motor em Rust com o Gemma: 76 e 77 códigos certos em 100, 17,4 e 17,2 tokens por segundo, 14,4 s e 13,8 s por resposta. Empate, e o padrão do menu é o Ollama. Memória 7,9 GB, disco 7,1 GB.](docs/img/motor.png)
+![Motor em Rust com o auxiliar MTP, sem ele e Ollama, em 100 pedidos: 78, 77 e 76 códigos certos; 37,8, 17,2 e 17,4 tokens por segundo; 5,5 s, 13,8 s e 14,4 s por resposta. O auxiliar ocupa mais 465 MB.](docs/img/motor.png)
+
+O **MTP** é um auxiliar do próprio Gemma que prevê os próximos tokens. O modelo grande confere cada previsão antes de ela aparecer. Para instalar, com o Rust e o llama.cpp (`brew install rust llama.cpp`):
+
+```bash
+python3 scripts/instalar.py --mtp
+```
+
+Depois disso o menu abre no motor em Rust. `/motor ollama` volta ao Ollama, que também assume se o motor falhar. O empate no acerto era esperado, porque o modelo é o mesmo. A energia não foi medida. [Respostas com MTP](testes/programacao/prova-gemma-mtp.json)
 
 <details>
 <summary>Comparação com o Matuta anterior</summary>
 
+![Gemma e Matuta anterior. Velocidade em Rust de 17,2 e 40,5 tokens por segundo. Em disco, 7,1 e 6,6 GB. A memória foi medida por métodos diferentes.](docs/img/hardware.png)
+
 | Medida | Matuta (Gemma) | Matuta anterior |
 |---|---|---|
 | Tokens por segundo, Ollama | 17 a 21 | 23 a 25 |
-| Tokens por segundo, motor em Rust, 100 pedidos | 17 | 40,5 |
+| Tokens por segundo, motor em Rust, 100 pedidos | 17,2 sem auxiliar, 37,8 com MTP | 40,5 com auxiliar |
 | Memória do modelo carregado | 7,9 GB (RSS do processo) | 5,7 GB na GPU + 0,65 GB |
 | Disco | 7,1 GB | 6,6 GB |
 
 As duas memórias foram medidas de formas diferentes, então a comparação é aproximada.
+
+</details>
+
+### Histórico do Matuta com Qwen 9B
+
+Estes testes usam a base anterior. Ainda falta medir a energia do Gemma 4 12B pelo mesmo método.
+
+<details>
+<summary>Java, JavaScript, DevOps, segurança e NVIDIA Cascade-3</summary>
+
+![Na prova de 16 pedidos, o Matuta passou de 11 para 14 acertos. Em outra prova de 8 pedidos, o Matuta com instrução adicional acertou 7 e o Cascade-3 com as instruções do Matuta acertou 5.](docs/img/specialties.png)
+
+[Resultados por pedido](docs/img/verificados-claro.svg) · [Três rodadas](testes/verificados.json) · [Respostas do comparativo com Cascade-3](testes/cascade-3.csv)
+
+</details>
+
+<details>
+<summary>Rust, Ollama, consumo de energia e memória em pedidos novos e repetidos</summary>
+
+Os gráficos mostram duas etapas distintas de otimização. Em cada etapa, compare as três configurações dentro do mesmo cenário. A energia em joules mede o processo por pedido.
+
+![Primeira etapa. No primeiro pedido, Ollama, Rust anterior e Rust otimizado consumiram 0,636, 1,462 e 0,852 J. No repetido, 0,630, 0,182 e 0,088 J.](docs/img/metal-energy.png)
+
+![Segunda etapa. No primeiro pedido, o RSS mediano foi de 6.528 MB no Ollama, 6.661 MB no Rust anterior e 5.703 MB no Rust otimizado. No repetido, 6.605, 6.611 e 5.730 MB.](docs/img/metal-memory.png)
+
+[Dados da etapa de energia](testes/metal-energia.json) · [Dados da etapa de memória](testes/metal-memoria.json)
+
+</details>
+
+<details>
+<summary>Modelo auxiliar, primeira palavra e conversas longas</summary>
+
+![Na versão Qwen, o Rust atingiu 40,5 tokens por segundo e o Ollama 23,4. A energia da GPU foi 0,349 e 0,327 J por token. Com 5.555 tokens de contexto, as respostas seguintes levaram 0,71 s com auxiliar, 1,18 s sem auxiliar e 0,98 s no Ollama.](docs/img/draft-model.png)
+
+[Estudo do motor em Rust](docs/estudo.md#o-motor-em-rust) · [Dados de conversas](testes/conversas.json)
+
+</details>
+
+<details>
+<summary>EvalPlus em 164 tarefas de Python</summary>
+
+![Matuta com Qwen e Qwen original. No HumanEval, 135 e 140 acertos. No HumanEval+, 128 e 132 acertos em 164 tarefas.](docs/img/evalplus.png)
 
 </details>
 
@@ -145,7 +226,9 @@ As duas memórias foram medidas de formas diferentes, então a comparação é a
 
 ![Limites: confira sempre o código (76 de 100); contas fora de código podem vir como programa; confira fatos e datas (admitiu não saber em 6 de 10); testado só em Mac M6 de 16 GB, sem chamada de ferramentas.](docs/img/limites.png)
 
-Também: `paraCamel` sai como `forCamel`, e o Gemma puro faz o mesmo. Para refazer as medidas e as imagens: [`testes/programacao/placar_gemma.py`](testes/programacao/placar_gemma.py) e [`docs/graficos.py`](docs/graficos.py).
+Na prova original, o Gemma trocou `paraCamel` por `forCamel`. O menu agora tenta restaurar o nome pedido quando identifica uma única função e consegue conferir a alteração.
+
+[Recalcular o placar original](testes/programacao/placar_gemma.py) · [Gerar as imagens](docs/graficos.py) · [Dados da revisão](testes/programacao/review-results.json)
 
 ---
 

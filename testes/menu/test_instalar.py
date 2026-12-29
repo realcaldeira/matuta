@@ -2,6 +2,7 @@
 
 Tudo em pastas temporárias. Nada é instalado e o Ollama não é chamado.
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -77,6 +78,31 @@ class Instalador(unittest.TestCase):
 
     def test_menu_usa_o_python3_do_path(self):
         self.assertIn("command -v python3", (RAIZ / "menu" / "ollama").read_text())
+
+
+class Assistant(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def install(self, digest):
+        def download(command, check):
+            Path(command[command.index("-o") + 1]).write_bytes(b"weights")
+        with mock.patch.object(instalar, "PASTA_MENU", self.folder), mock.patch.object(instalar, "MTP_SHA256", digest), \
+                mock.patch.object(instalar.subprocess, "run", side_effect=download) as run:
+            instalar.install_assistant()
+        return run.call_count
+
+    def test_installs_once(self):
+        digest = hashlib.sha256(b"weights").hexdigest()
+        self.assertEqual((self.install(digest), self.install(digest)), (1, 0))
+        self.assertEqual([p.name for p in self.folder.iterdir()], [instalar.MTP_FILE])
+
+    def test_wrong_download_is_not_installed(self):
+        with self.assertRaises(ValueError):
+            self.install("0" * 64)
+        self.assertEqual(list(self.folder.iterdir()), [])
 
 
 class Criterio(unittest.TestCase):

@@ -11,7 +11,7 @@ from pathlib import Path
 from testar import TESTES, rodar
 
 AQUI = Path(__file__).parent
-ARQUIVOS = ("prova.json", "prova-gemma.json", "prova-gemma-rust.json", "prova-gemma-casos.json", "prova-ornith.json")
+ARQUIVOS = ("prova.json", "prova-gemma.json", "prova-gemma-rust.json", "prova-gemma-mtp.json", "prova-gemma-casos.json", "prova-ornith.json")
 
 
 def placar(linhas, acertos):

@@ -340,6 +340,37 @@
    "p20_faixa": 1
   }
  },
+ "Matuta Gemma Rust MTP sem exemplos": {
+  "total": 100,
+  "certas": 78,
+  "py": 39,
+  "js": 39,
+  "tokens": 225.5,
+  "segundos": 5.5,
+  "tokens_por_segundo": 37.8,
+  "tarefas": {
+   "p1_cesar": 5,
+   "p2_pares": 5,
+   "p3_comprimir": 5,
+   "p4_versoes": 5,
+   "p5_minutos": 0,
+   "p6_girar": 5,
+   "p7_achatar": 5,
+   "p8_medias": 5,
+   "p9_centavos": 4,
+   "p10_modelo": 0,
+   "p11_fila": 5,
+   "p12_consulta": 5,
+   "p13_diferenca": 0,
+   "p14_ordenar": 5,
+   "p15_limite": 5,
+   "p16_serie": 5,
+   "p17_truncar": 4,
+   "p18_iguais": 5,
+   "p19_camel": 0,
+   "p20_faixa": 5
+  }
+ },
  "Matuta Gemma com casos sugeridos": {
   "total": 100,
   "certas": 85,

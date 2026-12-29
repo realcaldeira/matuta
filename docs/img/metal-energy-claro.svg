@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 558" width="760" height="558" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Energia e velocidade</title>
+<desc id="d">Energia e velocidade · HISTÓRICO  /  QWEN 9B · Medições do protótipo Metal · contexto de 8.192 tokens · medianas por cenário · Primeiro pedido · Ajuste de energia · Motor · Tempo (s) · tok/s · RSS (MB) · Footprint (MB) · J / processo · Ollama · 4,33 · 22,2 · 6779 · 1789 · 0,636 · Rust anterior · 3,42 · 28,8 · 7364 · 1216 · 1,462 · Rust otimizado · 2,80 · 34,7 · 5691 · 1116 · 0,852 · Pedido repetido · Ajuste de energia · Motor · Tempo (s) · tok/s · RSS (MB) · Footprint (MB) · J / processo · Ollama · 3,89 · 24,7 · 6711 · 1724 · 0,630 · Rust anterior · 0,50 · 190,8 · 7300 · 1144 · 0,182 · Rust otimizado · 0,49 · 197,6 · 5700 · 1045 · 0,088 · A energia é a do processo por pedido. Ela não representa o consumo total do Mac nem só o da GPU. · RSS é a memória residente. Footprint é a memória atribuída ao processo pelo sistema.</desc>
+<rect width="760" height="558" fill="#ffffff"/>
+<rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
+<text x="17" y="23" fill="#1f2328" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Energia e velocidade</text>
+<text x="760" y="21" fill="#59636e" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">HISTÓRICO  /  QWEN 9B</text>
+<text x="0" y="54" fill="#59636e" font-size="16" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Medições do protótipo Metal · contexto de 8.192 tokens · medianas por cenário</text>
+<rect x="0" y="73" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="0" y="110" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Primeiro pedido</text>
+<text x="760" y="110" fill="#59636e" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">Ajuste de energia</text>
+<text x="9" y="143" fill="#59636e" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Motor</text>
+<text x="217" y="143" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tempo (s)</text>
+<text x="314" y="143" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">tok/s</text>
+<text x="418" y="143" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">RSS (MB)</text>
+<text x="561" y="143" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Footprint (MB)</text>
+<text x="702" y="143" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">J / processo</text>
+<rect x="0" y="153" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="9" y="183" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Ollama</text>
+<text x="217" y="183" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4,33</text>
+<text x="314" y="183" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">22,2</text>
+<text x="418" y="183" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6779</text>
+<text x="561" y="183" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1789</text>
+<text x="702" y="183" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,636</text>
+<text x="9" y="223" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Rust anterior</text>
+<text x="217" y="223" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3,42</text>
+<text x="314" y="223" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">28,8</text>
+<text x="418" y="223" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7364</text>
+<text x="561" y="223" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1216</text>
+<text x="702" y="223" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1,462</text>
+<rect x="0" y="235" width="760" height="37" rx="4" fill="#fbe4a1"/>
+<text x="9" y="263" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Rust otimizado</text>
+<text x="217" y="263" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">2,80</text>
+<text x="314" y="263" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">34,7</text>
+<text x="418" y="263" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">5691</text>
+<text x="561" y="263" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">1116</text>
+<text x="702" y="263" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,852</text>
+<text x="0" y="320" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Pedido repetido</text>
+<text x="760" y="320" fill="#59636e" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">Ajuste de energia</text>
+<text x="9" y="353" fill="#59636e" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Motor</text>
+<text x="217" y="353" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tempo (s)</text>
+<text x="314" y="353" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">tok/s</text>
+<text x="418" y="353" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">RSS (MB)</text>
+<text x="561" y="353" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Footprint (MB)</text>
+<text x="702" y="353" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">J / processo</text>
+<rect x="0" y="363" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="9" y="393" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Ollama</text>
+<text x="217" y="393" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3,89</text>
+<text x="314" y="393" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">24,7</text>
+<text x="418" y="393" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6711</text>
+<text x="561" y="393" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1724</text>
+<text x="702" y="393" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,630</text>
+<text x="9" y="433" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Rust anterior</text>
+<text x="217" y="433" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,50</text>
+<text x="314" y="433" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">190,8</text>
+<text x="418" y="433" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7300</text>
+<text x="561" y="433" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1144</text>
+<text x="702" y="433" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,182</text>
+<rect x="0" y="445" width="760" height="37" rx="4" fill="#fbe4a1"/>
+<text x="9" y="473" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Rust otimizado</text>
+<text x="217" y="473" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,49</text>
+<text x="314" y="473" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">197,6</text>
+<text x="418" y="473" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">5700</text>
+<text x="561" y="473" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">1045</text>
+<text x="702" y="473" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,088</text>
+<rect x="0" y="501" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="0" y="527" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">A energia é a do processo por pedido. Ela não representa o consumo total do Mac nem só o da GPU.</text>
+<text x="0" y="548" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">RSS é a memória residente. Footprint é a memória atribuída ao processo pelo sistema.</text>
+</svg>

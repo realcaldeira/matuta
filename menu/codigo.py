@@ -1163,11 +1163,43 @@ AUTO = {False: 0.2, True: 0.6}
 OPCOES_DOS_CASOS = dict(temperature=0.6, presence_penalty=1.0, num_predict=900)
 OPCOES_DA_LEITURA = dict(temperature=0, num_predict=150)
 BINARIO = Path(__file__).with_name("matuta")
+MTP_FILE = "mtp-gemma-4-12b-it-Q8_0.gguf"
+MTP_SIZE = 465109248
+MTP_SHA256 = "145db9094bc0f85f1701e255a2ed216dcc9800fc8bc8631ad00905b456bd451b"
+MTP_TARGET = "sha256-0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42"
+
+
+@functools.lru_cache(maxsize=2)
+def valid_assistant(path, modified, size):
+    if size != MTP_SIZE:
+        return False
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(1 << 22):
+            digest.update(chunk)
+    return digest.hexdigest() == MTP_SHA256
+
+
+def engine_command(binary, model, idle, compact):
+    command = [binary, model, "--serve", str(idle)]
+    if compact or Path(model).name != MTP_TARGET:
+        return command
+    path = binary.with_name(MTP_FILE)
+    try:
+        info = path.stat()
+        if valid_assistant(path, info.st_mtime_ns, info.st_size):
+            command.extend(["--mtp", path])
+    except OSError:
+        pass
+    return command
 
 
 def motor_padrao():
-    """O Ollama. Com o Gemma, o motor Rust mediu a mesma velocidade, então só entra com /motor rust. As medidas estão no README."""
-    return "ollama"
+    try:
+        ready = BINARIO.is_file() and BINARIO.with_name(MTP_FILE).stat().st_size == MTP_SIZE
+    except OSError:
+        ready = False
+    return "rust" if ready else "ollama"
 
 
 PADRAO = dict(memoria="auto", idioma="pt-br", foco="geral", estilo="equilibrado", temperatura="auto",
@@ -1240,7 +1272,7 @@ def painel(prefs):
     print("""
   Semente -1 usa a escolha do Ollama. A revisão verifica respostas com código.
   Com /pensar sim o raciocínio aparece antes da resposta, em português. Com auto, só em conta e dedução.
-  /motor rust responde fora do Ollama, na mesma velocidade. O padrão é o Ollama, que também assume se o motor falhar.
+  /motor rust responde fora do Ollama. Com o auxiliar MTP instalado ele escreve mais rápido e é o padrão. O Ollama assume se o motor falhar.
   /memoria economica limita o contexto a 4096 tokens.
   Altere uma opção com /foco javascript ou /idioma pt-br
   /salvar    /aplicar    /padrao    /limpar    /sair
@@ -1495,7 +1527,7 @@ class Motor:
         liberar_ollama()
         try:  # em outra sessão, para o Ctrl+C do terminal chegar só ao menu
             self.processo = subprocess.Popen(
-                [BINARIO, self.perfil[0], "--serve", str(self.OCIOSO)], bufsize=0,
+                engine_command(BINARIO, self.perfil[0], self.OCIOSO, self.compact), bufsize=0,
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
         except OSError as e:
             raise MotorFalhou(f"não abriu ({e.strerror})") from None
@@ -1587,8 +1619,9 @@ class Motor:
         if linha[0] == "E":
             raise ValueError("A conversa não cabe no contexto. Use /limpar e reenvie uma pergunta menor, ou aumente /contexto.")
         separador.receber(decodificar(b"", True), fim=True)
-        _, razao, entrada, reuso, leitura, escritos, segundos, *_ = linha
+        _, razao, entrada, reuso, leitura, escritos, segundos, *draft = linha
         return dict(message=separador.juntos, done=True, done_reason=razao, prompt_eval_count=int(entrada),
+                    draft_proposed=int(draft[0]) if draft else 0, draft_accepted=int(draft[1]) if len(draft) > 1 else 0,
                     prompt_eval_cached_count=int(reuso), prompt_eval_duration=int(float(leitura) * 1e9),
                     eval_count=int(escritos) + (razao == "stop"), eval_duration=int(float(segundos) * 1e9))
 
@@ -1867,15 +1900,15 @@ def instrucoes(prefs, pedido):
         extras.append("O idioma selecionado é pt-BR. Responda em português brasileiro, inclusive títulos, mesmo para perguntas em inglês. No código, comentários e nomes novos ficam em inglês. Preserve a sintaxe e as APIs, e copie letra por letra, sem traduzir, os nomes que o pedido ou o projeto já trazem.")
     topics = expertise(prefs, pedido)
     extras.extend(EXPERTS[name][1] for name in topics)
-    if "java" in topics:
+    request = pedido.partition(AVISO_DOS_ANEXOS)[0]
+    if "java" in topics and re.search(r"(?i)\b(?:overflow|estouro|inteir\w*|int|long|arithmeticexception)\b", request):
         extras.append("Para aritmética inteira com detecção de overflow, use Math.addExact, subtractExact ou multiplyExact. Um cast estreito pode truncar.")
     if "javascript" in topics:
-        request = pedido.partition(AVISO_DOS_ANEXOS)[0]
         if (re.search(r"(?i)\b(?:chaves?|keys?)\b", request)
                 and re.search(r"(?i)\b(?:prefix\w*|começo|início|leading)\b", request)
                 and re.search(r"(?i)\b(?:mantid\w*|mantenha|preserv\w*|keep|retain\w*)\b", request)):
             extras.append("Em transformações de chaves, se o pedido exige manter um prefixo, separe esse prefixo antes da conversão e recoloque-o no resultado. Teste mentalmente cada exemplo.")
-        else:
+        elif re.search(r"(?i)\b(?:identidade|referências?|map|set|nan|duplicatas?|deduplic\w*|frequências?)\b", request):
             extras.append("Preserve as chaves originais em Map e Set, inclusive NaN. Nunca serialize objetos para comparar por identidade. Para deduplicar por identidade e manter a ordem, use Array.from(new Set(items)).")
     if "segurança" in topics and "devops" in topics:
         extras.append("Em CI use identidade federada OIDC e acesso temporário ao cofre. Nunca armazene credenciais no repositório ou as entregue a jobs não confiáveis.")
@@ -2245,6 +2278,17 @@ def context_limit(prefs):
     return min(4096, prefs["contexto"]) if prefs["memoria"] == "economica" else prefs["contexto"]
 
 
+def explicit_function(request):
+    if AVISO_DOS_ANEXOS in request or "```" in request or re.search(
+            r"(?i)\b(?:converta|traduza|python|typescript|java|classe|react|jsx)\b", request):
+        return None
+    if not re.match(r"(?i)^\s*(?:escreva|crie|implemente|gere)\b", request) or not re.search(
+            r"(?i)\b(?:javascript|js)\b", request):
+        return None
+    name = requested_js_function(request)
+    return ("js", name, True) if name else None
+
+
 def conversar(historico, pedido, prefs, exemplos=()):
     command = None if exemplos else rollout_command(pedido)
     if command:
@@ -2284,7 +2328,9 @@ def conversar(historico, pedido, prefs, exemplos=()):
             [dict(role="user", content=prompt)], False, dict(opcoes, num_predict=256)))
     java = bool(exemplos and java_topic)
     suggest = prefs["casos"] == "sim" and not java_topic and not json_only(pedido)
-    if not java and (exemplos or suggest):
+    if suggest and not exemplos and not historico:
+        lido = explicit_function(pedido)
+    if not lido and not java and (exemplos or suggest):
         print("Lendo o pedido…", flush=True)
         lido = ler_pedido(lambda m: solicitar(mensagens + m, False, dict(opcoes, **OPCOES_DA_LEITURA), formato=FORMATO_DA_LEITURA), pedido)
         lido = lido and completar_leitura(lido, pedido, historico, prefs["foco"])

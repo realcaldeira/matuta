@@ -23,7 +23,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "menu"))
-from codigo import MODELOS, achar_manifesto, tirar_renderer  # noqa: E402
+from codigo import MODELOS, MTP_FILE, MTP_SHA256, achar_manifesto, tirar_renderer
 OLLAMA = "/usr/local/bin/ollama" if Path("/usr/local/bin/ollama").exists() else "ollama"
 PASTA_MENU = Path.home() / "Library" / "Application Support" / "MatutaGemma"
 BIN = Path.home() / ".local" / "bin"
@@ -120,10 +120,27 @@ def instalar_motor():
             print("• motor Rust não instalado: a compilação falhou\n" + proc.stderr[-600:])
             return
         copiar(binario, PASTA_MENU / "matuta", 0o700)
+        return True
+
+
+def install_assistant():
+    destination = PASTA_MENU / MTP_FILE
+    if destination.is_file() and assinatura(destination) == MTP_SHA256:
+        return
+    url = ENDERECO.rsplit("/", 1)[0] + "/MTP/" + MTP_FILE
+    with tempfile.TemporaryDirectory(dir=PASTA_MENU) as folder:
+        path = Path(folder) / MTP_FILE
+        subprocess.run(["curl", "-fL", "--retry", "3", "--max-time", "900", "-o", str(path), url], check=True)
+        if assinatura(path) != MTP_SHA256:
+            raise ValueError("O arquivo do auxiliar MTP não confere com a assinatura esperada.")
+        path.chmod(0o600)
+        path.replace(destination)
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--mtp", action="store_true", help="Instala o auxiliar Gemma MTP de 465 MB para o motor Rust.")
+    args = parser.parse_args()
 
     if ollama("list", capture_output=True).returncode:
         sys.exit("Não consegui falar com o Ollama. Abra o app e tente de novo.")
@@ -135,8 +152,12 @@ def main():
         sys.exit(f"O perfil {PERFIL} ainda usa o montador interno. O pensamento sairia em inglês.")
     copiar(RAIZ / "menu" / "codigo.py", PASTA_MENU / "codigo.py", 0o600)
     copiar(RAIZ / "menu" / "Modelfile.codigo", PASTA_MENU / "Modelfile.codigo", 0o600)
-    instalar_motor()
+    installed = instalar_motor()
     instalar_atalhos()
+    if args.mtp:
+        if not installed:
+            sys.exit("O auxiliar MTP requer a compilação do motor Rust.")
+        install_assistant()
 
     print(f"\nPronto. Experimente:  ollama run {PERFIL}")
     if str(BIN) not in os.environ.get("PATH", ""):

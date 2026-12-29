@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 371" width="760" height="371" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Velocidade, memória e disco</title>
+<desc id="d">Velocidade, memória e disco · APPLE M6  /  16 GB · Medições históricas com os dois modelos de base · velocidade em tokens por segundo · Medida · Gemma 4 12B · Anterior · Qwen 9B · Ollama · faixa observada · 17 a 21 · 23 a 25 · Rust · 100 pedidos · 17,2 · 40,5 · Modelo carregado · 7,9 GB de RSS · 5,7 GB na GPU + 0,65 GB · Em disco · 7,1 GB · 6,6 GB · A medição do Gemma usa a memória residente do processo. A do Qwen separa GPU e memória adicional. · Esses métodos não permitem calcular uma economia direta de RAM.</desc>
+<rect width="760" height="371" fill="#0d1117"/>
+<rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
+<text x="17" y="23" fill="#f0f6fc" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Velocidade, memória e disco</text>
+<text x="760" y="21" fill="#9198a1" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">APPLE M6  /  16 GB</text>
+<text x="0" y="54" fill="#9198a1" font-size="16" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Medições históricas com os dois modelos de base · velocidade em tokens por segundo</text>
+<rect x="0" y="73" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="10" y="110" fill="#9198a1" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Medida</text>
+<text x="383" y="110" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Gemma 4 12B</text>
+<text x="626" y="110" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Anterior · Qwen 9B</text>
+<rect x="0" y="120" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="10" y="156" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Ollama · faixa observada</text>
+<text x="383" y="156" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">17 a 21</text>
+<text x="626" y="156" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">23 a 25</text>
+<rect x="0" y="168" width="760" height="43" rx="4" fill="#43360e"/>
+<text x="10" y="202" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Rust · 100 pedidos</text>
+<text x="383" y="202" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,2</text>
+<text x="626" y="202" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">40,5</text>
+<text x="10" y="248" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Modelo carregado</text>
+<text x="383" y="248" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7,9 GB de RSS</text>
+<text x="626" y="248" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5,7 GB na GPU + 0,65 GB</text>
+<text x="10" y="294" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Em disco</text>
+<text x="383" y="294" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7,1 GB</text>
+<text x="626" y="294" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6,6 GB</text>
+<rect x="0" y="314" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="0" y="340" fill="#9198a1" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">A medição do Gemma usa a memória residente do processo. A do Qwen separa GPU e memória adicional.</text>
+<text x="0" y="361" fill="#9198a1" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Esses métodos não permitem calcular uma economia direta de RAM.</text>
+</svg>

@@ -120,11 +120,12 @@ O menu mostra o texto enquanto o modelo escreve, então a leitura começa em seg
 
 ### Motor em Rust
 
-O menu pode responder por um motor próprio, escrito em Rust sobre o llama.cpp ([`prototipo/`](../prototipo)), no lugar do Ollama. Os pesos, a instrução e o formato do prompt são os mesmos. Com o Gemma ele acertou o mesmo e escreveu na mesma velocidade (17,2 contra 17,4 tokens por segundo em 100 pedidos), por isso o padrão é o Ollama. Na versão anterior o ganho vinha de um modelo auxiliar do Qwen, que não serve para o Gemma.
+O menu pode responder por um motor próprio, escrito em Rust sobre o llama.cpp ([`prototipo/`](../prototipo)), no lugar do Ollama. Os pesos, a instrução e o formato do prompt são os mesmos. Sozinho, ele empata com o Ollama (17,2 contra 17,4 tokens por segundo em 100 pedidos). Com o auxiliar MTP do Gemma, um arquivo de 465 MB, ele chega a 37,8 e acerta o mesmo (78 contra 77 em 100). O auxiliar propõe tokens e o Gemma confere cada um. Às vezes o texto sai um pouco diferente, porque conferir vários tokens juntos muda o arredondamento quando duas palavras estão quase empatadas.
 
-Para usar, instale o Rust e o llama.cpp (`brew install rust llama.cpp`), rode o `scripts/instalar.py` e escreva `/motor rust` no menu. Se o motor falhar antes da primeira palavra, o menu avisa e o Ollama responde aquele pedido.
+Para usar, instale o Rust e o llama.cpp (`brew install rust llama.cpp`), rode `python3 scripts/instalar.py --mtp`. Com o auxiliar instalado o menu já abre no motor em Rust, a não ser que você tenha salvado outro motor. Sem o `--mtp`, ele fica em `/motor rust`. Se o motor falhar antes da primeira palavra, o menu avisa e o Ollama responde aquele pedido.
 
 - **Depois de atualizar o llama.cpp**, rode o instalador de novo. O motor se recusa a abrir com uma versão diferente daquela em que foi compilado, e o menu volta ao Ollama.
+- **Memória econômica.** Com `/memoria economica` o auxiliar não é carregado.
 - **Memória.** O motor sai depois de 2 minutos parado. Ao abrir, ele tira o Matuta da memória do Ollama, porque os dois juntos não cabem em 16 GB.
 - **O que continua no Ollama:** o `ia`, a pergunta feita direto na linha de comando e os outros apps que usam o perfil.
 

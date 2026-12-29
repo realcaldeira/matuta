@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 719" width="760" height="719" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Testes por especialidade</title>
+<desc id="d">Testes por especialidade · HISTÓRICO  /  QWEN 9B · 16 pedidos · um acerto exige aprovação nas três rodadas · critérios da época · Área · Antes · Econômico · Automático · Java · 1/4 · 3/4 · 3/4 · JavaScript · 4/4 · 4/4 · 4/4 · DevOps · 2/3 · 3/3 · 3/3 · Segurança · JSON · 2/2 · 2/2 · 2/2 · Cálculos · 2/3 · 2/3 · 2/3 · Total · 11/16 · 14/16 · 14/16 · Tempo total · 39,1 s · 38,8 s · 27,8 s · Pico de memória · 6,35 GB · 6,35 GB · 6,99 GB · Matuta e NVIDIA Cascade-3 · 8 pedidos por configuração · Configuração · Acertos · Tempo total · Matuta econômico · 6/8 · 20,8 s · Matuta com instrução adicional · 7/8 · 14,0 s · Cascade MLX TCQ 1,75 bit · 4/8 · 12,5 s · Cascade com instruções Matuta · 5/8 · 10,1 s · Na prova de 16 pedidos, tempo e pico residente são medianas de três rodadas. · O comparativo com Cascade-3 é um ensaio separado, anterior às mudanças de verificação.</desc>
+<rect width="760" height="719" fill="#ffffff"/>
+<rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
+<text x="17" y="23" fill="#1f2328" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Testes por especialidade</text>
+<text x="760" y="21" fill="#59636e" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">HISTÓRICO  /  QWEN 9B</text>
+<text x="0" y="54" fill="#59636e" font-size="16" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">16 pedidos · um acerto exige aprovação nas três rodadas · critérios da época</text>
+<rect x="0" y="73" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="9" y="108" fill="#59636e" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Área</text>
+<text x="298" y="108" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Antes</text>
+<text x="477" y="108" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Econômico</text>
+<text x="661" y="108" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Automático</text>
+<rect x="0" y="118" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="9" y="145" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Java</text>
+<text x="298" y="145" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1/4</text>
+<text x="477" y="145" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3/4</text>
+<text x="661" y="145" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3/4</text>
+<text x="9" y="182" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">JavaScript</text>
+<text x="298" y="182" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4/4</text>
+<text x="477" y="182" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4/4</text>
+<text x="661" y="182" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4/4</text>
+<text x="9" y="219" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">DevOps</text>
+<text x="298" y="219" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">2/3</text>
+<text x="477" y="219" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3/3</text>
+<text x="661" y="219" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3/3</text>
+<text x="9" y="256" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Segurança · JSON</text>
+<text x="298" y="256" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">2/2</text>
+<text x="477" y="256" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">2/2</text>
+<text x="661" y="256" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">2/2</text>
+<text x="9" y="293" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Cálculos</text>
+<text x="298" y="293" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">2/3</text>
+<text x="477" y="293" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">2/3</text>
+<text x="661" y="293" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">2/3</text>
+<rect x="0" y="305" width="760" height="34" rx="4" fill="#fbe4a1"/>
+<text x="9" y="330" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Total</text>
+<text x="298" y="330" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">11/16</text>
+<text x="477" y="330" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">14/16</text>
+<text x="661" y="330" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">14/16</text>
+<text x="9" y="367" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Tempo total</text>
+<text x="298" y="367" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">39,1 s</text>
+<text x="477" y="367" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">38,8 s</text>
+<text x="661" y="367" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">27,8 s</text>
+<text x="9" y="404" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Pico de memória</text>
+<text x="298" y="404" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6,35 GB</text>
+<text x="477" y="404" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6,35 GB</text>
+<text x="661" y="404" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6,99 GB</text>
+<text x="0" y="461" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Matuta e NVIDIA Cascade-3</text>
+<text x="760" y="461" fill="#59636e" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">8 pedidos por configuração</text>
+<text x="9" y="494" fill="#59636e" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Configuração</text>
+<text x="486" y="494" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Acertos</text>
+<text x="661" y="494" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tempo total</text>
+<rect x="0" y="504" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="9" y="531" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Matuta econômico</text>
+<text x="486" y="531" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6/8</text>
+<text x="661" y="531" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">20,8 s</text>
+<text x="9" y="568" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Matuta com instrução adicional</text>
+<text x="486" y="568" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/8</text>
+<text x="661" y="568" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">14,0 s</text>
+<text x="9" y="605" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Cascade MLX TCQ 1,75 bit</text>
+<text x="486" y="605" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4/8</text>
+<text x="661" y="605" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">12,5 s</text>
+<text x="9" y="642" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Cascade com instruções Matuta</text>
+<text x="486" y="642" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5/8</text>
+<text x="661" y="642" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10,1 s</text>
+<rect x="0" y="662" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="0" y="688" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Na prova de 16 pedidos, tempo e pico residente são medianas de três rodadas.</text>
+<text x="0" y="709" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">O comparativo com Cascade-3 é um ensaio separado, anterior às mudanças de verificação.</text>
+</svg>

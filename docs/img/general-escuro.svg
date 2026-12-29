@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 476" width="760" height="476" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Perguntas gerais</title>
+<desc id="d">Perguntas gerais · 40 PERGUNTAS  /  MODELO · Raciocínio ligado · quatro categorias de 10 perguntas · tempo mediano por resposta · Medida · Gemma · Anterior · Qwen · Ornith · Conhecimento · 10 · 10 · 10 · 10 · Contas · 9 · 9 · 10 · 10 · Lógica · 8 · 8 · 9 · 10 · Admitir que não sabe · 6 · 9 · 7 · 9 · Acertos em 40 · 33 · 36 · 36 · 39 · Raciocínio em português · 36/38 · 40/40 · 0/40 · 8/37 · Sem resposta · 0 · 1 · 4 · 0 · Tempo · 29,6 s · 16,6 s · 38,0 s · 12,6 s · A proporção em português considera apenas os raciocínios que puderam ser medidos.</desc>
+<rect width="760" height="476" fill="#0d1117"/>
+<rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
+<text x="17" y="23" fill="#f0f6fc" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Perguntas gerais</text>
+<text x="760" y="21" fill="#9198a1" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">40 PERGUNTAS  /  MODELO</text>
+<text x="0" y="54" fill="#9198a1" font-size="16" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Raciocínio ligado · quatro categorias de 10 perguntas · tempo mediano por resposta</text>
+<rect x="0" y="73" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="9" y="108" fill="#9198a1" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Medida</text>
+<text x="318" y="108" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Gemma</text>
+<text x="444" y="108" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Anterior</text>
+<text x="571" y="108" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Qwen</text>
+<text x="699" y="108" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Ornith</text>
+<rect x="0" y="118" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="9" y="147" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Conhecimento</text>
+<text x="318" y="147" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10</text>
+<text x="444" y="147" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10</text>
+<text x="571" y="147" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10</text>
+<text x="699" y="147" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10</text>
+<text x="9" y="186" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Contas</text>
+<text x="318" y="186" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">9</text>
+<text x="444" y="186" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">9</text>
+<text x="571" y="186" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10</text>
+<text x="699" y="186" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10</text>
+<text x="9" y="225" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Lógica</text>
+<text x="318" y="225" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">8</text>
+<text x="444" y="225" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">8</text>
+<text x="571" y="225" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">9</text>
+<text x="699" y="225" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10</text>
+<text x="9" y="264" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Admitir que não sabe</text>
+<text x="318" y="264" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6</text>
+<text x="444" y="264" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">9</text>
+<text x="571" y="264" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7</text>
+<text x="699" y="264" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">9</text>
+<rect x="0" y="276" width="760" height="36" rx="4" fill="#43360e"/>
+<text x="9" y="303" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Acertos em 40</text>
+<text x="318" y="303" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">33</text>
+<text x="444" y="303" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">36</text>
+<text x="571" y="303" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">36</text>
+<text x="699" y="303" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">39</text>
+<text x="9" y="342" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Raciocínio em português</text>
+<text x="318" y="342" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">36/38</text>
+<text x="444" y="342" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">40/40</text>
+<text x="571" y="342" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0/40</text>
+<text x="699" y="342" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">8/37</text>
+<text x="9" y="381" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Sem resposta</text>
+<text x="318" y="381" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0</text>
+<text x="444" y="381" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1</text>
+<text x="571" y="381" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4</text>
+<text x="699" y="381" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0</text>
+<text x="9" y="420" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Tempo</text>
+<text x="318" y="420" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">29,6 s</text>
+<text x="444" y="420" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">16,6 s</text>
+<text x="571" y="420" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">38,0 s</text>
+<text x="699" y="420" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">12,6 s</text>
+<rect x="0" y="440" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="0" y="466" fill="#9198a1" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">A proporção em português considera apenas os raciocínios que puderam ser medidos.</text>
+</svg>

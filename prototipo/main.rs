@@ -25,6 +25,8 @@ unsafe extern "C" {
     fn llama_backend_init();
     fn compatible_tokens(target: Handle, draft: Handle) -> bool;
     fn open_weights(path: *const i8) -> Handle;
+    fn open_mtp_context(model: Handle, target: Handle) -> Handle;
+    fn mtp_step(draft: Handle, batch: Handle, source: Handle, row: i32, token: i32, position: i32) -> i32;
     fn open_context(
         model: Handle,
         rollback: u32,
@@ -245,7 +247,21 @@ impl DraftBudget {
 }
 
 fn context_capacity(required: usize) -> usize {
-    required.max(512).next_power_of_two()
+    if required <= 4096 {
+        required.max(1).div_ceil(512) * 512
+    } else {
+        required.next_power_of_two()
+    }
+}
+
+fn shared_prefix_length(tokens: &[i32], user_marker: &[i32]) -> usize {
+    let fallback = tokens.len().min(128);
+    if user_marker.is_empty() {
+        return fallback;
+    }
+    tokens.windows(user_marker.len())
+        .position(|part| part == user_marker)
+        .map_or(fallback, |index| (index + user_marker.len()).min(512))
 }
 
 struct Engine {
@@ -254,6 +270,8 @@ struct Engine {
     helper: bool,
     batch: Handle,
     cache: Vec<Checkpoint>,
+    user_marker: Vec<i32>,
+    mtp: Option<Box<Engine>>,
     model: Handle,
     ctx: Handle,
     vocab_size: usize,
@@ -261,6 +279,7 @@ struct Engine {
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        self.mtp.take();
         unsafe {
             if !self.batch.is_null() {
                 llama_batch_ext_free(self.batch);
@@ -284,11 +303,16 @@ impl Engine {
                 helper,
                 batch: std::ptr::null_mut(),
                 cache: Vec::new(),
+                user_marker: Vec::new(),
+                mtp: None,
                 model: open_weights(path.as_ptr()),
                 ctx: std::ptr::null_mut(),
                 vocab_size: 0,
             };
             assert!(!engine.model.is_null(), "Check GGUF path and Metal support");
+            if !helper {
+                engine.user_marker = engine.tokenize("<|turn>user\n", false);
+            }
             engine.vocab_size = llama_vocab_n_tokens(llama_model_get_vocab(engine.model))
                 .try_into()
                 .unwrap();
@@ -302,6 +326,9 @@ impl Engine {
             return;
         }
         self.cache.clear();
+        if let Some(assistant) = self.mtp.as_mut() {
+            assistant.release_mtp();
+        }
         unsafe {
             if !self.batch.is_null() {
                 llama_batch_ext_free(self.batch);
@@ -322,6 +349,43 @@ impl Engine {
             assert!(!self.batch.is_null());
         }
         self.capacity = capacity;
+        if let Some(assistant) = self.mtp.as_mut() {
+            unsafe {
+                assistant.ctx = open_mtp_context(assistant.model, self.ctx);
+                assert!(!assistant.ctx.is_null(), "Incompatible Gemma MTP assistant");
+                assistant.batch = llama_batch_ext_init(assistant.ctx);
+                assert!(!assistant.batch.is_null());
+            }
+        }
+    }
+
+    fn release_mtp(&mut self) {
+        unsafe {
+            if !self.batch.is_null() {
+                llama_batch_ext_free(self.batch);
+                self.batch = std::ptr::null_mut();
+            }
+            if !self.ctx.is_null() {
+                llama_free(self.ctx);
+                self.ctx = std::ptr::null_mut();
+            }
+        }
+    }
+
+    fn propose_mtp(&self, target: Handle, row: i32, position: usize, batch: &mut [i32]) -> Result<usize, Stop> {
+        for i in 1..batch.len() {
+            let (source, index) = if i == 1 { (target, row) } else { (self.ctx, 0) };
+            unsafe {
+                if cancelled() {
+                    return Err(Stop::Cancelled);
+                }
+                if mtp_step(self.ctx, self.batch, source, index, batch[i - 1], position as i32) != 0 {
+                    return Ok(0);
+                }
+            }
+            batch[i] = self.greedy(0);
+        }
+        Ok(batch.len() - 1)
     }
 
     fn greedy(&self, row: i32) -> i32 {
@@ -526,10 +590,13 @@ impl Engine {
             unsafe {
                 llama_memory_clear(llama_get_memory(self.ctx), false);
             }
-            let n = prefix.len().min(128);
+            let n = shared_prefix_length(prefix, &self.user_marker);
             self.process(&prefix[..n], 0, false)?;
             self.cache.clear();
             let common = self.save(&prefix[..n]);
+            if n == prefix.len() {
+                return Ok((common, 0));
+            }
             self.cache.push(common);
             (n, 0)
         };
@@ -587,6 +654,9 @@ impl Engine {
         );
         checkpoint.continuation = tokens.split_off(count);
         self.cache.push(checkpoint);
+        while self.cache.len() > 1 && self.cache.iter().map(|entry| entry.state.capacity()).sum::<usize>() > 384 * 1024 * 1024 {
+            self.cache.remove(if self.cache.len() > 2 { 1 } else { 0 });
+        }
         match result {
             Err(Stop::Overflow) => return Err(Stop::Overflow),
             Err(Stop::Cancelled) => stats.reason = "cancel",
@@ -628,6 +698,7 @@ impl Engine {
         let mut shown = count;
         let mut rejected = false;
         let mut helper_pos = 0;
+        let mut state_row = -1;
         let mut budget = DraftBudget::default();
         if let Some(small) = helper.as_mut() {
             small.reserve_context(required);
@@ -660,7 +731,7 @@ impl Engine {
                 budget.width(tokens.len()).min(remaining)
             };
             let accepted_before = stats.helper_accepted;
-            let assisted = helper.is_some() && width > 0;
+            let mut assisted = helper.is_some() && width > 0;
             let n = if let Some(small) = helper.as_mut().filter(|_| width > 0) {
                 let priority = unsafe { begin_draft() };
                 if helper_pos == 0 {
@@ -675,13 +746,19 @@ impl Engine {
                 helper_pos = pos + used;
                 stats.helper_proposed += used;
                 used
+            } else if let Some(assistant) = self.mtp.as_ref().filter(|_| width > 0 && request.grammar.is_empty()) {
+                let used = assistant.propose_mtp(self.ctx, state_row, pos, &mut batch[..=width])?;
+                assisted = used > 0;
+                stats.helper_proposed += used;
+                used
             } else {
                 copied
             };
             self.process(&batch[..1 + n], pos, n > 0)?;
             stats.proposed += n;
             for j in 0..=n {
-                next = self.next(if n > 0 { j as i32 } else { -1 }, &mut sampler);
+                state_row = if n > 0 { j as i32 } else { -1 };
+                next = self.next(state_row, &mut sampler);
                 if j == n {
                     break;
                 }
@@ -693,13 +770,14 @@ impl Engine {
                             helper_pos = pos + 1;
                         }
                         let kept = tokens.len() as i32;
-                        let undone = n <= self.rollback as usize
+                        let undone = (self.mtp.is_some() || n <= self.rollback as usize)
                             && unsafe {
                                 llama_memory_seq_rm(llama_get_memory(self.ctx), 0, kept, -1)
                             };
                         if !undone {
                             self.restore(checkpoint);
                             self.process(&tokens[base..], base, false)?;
+                            state_row = -1;
                         }
                     }
                     break;
@@ -836,7 +914,7 @@ fn serve(engine: &mut Engine, mut helper: Option<&mut Engine>, idle: i32) {
 fn main() {
     let mut args = std::env::args().skip(1).peekable();
     let path = args.next().expect(
-        "Usage: matuta GGUF [max_tokens] [--framed] [--plain] [--serve SECONDS] [--draft GGUF], one request per line",
+        "Usage: matuta GGUF [max_tokens] [--framed] [--plain] [--serve SECONDS] [--draft GGUF | --mtp GGUF], one request per line",
     );
     let limit = args
         .next_if(|v| !v.starts_with("--"))
@@ -845,12 +923,14 @@ fn main() {
     let mut framed = false;
     let mut plain = false;
     let mut draft_path = None;
+    let mut mtp_path = None;
     let mut idle = None;
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--framed" => framed = true,
             "--plain" => plain = true,
             "--serve" => idle = Some(args.next().expect("Missing seconds").parse().unwrap()),
+            "--mtp" => mtp_path = Some(args.next().expect("Missing MTP GGUF")),
             "--draft" => draft_path = Some(args.next().expect("Missing draft GGUF")),
             _ => panic!("Unknown option {arg}"),
         }
@@ -868,6 +948,10 @@ fn main() {
         if draft_path.is_some() { MAX_COPY } else { 0 },
         false,
     );
+    assert!(draft_path.is_none() || mtp_path.is_none(), "Choose one draft method");
+    if let Some(path) = mtp_path {
+        engine.mtp = Some(Box::new(Engine::load(CString::new(path).unwrap(), 0, false)));
+    }
     let mut helper = draft_path.map(|path| Engine::load(CString::new(path).unwrap(), 0, true));
     if let Some(small) = &helper {
         assert!(
@@ -954,6 +1038,8 @@ fn context_grows_to_fit_prompt_and_output() {
         (1, 512),
         (512, 512),
         (513, 1024),
+        (2049, 2560),
+        (3585, 4096),
         (4097, 8192),
         (8192, 8192),
     ] {
@@ -991,4 +1077,15 @@ fn request_rejects_bad_input() {
         Request::read("1 2 0 1 1 0 0 1 9 0 0\n", &mut "abc".as_bytes()),
         None
     );
+}
+
+#[test]
+fn shared_prefix_stops_at_first_user_turn() {
+    assert_eq!(shared_prefix_length(&[2, 7, 8, 4, 7, 8], &[7, 8]), 3);
+    assert_eq!(shared_prefix_length(&[1; 150], &[2]), 128);
+    assert_eq!(shared_prefix_length(&[1; 4], &[]), 4);
+    assert_eq!(shared_prefix_length(&[], &[2]), 0);
+    let mut tokens = vec![1; 580];
+    tokens.push(2);
+    assert_eq!(shared_prefix_length(&tokens, &[2]), 512);
 }

@@ -105,7 +105,7 @@ struct llama_context *open_context(struct llama_model *model, uint32_t rollback,
         params.kv_unified = true;
     }
     params.n_batch = batch;
-    params.n_ubatch = params.n_batch;
+    params.n_ubatch = capacity <= 4096 && batch > 128 ? 128 : batch;
     params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
     params.n_threads = 1;
     params.n_threads_batch = 1;
@@ -133,4 +133,38 @@ bool compatible_tokens(const struct llama_model *target, const struct llama_mode
             llama_vocab_is_eog(a, i) != llama_vocab_is_eog(b, i)) return false;
     }
     return true;
+}
+
+struct llama_context *open_mtp_context(struct llama_model *model, struct llama_context *target) {
+    const struct llama_model *base = llama_get_model(target);
+    if (llama_model_n_embd_out(model) != llama_model_n_embd_out(base) ||
+        llama_vocab_n_tokens(llama_model_get_vocab(model)) != llama_vocab_n_tokens(llama_model_get_vocab(base))) return NULL;
+    struct llama_context_params params = llama_context_default_params();
+    params.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
+    params.ctx_other = target;
+    params.n_ctx = llama_n_ctx(target);
+    params.n_batch = 32;
+    params.n_ubatch = 32;
+    params.n_threads = 1;
+    params.n_threads_batch = 1;
+    params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
+    struct llama_context *draft = llama_init_from_model(model, params);
+    if (draft) {
+        llama_set_embeddings_nextn(target, true, true);
+        llama_set_embeddings_nextn(draft, true, true);
+    }
+    return draft;
+}
+
+int mtp_step(struct llama_context *draft, struct llama_batch_ext *batch,
+             struct llama_context *source, int row, llama_token token, llama_pos position) {
+    const float *state = llama_get_embeddings_nextn_ith(source, row);
+    if (!state) return -1;
+    struct llama_embd embedding = {state, 1, (size_t)llama_model_n_embd_out(llama_get_model(source))};
+    llama_batch_ext_clear(batch);
+    int index = llama_batch_ext_add_token(batch, 0, token);
+    if (index < 0 || !llama_batch_ext_set_pos(batch, index, &position) ||
+        !llama_batch_ext_set_embd_state(batch, index, embedding) ||
+        !llama_batch_ext_set_output_logits(batch, index, true)) return -1;
+    return llama_process(draft, LLAMA_PROCESS_TYPE_DECODE, batch);
 }

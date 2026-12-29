@@ -282,6 +282,70 @@ class MeasurementGrader(unittest.TestCase):
                 self.assertNotEqual(corrigir(menu, numero, errada), "")
 
 
+class AssistantCommand(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.binary = Path(folder.name, "matuta")
+        self.assistant = Path(folder.name, menu.MTP_FILE)
+        self.model = Path("/models", menu.MTP_TARGET)
+        self.plain = [self.binary, self.model, "--serve", "120"]
+
+    def command(self, model=None, compact=False, valid=True):
+        with mock.patch.object(menu, "valid_assistant", return_value=valid):
+            return menu.engine_command(self.binary, model or self.model, 120, compact)
+
+    def test_uses_verified_assistant(self):
+        self.assistant.write_bytes(b"x")
+        self.assertEqual(self.command(), self.plain + ["--mtp", self.assistant])
+
+    def test_falls_back_without_assistant(self):
+        self.assertEqual(self.command(), self.plain)
+        self.assistant.write_bytes(b"x")
+        self.assertEqual(self.command(valid=False), self.plain)
+        self.assertEqual(self.command(compact=True), self.plain)
+        self.assertNotIn("--mtp", self.command(model=Path("/models/other")))
+
+    def test_rejects_wrong_size_or_content(self):
+        self.assistant.write_bytes(b"x")
+        self.assertFalse(menu.valid_assistant(self.assistant, 0, 1))
+        self.assertFalse(menu.valid_assistant(self.assistant, 0, menu.MTP_SIZE))
+
+    def test_default_engine_requires_binary_and_assistant(self):
+        with mock.patch.object(menu, "BINARIO", self.binary), mock.patch.object(menu, "MTP_SIZE", 1):
+            self.assertEqual(menu.motor_padrao(), "ollama")
+            self.binary.write_bytes(b"x")
+            self.assertEqual(menu.motor_padrao(), "ollama")
+            self.assistant.write_bytes(b"xx")
+            self.assertEqual(menu.motor_padrao(), "ollama")
+            self.assistant.write_bytes(b"x")
+            self.assertEqual(menu.motor_padrao(), "rust")
+
+
+class ExplicitFunction(unittest.TestCase):
+    def test_reads_direct_javascript_request(self):
+        self.assertEqual(menu.explicit_function("Escreva em JavaScript a função soma(a, b). Só o código."), ("js", "soma", True))
+
+    def test_leaves_ambiguous_requests_to_the_model(self):
+        for request in ("Converta para JavaScript a função soma(a, b).", "Escreva em Python a função soma(a, b).",
+                        "Explique em JavaScript a função soma(a, b).", "Escreva a função soma(a, b).",
+                        "Escreva em JavaScript a função soma(a) e a função resto(b).",
+                        "Escreva em JavaScript a função soma(a, b).\n```js\nsoma\n```",
+                        "Escreva em JavaScript a função soma(a, b)." + menu.AVISO_DOS_ANEXOS):
+            with self.subTest(request=request):
+                self.assertIsNone(menu.explicit_function(request))
+
+    def test_skips_reading_only_on_first_question(self):
+        request = "Escreva em JavaScript a função soma(a, b). Só o código."
+        for history, reads in (([], 0), ([dict(role="user", content="oi"), dict(role="assistant", content="oi")], 1)):
+            with self.subTest(reads=reads), mock.patch.object(menu, "ler_pedido", return_value=None) as read, \
+                    mock.patch.object(menu, "propor_casos", return_value=[]), \
+                    mock.patch.object(menu, "solicitar", return_value=("```js\nfunction soma(a, b) { return a + b; }\n```", False)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                menu.conversar(history, request, dict(menu.PADRAO, casos="sim"))
+            self.assertEqual(read.call_count, reads)
+
+
 class TrainingExamples(unittest.TestCase):
     def test_only_correct_and_new_pairs_pass(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))

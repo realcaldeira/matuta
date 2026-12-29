@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 755" width="760" height="755" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Motor com modelo auxiliar</title>
+<desc id="d">Motor com modelo auxiliar · HISTÓRICO  /  QWEN 9B · Ollama e Rust na versão anterior · Apple M6 · 16 GB · dados do estudo de 27/12/2026 · Programação · Ollama · Rust · Acertos · 53/100 · 54/100 · Tokens por segundo · 23,4 · 40,5 · Resposta · média · 7,2 s · 4,1 s · Primeira palavra · mediana · 0,39 s · 0,24 s · Primeira palavra · modelo frio · 1,7 a 2,5 s · 1,3 a 1,6 s · Energia da GPU por token · 0,327 J · 0,349 J · Correção de código · tokens/s · 44,5 · 57,9 · Correções aprovadas · 5/13 · 6/13 · Perguntas gerais · acertos · 36/40 · 35/40 · Perguntas gerais · mediana · 16,6 s · 11,4 s · Conversas longas · Tempo das respostas seguintes · Contexto em tokens · Ollama · Rust sem auxiliar · Rust com auxiliar · 811 · 0,99 s · 1,07 s · 0,57 s · 2.778 · 0,98 s · 1,10 s · 0,68 s · 5.555 · 0,98 s · 1,18 s · 0,71 s · O Rust foi mais rápido nos 60 pares de pedidos e consumiu cerca de 7% mais energia da GPU por token. · O modelo auxiliar ocupava 533 MB. As respostas seguintes tinham de 18 a 20 tokens.</desc>
+<rect width="760" height="755" fill="#0d1117"/>
+<rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
+<text x="17" y="23" fill="#f0f6fc" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Motor com modelo auxiliar</text>
+<text x="760" y="21" fill="#9198a1" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">HISTÓRICO  /  QWEN 9B</text>
+<text x="0" y="54" fill="#9198a1" font-size="16" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Ollama e Rust na versão anterior · Apple M6 · 16 GB · dados do estudo de 27/12/2026</text>
+<rect x="0" y="73" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="8" y="109" fill="#9198a1" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Programação</text>
+<text x="486" y="109" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Ollama</text>
+<text x="664" y="109" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Rust</text>
+<rect x="0" y="119" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="8" y="146" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Acertos</text>
+<text x="486" y="146" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">53/100</text>
+<text x="664" y="146" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">54/100</text>
+<rect x="0" y="158" width="760" height="34" rx="4" fill="#43360e"/>
+<text x="8" y="183" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Tokens por segundo</text>
+<text x="486" y="183" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">23,4</text>
+<text x="664" y="183" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">40,5</text>
+<text x="8" y="220" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Resposta · média</text>
+<text x="486" y="220" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7,2 s</text>
+<text x="664" y="220" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4,1 s</text>
+<text x="8" y="257" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Primeira palavra · mediana</text>
+<text x="486" y="257" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,39 s</text>
+<text x="664" y="257" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,24 s</text>
+<text x="8" y="294" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Primeira palavra · modelo frio</text>
+<text x="486" y="294" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1,7 a 2,5 s</text>
+<text x="664" y="294" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1,3 a 1,6 s</text>
+<rect x="0" y="306" width="760" height="34" rx="4" fill="#43360e"/>
+<text x="8" y="331" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Energia da GPU por token</text>
+<text x="486" y="331" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,327 J</text>
+<text x="664" y="331" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,349 J</text>
+<text x="8" y="368" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Correção de código · tokens/s</text>
+<text x="486" y="368" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">44,5</text>
+<text x="664" y="368" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">57,9</text>
+<text x="8" y="405" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Correções aprovadas</text>
+<text x="486" y="405" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5/13</text>
+<text x="664" y="405" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6/13</text>
+<text x="8" y="442" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Perguntas gerais · acertos</text>
+<text x="486" y="442" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">36/40</text>
+<text x="664" y="442" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">35/40</text>
+<text x="8" y="479" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Perguntas gerais · mediana</text>
+<text x="486" y="479" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">16,6 s</text>
+<text x="664" y="479" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">11,4 s</text>
+<text x="0" y="535" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Conversas longas</text>
+<text x="760" y="535" fill="#9198a1" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">Tempo das respostas seguintes</text>
+<text x="8" y="567" fill="#9198a1" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Contexto em tokens</text>
+<text x="292" y="567" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Ollama</text>
+<text x="475" y="567" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Rust sem auxiliar</text>
+<text x="665" y="567" fill="#9198a1" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Rust com auxiliar</text>
+<rect x="0" y="577" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="8" y="604" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">811</text>
+<text x="292" y="604" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,99 s</text>
+<text x="475" y="604" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1,07 s</text>
+<text x="665" y="604" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,57 s</text>
+<text x="8" y="641" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">2.778</text>
+<text x="292" y="641" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,98 s</text>
+<text x="475" y="641" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1,10 s</text>
+<text x="665" y="641" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,68 s</text>
+<text x="8" y="678" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">5.555</text>
+<text x="292" y="678" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,98 s</text>
+<text x="475" y="678" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">1,18 s</text>
+<text x="665" y="678" fill="#f0f6fc" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,71 s</text>
+<rect x="0" y="698" width="760" height="1" rx="0" fill="#3d444d"/>
+<text x="0" y="724" fill="#9198a1" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">O Rust foi mais rápido nos 60 pares de pedidos e consumiu cerca de 7% mais energia da GPU por token.</text>
+<text x="0" y="745" fill="#9198a1" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">O modelo auxiliar ocupava 533 MB. As respostas seguintes tinham de 18 a 20 tokens.</text>
+</svg>

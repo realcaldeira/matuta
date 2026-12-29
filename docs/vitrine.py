@@ -376,9 +376,10 @@ def barra_h(x, y, larg, alt, cor, borda=None):
 
 
 def motor(t, prova):
-    """Motor em Rust e Ollama com o Gemma, nos mesmos 100 pedidos."""
+    """Ollama e motor em Rust, com e sem o auxiliar MTP, nos mesmos 100 pedidos."""
     virg = lambda v: f"{v:.1f}".replace(".", ",")
-    rust, ollama = prova["Matuta Gemma Rust sem exemplos"], prova["Matuta Gemma sem exemplos"]
+    engines = [("Rust + MTP", prova["Matuta Gemma Rust MTP sem exemplos"]), ("Rust", prova["Matuta Gemma Rust sem exemplos"]),
+               ("Ollama", prova["Matuta Gemma sem exemplos"])]
     s = texto(0, 22, "Motor em Rust e Ollama", t["tinta"], 21, 700)
     s += texto(LARG, 22, "Apple M6 · 16 GB · mesmos pesos, 100 pedidos", t["tinta2"], 15, 400, "end")
     blocos = [
@@ -388,24 +389,25 @@ def motor(t, prova):
     ]
     descs = []
     for i, (titulo, notas, campo, formato, teto) in enumerate(blocos):
-        y = 62 + i * 86
+        y = 62 + i * 115
         s += f'<line x1="0" y1="{y - 22}" x2="{LARG}" y2="{y - 22}" stroke="{t["borda"]}"/>\n'
         s += texto(0, y + 6, titulo, t["tinta"], 18, 700) + texto(0, y + 28, notas[0], t["tinta2"], 14.5)
-        teto = teto or max(rust[campo], ollama[campo])
-        for j, (rotulo, dados) in enumerate((("Ollama", ollama), ("Rust", rust))):
+        teto = teto or max(dados[campo] for _, dados in engines)
+        for j, (rotulo, dados) in enumerate(engines):
             yy = y + 4 + j * 29
-            s += texto(252, yy + 4, rotulo, t["tinta"], 16, 700 if j == 0 else 400)
+            s += texto(228, yy + 4, rotulo, t["tinta"], 16, 700 if j == 0 else 400)
             larg = 315 * dados[campo] / teto
             borda = NANQUIM if j == 0 and not t["noite"] else None
             s += barra_h(326, yy - 10, larg, 17, AMARELO if j == 0 else t["base"], borda)
             s += texto(round(326 + larg + 10, 1), yy + 4, formato(dados[campo]), t["tinta"], 16.5, 700 if j == 0 else 400)
-        descs.append(f"{titulo}: Ollama {formato(ollama[campo])}, Rust {formato(rust[campo])}")
-    y = 62 + len(blocos) * 86
+        descs.append(f"{titulo}: " + ", ".join(f"{rotulo} {formato(dados[campo])}" for rotulo, dados in engines))
+    y = 62 + len(blocos) * 115
+    gain = virg(engines[0][1]["tokens_por_segundo"] / engines[1][1]["tokens_por_segundo"])
     s += forma(cortar(random.Random(19), [(2, y - 16), (LARG - 2, y - 16), (LARG - 2, y + 40), (2, y + 40)], 1.0, 70),
                t["dest"], AMARELO if t["noite"] else NANQUIM, 1.4)
-    s += texto(18, y + 8, "Empate: o padrão do menu é o Ollama. O Rust fica em /motor rust.", t["tinta"], 17, 700)
-    s += texto(18, y + 29, "Memória do modelo carregado: 7,9 GB. Em disco: 7,1 GB.", t["tinta"], 14.5)
-    return moldura(LARG, y + 52, t, s, "Motor em Rust e Ollama", ". ".join(descs) + ". Empate; o padrão é o Ollama. Memória 7,9 GB, disco 7,1 GB.")
+    s += texto(18, y + 8, f"Com o auxiliar MTP, {gain} vezes a velocidade do Rust, com o mesmo acerto.", t["tinta"], 17, 700)
+    s += texto(18, y + 29, "O auxiliar ocupa mais 465 MB. Instalado, o menu passa a abrir no motor em Rust.", t["tinta"], 14.5)
+    return moldura(LARG, y + 52, t, s, "Motor em Rust e Ollama", ". ".join(descs) + ". O auxiliar MTP ocupa mais 465 MB.")
 
 
 def instalar(t):
@@ -460,18 +462,18 @@ def instalar(t):
     # Tag OPCIONAL
     s += f'<rect x="16" y="{oy + 14}" width="88" height="22" rx="11" fill="{AMARELO}"/>\n'
     s += texto(60, oy + 29, "OPCIONAL", NANQUIM, 12, 700, "middle")
-    s += texto(116, oy + 30, "Motor em Rust (mesma velocidade do Ollama)", t["tinta"], 17, 700)
+    s += texto(116, oy + 30, "Motor em Rust com MTP (2,2 vezes mais rápido)", t["tinta"], 17, 700)
     s += mono(16, oy + 58, "1. brew install rust llama.cpp", t["tinta"], 14, 600)
     s += texto(316, oy + 58, "antes de rodar o instalador", t["tinta2"], 14.5)
-    s += mono(16, oy + 82, "2. /motor rust", t["tinta"], 14, 600)
-    s += texto(316, oy + 82, "no menu; sem ele usa o Ollama", t["tinta2"], 14.5)
+    s += mono(16, oy + 82, "2. python3 scripts/instalar.py --mtp", t["tinta"], 14, 600)
+    s += texto(352, oy + 82, "baixa mais 465 MB; sem isso, usa o Ollama", t["tinta2"], 14.5)
 
     alt = oy + oh + 10
     return moldura(LARG, alt, t, s, "Como instalar e rodar o Matuta",
                    "Requisitos: macOS, Ollama aberto, Python 3, 16 GB de RAM e 15 GB livres na instalação. "
                    "Passo 1: clonar o repositório e rodar python3 scripts/instalar.py. "
                    "Passo 2: usar ollama run matuta-gemma ou ia. "
-                   "Opcional: instalar rust e llama.cpp via Homebrew e escrever /motor rust no menu.")
+                   "Opcional: instalar rust e llama.cpp via Homebrew e rodar python3 scripts/instalar.py --mtp, que baixa mais 465 MB.")
 
 
 def comandos(t):
@@ -552,9 +554,86 @@ def limites(t):
     return moldura(LARG, alt, t, s, "Limites conhecidos do Matuta", desc)
 
 
+def evalplus(t, raiz):
+    """Placar oficial do EvalPlus (HumanEval e HumanEval+, 164 tarefas Python) lido de testes/programacao/evalplus-humaneval.json."""
+    virg = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+    d = json.loads((raiz / "testes/programacao/evalplus-humaneval.json").read_text(encoding="utf-8"))
+    m = d["modelos"]["matuta"]["resumo"]
+    q = d["modelos"]["qwen"]["resumo"]
+    c = d["comparacao_plus"]
+    n_tot = m["tarefas"]
+    a, b = c["so_matuta"], c["so_qwen"]
+    n_disc = a + b
+    p_val = min(1.0, 2 * sum(math.comb(n_disc, i) for i in range(min(a, b) + 1)) / (2 ** n_disc)) if n_disc else 1.0
+
+    s = texto(0, 22, f"Benchmark público · EvalPlus ({n_tot} tarefas)", t["tinta"], 21, 700)
+    s += texto(LARG, 22, "pass@1 · temp=0 · pesos Q4_K_M", t["tinta2"], 15, 400, "end")
+
+    blocos = [
+        ("HumanEval+", ["testes originais + 80×", "casos de borda extras"],
+         [("Matuta", m["humaneval_plus_pct"], f"{virg(m['humaneval_plus_pct'])}%  ({m['humaneval_plus_certas']}/{n_tot})"),
+          ("Qwen 9B", q["humaneval_plus_pct"], f"{virg(q['humaneval_plus_pct'])}%  ({q['humaneval_plus_certas']}/{n_tot})")]),
+        ("HumanEval", ["testes originais em", "Python, sem exemplos"],
+         [("Matuta", m["humaneval_pct"], f"{virg(m['humaneval_pct'])}%  ({m['humaneval_certas']}/{n_tot})"),
+          ("Qwen 9B", q["humaneval_pct"], f"{virg(q['humaneval_pct'])}%  ({q['humaneval_certas']}/{n_tot})")]),
+    ]
+    x_lbl, x0, cabe, passo, bloco_h = 228, 316, 290, 30, 88
+    for i, (titulo, notas, vals) in enumerate(blocos):
+        y = 58 + i * bloco_h
+        s += f'<line x1="0" y1="{y - 18}" x2="{LARG}" y2="{y - 18}" stroke="{t["borda"]}"/>\n'
+        s += texto(0, y + 8, titulo, t["tinta"], 18.5, 700)
+        for k, nota in enumerate(notas):
+            s += texto(0, y + 30 + k * 19, nota, t["tinta2"], 14.5)
+        for j, (rot, pct, txt) in enumerate(vals):
+            yy = y + 6 + j * passo
+            s += texto(x_lbl, yy + 4, rot, t["tinta"], 16, 700 if j == 0 else 400)
+            larg = cabe * pct / 100.0
+            borda = NANQUIM if j == 0 and not t["noite"] else None
+            s += barra_h(x0, yy - 10, larg, 17, AMARELO if j == 0 else t["base"], borda)
+            s += texto(round(x0 + larg + 10, 1), yy + 4, txt, t["tinta"], 16, 700 if j == 0 else 400)
+
+    y_sep = 58 + len(blocos) * bloco_h - 4
+    s += f'<line x1="0" y1="{y_sep}" x2="{LARG}" y2="{y_sep}" stroke="{t["borda"]}"/>\n'
+    s += texto(0, y_sep + 28, "Tarefa a tarefa no HumanEval+", t["tinta"], 18.5, 700)
+    s += texto(LARG, y_sep + 28, f"Matuta {virg(m['tokens_por_segundo'])} tok/s · Qwen {virg(q['tokens_por_segundo'])} tok/s", t["tinta2"], 14.5, 400, "end")
+
+    rnd = random.Random(29)
+    cards = [
+        (str(c["ambos_certos"]), "Ambos acertam", f"{virg(100 * c['ambos_certos'] / n_tot)}% das tarefas", False),
+        (str(c["so_matuta"]), "Só o Matuta", "ganho da instrução", True),
+        (str(c["so_qwen"]), "Só o Qwen 9B", "sem instrução", False),
+        (str(c["ambos_errados"]), "Ambos erram", "limite do 9B Q4", False),
+    ]
+    cw, ch, gap, cy = 178, 92, 16, y_sep + 44
+    for idx, (num, tit, sub, dest) in enumerate(cards):
+        cx = idx * (cw + gap)
+        if dest:
+            s += forma(cortar(rnd, [(cx + 2, cy), (cx + cw - 2, cy), (cx + cw - 2, cy + ch), (cx + 2, cy + ch)], 1.0, 45),
+                       AMARELO, NANQUIM if not t["noite"] else None, 1.4)
+            c1, c2 = NANQUIM, NANQUIM
+        else:
+            s += f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="10" fill="{t["outro"]}" stroke="{t["borda"]}"/>\n'
+            c1, c2 = t["tinta"], t["tinta2"]
+        s += texto(cx + 16, cy + 36, num, c1, 28, 700)
+        s += texto(cx + 16, cy + 60, tit, c1, 15, 700)
+        s += texto(cx + 16, cy + 79, sub, c2, 13.5, 400)
+
+    y_rod = cy + ch + 26
+    s += texto(0, y_rod,
+               f"Diferença de {abs(a - b)} tarefas ({a} vs. {b}, p = {virg(p_val, 3)}) — empate estatístico. Dados em testes/programacao/evalplus-humaneval.json.",
+               t["tinta2"], 13.5, 400)
+
+    alt = y_rod + 10
+    desc = (f"EvalPlus ({n_tot} tarefas Python, pass@1, temp=0): HumanEval+ Matuta {virg(m['humaneval_plus_pct'])}% ({m['humaneval_plus_certas']}/{n_tot}) "
+            f"vs. Qwen3.5 9B {virg(q['humaneval_plus_pct'])}% ({q['humaneval_plus_certas']}/{n_tot}); "
+            f"HumanEval Matuta {virg(m['humaneval_pct'])}% ({m['humaneval_certas']}/{n_tot}) vs. Qwen3.5 9B {virg(q['humaneval_pct'])}% ({q['humaneval_certas']}/{n_tot}). "
+            f"Empate estatístico: {c['ambos_certos']} ambos certos, {a} só Matuta, {b} só Qwen, {c['ambos_errados']} ambos errados (p = {virg(p_val, 3)}).")
+    return moldura(LARG, alt, t, s, "Matuta e Qwen3.5 9B no EvalPlus (HumanEval+)", desc)
+
+
 def figuras(t, raiz, gerais, prova):
     """`prova` é o placar de testes/programacao/placar-gemma.json, e `gerais`, o de testes/gerais/resultado.json."""
-    return {
+    saida = {
         "capa": capa(t),
         "pensamento": pensamento(t, raiz, gerais),
         "resultados": resultados(t, gerais, prova),
@@ -567,3 +646,6 @@ def figuras(t, raiz, gerais, prova):
         "comandos": comandos(t),
         "limites": limites(t),
     }
+    if (raiz / "testes/programacao/evalplus-humaneval.json").is_file():
+        saida["evalplus"] = evalplus(t, raiz)
+    return saida

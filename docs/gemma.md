@@ -53,11 +53,26 @@ Prova de 20 tarefas, temperatura 0,2, raciocínio desligado. Respostas em `teste
 
 - Com `/casos sim`: 85 de 100 (`testes/programacao/prova-gemma-casos.json`), contra 59 da versão com Qwen.
 
+## Auxiliar MTP (29/12/2026)
+
+Prova de 20 tarefas, 5 pedidos cada, temperatura 0,2, no motor em Rust (`testes/programacao/prova-gemma-mtp.json`).
+
+| | Sem auxiliar | Com MTP |
+|---|---|---|
+| Certas de 100 | 77 | 78 |
+| Tokens por segundo | 17,2 | 37,8 |
+| Tempo mediano | 13,8 s | 5,5 s |
+| 95% das respostas em até | 30,1 s | 13,6 s |
+
+- 59 das 100 respostas saíram idênticas às do motor sem auxiliar. As outras mudam por arredondamento: em duas respostas longas (1.667 tokens), refeitas sem o auxiliar, 10 tokens não eram a primeira opção, e a maior diferença de pontuação foi 0,11.
+- Em um texto de 1.168 tokens a escrita foi de 17,6 para 44,1 tokens por segundo. Com 2.521 tokens de entrada, de 17,0 para 25,3.
+- Pedidos com formato JSON obrigatório não usam o auxiliar.
+
 ### Pendências
 
 - O pedido de `paraCamel` sai como `forCamel`. O Gemma puro faz o mesmo.
 - Admitir que não sabe caiu de 9 para 6 em 10.
 - O `/pensar auto` e as temperaturas foram escolhidos com o Qwen e não foram medidos de novo.
-- O acelerador MTP do Gemma no motor em Rust não foi testado. Precisa de mais um arquivo de 465 MB.
+- A energia com o MTP não foi medida.
 - Sem chamada de ferramentas.
 - O caminho de download do instalador não rodou do zero neste Mac, porque o modelo já estava no Ollama.

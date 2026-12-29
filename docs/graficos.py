@@ -15,6 +15,7 @@ from html import escape
 from pathlib import Path
 
 import vitrine
+from comparisons import comparison_charts
 from desenho import FONTE, MONO, TEMAS, icone, moldura, texto
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -516,7 +517,9 @@ def main():
     IMG.mkdir(parents=True, exist_ok=True)
     vitrine_clara = None
     for nome, t in TEMAS.items():
-        v = vitrine.figuras(t, RAIZ, resultados[0], json.loads((RAIZ / "testes/programacao/placar-gemma.json").read_text(encoding="utf-8")))
+        scores = json.loads((RAIZ / "testes/programacao/placar-gemma.json").read_text(encoding="utf-8"))
+        v = vitrine.figuras(t, RAIZ, resultados[0], scores)
+        v.update(comparison_charts(t, RAIZ, resultados[0], scores))
         if nome == "claro":
             vitrine_clara = v
         for figura, svg in (figuras(t, *resultados) | v).items():

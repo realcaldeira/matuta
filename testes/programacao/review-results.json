@@ -1,0 +1,57 @@
+{
+  "revision": "dece72a",
+  "model": "matuta-gemma",
+  "replay": {
+    "Ollama": {
+      "source": "prova-gemma.json",
+      "total": 50,
+      "before": 37,
+      "after": 42,
+      "regressions": 0,
+      "flagged_errors": 5,
+      "false_alarms": 0
+    },
+    "Rust": {
+      "source": "prova-gemma-rust.json",
+      "total": 50,
+      "before": 38,
+      "after": 43,
+      "regressions": 0,
+      "flagged_errors": 5,
+      "false_alarms": 0
+    }
+  },
+  "live_ollama": [
+    {
+      "task": "2 + 2",
+      "seconds": 0.44,
+      "tokens": [
+        2
+      ],
+      "passed": true
+    },
+    {
+      "task": "p13_diferenca",
+      "seconds": 23.98,
+      "tokens": [
+        253,
+        267
+      ],
+      "passed": true
+    },
+    {
+      "task": "p19_camel",
+      "seconds": 22.85,
+      "tokens": [
+        384
+      ],
+      "passed": true
+    }
+  ],
+  "checks": {
+    "python": 390,
+    "grading": 284,
+    "criteria": 40,
+    "rust": 8
+  }
+}

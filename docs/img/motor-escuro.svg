@@ -1,37 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 459" width="760" height="459" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Motor em Rust e Ollama</title>
-<desc id="d">Código certo: Ollama 76, Rust 77. Velocidade: Ollama 17,4 tok/s, Rust 17,2 tok/s. Tempo por resposta: Ollama 14,4 s, Rust 13,8 s. Empate; o padrão é o Ollama. Memória 7,9 GB, disco 7,1 GB.</desc>
-<rect width="760" height="372" fill="#0d1117"/>
+<desc id="d">Código certo: Rust + MTP 78, Rust 77, Ollama 76. Velocidade: Rust + MTP 37,8 tok/s, Rust 17,2 tok/s, Ollama 17,4 tok/s. Tempo por resposta: Rust + MTP 5,5 s, Rust 13,8 s, Ollama 14,4 s. O auxiliar MTP ocupa mais 465 MB.</desc>
+<rect width="760" height="459" fill="#0d1117"/>
 <text x="0" y="22" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >Motor em Rust e Ollama</text>
 <text x="760" y="22" fill="#9198a1" font-size="15" font-weight="400" text-anchor="end" >Apple M6 · 16 GB · mesmos pesos, 100 pedidos</text>
 <line x1="0" y1="40" x2="760" y2="40" stroke="#3d444d"/>
 <text x="0" y="68" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Código certo</text>
 <text x="0" y="90" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >de 100 pedidos</text>
-<text x="252" y="70" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Ollama</text>
-<path d="M326 56h235.4a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-235.4z" fill="#f7c948"/>
-<text x="575.4" y="70" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >76</text>
-<text x="252" y="99" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
+<text x="228" y="70" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Rust + MTP</text>
+<path d="M326 56h241.7a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-241.7z" fill="#f7c948"/>
+<text x="581.7" y="70" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >78</text>
+<text x="228" y="99" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
 <path d="M326 85h238.6a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-238.6z" fill="#6e7681"/>
 <text x="578.5" y="99" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >77</text>
-<line x1="0" y1="126" x2="760" y2="126" stroke="#3d444d"/>
-<text x="0" y="154" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Velocidade</text>
-<text x="0" y="176" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >tokens por segundo</text>
-<text x="252" y="156" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Ollama</text>
-<path d="M326 142h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948"/>
-<text x="651.0" y="156" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >17,4 tok/s</text>
-<text x="252" y="185" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
-<path d="M326 171h307.4a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-307.4z" fill="#6e7681"/>
-<text x="647.4" y="185" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >17,2 tok/s</text>
-<line x1="0" y1="212" x2="760" y2="212" stroke="#3d444d"/>
-<text x="0" y="240" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Tempo por resposta</text>
-<text x="0" y="262" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >mediana; menor é melhor</text>
-<text x="252" y="242" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Ollama</text>
-<path d="M326 228h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948"/>
-<text x="651.0" y="242" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >14,4 s</text>
-<text x="252" y="271" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
-<path d="M326 257h297.9a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-297.9z" fill="#6e7681"/>
-<text x="637.9" y="271" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >13,8 s</text>
-<path d="M2.2 304.3L70.8 304.0L139.2 305.0L207.8 303.3L276.4 303.5L345.3 303.5L413.6 303.7L482.7 304.1L551.2 303.1L620.0 304.1L689.0 304.5L758.3 303.9L757.6 360.2L689.8 359.8L620.9 359.6L552.6 360.7L483.7 360.9L413.8 360.1L346.1 360.6L276.7 359.3L208.4 359.2L139.9 359.0L70.6 360.0L1.6 360.0Z" fill="#43360e" stroke="#f7c948" stroke-width="1.4" stroke-linejoin="round"/>
-<text x="18" y="328" fill="#f0f6fc" font-size="17" font-weight="700" text-anchor="start" >Empate: o padrão do menu é o Ollama. O Rust fica em /motor rust.</text>
-<text x="18" y="349" fill="#f0f6fc" font-size="14.5" font-weight="400" text-anchor="start" >Memória do modelo carregado: 7,9 GB. Em disco: 7,1 GB.</text>
+<text x="228" y="128" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
+<path d="M326 114h235.4a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-235.4z" fill="#6e7681"/>
+<text x="575.4" y="128" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >76</text>
+<line x1="0" y1="155" x2="760" y2="155" stroke="#3d444d"/>
+<text x="0" y="183" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Velocidade</text>
+<text x="0" y="205" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >tokens por segundo</text>
+<text x="228" y="185" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Rust + MTP</text>
+<path d="M326 171h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948"/>
+<text x="651.0" y="185" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >37,8 tok/s</text>
+<text x="228" y="214" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
+<path d="M326 200h139.3a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-139.3z" fill="#6e7681"/>
+<text x="479.3" y="214" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >17,2 tok/s</text>
+<text x="228" y="243" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
+<path d="M326 229h141.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-141.0z" fill="#6e7681"/>
+<text x="481.0" y="243" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >17,4 tok/s</text>
+<line x1="0" y1="270" x2="760" y2="270" stroke="#3d444d"/>
+<text x="0" y="298" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Tempo por resposta</text>
+<text x="0" y="320" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >mediana; menor é melhor</text>
+<text x="228" y="300" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Rust + MTP</text>
+<path d="M326 286h116.3a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-116.3z" fill="#f7c948"/>
+<text x="456.3" y="300" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >5,5 s</text>
+<text x="228" y="329" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
+<path d="M326 315h297.9a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-297.9z" fill="#6e7681"/>
+<text x="637.9" y="329" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >13,8 s</text>
+<text x="228" y="358" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
+<path d="M326 344h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#6e7681"/>
+<text x="651.0" y="358" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >14,4 s</text>
+<path d="M2.2 391.3L70.8 391.0L139.2 392.0L207.8 390.3L276.4 390.5L345.3 390.5L413.6 390.7L482.7 391.1L551.2 390.1L620.0 391.1L689.0 391.5L758.3 390.9L757.6 447.2L689.8 446.8L620.9 446.6L552.6 447.7L483.7 447.9L413.8 447.1L346.1 447.6L276.7 446.3L208.4 446.2L139.9 446.0L70.6 447.0L1.6 447.0Z" fill="#43360e" stroke="#f7c948" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="18" y="415" fill="#f0f6fc" font-size="17" font-weight="700" text-anchor="start" >Com o auxiliar MTP, 2,2 vezes a velocidade do Rust, com o mesmo acerto.</text>
+<text x="18" y="436" fill="#f0f6fc" font-size="14.5" font-weight="400" text-anchor="start" >O auxiliar ocupa mais 465 MB. Instalado, o menu passa a abrir no motor em Rust.</text>
 </svg>

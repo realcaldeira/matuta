@@ -1,0 +1,2689 @@
+{
+  "benchmark": "EvalPlus HumanEval / HumanEval+",
+  "versao_evalplus": "0.3.1",
+  "protocolo": {
+    "temperature": 0,
+    "think": false,
+    "num_predict": 1024,
+    "num_ctx": 4096,
+    "motor": "rust",
+    "pesos": "qwen3.5:9b-q4_K_M"
+  },
+  "maquina": {
+    "chip": "Apple M6",
+    "modelo": "Mac18,5",
+    "memoria_gb": 16,
+    "nucleos": 12,
+    "macos": "27.3",
+    "ollama": "0.40.25"
+  },
+  "data": "2026-12-27",
+  "modelos": {
+    "qwen": {
+      "resumo": {
+        "tarefas": 164,
+        "humaneval_certas": 140,
+        "humaneval_pct": 85.4,
+        "humaneval_plus_certas": 132,
+        "humaneval_plus_pct": 80.5,
+        "tokens_mediana": 242.0,
+        "tokens_media": 293.9,
+        "tokens_total": 48199,
+        "segundos_total": 827.8,
+        "segundos_mediana": 3.79,
+        "tokens_por_segundo": 58.2,
+        "wall_total": 926.7
+      },
+      "tarefas": {
+        "HumanEval/0": {
+          "base": true,
+          "plus": true,
+          "tokens": 199,
+          "segundos": 2.926,
+          "wall": 3.257,
+          "razao": "stop"
+        },
+        "HumanEval/1": {
+          "base": true,
+          "plus": true,
+          "tokens": 249,
+          "segundos": 3.793,
+          "wall": 4.092,
+          "razao": "stop"
+        },
+        "HumanEval/2": {
+          "base": true,
+          "plus": true,
+          "tokens": 96,
+          "segundos": 0.921,
+          "wall": 1.114,
+          "razao": "stop"
+        },
+        "HumanEval/3": {
+          "base": true,
+          "plus": true,
+          "tokens": 156,
+          "segundos": 1.381,
+          "wall": 1.688,
+          "razao": "stop"
+        },
+        "HumanEval/4": {
+          "base": true,
+          "plus": true,
+          "tokens": 171,
+          "segundos": 1.773,
+          "wall": 2.077,
+          "razao": "stop"
+        },
+        "HumanEval/5": {
+          "base": true,
+          "plus": true,
+          "tokens": 148,
+          "segundos": 1.727,
+          "wall": 1.921,
+          "razao": "stop"
+        },
+        "HumanEval/6": {
+          "base": true,
+          "plus": true,
+          "tokens": 208,
+          "segundos": 2.583,
+          "wall": 2.881,
+          "razao": "stop"
+        },
+        "HumanEval/7": {
+          "base": true,
+          "plus": true,
+          "tokens": 111,
+          "segundos": 0.95,
+          "wall": 1.144,
+          "razao": "stop"
+        },
+        "HumanEval/8": {
+          "base": true,
+          "plus": true,
+          "tokens": 152,
+          "segundos": 1.62,
+          "wall": 1.928,
+          "razao": "stop"
+        },
+        "HumanEval/9": {
+          "base": true,
+          "plus": true,
+          "tokens": 160,
+          "segundos": 1.989,
+          "wall": 2.292,
+          "razao": "stop"
+        },
+        "HumanEval/10": {
+          "base": true,
+          "plus": true,
+          "tokens": 280,
+          "segundos": 4.29,
+          "wall": 4.607,
+          "razao": "stop"
+        },
+        "HumanEval/11": {
+          "base": true,
+          "plus": true,
+          "tokens": 205,
+          "segundos": 3.332,
+          "wall": 3.523,
+          "razao": "stop"
+        },
+        "HumanEval/12": {
+          "base": true,
+          "plus": true,
+          "tokens": 160,
+          "segundos": 2.203,
+          "wall": 2.501,
+          "razao": "stop"
+        },
+        "HumanEval/13": {
+          "base": true,
+          "plus": true,
+          "tokens": 272,
+          "segundos": 6.518,
+          "wall": 6.7,
+          "razao": "stop"
+        },
+        "HumanEval/14": {
+          "base": true,
+          "plus": true,
+          "tokens": 119,
+          "segundos": 1.582,
+          "wall": 1.757,
+          "razao": "stop"
+        },
+        "HumanEval/15": {
+          "base": true,
+          "plus": true,
+          "tokens": 91,
+          "segundos": 1.028,
+          "wall": 1.212,
+          "razao": "stop"
+        },
+        "HumanEval/16": {
+          "base": true,
+          "plus": true,
+          "tokens": 130,
+          "segundos": 2.255,
+          "wall": 2.437,
+          "razao": "stop"
+        },
+        "HumanEval/17": {
+          "base": true,
+          "plus": true,
+          "tokens": 275,
+          "segundos": 3.432,
+          "wall": 3.762,
+          "razao": "stop"
+        },
+        "HumanEval/18": {
+          "base": true,
+          "plus": true,
+          "tokens": 172,
+          "segundos": 2.495,
+          "wall": 2.694,
+          "razao": "stop"
+        },
+        "HumanEval/19": {
+          "base": true,
+          "plus": true,
+          "tokens": 258,
+          "segundos": 4.159,
+          "wall": 4.46,
+          "razao": "stop"
+        },
+        "HumanEval/20": {
+          "base": true,
+          "plus": true,
+          "tokens": 347,
+          "segundos": 4.939,
+          "wall": 5.264,
+          "razao": "stop"
+        },
+        "HumanEval/21": {
+          "base": true,
+          "plus": true,
+          "tokens": 383,
+          "segundos": 6.525,
+          "wall": 6.83,
+          "razao": "stop"
+        },
+        "HumanEval/22": {
+          "base": true,
+          "plus": false,
+          "tokens": 111,
+          "segundos": 1.224,
+          "wall": 1.424,
+          "razao": "stop"
+        },
+        "HumanEval/23": {
+          "base": true,
+          "plus": true,
+          "tokens": 52,
+          "segundos": 0.625,
+          "wall": 0.797,
+          "razao": "stop"
+        },
+        "HumanEval/24": {
+          "base": true,
+          "plus": true,
+          "tokens": 897,
+          "segundos": 25.161,
+          "wall": 25.336,
+          "razao": "stop"
+        },
+        "HumanEval/25": {
+          "base": true,
+          "plus": true,
+          "tokens": 290,
+          "segundos": 4.309,
+          "wall": 4.632,
+          "razao": "stop"
+        },
+        "HumanEval/26": {
+          "base": true,
+          "plus": true,
+          "tokens": 181,
+          "segundos": 2.701,
+          "wall": 2.897,
+          "razao": "stop"
+        },
+        "HumanEval/27": {
+          "base": true,
+          "plus": true,
+          "tokens": 117,
+          "segundos": 1.785,
+          "wall": 1.959,
+          "razao": "stop"
+        },
+        "HumanEval/28": {
+          "base": true,
+          "plus": true,
+          "tokens": 69,
+          "segundos": 0.603,
+          "wall": 0.78,
+          "razao": "stop"
+        },
+        "HumanEval/29": {
+          "base": true,
+          "plus": true,
+          "tokens": 106,
+          "segundos": 0.979,
+          "wall": 1.18,
+          "razao": "stop"
+        },
+        "HumanEval/30": {
+          "base": true,
+          "plus": true,
+          "tokens": 138,
+          "segundos": 1.151,
+          "wall": 1.456,
+          "razao": "stop"
+        },
+        "HumanEval/31": {
+          "base": true,
+          "plus": true,
+          "tokens": 247,
+          "segundos": 3.386,
+          "wall": 3.688,
+          "razao": "stop"
+        },
+        "HumanEval/32": {
+          "base": false,
+          "plus": false,
+          "tokens": 740,
+          "segundos": 18.873,
+          "wall": 19.372,
+          "razao": "stop"
+        },
+        "HumanEval/33": {
+          "base": true,
+          "plus": true,
+          "tokens": 276,
+          "segundos": 4.291,
+          "wall": 4.609,
+          "razao": "stop"
+        },
+        "HumanEval/34": {
+          "base": true,
+          "plus": true,
+          "tokens": 87,
+          "segundos": 0.919,
+          "wall": 1.106,
+          "razao": "stop"
+        },
+        "HumanEval/35": {
+          "base": true,
+          "plus": true,
+          "tokens": 147,
+          "segundos": 1.885,
+          "wall": 2.082,
+          "razao": "stop"
+        },
+        "HumanEval/36": {
+          "base": true,
+          "plus": true,
+          "tokens": 138,
+          "segundos": 1.64,
+          "wall": 1.833,
+          "razao": "stop"
+        },
+        "HumanEval/37": {
+          "base": true,
+          "plus": true,
+          "tokens": 240,
+          "segundos": 3.638,
+          "wall": 3.948,
+          "razao": "stop"
+        },
+        "HumanEval/38": {
+          "base": true,
+          "plus": true,
+          "tokens": 421,
+          "segundos": 6.571,
+          "wall": 6.902,
+          "razao": "stop"
+        },
+        "HumanEval/39": {
+          "base": true,
+          "plus": false,
+          "tokens": 372,
+          "segundos": 6.917,
+          "wall": 7.218,
+          "razao": "stop"
+        },
+        "HumanEval/40": {
+          "base": true,
+          "plus": false,
+          "tokens": 248,
+          "segundos": 2.994,
+          "wall": 3.317,
+          "razao": "stop"
+        },
+        "HumanEval/41": {
+          "base": true,
+          "plus": true,
+          "tokens": 237,
+          "segundos": 3.97,
+          "wall": 4.295,
+          "razao": "stop"
+        },
+        "HumanEval/42": {
+          "base": true,
+          "plus": true,
+          "tokens": 131,
+          "segundos": 1.157,
+          "wall": 1.461,
+          "razao": "stop"
+        },
+        "HumanEval/43": {
+          "base": true,
+          "plus": true,
+          "tokens": 200,
+          "segundos": 1.944,
+          "wall": 2.265,
+          "razao": "stop"
+        },
+        "HumanEval/44": {
+          "base": true,
+          "plus": true,
+          "tokens": 178,
+          "segundos": 2.428,
+          "wall": 2.728,
+          "razao": "stop"
+        },
+        "HumanEval/45": {
+          "base": true,
+          "plus": true,
+          "tokens": 94,
+          "segundos": 1.621,
+          "wall": 1.795,
+          "razao": "stop"
+        },
+        "HumanEval/46": {
+          "base": true,
+          "plus": true,
+          "tokens": 365,
+          "segundos": 4.794,
+          "wall": 5.127,
+          "razao": "stop"
+        },
+        "HumanEval/47": {
+          "base": true,
+          "plus": true,
+          "tokens": 169,
+          "segundos": 2.558,
+          "wall": 2.751,
+          "razao": "stop"
+        },
+        "HumanEval/48": {
+          "base": true,
+          "plus": true,
+          "tokens": 216,
+          "segundos": 4.933,
+          "wall": 5.12,
+          "razao": "stop"
+        },
+        "HumanEval/49": {
+          "base": true,
+          "plus": true,
+          "tokens": 150,
+          "segundos": 1.925,
+          "wall": 2.231,
+          "razao": "stop"
+        },
+        "HumanEval/50": {
+          "base": true,
+          "plus": true,
+          "tokens": 203,
+          "segundos": 2.625,
+          "wall": 2.92,
+          "razao": "stop"
+        },
+        "HumanEval/51": {
+          "base": true,
+          "plus": true,
+          "tokens": 165,
+          "segundos": 1.599,
+          "wall": 1.915,
+          "razao": "stop"
+        },
+        "HumanEval/52": {
+          "base": true,
+          "plus": true,
+          "tokens": 99,
+          "segundos": 1.008,
+          "wall": 1.201,
+          "razao": "stop"
+        },
+        "HumanEval/53": {
+          "base": true,
+          "plus": true,
+          "tokens": 113,
+          "segundos": 1.9,
+          "wall": 2.074,
+          "razao": "stop"
+        },
+        "HumanEval/54": {
+          "base": false,
+          "plus": false,
+          "tokens": 377,
+          "segundos": 6.405,
+          "wall": 6.722,
+          "razao": "stop"
+        },
+        "HumanEval/55": {
+          "base": true,
+          "plus": true,
+          "tokens": 130,
+          "segundos": 1.858,
+          "wall": 2.034,
+          "razao": "stop"
+        },
+        "HumanEval/56": {
+          "base": true,
+          "plus": true,
+          "tokens": 159,
+          "segundos": 2.289,
+          "wall": 2.591,
+          "razao": "stop"
+        },
+        "HumanEval/57": {
+          "base": true,
+          "plus": false,
+          "tokens": 245,
+          "segundos": 4.457,
+          "wall": 4.661,
+          "razao": "stop"
+        },
+        "HumanEval/58": {
+          "base": true,
+          "plus": true,
+          "tokens": 170,
+          "segundos": 2.083,
+          "wall": 2.396,
+          "razao": "stop"
+        },
+        "HumanEval/59": {
+          "base": true,
+          "plus": true,
+          "tokens": 213,
+          "segundos": 3.98,
+          "wall": 4.165,
+          "razao": "stop"
+        },
+        "HumanEval/60": {
+          "base": true,
+          "plus": true,
+          "tokens": 151,
+          "segundos": 1.712,
+          "wall": 2.01,
+          "razao": "stop"
+        },
+        "HumanEval/61": {
+          "base": true,
+          "plus": true,
+          "tokens": 253,
+          "segundos": 5.811,
+          "wall": 6.01,
+          "razao": "stop"
+        },
+        "HumanEval/62": {
+          "base": true,
+          "plus": true,
+          "tokens": 233,
+          "segundos": 3.437,
+          "wall": 3.742,
+          "razao": "stop"
+        },
+        "HumanEval/63": {
+          "base": true,
+          "plus": true,
+          "tokens": 300,
+          "segundos": 3.931,
+          "wall": 4.249,
+          "razao": "stop"
+        },
+        "HumanEval/64": {
+          "base": true,
+          "plus": true,
+          "tokens": 580,
+          "segundos": 11.315,
+          "wall": 11.627,
+          "razao": "stop"
+        },
+        "HumanEval/65": {
+          "base": true,
+          "plus": true,
+          "tokens": 255,
+          "segundos": 5.054,
+          "wall": 5.255,
+          "razao": "stop"
+        },
+        "HumanEval/66": {
+          "base": true,
+          "plus": true,
+          "tokens": 158,
+          "segundos": 1.725,
+          "wall": 2.029,
+          "razao": "stop"
+        },
+        "HumanEval/67": {
+          "base": true,
+          "plus": true,
+          "tokens": 307,
+          "segundos": 3.882,
+          "wall": 4.294,
+          "razao": "stop"
+        },
+        "HumanEval/68": {
+          "base": true,
+          "plus": true,
+          "tokens": 302,
+          "segundos": 5.236,
+          "wall": 5.771,
+          "razao": "stop"
+        },
+        "HumanEval/69": {
+          "base": true,
+          "plus": true,
+          "tokens": 235,
+          "segundos": 2.684,
+          "wall": 3.011,
+          "razao": "stop"
+        },
+        "HumanEval/70": {
+          "base": true,
+          "plus": true,
+          "tokens": 266,
+          "segundos": 4.091,
+          "wall": 4.404,
+          "razao": "stop"
+        },
+        "HumanEval/71": {
+          "base": true,
+          "plus": true,
+          "tokens": 227,
+          "segundos": 2.89,
+          "wall": 3.199,
+          "razao": "stop"
+        },
+        "HumanEval/72": {
+          "base": true,
+          "plus": true,
+          "tokens": 182,
+          "segundos": 4.035,
+          "wall": 4.457,
+          "razao": "stop"
+        },
+        "HumanEval/73": {
+          "base": true,
+          "plus": true,
+          "tokens": 221,
+          "segundos": 2.482,
+          "wall": 2.807,
+          "razao": "stop"
+        },
+        "HumanEval/74": {
+          "base": true,
+          "plus": true,
+          "tokens": 304,
+          "segundos": 3.551,
+          "wall": 3.901,
+          "razao": "stop"
+        },
+        "HumanEval/75": {
+          "base": true,
+          "plus": true,
+          "tokens": 559,
+          "segundos": 13.639,
+          "wall": 13.834,
+          "razao": "stop"
+        },
+        "HumanEval/76": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 28.286,
+          "wall": 28.603,
+          "razao": "length"
+        },
+        "HumanEval/77": {
+          "base": false,
+          "plus": false,
+          "tokens": 167,
+          "segundos": 2.721,
+          "wall": 3.025,
+          "razao": "stop"
+        },
+        "HumanEval/78": {
+          "base": true,
+          "plus": true,
+          "tokens": 228,
+          "segundos": 5.353,
+          "wall": 5.875,
+          "razao": "stop"
+        },
+        "HumanEval/79": {
+          "base": true,
+          "plus": true,
+          "tokens": 201,
+          "segundos": 4.377,
+          "wall": 4.696,
+          "razao": "stop"
+        },
+        "HumanEval/80": {
+          "base": true,
+          "plus": true,
+          "tokens": 213,
+          "segundos": 2.532,
+          "wall": 2.841,
+          "razao": "stop"
+        },
+        "HumanEval/81": {
+          "base": true,
+          "plus": true,
+          "tokens": 546,
+          "segundos": 9.955,
+          "wall": 10.458,
+          "razao": "stop"
+        },
+        "HumanEval/82": {
+          "base": true,
+          "plus": true,
+          "tokens": 298,
+          "segundos": 5.205,
+          "wall": 5.396,
+          "razao": "stop"
+        },
+        "HumanEval/83": {
+          "base": true,
+          "plus": true,
+          "tokens": 843,
+          "segundos": 18.277,
+          "wall": 18.449,
+          "razao": "stop"
+        },
+        "HumanEval/84": {
+          "base": true,
+          "plus": true,
+          "tokens": 208,
+          "segundos": 2.447,
+          "wall": 2.77,
+          "razao": "stop"
+        },
+        "HumanEval/85": {
+          "base": true,
+          "plus": true,
+          "tokens": 199,
+          "segundos": 3.998,
+          "wall": 4.171,
+          "razao": "stop"
+        },
+        "HumanEval/86": {
+          "base": true,
+          "plus": true,
+          "tokens": 197,
+          "segundos": 2.391,
+          "wall": 2.71,
+          "razao": "stop"
+        },
+        "HumanEval/87": {
+          "base": true,
+          "plus": true,
+          "tokens": 359,
+          "segundos": 3.757,
+          "wall": 4.255,
+          "razao": "stop"
+        },
+        "HumanEval/88": {
+          "base": true,
+          "plus": true,
+          "tokens": 370,
+          "segundos": 5.022,
+          "wall": 5.369,
+          "razao": "stop"
+        },
+        "HumanEval/89": {
+          "base": true,
+          "plus": true,
+          "tokens": 263,
+          "segundos": 4.618,
+          "wall": 4.922,
+          "razao": "stop"
+        },
+        "HumanEval/90": {
+          "base": false,
+          "plus": false,
+          "tokens": 179,
+          "segundos": 2.265,
+          "wall": 2.578,
+          "razao": "stop"
+        },
+        "HumanEval/91": {
+          "base": false,
+          "plus": false,
+          "tokens": 249,
+          "segundos": 3.928,
+          "wall": 4.234,
+          "razao": "stop"
+        },
+        "HumanEval/92": {
+          "base": true,
+          "plus": true,
+          "tokens": 216,
+          "segundos": 2.446,
+          "wall": 2.759,
+          "razao": "stop"
+        },
+        "HumanEval/93": {
+          "base": false,
+          "plus": false,
+          "tokens": 373,
+          "segundos": 6.356,
+          "wall": 6.656,
+          "razao": "stop"
+        },
+        "HumanEval/94": {
+          "base": true,
+          "plus": true,
+          "tokens": 494,
+          "segundos": 5.116,
+          "wall": 5.638,
+          "razao": "stop"
+        },
+        "HumanEval/95": {
+          "base": false,
+          "plus": false,
+          "tokens": 325,
+          "segundos": 4.734,
+          "wall": 5.069,
+          "razao": "stop"
+        },
+        "HumanEval/96": {
+          "base": true,
+          "plus": true,
+          "tokens": 286,
+          "segundos": 3.62,
+          "wall": 3.947,
+          "razao": "stop"
+        },
+        "HumanEval/97": {
+          "base": true,
+          "plus": true,
+          "tokens": 168,
+          "segundos": 2.082,
+          "wall": 2.39,
+          "razao": "stop"
+        },
+        "HumanEval/98": {
+          "base": true,
+          "plus": true,
+          "tokens": 203,
+          "segundos": 3.987,
+          "wall": 4.176,
+          "razao": "stop"
+        },
+        "HumanEval/99": {
+          "base": false,
+          "plus": false,
+          "tokens": 262,
+          "segundos": 4.706,
+          "wall": 5.036,
+          "razao": "stop"
+        },
+        "HumanEval/100": {
+          "base": true,
+          "plus": true,
+          "tokens": 236,
+          "segundos": 3.287,
+          "wall": 3.598,
+          "razao": "stop"
+        },
+        "HumanEval/101": {
+          "base": true,
+          "plus": true,
+          "tokens": 143,
+          "segundos": 1.506,
+          "wall": 1.811,
+          "razao": "stop"
+        },
+        "HumanEval/102": {
+          "base": true,
+          "plus": true,
+          "tokens": 175,
+          "segundos": 2.911,
+          "wall": 3.207,
+          "razao": "stop"
+        },
+        "HumanEval/103": {
+          "base": false,
+          "plus": false,
+          "tokens": 278,
+          "segundos": 3.982,
+          "wall": 4.304,
+          "razao": "stop"
+        },
+        "HumanEval/104": {
+          "base": true,
+          "plus": true,
+          "tokens": 184,
+          "segundos": 2.256,
+          "wall": 2.559,
+          "razao": "stop"
+        },
+        "HumanEval/105": {
+          "base": true,
+          "plus": true,
+          "tokens": 464,
+          "segundos": 5.237,
+          "wall": 5.743,
+          "razao": "stop"
+        },
+        "HumanEval/106": {
+          "base": true,
+          "plus": true,
+          "tokens": 245,
+          "segundos": 3.248,
+          "wall": 3.558,
+          "razao": "stop"
+        },
+        "HumanEval/107": {
+          "base": true,
+          "plus": true,
+          "tokens": 372,
+          "segundos": 5.171,
+          "wall": 5.569,
+          "razao": "stop"
+        },
+        "HumanEval/108": {
+          "base": false,
+          "plus": false,
+          "tokens": 437,
+          "segundos": 10.214,
+          "wall": 10.565,
+          "razao": "stop"
+        },
+        "HumanEval/109": {
+          "base": true,
+          "plus": false,
+          "tokens": 446,
+          "segundos": 10.269,
+          "wall": 10.867,
+          "razao": "stop"
+        },
+        "HumanEval/110": {
+          "base": true,
+          "plus": true,
+          "tokens": 338,
+          "segundos": 4.48,
+          "wall": 4.829,
+          "razao": "stop"
+        },
+        "HumanEval/111": {
+          "base": true,
+          "plus": true,
+          "tokens": 266,
+          "segundos": 3.782,
+          "wall": 4.111,
+          "razao": "stop"
+        },
+        "HumanEval/112": {
+          "base": true,
+          "plus": true,
+          "tokens": 264,
+          "segundos": 3.592,
+          "wall": 3.922,
+          "razao": "stop"
+        },
+        "HumanEval/113": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 24.658,
+          "wall": 24.996,
+          "razao": "length"
+        },
+        "HumanEval/114": {
+          "base": true,
+          "plus": true,
+          "tokens": 191,
+          "segundos": 3.409,
+          "wall": 3.619,
+          "razao": "stop"
+        },
+        "HumanEval/115": {
+          "base": true,
+          "plus": true,
+          "tokens": 479,
+          "segundos": 9.333,
+          "wall": 9.89,
+          "razao": "stop"
+        },
+        "HumanEval/116": {
+          "base": true,
+          "plus": true,
+          "tokens": 415,
+          "segundos": 7.654,
+          "wall": 7.989,
+          "razao": "stop"
+        },
+        "HumanEval/117": {
+          "base": true,
+          "plus": true,
+          "tokens": 376,
+          "segundos": 5.455,
+          "wall": 5.795,
+          "razao": "stop"
+        },
+        "HumanEval/118": {
+          "base": false,
+          "plus": false,
+          "tokens": 389,
+          "segundos": 6.602,
+          "wall": 6.924,
+          "razao": "stop"
+        },
+        "HumanEval/119": {
+          "base": true,
+          "plus": true,
+          "tokens": 297,
+          "segundos": 3.892,
+          "wall": 4.227,
+          "razao": "stop"
+        },
+        "HumanEval/120": {
+          "base": false,
+          "plus": false,
+          "tokens": 274,
+          "segundos": 3.34,
+          "wall": 3.76,
+          "razao": "stop"
+        },
+        "HumanEval/121": {
+          "base": true,
+          "plus": true,
+          "tokens": 179,
+          "segundos": 2.438,
+          "wall": 2.741,
+          "razao": "stop"
+        },
+        "HumanEval/122": {
+          "base": true,
+          "plus": true,
+          "tokens": 208,
+          "segundos": 2.558,
+          "wall": 2.875,
+          "razao": "stop"
+        },
+        "HumanEval/123": {
+          "base": true,
+          "plus": true,
+          "tokens": 375,
+          "segundos": 4.577,
+          "wall": 5.006,
+          "razao": "stop"
+        },
+        "HumanEval/124": {
+          "base": true,
+          "plus": false,
+          "tokens": 677,
+          "segundos": 9.255,
+          "wall": 9.766,
+          "razao": "stop"
+        },
+        "HumanEval/125": {
+          "base": true,
+          "plus": false,
+          "tokens": 346,
+          "segundos": 5.829,
+          "wall": 6.147,
+          "razao": "stop"
+        },
+        "HumanEval/126": {
+          "base": false,
+          "plus": false,
+          "tokens": 332,
+          "segundos": 3.841,
+          "wall": 4.328,
+          "razao": "stop"
+        },
+        "HumanEval/127": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 19.083,
+          "wall": 19.58,
+          "razao": "length"
+        },
+        "HumanEval/128": {
+          "base": true,
+          "plus": true,
+          "tokens": 268,
+          "segundos": 4.146,
+          "wall": 4.457,
+          "razao": "stop"
+        },
+        "HumanEval/129": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 21.654,
+          "wall": 22.317,
+          "razao": "length"
+        },
+        "HumanEval/130": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 27.215,
+          "wall": 27.711,
+          "razao": "length"
+        },
+        "HumanEval/131": {
+          "base": true,
+          "plus": true,
+          "tokens": 236,
+          "segundos": 4.886,
+          "wall": 5.071,
+          "razao": "stop"
+        },
+        "HumanEval/132": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 27.944,
+          "wall": 28.256,
+          "razao": "length"
+        },
+        "HumanEval/133": {
+          "base": true,
+          "plus": true,
+          "tokens": 185,
+          "segundos": 1.855,
+          "wall": 2.184,
+          "razao": "stop"
+        },
+        "HumanEval/134": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 27.016,
+          "wall": 27.339,
+          "razao": "length"
+        },
+        "HumanEval/135": {
+          "base": false,
+          "plus": false,
+          "tokens": 177,
+          "segundos": 2.5,
+          "wall": 2.8,
+          "razao": "stop"
+        },
+        "HumanEval/136": {
+          "base": true,
+          "plus": true,
+          "tokens": 229,
+          "segundos": 2.573,
+          "wall": 2.889,
+          "razao": "stop"
+        },
+        "HumanEval/137": {
+          "base": true,
+          "plus": true,
+          "tokens": 290,
+          "segundos": 4.405,
+          "wall": 4.72,
+          "razao": "stop"
+        },
+        "HumanEval/138": {
+          "base": true,
+          "plus": true,
+          "tokens": 181,
+          "segundos": 3.357,
+          "wall": 3.544,
+          "razao": "stop"
+        },
+        "HumanEval/139": {
+          "base": true,
+          "plus": true,
+          "tokens": 190,
+          "segundos": 2.522,
+          "wall": 2.823,
+          "razao": "stop"
+        },
+        "HumanEval/140": {
+          "base": true,
+          "plus": true,
+          "tokens": 276,
+          "segundos": 4.224,
+          "wall": 4.525,
+          "razao": "stop"
+        },
+        "HumanEval/141": {
+          "base": true,
+          "plus": true,
+          "tokens": 413,
+          "segundos": 5.359,
+          "wall": 5.711,
+          "razao": "stop"
+        },
+        "HumanEval/142": {
+          "base": true,
+          "plus": true,
+          "tokens": 239,
+          "segundos": 2.565,
+          "wall": 2.898,
+          "razao": "stop"
+        },
+        "HumanEval/143": {
+          "base": true,
+          "plus": true,
+          "tokens": 290,
+          "segundos": 5.705,
+          "wall": 6.031,
+          "razao": "stop"
+        },
+        "HumanEval/144": {
+          "base": true,
+          "plus": true,
+          "tokens": 279,
+          "segundos": 3.871,
+          "wall": 4.19,
+          "razao": "stop"
+        },
+        "HumanEval/145": {
+          "base": false,
+          "plus": false,
+          "tokens": 276,
+          "segundos": 4.312,
+          "wall": 4.625,
+          "razao": "stop"
+        },
+        "HumanEval/146": {
+          "base": true,
+          "plus": true,
+          "tokens": 300,
+          "segundos": 4.325,
+          "wall": 4.632,
+          "razao": "stop"
+        },
+        "HumanEval/147": {
+          "base": true,
+          "plus": true,
+          "tokens": 300,
+          "segundos": 3.564,
+          "wall": 3.9,
+          "razao": "stop"
+        },
+        "HumanEval/148": {
+          "base": true,
+          "plus": true,
+          "tokens": 403,
+          "segundos": 5.399,
+          "wall": 5.752,
+          "razao": "stop"
+        },
+        "HumanEval/149": {
+          "base": true,
+          "plus": true,
+          "tokens": 260,
+          "segundos": 2.567,
+          "wall": 2.911,
+          "razao": "stop"
+        },
+        "HumanEval/150": {
+          "base": true,
+          "plus": true,
+          "tokens": 190,
+          "segundos": 2.531,
+          "wall": 2.729,
+          "razao": "stop"
+        },
+        "HumanEval/151": {
+          "base": true,
+          "plus": true,
+          "tokens": 254,
+          "segundos": 4.459,
+          "wall": 4.774,
+          "razao": "stop"
+        },
+        "HumanEval/152": {
+          "base": true,
+          "plus": true,
+          "tokens": 237,
+          "segundos": 5.108,
+          "wall": 5.529,
+          "razao": "stop"
+        },
+        "HumanEval/153": {
+          "base": true,
+          "plus": true,
+          "tokens": 295,
+          "segundos": 7.47,
+          "wall": 7.971,
+          "razao": "stop"
+        },
+        "HumanEval/154": {
+          "base": true,
+          "plus": false,
+          "tokens": 236,
+          "segundos": 4.807,
+          "wall": 5.111,
+          "razao": "stop"
+        },
+        "HumanEval/155": {
+          "base": true,
+          "plus": true,
+          "tokens": 184,
+          "segundos": 2.98,
+          "wall": 3.161,
+          "razao": "stop"
+        },
+        "HumanEval/156": {
+          "base": true,
+          "plus": true,
+          "tokens": 336,
+          "segundos": 5.273,
+          "wall": 5.581,
+          "razao": "stop"
+        },
+        "HumanEval/157": {
+          "base": true,
+          "plus": true,
+          "tokens": 215,
+          "segundos": 3.43,
+          "wall": 3.729,
+          "razao": "stop"
+        },
+        "HumanEval/158": {
+          "base": true,
+          "plus": true,
+          "tokens": 235,
+          "segundos": 3.663,
+          "wall": 3.966,
+          "razao": "stop"
+        },
+        "HumanEval/159": {
+          "base": true,
+          "plus": true,
+          "tokens": 484,
+          "segundos": 5.49,
+          "wall": 5.994,
+          "razao": "stop"
+        },
+        "HumanEval/160": {
+          "base": false,
+          "plus": false,
+          "tokens": 367,
+          "segundos": 8.007,
+          "wall": 8.358,
+          "razao": "stop"
+        },
+        "HumanEval/161": {
+          "base": true,
+          "plus": true,
+          "tokens": 230,
+          "segundos": 5.261,
+          "wall": 5.563,
+          "razao": "stop"
+        },
+        "HumanEval/162": {
+          "base": true,
+          "plus": true,
+          "tokens": 133,
+          "segundos": 1.81,
+          "wall": 2.006,
+          "razao": "stop"
+        },
+        "HumanEval/163": {
+          "base": false,
+          "plus": false,
+          "tokens": 244,
+          "segundos": 4.384,
+          "wall": 4.681,
+          "razao": "stop"
+        }
+      }
+    },
+    "matuta": {
+      "resumo": {
+        "tarefas": 164,
+        "humaneval_certas": 135,
+        "humaneval_pct": 82.3,
+        "humaneval_plus_certas": 128,
+        "humaneval_plus_pct": 78.0,
+        "tokens_mediana": 252.5,
+        "tokens_media": 298.4,
+        "tokens_total": 48936,
+        "segundos_total": 876.6,
+        "segundos_mediana": 4.12,
+        "tokens_por_segundo": 55.8,
+        "wall_total": 975.0
+      },
+      "tarefas": {
+        "HumanEval/0": {
+          "base": true,
+          "plus": true,
+          "tokens": 247,
+          "segundos": 4.931,
+          "wall": 5.573,
+          "razao": "stop"
+        },
+        "HumanEval/1": {
+          "base": true,
+          "plus": true,
+          "tokens": 313,
+          "segundos": 6.435,
+          "wall": 6.754,
+          "razao": "stop"
+        },
+        "HumanEval/2": {
+          "base": true,
+          "plus": true,
+          "tokens": 123,
+          "segundos": 1.903,
+          "wall": 2.112,
+          "razao": "stop"
+        },
+        "HumanEval/3": {
+          "base": true,
+          "plus": true,
+          "tokens": 235,
+          "segundos": 5.22,
+          "wall": 5.527,
+          "razao": "stop"
+        },
+        "HumanEval/4": {
+          "base": true,
+          "plus": true,
+          "tokens": 201,
+          "segundos": 2.557,
+          "wall": 2.862,
+          "razao": "stop"
+        },
+        "HumanEval/5": {
+          "base": true,
+          "plus": true,
+          "tokens": 183,
+          "segundos": 2.709,
+          "wall": 2.902,
+          "razao": "stop"
+        },
+        "HumanEval/6": {
+          "base": true,
+          "plus": true,
+          "tokens": 270,
+          "segundos": 4.921,
+          "wall": 5.223,
+          "razao": "stop"
+        },
+        "HumanEval/7": {
+          "base": true,
+          "plus": true,
+          "tokens": 148,
+          "segundos": 2.488,
+          "wall": 2.682,
+          "razao": "stop"
+        },
+        "HumanEval/8": {
+          "base": true,
+          "plus": true,
+          "tokens": 205,
+          "segundos": 3.117,
+          "wall": 3.415,
+          "razao": "stop"
+        },
+        "HumanEval/9": {
+          "base": true,
+          "plus": true,
+          "tokens": 223,
+          "segundos": 4.121,
+          "wall": 4.414,
+          "razao": "stop"
+        },
+        "HumanEval/10": {
+          "base": false,
+          "plus": false,
+          "tokens": 426,
+          "segundos": 9.529,
+          "wall": 9.842,
+          "razao": "stop"
+        },
+        "HumanEval/11": {
+          "base": true,
+          "plus": true,
+          "tokens": 149,
+          "segundos": 2.664,
+          "wall": 2.851,
+          "razao": "stop"
+        },
+        "HumanEval/12": {
+          "base": true,
+          "plus": true,
+          "tokens": 218,
+          "segundos": 3.92,
+          "wall": 4.219,
+          "razao": "stop"
+        },
+        "HumanEval/13": {
+          "base": true,
+          "plus": true,
+          "tokens": 150,
+          "segundos": 2.63,
+          "wall": 2.814,
+          "razao": "stop"
+        },
+        "HumanEval/14": {
+          "base": false,
+          "plus": false,
+          "tokens": 125,
+          "segundos": 2.31,
+          "wall": 2.48,
+          "razao": "stop"
+        },
+        "HumanEval/15": {
+          "base": true,
+          "plus": true,
+          "tokens": 127,
+          "segundos": 2.366,
+          "wall": 2.546,
+          "razao": "stop"
+        },
+        "HumanEval/16": {
+          "base": true,
+          "plus": true,
+          "tokens": 129,
+          "segundos": 2.429,
+          "wall": 2.606,
+          "razao": "stop"
+        },
+        "HumanEval/17": {
+          "base": true,
+          "plus": true,
+          "tokens": 288,
+          "segundos": 4.136,
+          "wall": 4.465,
+          "razao": "stop"
+        },
+        "HumanEval/18": {
+          "base": true,
+          "plus": true,
+          "tokens": 206,
+          "segundos": 3.823,
+          "wall": 4.017,
+          "razao": "stop"
+        },
+        "HumanEval/19": {
+          "base": true,
+          "plus": true,
+          "tokens": 311,
+          "segundos": 6.052,
+          "wall": 6.352,
+          "razao": "stop"
+        },
+        "HumanEval/20": {
+          "base": true,
+          "plus": true,
+          "tokens": 354,
+          "segundos": 5.716,
+          "wall": 6.038,
+          "razao": "stop"
+        },
+        "HumanEval/21": {
+          "base": true,
+          "plus": true,
+          "tokens": 204,
+          "segundos": 3.255,
+          "wall": 3.559,
+          "razao": "stop"
+        },
+        "HumanEval/22": {
+          "base": true,
+          "plus": true,
+          "tokens": 166,
+          "segundos": 2.792,
+          "wall": 2.987,
+          "razao": "stop"
+        },
+        "HumanEval/23": {
+          "base": true,
+          "plus": true,
+          "tokens": 86,
+          "segundos": 1.753,
+          "wall": 1.914,
+          "razao": "stop"
+        },
+        "HumanEval/24": {
+          "base": true,
+          "plus": true,
+          "tokens": 192,
+          "segundos": 4.281,
+          "wall": 4.45,
+          "razao": "stop"
+        },
+        "HumanEval/25": {
+          "base": true,
+          "plus": true,
+          "tokens": 255,
+          "segundos": 3.675,
+          "wall": 3.983,
+          "razao": "stop"
+        },
+        "HumanEval/26": {
+          "base": true,
+          "plus": true,
+          "tokens": 208,
+          "segundos": 3.489,
+          "wall": 3.677,
+          "razao": "stop"
+        },
+        "HumanEval/27": {
+          "base": true,
+          "plus": true,
+          "tokens": 111,
+          "segundos": 2.563,
+          "wall": 2.728,
+          "razao": "stop"
+        },
+        "HumanEval/28": {
+          "base": true,
+          "plus": true,
+          "tokens": 96,
+          "segundos": 1.856,
+          "wall": 2.028,
+          "razao": "stop"
+        },
+        "HumanEval/29": {
+          "base": true,
+          "plus": true,
+          "tokens": 137,
+          "segundos": 1.927,
+          "wall": 2.114,
+          "razao": "stop"
+        },
+        "HumanEval/30": {
+          "base": true,
+          "plus": true,
+          "tokens": 163,
+          "segundos": 2.132,
+          "wall": 2.437,
+          "razao": "stop"
+        },
+        "HumanEval/31": {
+          "base": true,
+          "plus": true,
+          "tokens": 243,
+          "segundos": 3.674,
+          "wall": 3.976,
+          "razao": "stop"
+        },
+        "HumanEval/32": {
+          "base": false,
+          "plus": false,
+          "tokens": 326,
+          "segundos": 6.796,
+          "wall": 7.295,
+          "razao": "stop"
+        },
+        "HumanEval/33": {
+          "base": true,
+          "plus": true,
+          "tokens": 317,
+          "segundos": 5.575,
+          "wall": 5.892,
+          "razao": "stop"
+        },
+        "HumanEval/34": {
+          "base": true,
+          "plus": true,
+          "tokens": 111,
+          "segundos": 1.657,
+          "wall": 1.841,
+          "razao": "stop"
+        },
+        "HumanEval/35": {
+          "base": true,
+          "plus": true,
+          "tokens": 121,
+          "segundos": 1.676,
+          "wall": 1.864,
+          "razao": "stop"
+        },
+        "HumanEval/36": {
+          "base": true,
+          "plus": true,
+          "tokens": 189,
+          "segundos": 3.404,
+          "wall": 3.592,
+          "razao": "stop"
+        },
+        "HumanEval/37": {
+          "base": true,
+          "plus": true,
+          "tokens": 303,
+          "segundos": 5.384,
+          "wall": 5.687,
+          "razao": "stop"
+        },
+        "HumanEval/38": {
+          "base": true,
+          "plus": true,
+          "tokens": 327,
+          "segundos": 4.702,
+          "wall": 5.028,
+          "razao": "stop"
+        },
+        "HumanEval/39": {
+          "base": true,
+          "plus": false,
+          "tokens": 338,
+          "segundos": 5.555,
+          "wall": 5.847,
+          "razao": "stop"
+        },
+        "HumanEval/40": {
+          "base": true,
+          "plus": true,
+          "tokens": 279,
+          "segundos": 3.689,
+          "wall": 4.008,
+          "razao": "stop"
+        },
+        "HumanEval/41": {
+          "base": true,
+          "plus": true,
+          "tokens": 255,
+          "segundos": 3.972,
+          "wall": 4.298,
+          "razao": "stop"
+        },
+        "HumanEval/42": {
+          "base": true,
+          "plus": true,
+          "tokens": 166,
+          "segundos": 2.357,
+          "wall": 2.656,
+          "razao": "stop"
+        },
+        "HumanEval/43": {
+          "base": true,
+          "plus": true,
+          "tokens": 230,
+          "segundos": 2.988,
+          "wall": 3.31,
+          "razao": "stop"
+        },
+        "HumanEval/44": {
+          "base": true,
+          "plus": true,
+          "tokens": 206,
+          "segundos": 3.813,
+          "wall": 4.107,
+          "razao": "stop"
+        },
+        "HumanEval/45": {
+          "base": true,
+          "plus": true,
+          "tokens": 90,
+          "segundos": 1.54,
+          "wall": 1.706,
+          "razao": "stop"
+        },
+        "HumanEval/46": {
+          "base": true,
+          "plus": true,
+          "tokens": 403,
+          "segundos": 6.557,
+          "wall": 6.884,
+          "razao": "stop"
+        },
+        "HumanEval/47": {
+          "base": true,
+          "plus": true,
+          "tokens": 216,
+          "segundos": 3.853,
+          "wall": 4.039,
+          "razao": "stop"
+        },
+        "HumanEval/48": {
+          "base": true,
+          "plus": true,
+          "tokens": 112,
+          "segundos": 1.933,
+          "wall": 2.116,
+          "razao": "stop"
+        },
+        "HumanEval/49": {
+          "base": true,
+          "plus": true,
+          "tokens": 192,
+          "segundos": 3.06,
+          "wall": 3.36,
+          "razao": "stop"
+        },
+        "HumanEval/50": {
+          "base": true,
+          "plus": true,
+          "tokens": 172,
+          "segundos": 2.867,
+          "wall": 3.155,
+          "razao": "stop"
+        },
+        "HumanEval/51": {
+          "base": true,
+          "plus": true,
+          "tokens": 207,
+          "segundos": 2.789,
+          "wall": 3.102,
+          "razao": "stop"
+        },
+        "HumanEval/52": {
+          "base": true,
+          "plus": true,
+          "tokens": 134,
+          "segundos": 1.908,
+          "wall": 2.096,
+          "razao": "stop"
+        },
+        "HumanEval/53": {
+          "base": true,
+          "plus": true,
+          "tokens": 95,
+          "segundos": 1.832,
+          "wall": 1.996,
+          "razao": "stop"
+        },
+        "HumanEval/54": {
+          "base": false,
+          "plus": false,
+          "tokens": 218,
+          "segundos": 3.25,
+          "wall": 3.559,
+          "razao": "stop"
+        },
+        "HumanEval/55": {
+          "base": true,
+          "plus": true,
+          "tokens": 148,
+          "segundos": 2.998,
+          "wall": 3.166,
+          "razao": "stop"
+        },
+        "HumanEval/56": {
+          "base": true,
+          "plus": true,
+          "tokens": 201,
+          "segundos": 3.667,
+          "wall": 3.958,
+          "razao": "stop"
+        },
+        "HumanEval/57": {
+          "base": true,
+          "plus": false,
+          "tokens": 279,
+          "segundos": 5.395,
+          "wall": 5.587,
+          "razao": "stop"
+        },
+        "HumanEval/58": {
+          "base": true,
+          "plus": true,
+          "tokens": 175,
+          "segundos": 2.531,
+          "wall": 2.834,
+          "razao": "stop"
+        },
+        "HumanEval/59": {
+          "base": false,
+          "plus": false,
+          "tokens": 143,
+          "segundos": 2.702,
+          "wall": 2.881,
+          "razao": "stop"
+        },
+        "HumanEval/60": {
+          "base": true,
+          "plus": true,
+          "tokens": 176,
+          "segundos": 2.797,
+          "wall": 3.092,
+          "razao": "stop"
+        },
+        "HumanEval/61": {
+          "base": true,
+          "plus": true,
+          "tokens": 206,
+          "segundos": 3.789,
+          "wall": 3.983,
+          "razao": "stop"
+        },
+        "HumanEval/62": {
+          "base": true,
+          "plus": true,
+          "tokens": 195,
+          "segundos": 3.031,
+          "wall": 3.326,
+          "razao": "stop"
+        },
+        "HumanEval/63": {
+          "base": true,
+          "plus": true,
+          "tokens": 395,
+          "segundos": 6.877,
+          "wall": 7.188,
+          "razao": "stop"
+        },
+        "HumanEval/64": {
+          "base": true,
+          "plus": true,
+          "tokens": 224,
+          "segundos": 3.459,
+          "wall": 3.762,
+          "razao": "stop"
+        },
+        "HumanEval/65": {
+          "base": true,
+          "plus": true,
+          "tokens": 212,
+          "segundos": 4.69,
+          "wall": 4.882,
+          "razao": "stop"
+        },
+        "HumanEval/66": {
+          "base": true,
+          "plus": true,
+          "tokens": 196,
+          "segundos": 2.574,
+          "wall": 2.874,
+          "razao": "stop"
+        },
+        "HumanEval/67": {
+          "base": true,
+          "plus": true,
+          "tokens": 395,
+          "segundos": 5.339,
+          "wall": 5.731,
+          "razao": "stop"
+        },
+        "HumanEval/68": {
+          "base": true,
+          "plus": true,
+          "tokens": 458,
+          "segundos": 5.157,
+          "wall": 5.678,
+          "razao": "stop"
+        },
+        "HumanEval/69": {
+          "base": true,
+          "plus": true,
+          "tokens": 264,
+          "segundos": 3.992,
+          "wall": 4.318,
+          "razao": "stop"
+        },
+        "HumanEval/70": {
+          "base": true,
+          "plus": true,
+          "tokens": 269,
+          "segundos": 4.358,
+          "wall": 4.66,
+          "razao": "stop"
+        },
+        "HumanEval/71": {
+          "base": true,
+          "plus": true,
+          "tokens": 296,
+          "segundos": 4.569,
+          "wall": 4.876,
+          "razao": "stop"
+        },
+        "HumanEval/72": {
+          "base": true,
+          "plus": true,
+          "tokens": 357,
+          "segundos": 4.652,
+          "wall": 5.066,
+          "razao": "stop"
+        },
+        "HumanEval/73": {
+          "base": true,
+          "plus": true,
+          "tokens": 269,
+          "segundos": 4.0,
+          "wall": 4.317,
+          "razao": "stop"
+        },
+        "HumanEval/74": {
+          "base": true,
+          "plus": true,
+          "tokens": 304,
+          "segundos": 3.829,
+          "wall": 4.164,
+          "razao": "stop"
+        },
+        "HumanEval/75": {
+          "base": false,
+          "plus": false,
+          "tokens": 251,
+          "segundos": 4.517,
+          "wall": 4.708,
+          "razao": "stop"
+        },
+        "HumanEval/76": {
+          "base": true,
+          "plus": false,
+          "tokens": 561,
+          "segundos": 15.563,
+          "wall": 15.874,
+          "razao": "stop"
+        },
+        "HumanEval/77": {
+          "base": false,
+          "plus": false,
+          "tokens": 205,
+          "segundos": 3.436,
+          "wall": 3.737,
+          "razao": "stop"
+        },
+        "HumanEval/78": {
+          "base": true,
+          "plus": true,
+          "tokens": 155,
+          "segundos": 3.72,
+          "wall": 4.231,
+          "razao": "stop"
+        },
+        "HumanEval/79": {
+          "base": true,
+          "plus": true,
+          "tokens": 225,
+          "segundos": 5.209,
+          "wall": 5.522,
+          "razao": "stop"
+        },
+        "HumanEval/80": {
+          "base": true,
+          "plus": true,
+          "tokens": 244,
+          "segundos": 3.719,
+          "wall": 4.015,
+          "razao": "stop"
+        },
+        "HumanEval/81": {
+          "base": true,
+          "plus": true,
+          "tokens": 451,
+          "segundos": 8.734,
+          "wall": 9.228,
+          "razao": "stop"
+        },
+        "HumanEval/82": {
+          "base": true,
+          "plus": true,
+          "tokens": 167,
+          "segundos": 2.47,
+          "wall": 2.654,
+          "razao": "stop"
+        },
+        "HumanEval/83": {
+          "base": true,
+          "plus": true,
+          "tokens": 291,
+          "segundos": 6.152,
+          "wall": 6.319,
+          "razao": "stop"
+        },
+        "HumanEval/84": {
+          "base": true,
+          "plus": true,
+          "tokens": 215,
+          "segundos": 2.726,
+          "wall": 3.041,
+          "razao": "stop"
+        },
+        "HumanEval/85": {
+          "base": true,
+          "plus": true,
+          "tokens": 121,
+          "segundos": 2.291,
+          "wall": 2.459,
+          "razao": "stop"
+        },
+        "HumanEval/86": {
+          "base": true,
+          "plus": true,
+          "tokens": 226,
+          "segundos": 3.22,
+          "wall": 3.529,
+          "razao": "stop"
+        },
+        "HumanEval/87": {
+          "base": true,
+          "plus": true,
+          "tokens": 449,
+          "segundos": 6.462,
+          "wall": 6.962,
+          "razao": "stop"
+        },
+        "HumanEval/88": {
+          "base": true,
+          "plus": true,
+          "tokens": 453,
+          "segundos": 6.908,
+          "wall": 7.256,
+          "razao": "stop"
+        },
+        "HumanEval/89": {
+          "base": true,
+          "plus": true,
+          "tokens": 257,
+          "segundos": 4.397,
+          "wall": 4.693,
+          "razao": "stop"
+        },
+        "HumanEval/90": {
+          "base": false,
+          "plus": false,
+          "tokens": 232,
+          "segundos": 3.772,
+          "wall": 4.078,
+          "razao": "stop"
+        },
+        "HumanEval/91": {
+          "base": false,
+          "plus": false,
+          "tokens": 305,
+          "segundos": 6.426,
+          "wall": 6.728,
+          "razao": "stop"
+        },
+        "HumanEval/92": {
+          "base": true,
+          "plus": true,
+          "tokens": 254,
+          "segundos": 3.937,
+          "wall": 4.242,
+          "razao": "stop"
+        },
+        "HumanEval/93": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 19.856,
+          "wall": 20.151,
+          "razao": "length"
+        },
+        "HumanEval/94": {
+          "base": true,
+          "plus": true,
+          "tokens": 301,
+          "segundos": 6.351,
+          "wall": 6.869,
+          "razao": "stop"
+        },
+        "HumanEval/95": {
+          "base": false,
+          "plus": false,
+          "tokens": 309,
+          "segundos": 4.351,
+          "wall": 4.682,
+          "razao": "stop"
+        },
+        "HumanEval/96": {
+          "base": true,
+          "plus": true,
+          "tokens": 371,
+          "segundos": 6.964,
+          "wall": 7.284,
+          "razao": "stop"
+        },
+        "HumanEval/97": {
+          "base": true,
+          "plus": false,
+          "tokens": 196,
+          "segundos": 3.111,
+          "wall": 3.41,
+          "razao": "stop"
+        },
+        "HumanEval/98": {
+          "base": true,
+          "plus": true,
+          "tokens": 171,
+          "segundos": 3.149,
+          "wall": 3.327,
+          "razao": "stop"
+        },
+        "HumanEval/99": {
+          "base": true,
+          "plus": true,
+          "tokens": 288,
+          "segundos": 4.65,
+          "wall": 4.973,
+          "razao": "stop"
+        },
+        "HumanEval/100": {
+          "base": true,
+          "plus": true,
+          "tokens": 294,
+          "segundos": 5.387,
+          "wall": 5.69,
+          "razao": "stop"
+        },
+        "HumanEval/101": {
+          "base": true,
+          "plus": true,
+          "tokens": 183,
+          "segundos": 2.963,
+          "wall": 3.264,
+          "razao": "stop"
+        },
+        "HumanEval/102": {
+          "base": false,
+          "plus": false,
+          "tokens": 219,
+          "segundos": 4.155,
+          "wall": 4.447,
+          "razao": "stop"
+        },
+        "HumanEval/103": {
+          "base": true,
+          "plus": true,
+          "tokens": 349,
+          "segundos": 5.692,
+          "wall": 6.005,
+          "razao": "stop"
+        },
+        "HumanEval/104": {
+          "base": true,
+          "plus": true,
+          "tokens": 217,
+          "segundos": 3.451,
+          "wall": 3.751,
+          "razao": "stop"
+        },
+        "HumanEval/105": {
+          "base": true,
+          "plus": true,
+          "tokens": 503,
+          "segundos": 6.284,
+          "wall": 6.784,
+          "razao": "stop"
+        },
+        "HumanEval/106": {
+          "base": false,
+          "plus": false,
+          "tokens": 259,
+          "segundos": 4.111,
+          "wall": 4.421,
+          "razao": "stop"
+        },
+        "HumanEval/107": {
+          "base": true,
+          "plus": true,
+          "tokens": 339,
+          "segundos": 4.03,
+          "wall": 4.42,
+          "razao": "stop"
+        },
+        "HumanEval/108": {
+          "base": false,
+          "plus": false,
+          "tokens": 354,
+          "segundos": 6.649,
+          "wall": 6.954,
+          "razao": "stop"
+        },
+        "HumanEval/109": {
+          "base": true,
+          "plus": false,
+          "tokens": 573,
+          "segundos": 14.365,
+          "wall": 14.871,
+          "razao": "stop"
+        },
+        "HumanEval/110": {
+          "base": true,
+          "plus": true,
+          "tokens": 386,
+          "segundos": 5.165,
+          "wall": 5.507,
+          "razao": "stop"
+        },
+        "HumanEval/111": {
+          "base": true,
+          "plus": true,
+          "tokens": 308,
+          "segundos": 4.977,
+          "wall": 5.294,
+          "razao": "stop"
+        },
+        "HumanEval/112": {
+          "base": true,
+          "plus": true,
+          "tokens": 153,
+          "segundos": 3.751,
+          "wall": 4.07,
+          "razao": "stop"
+        },
+        "HumanEval/113": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 21.795,
+          "wall": 22.127,
+          "razao": "length"
+        },
+        "HumanEval/114": {
+          "base": true,
+          "plus": true,
+          "tokens": 337,
+          "segundos": 7.543,
+          "wall": 7.732,
+          "razao": "stop"
+        },
+        "HumanEval/115": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 26.604,
+          "wall": 27.124,
+          "razao": "length"
+        },
+        "HumanEval/116": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 20.73,
+          "wall": 21.052,
+          "razao": "length"
+        },
+        "HumanEval/117": {
+          "base": true,
+          "plus": true,
+          "tokens": 322,
+          "segundos": 4.454,
+          "wall": 4.786,
+          "razao": "stop"
+        },
+        "HumanEval/118": {
+          "base": true,
+          "plus": true,
+          "tokens": 970,
+          "segundos": 21.734,
+          "wall": 22.05,
+          "razao": "stop"
+        },
+        "HumanEval/119": {
+          "base": true,
+          "plus": true,
+          "tokens": 330,
+          "segundos": 4.766,
+          "wall": 5.093,
+          "razao": "stop"
+        },
+        "HumanEval/120": {
+          "base": false,
+          "plus": false,
+          "tokens": 308,
+          "segundos": 3.806,
+          "wall": 4.216,
+          "razao": "stop"
+        },
+        "HumanEval/121": {
+          "base": true,
+          "plus": true,
+          "tokens": 226,
+          "segundos": 4.394,
+          "wall": 4.687,
+          "razao": "stop"
+        },
+        "HumanEval/122": {
+          "base": true,
+          "plus": true,
+          "tokens": 232,
+          "segundos": 3.298,
+          "wall": 3.602,
+          "razao": "stop"
+        },
+        "HumanEval/123": {
+          "base": true,
+          "plus": true,
+          "tokens": 361,
+          "segundos": 4.292,
+          "wall": 4.714,
+          "razao": "stop"
+        },
+        "HumanEval/124": {
+          "base": true,
+          "plus": false,
+          "tokens": 578,
+          "segundos": 11.796,
+          "wall": 12.297,
+          "razao": "stop"
+        },
+        "HumanEval/125": {
+          "base": true,
+          "plus": true,
+          "tokens": 296,
+          "segundos": 6.332,
+          "wall": 6.645,
+          "razao": "stop"
+        },
+        "HumanEval/126": {
+          "base": false,
+          "plus": false,
+          "tokens": 348,
+          "segundos": 4.604,
+          "wall": 5.093,
+          "razao": "stop"
+        },
+        "HumanEval/127": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 21.354,
+          "wall": 21.846,
+          "razao": "length"
+        },
+        "HumanEval/128": {
+          "base": true,
+          "plus": true,
+          "tokens": 275,
+          "segundos": 4.505,
+          "wall": 4.805,
+          "razao": "stop"
+        },
+        "HumanEval/129": {
+          "base": true,
+          "plus": true,
+          "tokens": 931,
+          "segundos": 14.629,
+          "wall": 15.276,
+          "razao": "stop"
+        },
+        "HumanEval/130": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 26.245,
+          "wall": 26.733,
+          "razao": "length"
+        },
+        "HumanEval/131": {
+          "base": true,
+          "plus": true,
+          "tokens": 169,
+          "segundos": 2.696,
+          "wall": 2.88,
+          "razao": "stop"
+        },
+        "HumanEval/132": {
+          "base": false,
+          "plus": false,
+          "tokens": 1024,
+          "segundos": 26.661,
+          "wall": 26.969,
+          "razao": "length"
+        },
+        "HumanEval/133": {
+          "base": true,
+          "plus": true,
+          "tokens": 150,
+          "segundos": 3.631,
+          "wall": 3.953,
+          "razao": "stop"
+        },
+        "HumanEval/134": {
+          "base": false,
+          "plus": false,
+          "tokens": 653,
+          "segundos": 14.224,
+          "wall": 14.529,
+          "razao": "stop"
+        },
+        "HumanEval/135": {
+          "base": false,
+          "plus": false,
+          "tokens": 172,
+          "segundos": 2.7,
+          "wall": 2.997,
+          "razao": "stop"
+        },
+        "HumanEval/136": {
+          "base": true,
+          "plus": true,
+          "tokens": 268,
+          "segundos": 4.476,
+          "wall": 4.788,
+          "razao": "stop"
+        },
+        "HumanEval/137": {
+          "base": true,
+          "plus": true,
+          "tokens": 294,
+          "segundos": 5.191,
+          "wall": 5.503,
+          "razao": "stop"
+        },
+        "HumanEval/138": {
+          "base": true,
+          "plus": true,
+          "tokens": 218,
+          "segundos": 4.277,
+          "wall": 4.458,
+          "razao": "stop"
+        },
+        "HumanEval/139": {
+          "base": true,
+          "plus": true,
+          "tokens": 223,
+          "segundos": 4.003,
+          "wall": 4.299,
+          "razao": "stop"
+        },
+        "HumanEval/140": {
+          "base": false,
+          "plus": false,
+          "tokens": 284,
+          "segundos": 4.755,
+          "wall": 5.047,
+          "razao": "stop"
+        },
+        "HumanEval/141": {
+          "base": true,
+          "plus": true,
+          "tokens": 364,
+          "segundos": 4.961,
+          "wall": 5.31,
+          "razao": "stop"
+        },
+        "HumanEval/142": {
+          "base": true,
+          "plus": true,
+          "tokens": 309,
+          "segundos": 4.521,
+          "wall": 4.844,
+          "razao": "stop"
+        },
+        "HumanEval/143": {
+          "base": true,
+          "plus": true,
+          "tokens": 309,
+          "segundos": 4.454,
+          "wall": 4.773,
+          "razao": "stop"
+        },
+        "HumanEval/144": {
+          "base": true,
+          "plus": true,
+          "tokens": 310,
+          "segundos": 5.129,
+          "wall": 5.451,
+          "razao": "stop"
+        },
+        "HumanEval/145": {
+          "base": false,
+          "plus": false,
+          "tokens": 239,
+          "segundos": 3.547,
+          "wall": 3.848,
+          "razao": "stop"
+        },
+        "HumanEval/146": {
+          "base": true,
+          "plus": true,
+          "tokens": 259,
+          "segundos": 3.835,
+          "wall": 4.138,
+          "razao": "stop"
+        },
+        "HumanEval/147": {
+          "base": true,
+          "plus": true,
+          "tokens": 334,
+          "segundos": 4.523,
+          "wall": 4.851,
+          "razao": "stop"
+        },
+        "HumanEval/148": {
+          "base": false,
+          "plus": false,
+          "tokens": 377,
+          "segundos": 5.022,
+          "wall": 5.37,
+          "razao": "stop"
+        },
+        "HumanEval/149": {
+          "base": true,
+          "plus": true,
+          "tokens": 307,
+          "segundos": 4.001,
+          "wall": 4.338,
+          "razao": "stop"
+        },
+        "HumanEval/150": {
+          "base": true,
+          "plus": true,
+          "tokens": 191,
+          "segundos": 2.834,
+          "wall": 3.024,
+          "razao": "stop"
+        },
+        "HumanEval/151": {
+          "base": true,
+          "plus": true,
+          "tokens": 229,
+          "segundos": 3.547,
+          "wall": 3.859,
+          "razao": "stop"
+        },
+        "HumanEval/152": {
+          "base": true,
+          "plus": true,
+          "tokens": 80,
+          "segundos": 2.085,
+          "wall": 2.499,
+          "razao": "stop"
+        },
+        "HumanEval/153": {
+          "base": true,
+          "plus": true,
+          "tokens": 206,
+          "segundos": 5.119,
+          "wall": 5.616,
+          "razao": "stop"
+        },
+        "HumanEval/154": {
+          "base": true,
+          "plus": false,
+          "tokens": 226,
+          "segundos": 4.046,
+          "wall": 4.348,
+          "razao": "stop"
+        },
+        "HumanEval/155": {
+          "base": true,
+          "plus": true,
+          "tokens": 240,
+          "segundos": 4.676,
+          "wall": 4.854,
+          "razao": "stop"
+        },
+        "HumanEval/156": {
+          "base": true,
+          "plus": true,
+          "tokens": 393,
+          "segundos": 7.442,
+          "wall": 7.74,
+          "razao": "stop"
+        },
+        "HumanEval/157": {
+          "base": true,
+          "plus": true,
+          "tokens": 207,
+          "segundos": 3.526,
+          "wall": 3.826,
+          "razao": "stop"
+        },
+        "HumanEval/158": {
+          "base": true,
+          "plus": true,
+          "tokens": 276,
+          "segundos": 4.321,
+          "wall": 4.626,
+          "razao": "stop"
+        },
+        "HumanEval/159": {
+          "base": true,
+          "plus": true,
+          "tokens": 396,
+          "segundos": 4.849,
+          "wall": 5.35,
+          "razao": "stop"
+        },
+        "HumanEval/160": {
+          "base": false,
+          "plus": false,
+          "tokens": 361,
+          "segundos": 5.241,
+          "wall": 5.587,
+          "razao": "stop"
+        },
+        "HumanEval/161": {
+          "base": true,
+          "plus": true,
+          "tokens": 263,
+          "segundos": 4.561,
+          "wall": 4.86,
+          "razao": "stop"
+        },
+        "HumanEval/162": {
+          "base": true,
+          "plus": true,
+          "tokens": 179,
+          "segundos": 3.365,
+          "wall": 3.556,
+          "razao": "stop"
+        },
+        "HumanEval/163": {
+          "base": false,
+          "plus": false,
+          "tokens": 272,
+          "segundos": 5.527,
+          "wall": 5.819,
+          "razao": "stop"
+        }
+      }
+    }
+  },
+  "comparacao_plus": {
+    "ambos_certos": 121,
+    "so_matuta": 7,
+    "so_qwen": 11,
+    "ambos_errados": 25
+  }
+}
