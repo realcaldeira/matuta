@@ -19,6 +19,7 @@ let sticky = true;
 let front = "";
 let power = "off";
 let need = null;
+let search = 0;
 
 function el(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -62,12 +63,7 @@ function inline(text) {
 
 function codeBlock(language, code) {
   const copy = el("button", { type: "button", on: { click: () => {
-    const box = el("textarea", { readonly: true });
-    box.value = code;
-    document.body.append(box);
-    box.select();
-    copy.textContent = document.execCommand("copy") ? "Copiado" : "Selecione e copie";
-    box.remove();
+    copy.textContent = copyText(code) ? "Copiado" : "Selecione e copie";
     setTimeout(() => { copy.textContent = "Copiar"; }, 1600);
   } } }, "Copiar");
   return el("div", { class: "block" }, el("header", {}, el("span", {}, language || "código"), copy), el("pre", { tabindex: "0" }, el("code", {}, code)));
@@ -140,7 +136,8 @@ function setPower(next, message = "", bad = false) {
   power = next;
   const view = next === "off" && need ? need : next;
   gate.dataset.power = next;
-  gate.classList.toggle("day", next === "starting" || next === "on");
+  root.dataset.power = next;
+  root.dataset.sky = { on: "day", off: "night" }[next] || "dawn";
   document.querySelectorAll(".side, .stage").forEach((part) => { part.inert = next !== "on"; });
   $("#gateTitle").textContent = { off: "O Matuta está dormindo", ollama: "Falta o Ollama", model: "Falta baixar o modelo", getting: "Baixando o modelo", starting: "Acordando o Matuta", on: "Bom dia!" }[view];
   $("#gateNote").textContent = message || {
@@ -156,7 +153,10 @@ function setPower(next, message = "", bad = false) {
   $("#getOllama").hidden = $("#again").hidden = view !== "ollama";
   $("#gateBar").hidden = next !== "getting";
   if (next === "on") {
-    if (was !== "on") setTimeout(() => { gate.hidden = power === "on"; }, 1000);
+    if (was !== "on") {
+      party();
+      setTimeout(() => { gate.hidden = power === "on"; }, 1000);
+    }
   } else {
     gate.hidden = false;
     document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
@@ -204,7 +204,7 @@ async function getModel() {
       const minutes = Date.now() - began.at > 5000 && speed ? Math.ceil((event.total - event.done) / speed / 60000) : 0;
       const size = (bytes) => (bytes / 1e9).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       $("#gateBar").value = event.done / event.total;
-      $("#gate").style.setProperty("--far", event.done / event.total);
+      root.style.setProperty("--far", event.done / event.total);
       $("#gateNote").textContent = `${size(event.done)} de ${size(event.total)} GB` + (minutes ? `. ${minutes > 1 ? `Faltam uns ${minutes} minutos` : "Falta cerca de 1 minuto"}` : "");
     } });
   } catch (error) {
@@ -224,6 +224,24 @@ window.arrive = () => {
 
 function mood(name) {
   root.dataset.mood = name;
+}
+
+function party() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const paper = el("div", { class: "party", "aria-hidden": "true" });
+  for (let i = 0; i < 44; i += 1) {
+    const piece = el("i");
+    const looks = { x: `${Math.random() * 100}%`, c: ["#ff6b4a", "#ffc933", "#22b8a6", "#ff7d9d", "#7d6bff"][i % 5], t: `${1.5 + Math.random() * 1.3}s`, d: `${Math.random() * 0.5}s`, r: `${Math.random() * 900 - 450}deg` };
+    Object.entries(looks).forEach(([name, value]) => piece.style.setProperty("--" + name, value));
+    paper.append(piece);
+  }
+  (document.querySelector("dialog[open]") || document.body).append(paper);
+  setTimeout(() => paper.remove(), 3400);
+}
+
+function showWelcome(on) {
+  $("#welcome").hidden = !on;
+  root.toggleAttribute("data-talk", !on);
 }
 
 function follow(force) {
@@ -247,7 +265,7 @@ class Reply {
     this.thoughtText = el("div");
     this.thought = el("details", { class: "thought", hidden: true }, el("summary", {}, "Raciocínio"), this.thoughtText);
     this.text = el("div", { class: "text" });
-    this.node = el("div", { class: "turn" }, this.thought, this.stepList, this.text, this.status);
+    this.node = el("div", { class: "turn reply" }, this.thought, this.stepList, this.text, this.status);
     messages.append(this.node);
   }
   say(text, bad = false) {
@@ -365,11 +383,12 @@ function consent(reply, text) {
 
 async function send() {
   const text = input.value.trim();
-  if (!text || busy) return;
+  if (!text || busy || !await chromeReady() || busy) return;
   const sent = mode === "chat" ? files : [];
-  $("#welcome").hidden = true;
+  showWelcome(false);
   const question = said(text, sent.map((file) => file.name));
   const reply = new Reply();
+  reply.node.classList.add("live");
   const body = { text, conversation, files: sent };
   if (mode === "mac") body.app = $("#app").value;
   input.value = "";
@@ -401,6 +420,7 @@ async function send() {
     question.classList.add("unsent");
   }
   run = null;
+  reply.node.classList.remove("live");
   working(false);
   mood(failed ? "hidden" : "awake");
   setTimeout(() => { if (!busy) mood("rest"); }, 2600);
@@ -419,6 +439,7 @@ function setMode(next) {
   $("#attach").hidden = next !== "chat";
   $("#files").hidden = next !== "chat";
   $("#app").hidden = next !== "mac";
+  $("#connect").hidden = true;
   checkTools();
 }
 
@@ -431,12 +452,74 @@ async function checkTools() {
   const asked = mode;
   const found = await api("tools").catch(() => null);
   if (!found || asked !== mode) return;
-  if (mode === "browser") notice.textContent = found.ghostab ? "Chrome conectado" : "O Chrome será conectado no envio";
+  if (mode === "browser") {
+    state.linked = found.linked;
+    $("#connect").hidden = found.linked;
+    if (found.linked) notice.textContent = found.ghostab ? "Chrome conectado" : "O Chrome será conectado no envio";
+  }
   if (mode === "mac") {
     const chosen = front || $("#app").value;
     $("#app").replaceChildren(el("option", { value: "" }, "Em qual app?"), ...found.apps.map((app) => el("option", { value: app.id }, app.name)));
     if (found.apps.some((app) => app.id === chosen)) $("#app").value = chosen;
   }
+}
+
+function copyText(text) {
+  const box = el("textarea");
+  box.value = text;
+  (document.querySelector("dialog[open]") || document.body).append(box);
+  box.select();
+  const done = document.execCommand("copy");
+  box.remove();
+  return done;
+}
+
+function drawChrome(linked, sending) {
+  $("#chrome").classList.toggle("linked", linked);
+  $("#chromeTitle").textContent = linked ? "Chrome conectado" : "Conectar o Chrome";
+  $("#chromeNote").textContent = linked ? "O Matuta trabalha em uma aba própria e pede licença antes de cada passo."
+    : "Quem mexe no Chrome é o Ghostab, que já veio com o Matuta. Falta colocar a extensão lá, uma vez só.";
+  $("#chromeSteps").hidden = linked;
+  $("#chromeStatus").hidden = linked;
+  $("#chromeLater").textContent = linked ? "Fechar" : "Agora não";
+  $("#chromeGo").hidden = !linked || !sending;
+  $("#chromeGo").textContent = "Enviar o pedido";
+}
+
+async function connectChrome(sending = false) {
+  if ($("#chrome").open) return;
+  const mine = ++search;
+  const status = $("#chromeStatus");
+  $("#folderName").textContent = state.ghostab.split(/[\\/]/).at(-1);
+  status.textContent = "Procurando o Ghostab no Chrome";
+  drawChrome(false, sending);
+  $("#chrome").showModal();
+  $("#chrome").scrollTop = 0;
+  let trouble = await api("ghostab", { do: "start" }).then(() => "", explain);
+  while (mine === search && $("#chrome").open) {
+    const found = await api("tools").catch((error) => ({ problem: explain(error) }));
+    if (mine !== search || !$("#chrome").open) return;
+    if (found.ghostab) {
+      state.linked = true;
+      drawChrome(true, sending);
+      $("#chrome").scrollTop = 0;
+      party();
+      $(sending ? "#chromeGo" : "#chromeLater").focus();
+      checkTools();
+      return;
+    }
+    status.textContent = found.problem || trouble || "Esperando o Ghostab aparecer no Chrome. O Matuta avisa aqui.";
+    status.classList.toggle("bad", Boolean(found.problem || trouble));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+}
+
+async function chromeReady() {
+  if (mode !== "browser" || state.linked || !state.ghostab) return true;
+  const found = await api("tools").catch(() => ({}));
+  state.linked = Boolean(found.linked);
+  if (!state.linked) connectChrome(true);
+  return state.linked;
 }
 
 function drawTalks() {
@@ -464,7 +547,7 @@ async function refresh() {
 function clear() {
   conversation = null;
   messages.replaceChildren();
-  $("#welcome").hidden = false;
+  showWelcome(true);
   scroller.scrollTop = 0;
   drawTalks();
 }
@@ -480,7 +563,7 @@ async function openTalk(id) {
   }
   clear();
   conversation = id;
-  $("#welcome").hidden = true;
+  showWelcome(false);
   for (const message of talk.messages) {
     if (message.role === "user") {
       said(message.text ?? message.content, message.files);
@@ -535,6 +618,8 @@ function drawOptions() {
     select.value = String(state.prefs[name]);
     return el("div", { class: "option" }, el("label", { for: "option-" + name }, state.names[name]), select);
   }));
+  if (state.ghostab) $("#options").append(el("div", { class: "option" }, el("span", {}, "Chrome, pelo Ghostab"),
+    el("button", { type: "button", class: "act", on: { click: () => { $("#settings").close(); connectChrome(); } } }, state.linked ? "Conferir a conexão" : "Conectar o Chrome")));
 }
 
 function setFiles(next) {
@@ -602,6 +687,27 @@ $("#tune").addEventListener("click", () => {
   $("#settings").showModal();
 });
 $("#attach").addEventListener("click", () => $("#picker").click());
+$("#connect").addEventListener("click", () => connectChrome());
+$("#openChrome").addEventListener("click", async () => {
+  const copied = copyText("chrome://extensions");
+  const { ok } = await api("ghostab", { do: "chrome" }).catch(() => ({ ok: false }));
+  $("#pageNote").textContent = (ok ? "" : "Não achei o Chrome. Abra-o você. ")
+    + (copied ? "Endereço copiado: cole na barra do Chrome e aperte Enter." : "Digite chrome://extensions na barra do Chrome e aperte Enter.");
+});
+$("#openFolder").addEventListener("click", async () => {
+  const { ok } = await api("ghostab", { do: "folder" }).catch(() => ({ ok: false }));
+  if (!ok) $("#folderNote").textContent = `A pasta não abriu. Ela fica em ${state.ghostab}`;
+});
+$("#copyFolder").addEventListener("click", () => {
+  $("#folderNote").textContent = copyText(state.ghostab) ? "Caminho copiado. Clique em Carregar sem compactação e cole-o na janela que abrir." : state.ghostab;
+});
+$("#chrome").addEventListener("close", () => {
+  if (!state.linked && power === "on") api("ghostab", { do: "stop" }).catch(() => {});
+});
+$("#chromeGo").addEventListener("click", () => {
+  $("#chrome").close();
+  send();
+});
 $("#picker").addEventListener("change", async (event) => {
   await addFiles(event.target.files);
   event.target.value = "";
@@ -625,6 +731,21 @@ document.querySelectorAll(".booklet").forEach((booklet) => booklet.addEventListe
 document.querySelectorAll("dialog [data-close]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
 
 $(".sleeper").append($(".jabuti").cloneNode(true));
-$(".dawn").append($(".welcome .sun").cloneNode(true));
+$(".meet .view").append($(".jabuti").cloneNode(true), $(".friends .ghost").cloneNode(true));
+$(".walk").addEventListener("click", () => {
+  $(".walk").classList.remove("jump");
+  void $(".walk").offsetWidth;
+  $(".walk").classList.add("jump");
+});
+document.addEventListener("pointermove", (event) => {
+  const { left, top, width, height } = $(power === "on" ? ".walk" : ".sleeper").getBoundingClientRect();
+  const x = event.clientX - left - width * 0.85;
+  const y = event.clientY - top - height * 0.4;
+  const far = Math.hypot(x, y) || 1;
+  const reach = Math.min(1, far / 160);
+  root.style.setProperty("--look-x", `${(x / far * 4 * reach - 1).toFixed(1)}px`);
+  root.style.setProperty("--look-y", `${(y / far * 4 * reach).toFixed(1)}px`);
+}, { passive: true });
+document.addEventListener("visibilitychange", () => root.toggleAttribute("data-away", document.hidden));
 setPower("off");
 refresh().then(() => setMode("chat"));

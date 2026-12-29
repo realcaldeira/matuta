@@ -27,13 +27,13 @@ WEB = Path(__file__).resolve().parent / "web"
 BUNDLED_GHOSTAB = Path(sys.executable).resolve().parents[1] / "ghostab"
 SYSTEM = dict(darwin="mac", win32="windows").get(sys.platform, "linux")
 PAGES = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
-         **{f"/fonts/{name}": (f"fonts/{name}", "font/woff2") for name in ("condensed-700.woff2", "condensed-800.woff2")}}
+         **{f"/fonts/{name}": (f"fonts/{name}", "font/woff2") for name in ("lilita-one.woff2", "nunito.woff2")}}
 SETTINGS = ("foco", "estilo", "pensar", "idioma", "temperatura", "limite", "contexto", "memoria", "motor")
 POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; "
           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 FILES_LIMIT = 14000
 WEEK = 7 * 24 * 3600
-LOCKED = {"chat", "browse", "mac", "prefs", "conversations"}
+LOCKED = {"ghostab", "chat", "browse", "mac", "prefs", "conversations"}
 BODY_LIMIT = 300_000
 FAILURES = (OSError, ValueError, subprocess.TimeoutExpired, http.client.HTTPException, tools.ToolError)
 
@@ -158,6 +158,22 @@ class App:
         marks = dict(ghostab="cli.cjs", rasante="Contents/MacOS/Rasante")
         found = {name: next((str(p) for p in options if p and Path(p, marks[name]).is_file()), None) for name, options in places.items()}
         return {name: place for name, place in found.items() if place}
+
+    @property
+    def linked(self):
+        """Remembers that the extension is already in Chrome."""
+        return (self.folder / "chrome-conectado").is_file()
+
+    def link(self, on):
+        file = self.folder / "chrome-conectado"
+        with contextlib.suppress(OSError):
+            file.touch() if on else file.unlink(missing_ok=True)
+
+    def look_at_chrome(self):
+        on, problem = self.ghostab.look() if self.ghostab else (False, None)
+        if on and not self.linked:
+            self.link(True)
+        return dict(ghostab=on, linked=self.linked, problem=problem)
 
     def unpack_ghostab(self):
         """Chrome needs the extension in a folder that does not move when the app is updated."""
@@ -342,8 +358,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/state":
                 return self.reply(200, self.state())
             if path == "/api/tools":
-                return self.reply(200, dict(ghostab=bool(self.app.ghostab and self.app.ghostab.connected()),
-                                            apps=tools.running_apps() if self.app.rasante else []))
+                return self.reply(200, dict(self.app.look_at_chrome(), apps=tools.running_apps() if self.app.rasante else []))
             if path.startswith("/api/conversations/"):
                 return self.reply(200, self.app.load(item))
             if path.startswith("/api/shots/") and re.fullmatch(r"\d+\.jpg", item) and (self.app.shots / item).is_file():
@@ -355,7 +370,7 @@ class Handler(BaseHTTPRequestHandler):
             file.unlink()
             return self.reply(200, dict(ok=True))
         elif self.command == "POST" and not item:
-            action = dict(setup=self.prepare, chat=self.chat, browse=self.browse, mac=self.mac, prefs=self.prefs, decision=self.decision, stop=self.stop, power=self.power).get(name)
+            action = dict(setup=self.prepare, ghostab=self.link_chrome, chat=self.chat, browse=self.browse, mac=self.mac, prefs=self.prefs, decision=self.decision, stop=self.stop, power=self.power).get(name)
             if action and path.startswith("/api/"):
                 return action(self.body())
         raise Refused(404, "Não encontrado.")
@@ -376,7 +391,8 @@ class Handler(BaseHTTPRequestHandler):
         on = self.app.is_on()
         return dict(on=on, need=None if on or engine_ready() else setup.need(), system=SYSTEM, engine=menu.BINARIO.is_file(), prefs={k: self.app.prefs[k] for k in SETTINGS}, names={k: menu.NOMES[k] for k in SETTINGS},
                     choices={k: menu.ESCOLHAS.get(k, ["auto", 0, 0.2, 0.6, 1]) for k in SETTINGS},
-                    conversations=self.app.listing(), ghostab=bool(self.app.ghostab), rasante=bool(self.app.rasante))
+                    conversations=self.app.listing(), ghostab=str(self.app.ghostab.cli.parent) if self.app.ghostab else None, linked=self.app.linked,
+                    rasante=bool(self.app.rasante))
 
     def prefs(self, body):
         name = body.get("name")
@@ -482,6 +498,25 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("A resposta veio vazia. Desligue o raciocínio ou aumente o limite nos ajustes.")
             emit(dict(type="done", cut=result["cut"], stopped=result["stopped"]))
 
+    def link_chrome(self, body):
+        if not self.app.ghostab:
+            raise Refused(400, "O Ghostab não foi encontrado. Instale o Matuta de novo.")
+        order = body.get("do")
+        if order == "start":
+            try:
+                self.app.ghostab.begin()
+            except tools.ToolError as error:
+                raise Refused(502, str(error)) from None
+            return self.reply(200, dict(ok=True))
+        if order == "stop":
+            self.app.ghostab.close()
+            return self.reply(200, dict(ok=True))
+        if order == "chrome":
+            return self.reply(200, dict(ok=tools.open_chrome(SYSTEM)))
+        if order == "folder":
+            return self.reply(200, dict(ok=tools.show_folder(SYSTEM, self.app.ghostab.cli.parent)))
+        raise Refused(400, "Pedido inválido.")
+
     def browse(self, body):
         text, _, _ = self.question(dict(body, files=[]))
         if not self.app.ghostab:
@@ -505,7 +540,12 @@ class Handler(BaseHTTPRequestHandler):
                     except queue.Empty:
                         emit(dict(type="ping"))
             emit(dict(type="status", text="Conectando ao Chrome"))
-            self.app.ghostab.ready()
+            try:
+                self.app.ghostab.ready()
+            except tools.ToolError:
+                self.app.link(False)
+                raise
+            self.app.link(True)
             emit(dict(type="status", text="Olhando a página"))
             recent = [dict(role=m["role"], content=m["content"]) for m in talk["messages"]]
             result, talk["tab"] = tools.browse(text, recent, talk.get("tab"), self.app.ghostab, self.app.ask_step(run), record, decide)

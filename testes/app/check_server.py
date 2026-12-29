@@ -31,9 +31,9 @@ def main():
 
         page = opener.open(link, timeout=10).read().decode()
         assert "Ligar o modelo" in page
-        assert opener.open(origin + "/fonts/condensed-700.woff2", timeout=10).read(4) == b"wOF2"
+        assert opener.open(origin + "/fonts/lilita-one.woff2", timeout=10).read(4) == b"wOF2"
         state = ask("/api/state")[1][0]
-        assert (state["on"], state["need"], state["ghostab"]) == (False, "model", True), state
+        assert (state["on"], state["need"], Path(state["ghostab"]).name) == (False, "model", "ghostab"), state
         assert ask("/api/chat", dict(text="oi"))[0] == 409
         assert ask("/api/setup", {})[1][-1]["type"] == "done"
         assert fake.models == {PROFILE}

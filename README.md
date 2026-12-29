@@ -14,7 +14,9 @@
 
 Mac com chip Apple e macOS 14, Windows 10 ou Ubuntu e Debian de 64 bits. Em outro Linux, use o [AppImage](https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Linux.AppImage). Recomendado: 16 GB de memória.
 
-Conversa, escreve código e usa o Chrome para você. Na primeira vez, o app mostra como instalar o [Ollama](https://ollama.com/download) e baixa o modelo (7,3 GB). Depois, um botão liga e desliga. O sistema avisa que não conhece o desenvolvedor: veja [como abrir](docs/app.md#instalar).
+![Tela inicial do app: um jabuti de chapéu de palha no sertão, com sugestões de conversa e os modos Conversar e Navegador](docs/img/app.png)
+
+Conversa, escreve código e usa o Chrome para você: o Ghostab já vem junto, e o app mostra como [conectar o Chrome](docs/app.md#o-navegador) em três passos. Na primeira vez, o app mostra como instalar o [Ollama](https://ollama.com/download) e baixa o modelo (7,3 GB). Depois, um botão liga e desliga. O sistema avisa que não conhece o desenvolvedor: veja [como abrir](docs/app.md#instalar).
 
 ## Usar no terminal
 
@@ -248,4 +250,4 @@ Na prova original, o Gemma trocou `paraCamel` por `forCamel`. O menu agora tenta
 
 **Para ir além:** [Guia completo](docs/guia.md) · [Como o Gemma entrou](docs/gemma.md) · [Resultados](docs/resultados.md), [estudo](docs/estudo.md) e [reprodução](docs/reproduzir.md) da versão anterior · [Pendências](PENDENCIAS.md)
 
-<sub>O código do Matuta usa a <a href="LICENSE">licença MIT</a>. A fonte dos títulos do app, Barlow Condensed, usa a <a href="menu/web/fonts/OFL.txt">OFL</a>. O Gemma é do Google, e a licença dele está na <a href="https://huggingface.co/unsloth/gemma-4-12b-it-GGUF">página dos pesos em GGUF</a>, convertidos pela Unsloth.</sub>
+<sub>O código do Matuta usa a <a href="LICENSE">licença MIT</a>. As fontes do app, Lilita One e Nunito, usam a <a href="menu/web/fonts/OFL.txt">OFL</a>. O Gemma é do Google, e a licença dele está na <a href="https://huggingface.co/unsloth/gemma-4-12b-it-GGUF">página dos pesos em GGUF</a>, convertidos pela Unsloth.</sub>

@@ -64,7 +64,7 @@ function show() {
 
 function createWindow() {
   window = new BrowserWindow({
-    width: 1080, height: 760, minWidth: 436, minHeight: 600, title: "Matuta", backgroundColor: "#17130a",
+    width: 1080, height: 760, minWidth: 436, minHeight: 600, title: "Matuta", backgroundColor: "#171347",
     icon: process.platform === "linux" ? path.join(__dirname, "icon.png") : undefined,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, partition: "matuta" }
   });

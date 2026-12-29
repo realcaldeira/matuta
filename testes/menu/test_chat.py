@@ -205,7 +205,7 @@ class Local(unittest.TestCase):
         self.app.power = True
         self.server = chat.serve(self.app, 0)
         self.port = self.server.server_address[1]
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, args=(0.02,), daemon=True).start()
         self.addCleanup(self.app.close)
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -432,7 +432,9 @@ class Launch(unittest.TestCase):
         self.process = subprocess.Popen([sys.executable, "-IB", self.folder / "chat.py"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         text=True, env={**os.environ, "HOME": folder.name})
         self.addCleanup(self.process.stdout.close)
+        self.addCleanup(self.process.wait)
         self.addCleanup(self.process.kill)
+        self.addCleanup(self.process.stdin.close)
 
     def test_the_app_gets_a_working_link_and_closing_it_ends_everything(self):
         link = json.loads(self.process.stdout.readline())["url"]
@@ -498,11 +500,93 @@ class Bundled(unittest.TestCase):
                 browser.close()
                 self.assertEqual(sum(call.args[0] == "stop" for call in browser._run.mock_calls), expected)
 
-    def test_the_first_use_explains_how_to_add_the_extension(self):
+    def test_an_extension_that_left_chrome_points_to_the_guide(self):
         browser = tools.Ghostab(self.bundle, self.folder)
         browser._run = mock.Mock(side_effect=lambda *args, **_: dict(ready=False, error="extension-disconnected") if args[0] == "start" else {})
-        with self.assertRaisesRegex(tools.ToolError, "chrome://extensions"):
+        with self.assertRaisesRegex(tools.ToolError, "Conectar o Chrome"):
             browser.ready()
+
+
+class Connect(Local):
+    def setUp(self):
+        super().setUp()
+        folder = self.folder / "ghostab"
+        folder.mkdir()
+        (folder / "cli.cjs").touch()
+        self.answer = dict(error="bridge-not-running", connected=False)
+        self.app.ghostab = self.browser = tools.Ghostab(folder, self.folder)
+        self.browser._run = mock.Mock(side_effect=lambda *args, **_: self.answer)
+        self.browser._command = lambda *args: dict(args=[sys.executable, "-c", "import time; time.sleep(60)"])
+
+    def ask(self, **body):
+        response, data = self.request("POST", "/api/ghostab", body)
+        return response.status, json.loads(data)
+
+    def tools(self):
+        return json.loads(self.request("GET", "/api/tools")[1])
+
+    def test_waiting_for_the_extension_does_not_hold_the_page(self):
+        self.assertEqual(self.ask(do="start"), (200, dict(ok=True)))
+        first = self.browser.starting
+        self.assertIsNone(first.poll())
+        self.ask(do="start")
+        self.assertIs(self.browser.starting, first)
+        self.assertEqual(self.ask(do="stop")[0], 200)
+        self.assertIsNotNone(first.poll())
+        self.assertEqual(self.browser._run.mock_calls[-1].args, ("stop",))
+
+    def test_a_bridge_of_someone_else_is_never_stopped(self):
+        self.answer = dict(connected=False)
+        self.ask(do="start")
+        self.ask(do="stop")
+        self.assertNotIn(mock.call("stop"), [mock.call(*call.args) for call in self.browser._run.mock_calls])
+
+    def test_once_connected_the_app_remembers(self):
+        self.assertEqual(self.tools(), dict(ghostab=False, linked=False, problem=None, apps=[]))
+        self.answer = dict(connected=True)
+        self.assertTrue(self.tools()["linked"])
+        self.answer = dict(connected=False)
+        self.assertEqual((self.tools()["ghostab"], self.tools()["linked"]), (False, True))
+        self.assertTrue(json.loads(self.request("GET", "/api/state")[1])["linked"])
+
+    def test_an_extension_that_left_is_forgotten(self):
+        self.app.link(True)
+        self.answer = dict(ready=False, error="extension-disconnected")
+        self.assertEqual(self.request("POST", "/api/browse", dict(text="abre example.com"))[0].status, 200)
+        self.assertFalse(self.app.linked)
+
+    def test_a_taken_port_is_told(self):
+        self.answer = dict(error="port-in-use")
+        self.assertIn("3939", self.tools()["problem"])
+
+    def test_buttons_open_chrome_and_the_folder(self):
+        for system in ("mac", "windows", "linux"):
+            with self.subTest(system=system), mock.patch.object(chat, "SYSTEM", system), mock.patch.object(tools, "launch", return_value=True) as launch, \
+                    mock.patch.object(tools, "windows_chrome", return_value="chrome.exe"), mock.patch.object(tools.shutil, "which", return_value="/usr/bin/chrome"):
+                self.assertEqual(self.ask(do="chrome"), (200, dict(ok=True)))
+                self.assertEqual(self.ask(do="folder"), (200, dict(ok=True)))
+                self.assertIn("hrome", str(launch.mock_calls[0].args))
+                self.assertIn(str(self.folder), str(launch.mock_calls[1].args))
+
+    def test_a_missing_chrome_is_told(self):
+        with mock.patch.object(chat, "SYSTEM", "linux"), mock.patch.object(tools.shutil, "which", return_value=None):
+            self.assertEqual(self.ask(do="chrome"), (200, dict(ok=False)))
+        self.assertFalse(tools.launch(["/nao/existe"]))
+
+    def test_nothing_happens_while_the_model_is_off(self):
+        self.app.power = False
+        self.assertEqual(self.ask(do="start")[0], 409)
+        self.browser._run.assert_not_called()
+
+    def test_unknown_orders_are_refused(self):
+        self.assertEqual(self.ask(do="rm")[0], 400)
+
+    def test_the_packaged_libraries_stay_inside_the_app(self):
+        with mock.patch.object(sys, "frozen", True, create=True), mock.patch.dict(os.environ, LD_LIBRARY_PATH="/app", LD_LIBRARY_PATH_ORIG="/fora"), \
+                mock.patch.object(tools.subprocess, "Popen") as popen:
+            popen.return_value.wait.return_value = 0
+            self.assertTrue(tools.launch(["x"]))
+        self.assertEqual(popen.call_args.kwargs["env"]["LD_LIBRARY_PATH"], "/fora")
 
 
 if __name__ == "__main__":

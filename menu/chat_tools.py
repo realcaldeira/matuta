@@ -4,7 +4,9 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import threading
 import time
 import unicodedata
 from pathlib import Path
@@ -33,6 +35,7 @@ RISKY = re.compile(r"\b(?:envi\w*|send|submit\w*|submeter|apag\w*|exclu\w*|delet
                    r"sair|logout|log out|sign out|encerr\w*|cancel\w*|pedir|order|reserv\w*|book)\b")
 SECRET = re.compile(r"\b(?:senha\w*|password\w*|passcode|cvv|cvc|cartao|card number|codigo de seguranca|security code|token|pin)\b")
 BROWSERS = {"com.google.Chrome", "com.apple.Safari", "org.mozilla.firefox", "com.microsoft.edgemac", "com.brave.Browser", "company.thebrowser.Browser"}
+EXTENSIONS = "chrome://extensions"
 
 
 class ToolError(Exception):
@@ -204,18 +207,68 @@ def browse(request, recent, tab, browser, ask_model, emit, decide):
     return f"Parei depois de {MAX_STEPS} passos sem terminar. Diga o que falta e eu continuo na mesma aba.", tab
 
 
+def launch(command):
+    """Opens another program. The packaged server must not pass its own libraries on."""
+    environment = dict(os.environ)
+    if getattr(sys, "frozen", False):
+        environment.pop("LD_LIBRARY_PATH", None)
+        if "LD_LIBRARY_PATH_ORIG" in environment:
+            environment["LD_LIBRARY_PATH"] = environment.pop("LD_LIBRARY_PATH_ORIG")
+    quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        process = subprocess.Popen(command, env=environment, start_new_session=os.name == "posix", **quiet)
+    except OSError:
+        return False
+    try:
+        return process.wait(timeout=2) == 0 or os.name == "nt"
+    except subprocess.TimeoutExpired:
+        threading.Thread(target=process.wait, daemon=True).start()
+        return True
+
+
+def windows_chrome():
+    import winreg
+    for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            return winreg.QueryValue(root, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe").strip('"')
+        except OSError:
+            continue
+    return None
+
+
+def open_chrome(system):
+    if system == "mac":
+        return launch(["/usr/bin/open", "-a", "Google Chrome", EXTENSIONS])
+    if system == "windows":
+        program = windows_chrome()
+    else:
+        program = next(filter(None, map(shutil.which, ("google-chrome-stable", "google-chrome", "chromium", "chromium-browser"))), None)
+    return bool(program) and launch([program])
+
+
+def show_folder(system, folder):
+    if system == "mac":
+        return launch(["/usr/bin/open", "-R", str(folder)])
+    if system == "windows":
+        return launch(f'explorer /select,"{folder}"')
+    return launch(["xdg-open", str(Path(folder).parent)])
+
+
 class Ghostab:
     def __init__(self, root, shots):
-        self.cli, self.shots, self.count, self.started = Path(root) / "cli.cjs", Path(shots), 0, False
+        self.cli, self.shots, self.count, self.started, self.starting = Path(root) / "cli.cjs", Path(shots), 0, False, None
 
-    def _run(self, *args, timeout=40):
+    def _command(self, *args):
         lent = os.environ.get("MATUTA_NODE")
         node = lent or shutil.which("node")
         if not node:
             raise ToolError("O Navegador precisa do Node.js. Instale pelo site nodejs.org, saia do Matuta e abra de novo.")
+        return dict(args=[node, str(self.cli), *args], env={**os.environ, "GHOSTAB_GROUP": "Matuta", **({"ELECTRON_RUN_AS_NODE": "1"} if lent else {})})
+
+    def _run(self, *args, timeout=40):
+        command = self._command(*args)
         try:
-            result = subprocess.run([node, str(self.cli), *args], capture_output=True, encoding="utf-8", errors="replace", timeout=timeout,
-                                    env={**os.environ, "GHOSTAB_GROUP": "Matuta", **({"ELECTRON_RUN_AS_NODE": "1"} if lent else {})})
+            result = subprocess.run(**command, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
             body = json.loads(result.stdout)
         except subprocess.TimeoutExpired:
             raise ToolError("O Ghostab não respondeu a tempo.") from None
@@ -225,11 +278,27 @@ class Ghostab:
             raise ToolError("O Ghostab não respondeu como esperado.")
         return body
 
-    def connected(self):
+    def look(self):
+        """Whether Chrome is connected, and what stops it when waiting will not help."""
         try:
-            return self._run("status", timeout=6).get("connected") is True
-        except ToolError:
-            return False
+            body = self._run("status", timeout=6)
+        except ToolError as error:
+            return False, str(error)
+        taken = body.get("error") in ("port-in-use", "bridge-unreachable", "bridge-not-responding")
+        return body.get("connected") is True, "Outro programa usa a porta 3939, a do Ghostab. Feche esse programa e tente de novo." if taken else None
+
+    def connected(self):
+        return self.look()[0]
+
+    def begin(self):
+        """Opens the door for the extension without waiting for it."""
+        if self.starting and self.starting.poll() is None:
+            return
+        body = self._run("status", timeout=6)
+        if body.get("connected") is True:
+            return
+        self.started = self.started or body.get("error") == "bridge-not-running"
+        self.starting = subprocess.Popen(**self._command("start"), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def ready(self):
         if self.connected():
@@ -237,12 +306,15 @@ class Ghostab:
         body = self._run("start", timeout=60)
         self.started = self.started or body.get("bridge") == "started"
         if body.get("error") == "extension-disconnected":
-            raise ToolError("O Chrome não respondeu. Deixe o Chrome aberto. Se for a primeira vez, abra chrome://extensions nele, ligue o "
-                            f"Modo do desenvolvedor, clique em Carregar sem compactação e escolha a pasta {self.cli.parent}")
+            raise ToolError("O Chrome não respondeu. Deixe o Chrome aberto e envie de novo. Se o Ghostab saiu de lá, clique em Conectar o Chrome.")
         if not body.get("ready"):
             raise ToolError("O Ghostab não conectou. " + str(body.get("fix") or "Abra o Chrome e confira se a extensão está ligada."))
 
     def close(self):
+        if self.starting:
+            self.starting.kill()
+            self.starting.wait()
+            self.starting = None
         if self.started:
             self.started = False
             try:

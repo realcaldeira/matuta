@@ -19,7 +19,7 @@ import WebKit
     web = WKWebView(frame: .zero, configuration: settings)
     web.navigationDelegate = self
     web.uiDelegate = self
-    web.underPageBackgroundColor = NSColor(red: 0.09, green: 0.075, blue: 0.04, alpha: 1)
+    web.underPageBackgroundColor = NSColor(red: 0.09, green: 0.075, blue: 0.278, alpha: 1)
     window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1080, height: 760), styleMask: [.titled, .closable, .miniaturizable, .resizable],
                       backing: .buffered, defer: false)
     window.title = "Matuta"
@@ -84,6 +84,9 @@ import WebKit
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     if let bundled = Bundle.main.resourceURL?.appending(path: "server/matuta-server"), FileManager.default.isExecutableFile(atPath: bundled.path) {
       process.executableURL = bundled
+      if let node = Bundle.main.resourceURL?.appending(path: "node/node"), FileManager.default.isExecutableFile(atPath: node.path) {
+        process.environment = ProcessInfo.processInfo.environment.merging(["MATUTA_NODE": node.path]) { _, new in new }
+      }
     } else {
       process.executableURL = URL(filePath: python())
       process.arguments = ["-IB", folder.appending(path: "chat.py").path]

@@ -22,12 +22,13 @@ Recomendado: 16 GB de memória. Sem placa de vídeo compatível, o modelo respon
 
 ### O navegador
 
-O Ghostab já vem no app. Falta só pôr a extensão no Chrome, uma vez:
+O [Ghostab](https://github.com/realcaldeira/Ghostab) já vem no app. Falta colocar a extensão no Chrome, uma vez só. Escolha **Navegador** e clique em **Conectar o Chrome** (o botão também está em **Ajustes**):
 
-1. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor**.
-2. Clique em **Carregar sem compactação** e escolha a pasta `ghostab` dos dados do Matuta (o app mostra o caminho completo se ela faltar).
+1. **Abrir o Chrome** copia o endereço `chrome://extensions`. Cole na barra do Chrome e aperte Enter.
+2. Ligue o **Modo do desenvolvedor**, no alto da página, à direita.
+3. **Mostrar a pasta** abre a pasta do Ghostab. Arraste-a para a página, ou clique em **Carregar sem compactação** e escolha essa pasta.
 
-No Mac, este modo também precisa do [Node.js](https://nodejs.org).
+O Matuta percebe sozinho quando a extensão entra. Se ela já estava no Chrome, pode levar meio minuto para responder.
 
 ### Montar a partir do código, no Mac
 
@@ -35,7 +36,7 @@ No Mac, este modo também precisa do [Node.js](https://nodejs.org).
 python3 scripts/instalar.py --app
 ```
 
-Usa o perfil que já está no Ollama e o motor em Rust, se estiver instalado. Precisa das ferramentas da Apple (`xcode-select --install`). O instalador procura o Ghostab e o Rasante ao lado deste projeto. Em outro lugar, use `--ghostab pasta` e `--rasante caminho/Rasante.app`.
+Usa o perfil que já está no Ollama e o motor em Rust, se estiver instalado. Precisa das ferramentas da Apple (`xcode-select --install`). Montado assim, o modo Navegador usa o [Node.js](https://nodejs.org) que estiver no Mac; o do download já vem no app. O instalador procura o Ghostab e o Rasante ao lado deste projeto. Em outro lugar, use `--ghostab pasta` e `--rasante caminho/Rasante.app`.
 
 ## Usar
 
