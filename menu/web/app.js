@@ -6,8 +6,9 @@ const input = $("#input");
 const hints = {
   chat: "Pergunte ou peça um código",
   browser: "Diga o que fazer no Chrome. Ex.: abre g1.globo.com e me diz a manchete",
-  mac: "Diga o que fazer no Mac. Ex.: abre a Calculadora"
+  mac: "Diga qual app abrir. Ex.: abre a Calculadora"
 };
+const links = { ghostab: "https://github.com/realcaldeira/Ghostab", rasante: "https://github.com/realcaldeira/rasante", rasanteDownload: "https://github.com/realcaldeira/rasante/releases/latest" };
 const moods = { chat: "Pensando", browser: "Conectando ao Chrome", mac: "Chamando o Rasante" };
 let state = { conversations: [], prefs: {} };
 let conversation = null;
@@ -16,6 +17,8 @@ let run = null;
 let busy = false;
 let files = [];
 let folder = null;
+let tab = null;
+let apps = [];
 let sticky = true;
 let front = "";
 let power = "off";
@@ -264,7 +267,7 @@ class Reply {
     this.status = el("p", { class: "note", role: "status" });
     this.stepList = el("ol", { class: "steps", hidden: true });
     this.thoughtText = el("div");
-    this.thought = el("details", { class: "thought", hidden: true }, el("summary", {}, "Raciocínio"), this.thoughtText);
+    this.thought = el("details", { class: "thought", hidden: true, open: state.reasoning }, el("summary", {}, "Raciocínio"), this.thoughtText);
     this.text = el("div", { class: "text" });
     this.node = el("div", { class: "turn reply" }, this.thought, this.stepList, this.text, this.status);
     messages.append(this.node);
@@ -298,12 +301,14 @@ class Reply {
     const choices = step.status === "waiting" && live ? el("div", { class: "pick" },
       el("button", { type: "button", class: "act main", on: { click: answer("yes") } }, step.manual ? "Já preenchi, continuar" : "Fazer este passo"),
       step.manual || step.reason ? null : el("button", { type: "button", class: "act", on: { click: answer("all") } }, "Fazer e seguir sem perguntar"),
+      tab ? el("button", { type: "button", class: "act", on: { click: () => goToTab((text) => this.say(text, true)) } }, "Ir para a aba") : null,
       el("button", { type: "button", class: "act", on: { click: answer("no") } }, "Parar aqui")) : null;
     const outcome = { failed: "Não deu certo. O Matuta vai tentar outro caminho.", refused: "Não foi feito." }[step.status];
     const shot = step.shot ? el("img", { src: "/api/shots/" + step.shot, alt: "Página depois do passo " + step.number }) : null;
     const node = el("li", { class: "step", "data-status": step.status }, el("span", { class: "mark", "aria-hidden": "true" }, String(step.number)),
       el("div", {}, el("b", {}, step.title), step.thought ? el("p", {}, step.thought) : null,
-        step.reason && step.status === "waiting" ? el("p", { class: "why" }, step.reason) : null, outcome ? el("p", {}, outcome) : null, choices,
+        step.reason && step.status === "waiting" ? el("p", { class: "why" }, step.reason) : null, outcome ? el("p", {}, outcome) : null,
+        step.free && step.status === "done" ? el("p", { class: "free" }, "Feito sem perguntar, como você escolheu.") : null, choices,
         shot && el("button", { type: "button", "aria-label": "Ampliar a página do passo " + step.number, on: { click: () => { $("#shot img").src = shot.src; $("#shot").showModal(); } } }, shot)));
     if (step.node) step.node.replaceWith(node);
     else this.stepList.append(node);
@@ -318,14 +323,15 @@ class Reply {
   receive(event) {
     if (event.type === "content" || event.type === "thinking") {
       this[event.type] += event.text;
-      this.thought.open = event.type === "thinking";
-      this.say(event.type === "thinking" ? "Raciocinando" : "");
+      if (event.type === "content") this.say("");
+      else if (!this.content) this.say("Raciocinando");
       this.draw();
     } else if (event.type === "replace") {
       this.content = event.text;
       this.draw();
     } else if (event.type === "status") this.say(event.text);
     else if (event.type === "trimmed") this.trimmed = true;
+    else if (event.type === "tab") setTab(event.tab);
     else if (event.type === "step") this.step(event);
     else if (event.type === "error") throw new Error(event.text);
     else if (event.type === "done") {
@@ -382,8 +388,43 @@ function consent(reply, text) {
   });
 }
 
+function pickApp(reply) {
+  return new Promise((resolve) => {
+    const choose = (id) => () => { pick.remove(); resolve(id); };
+    const pick = el("div", { class: "pick" }, ...apps.map((app) => el("button", { type: "button", class: "act", on: { click: choose(app.id) } }, app.name)),
+      el("button", { type: "button", class: "act", on: { click: choose(null) } }, "Cancelar"));
+    reply.say(apps.length ? "Em qual app?" : "Abra o app em que você quer agir e envie de novo.");
+    reply.node.append(pick);
+    mood("waiting");
+    follow(true);
+    pick.firstChild.focus();
+  });
+}
+
+async function ask(path, body, reply) {
+  for (;;) {
+    try {
+      return await stream(path, body, reply);
+    } catch (error) {
+      if (error.need === "cloud") {
+        if (!await consent(reply, error.message)) throw Object.assign(new Error("Pedido cancelado. Nada foi enviado."), { calm: true });
+        body.cloud = true;
+      } else if (error.need === "app") {
+        await loadApps();
+        body.app = await pickApp(reply);
+        if (!body.app) throw Object.assign(new Error("Pedido cancelado. Nada foi feito."), { calm: true });
+        $("#app").value = body.app;
+        drawWhere();
+      } else throw error;
+      mood("busy");
+      reply.say(moods.mac);
+    }
+  }
+}
+
 async function send() {
   const text = input.value.trim();
+  if (text && mode === "mac" && !state.rasante) return openKit();
   if (!text || busy || !await chromeReady() || busy) return;
   const sent = mode === "chat" ? [...files, ...folderPieces(text)] : [];
   showWelcome(false);
@@ -401,15 +442,7 @@ async function send() {
   const path = { chat: "chat", browser: "browse", mac: "mac" }[mode];
   let failed = false;
   try {
-    try {
-      await stream(path, body, reply);
-    } catch (error) {
-      if (error.need !== "cloud") throw error;
-      if (!await consent(reply, error.message)) throw Object.assign(new Error("Pedido cancelado. Nada foi enviado."), { calm: true });
-      mood("busy");
-      reply.say(moods.mac);
-      await stream(path, { ...body, cloud: true }, reply);
-    }
+    await ask(path, body, reply);
     if (reply.content) conversation = reply.conversation;
     if (files.length) setFiles([]);
   } catch (error) {
@@ -417,7 +450,6 @@ async function send() {
     reply.say(explain(error), failed);
     if (!input.value) input.value = text;
     grow();
-    if (error.need === "app") $("#app").focus();
     question.classList.add("unsent");
   }
   run = null;
@@ -430,6 +462,7 @@ async function send() {
 
 async function stop() {
   if (run) await api("stop", { run }).catch(() => {});
+  else $(".live .pick button:last-child")?.click();
 }
 
 function setMode(next) {
@@ -440,9 +473,155 @@ function setMode(next) {
   $("#attach").hidden = next !== "chat";
   $("#files").hidden = next !== "chat";
   $("#attachFolder").hidden = next !== "chat";
-  $("#app").hidden = next !== "mac";
+  $("#where").hidden = next !== "mac";
+  $("#effort").hidden = next === "mac";
+  drawAsk();
+  drawWhere();
+  setTab(tab);
   $("#connect").hidden = true;
   checkTools();
+}
+
+function listApps(found) {
+  const chosen = front || $("#app").value;
+  apps = found;
+  $("#app").replaceChildren(el("option", { value: "" }, "o app que eu citar"), ...apps.map((app) => el("option", { value: app.id }, app.name)));
+  if (apps.some((app) => app.id === chosen)) $("#app").value = chosen;
+  drawWhere();
+}
+
+async function loadApps() {
+  const found = await api("tools").catch(() => null);
+  if (found) listApps(found.apps);
+}
+
+function drawWhere() {
+  if (mode !== "mac") return;
+  const name = apps.find((app) => app.id === $("#app").value)?.name;
+  $("#where label").hidden = $("#app").hidden = !state.rasante;
+  input.placeholder = !state.rasante ? "Instale o Rasante para usar os apps do Mac por aqui" : name ? `O que fazer em ${name}? Ex.: clica em Arquivo` : hints.mac;
+  const tries = name ? [["clica em…", "clica em "], ["rola para baixo"], ["aperta Enter"]] : [["abre a Calculadora"], ["abre o Finder"], ["abre as Notas"]];
+  $("#tries").replaceChildren(...(state.rasante ? [el("span", {}, "Experimente"), ...tries.map(([title, text = title]) => el("button", { type: "button", on: { click: () => suggest(text) } }, title))]
+    : [el("span", {}, "O Rasante é o app que clica e abre coisas no Mac por você. Ele não está neste computador."), el("button", { type: "button", on: { click: openKit } }, "Ver como instalar")]));
+}
+
+function suggest(text) {
+  input.value = text;
+  grow();
+  mood("awake");
+  input.focus();
+}
+
+function setTab(next) {
+  tab = next;
+  $("#goTab").hidden = mode !== "browser" || !tab;
+}
+
+async function goToTab(tell) {
+  $("#goTab").disabled = true;
+  try {
+    await api("ghostab", { do: "tab", tab });
+  } catch (error) {
+    tell(explain(error));
+    if (error.status === 404) setTab(null);
+  }
+  $("#goTab").disabled = false;
+}
+
+function drawAsk() {
+  const items = (state.permissions || []).filter((item) => (item.id === "cloud") === (mode === "mac"));
+  const free = items.filter((item) => item.on).length;
+  $("#ask").hidden = mode === "chat" || !items.length || mode === "mac" && !state.rasante;
+  $("#ask").classList.toggle("on", free > 0);
+  $("#ask").textContent = mode === "mac" ? (free ? "Usa a IA sem perguntar" : "Pergunta antes de usar a IA") : !free ? "Pergunta antes" : free === items.length ? "Sem perguntar" : `Livre em ${free} de ${items.length}`;
+}
+
+function toggle(id, title, note, on, change) {
+  const box = el("input", { type: "checkbox", role: "switch", id, checked: on, on: { change: () => change(box.checked) } });
+  return el("label", { class: "switch", for: id }, el("span", {}, el("b", {}, title), el("small", {}, note)), box);
+}
+
+function drawFree() {
+  const change = (name) => async (on) => {
+    $("#freeNote").textContent = "";
+    try {
+      state.permissions = (await api("permissions", { name, on })).permissions;
+    } catch (error) {
+      $("#freeNote").textContent = explain(error);
+    }
+    drawFree();
+    drawAsk();
+    $("#free-" + name).focus();
+  };
+  const all = state.permissions.every((item) => item.on);
+  $("#freeItems").replaceChildren(toggle("free-all", "Tudo", "Não perguntar nada, em nenhum dos itens abaixo.", all, change("all")),
+    ...state.permissions.map((item) => toggle("free-" + item.id, item.name, item.note, item.on, change(item.id))));
+}
+
+function openFree() {
+  $("#freeNote").textContent = "";
+  drawFree();
+  $("#free").showModal();
+}
+
+function drawEffort() {
+  const levels = state.efforts || [];
+  const at = levels.findIndex((level) => level.id === state.effort);
+  if (at < 0) return;
+  $("#effort").dataset.level = at + 1;
+  $("#effortName").textContent = "Esforço " + levels[at].name.toLowerCase();
+  $("#efforts").replaceChildren(...levels.map((level, index) => el("button", { type: "button", "aria-pressed": String(index === at), "data-level": index + 1, on: { click: async () => {
+    $("#efforts").hidePopover();
+    try {
+      state.effort = (await api("effort", { value: level.id })).effort;
+      $("#notice").textContent = "";
+    } catch (error) {
+      $("#notice").textContent = explain(error);
+    }
+    drawEffort();
+    input.focus();
+  } } }, el("span", { class: "bars", "aria-hidden": "true" }, el("i"), el("i"), el("i"), el("i")), el("span", {}, el("b", {}, level.name), el("small", {}, level.note)))),
+  toggle("showThought", "Mostrar o raciocínio", at ? "Deixa aberto, em cada resposta, o caminho que o modelo fez." : "No esforço baixo ele não raciocina. Escolha outro para ver.", state.reasoning, async (on) => {
+    try {
+      state.reasoning = (await api("reasoning", { on })).reasoning;
+      document.querySelectorAll(".thought").forEach((thought) => { thought.open = state.reasoning; });
+    } catch (error) {
+      $("#notice").textContent = explain(error);
+    }
+    $("#showThought").checked = state.reasoning;
+  }));
+}
+
+function tool(art, title, about, status, good, ...actions) {
+  const picture = $(art).cloneNode(true);
+  return el("section", { class: "tool" }, picture, el("div", {}, el("h3", {}, title), el("p", {}, about), el("p", { class: good ? "good" : "missing" }, status),
+    el("div", { class: "pick" }, ...actions)));
+}
+
+function drawKit() {
+  const link = (title, href, main) => el("a", { class: main ? "act main" : "act", href, target: "_blank", rel: "noopener noreferrer" }, title);
+  const act = (title, click, main) => el("button", { type: "button", class: main ? "act main" : "act", on: { click } }, title);
+  const use = (next) => act("Usar agora", () => { $("#kit").close(); setMode(next); input.focus(); }, true);
+  const connect = (title, main) => act(title, () => { $("#kit").close(); connectChrome(); }, main);
+  const mac = state.system === "mac";
+  $("#kitItems").replaceChildren(
+    tool(".friends .ghost", "Ghostab", "Abre sites, clica e preenche no seu Chrome.", !state.ghostab ? "Não encontrado neste computador" : state.linked ? "Conectado ao Chrome" : "Falta conectar ao Chrome", state.linked,
+      ...(!state.ghostab ? [] : state.linked ? [use("browser"), connect("Conferir a conexão")] : [connect("Conectar o Chrome", true)]), link("Ver no GitHub", links.ghostab)),
+    tool(".friends .bird", "Rasante", "Abre apps, clica e escreve no Mac.", !mac ? "Com o Matuta, funciona só no Mac" : state.rasante ? "Instalado neste Mac" : "Falta instalar", mac && state.rasante,
+      ...(!mac ? [] : state.rasante ? [use("mac"), act("Abrir o Rasante", async () => {
+        await api("rasante", {}).catch((error) => { $("#kitNote").textContent = explain(error); });
+      })] : [link("Baixar o Rasante", links.rasanteDownload, true)]), link("Ver no GitHub", links.rasante)));
+}
+
+async function openKit() {
+  $("#kitNote").textContent = "";
+  drawKit();
+  $("#kit").showModal();
+  if (!state.ghostab) return;
+  const found = await api("tools").catch(() => null);
+  if (!found) return;
+  state.linked = found.linked;
+  drawKit();
 }
 
 async function checkTools() {
@@ -460,9 +639,7 @@ async function checkTools() {
     if (found.linked) notice.textContent = found.ghostab ? "Chrome conectado" : "O Chrome será conectado no envio";
   }
   if (mode === "mac") {
-    const chosen = front || $("#app").value;
-    $("#app").replaceChildren(el("option", { value: "" }, "Em qual app?"), ...found.apps.map((app) => el("option", { value: app.id }, app.name)));
-    if (found.apps.some((app) => app.id === chosen)) $("#app").value = chosen;
+    listApps(found.apps);
   }
 }
 
@@ -534,7 +711,10 @@ async function refresh() {
   try {
     state = await api("state");
     drawTalks();
-    document.querySelectorAll("[data-mac]").forEach((part) => { part.hidden = !state.rasante; });
+    document.querySelectorAll("[data-mac]").forEach((part) => { part.hidden = state.system !== "mac"; });
+    drawAsk();
+    drawEffort();
+    drawWhere();
     if (!state.on && power === "off" && state.need !== need) {
       need = state.need;
       setPower("off");
@@ -548,6 +728,7 @@ async function refresh() {
 
 function clear() {
   conversation = null;
+  setTab(null);
   messages.replaceChildren();
   showWelcome(true);
   scroller.scrollTop = 0;
@@ -577,6 +758,7 @@ async function openTalk(id) {
     reply.thinking = message.thinking || "";
     reply.draw();
   }
+  setTab(talk.tab);
   setMode(talk.messages.at(-1)?.mode || "chat");
   drawTalks();
   follow(true);
@@ -620,8 +802,8 @@ function drawOptions() {
     select.value = String(state.prefs[name]);
     return el("div", { class: "option" }, el("label", { for: "option-" + name }, state.names[name]), select);
   }));
-  if (state.ghostab) $("#options").append(el("div", { class: "option" }, el("span", {}, "Chrome, pelo Ghostab"),
-    el("button", { type: "button", class: "act", on: { click: () => { $("#settings").close(); connectChrome(); } } }, state.linked ? "Conferir a conexão" : "Conectar o Chrome")));
+  const more = (title, name, open) => el("div", { class: "option" }, el("span", {}, title), el("button", { type: "button", class: "act", on: { click: () => { $("#settings").close(); open(); } } }, name));
+  $("#options").append(more("O que fazer sem perguntar", "Escolher", openFree), more("Ghostab e Rasante", "Ver ferramentas", openKit));
 }
 
 function setFiles(next) {
@@ -717,6 +899,20 @@ $("#tune").addEventListener("click", () => {
   drawOptions();
   $("#settings").showModal();
 });
+$("#tools").addEventListener("click", openKit);
+$("#ask").addEventListener("click", openFree);
+$("#goTab").addEventListener("click", () => goToTab((text) => { $("#notice").textContent = text; }));
+$("#app").addEventListener("change", () => {
+  front = "";
+  drawWhere();
+  input.focus();
+});
+$("#efforts").addEventListener("beforetoggle", (event) => {
+  if (event.newState !== "open") return;
+  const { left, top } = $("#effort").getBoundingClientRect();
+  $("#efforts").style.setProperty("--x", `${Math.max(12, Math.min(left, innerWidth - 372))}px`);
+  $("#efforts").style.setProperty("--y", `${innerHeight - top + 12}px`);
+});
 $("#attach").addEventListener("click", () => $("#picker").click());
 $("#connect").addEventListener("click", () => connectChrome());
 $("#openChrome").addEventListener("click", async () => {
@@ -759,10 +955,7 @@ document.querySelectorAll(".modes input").forEach((option) => option.addEventLis
 }));
 document.querySelectorAll(".booklet").forEach((booklet) => booklet.addEventListener("click", () => {
   setMode(booklet.dataset.mode);
-  input.value = booklet.dataset.text;
-  grow();
-  mood("awake");
-  input.focus();
+  suggest(booklet.dataset.text);
 }));
 document.querySelectorAll("dialog [data-close]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
 
@@ -783,5 +976,17 @@ document.addEventListener("pointermove", (event) => {
   root.style.setProperty("--look-y", `${(y / far * 4 * reach).toFixed(1)}px`);
 }, { passive: true });
 document.addEventListener("visibilitychange", () => root.toggleAttribute("data-away", document.hidden));
+let quiet = 0;
+function wake() {
+  clearTimeout(quiet);
+  root.removeAttribute("data-rest");
+  quiet = setTimeout(rest, document.hasFocus() ? 15000 : 3000);
+}
+function rest() {
+  if (busy || !["on", "off"].includes(power)) wake();
+  else root.setAttribute("data-rest", "");
+}
+for (const name of ["pointermove", "pointerdown", "keydown", "wheel", "focus", "blur"]) window.addEventListener(name, wake, { passive: true });
 setPower("off");
+wake();
 refresh().then(() => setMode("chat"));

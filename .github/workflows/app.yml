@@ -31,7 +31,6 @@ jobs:
         shell: bash
     env:
       PYTHONUTF8: "1"
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -45,10 +44,16 @@ jobs:
           python -B testes/menu/test_model_setup.py
           python -B testes/menu/test_chat.py
           node --test testes/menu/test_folder.mjs
+      - name: Get what the Linux window is built with
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev squashfs-tools webkit2gtk-driver xdotool xvfb
       - name: Package
         run: |
           python -m pip install --quiet pyinstaller==6.22.3
           python scripts/package_app.py
+          ls -l dist
       - name: Check the packaged server
         run: python -B testes/app/check_server.py build/server/matuta-server${{ runner.os == 'Windows' && '.exe' || '' }}
       - name: Check the Mac app
@@ -61,19 +66,43 @@ jobs:
           open /Applications/Matuta.app
           sleep 8
           pgrep -f Matuta.app/Contents/Resources/server/matuta-server
-      - name: Install
+      - name: Install over the previous version
         if: runner.os != 'macOS'
+        env:
+          BEFORE: https://github.com/realcaldeira/matuta/releases/download/v1.2.0
         run: |
           npm install --no-save --no-audit --no-fund --prefix testes/app playwright@1.66.1
+          mkdir before
           if [ "$RUNNER_OS" = Windows ]; then
-            powershell -Command "Start-Process -Wait dist/Matuta-Windows.exe /S"
-            echo "PROGRAM=$(cygpath -m "$LOCALAPPDATA")/Programs/matuta/Matuta.exe" >> "$GITHUB_ENV"
+            local=$(cygpath -m "$LOCALAPPDATA")
+            curl -sfLo before/Matuta-Windows.exe "$BEFORE/Matuta-Windows.exe"
+            mkdir -p "$local/Matuta" && echo conversa > "$local/Matuta/conversa.txt"
+            powershell -Command "Start-Process -Wait before/Matuta-Windows.exe /S; Start-Process -Wait dist/Matuta-Windows.exe /S"
+            test ! -e "$local/Programs/Matuta/Uninstall Matuta.exe"
+            du -sh "$local/Programs/Matuta"
+            echo "PROGRAM=$local/Programs/Matuta/matuta.exe" >> "$GITHUB_ENV"
+            echo "SERVER=$local/Programs/Matuta/server/matuta-server.exe" >> "$GITHUB_ENV"
           else
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq xvfb "./dist/Matuta-Linux.deb"
-            echo "PROGRAM=/opt/Matuta/matuta" >> "$GITHUB_ENV"
+            curl -sfLo before/Matuta-Linux.deb "$BEFORE/Matuta-Linux.deb"
+            sudo apt-get install -y -qq ./before/Matuta-Linux.deb
+            sudo apt-get install -y -qq ./dist/Matuta-Linux.deb
+            test ! -e /opt/Matuta/matuta
+            du -sh /usr/lib/Matuta /usr/bin/matuta
+            (cd testes/app && npx --no-install playwright install --with-deps webkit)
+            echo "PROGRAM=/usr/bin/matuta" >> "$GITHUB_ENV"
+            echo "SERVER=/usr/lib/Matuta/server/matuta-server" >> "$GITHUB_ENV"
           fi
-      - name: Check the installed app
+      - name: Check every screen
+        if: runner.os != 'macOS'
+        run: |
+          python -B testes/app/fake_ollama.py &
+          trap "kill $!" EXIT
+          if [ "$RUNNER_OS" = Windows ]; then
+            node testes/app/check_page.mjs "$SERVER" shots chromium msedge
+          else
+            xvfb-run -a node testes/app/check_page.mjs "$SERVER" shots webkit
+          fi
+      - name: Check the installed window
         if: runner.os != 'macOS'
         run: |
           python -B testes/app/fake_ollama.py &
@@ -91,7 +120,14 @@ jobs:
           chmod +x dist/Matuta-Linux.AppImage
           python -B testes/app/fake_ollama.py &
           trap "kill $!" EXIT
-          xvfb-run -a node testes/app/check_window.mjs "$PWD/dist/Matuta-Linux.AppImage" shots-appimage
+          xvfb-run -a node testes/app/check_window.mjs "$PWD/dist/Matuta-Linux.AppImage" shots/appimage
+      - name: Uninstall and keep the conversations
+        if: runner.os == 'Windows'
+        run: |
+          powershell -Command "Start-Process -Wait \"$(dirname "$PROGRAM")/uninstall.exe\" /S"
+          sleep 3
+          test ! -e "$PROGRAM"
+          test -f "$LOCALAPPDATA/Matuta/conversa.txt"
       - uses: actions/upload-artifact@v7
         if: always() && runner.os != 'macOS'
         with:

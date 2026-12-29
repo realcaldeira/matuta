@@ -5,6 +5,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PROFILE = "matuta-gemma"
 SOURCE = "hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M"
+THOUGHT = "Cordel vem do Nordeste e é vendido em feiras."
+THOUGHT_END = "<channel|>"
 ANSWER = "Cordel é poesia popular impressa em folhetos."
 
 
@@ -80,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
                 fake.models.discard(name)
                 self.answer({})
             elif self.path == "/api/generate" and "prompt" in body:
-                words = [word + " " for word in ANSWER.split(" ")]
+                words = [word + " " for word in ((THOUGHT + THOUGHT_END if "<|think|>" in body["prompt"] else "") + ANSWER).split(" ")]
                 self.stream([*(dict(response=word) for word in words), dict(response="", done=True, done_reason="stop")])
             else:
                 self.answer(dict(response="", done=True))

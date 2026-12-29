@@ -129,8 +129,7 @@ def find_tools(ghostab, rasante, folders):
     marks = dict(ghostab="cli.cjs", rasante="Contents/MacOS/Rasante")
     places = dict(ghostab=[Path(ghostab)] if ghostab else [f / "Ghostab" for f in folders],
                   rasante=[Path(rasante)] if rasante else [Path("/Applications/Rasante.app"), *(f / "rasante" / "dist" / "Rasante.app" for f in folders)])
-    node = shutil.which("node")
-    found = dict(python=sys.executable, node=str(Path(node).resolve()) if node else None)
+    found = dict(python=sys.executable)
     for name, mark in marks.items():
         place = next((p.expanduser().resolve() for p in places[name] if (p.expanduser() / mark).is_file()), None)
         if place:
@@ -178,7 +177,7 @@ def install_chat(ghostab, rasante):
         print("• app do Mac não instalado: faltam as ferramentas da Apple (xcode-select --install)")
         return
     found = find_tools(ghostab, rasante, RAIZ.parents[:2])
-    for name in ("codigo.py", "Modelfile.codigo", "chat.py", "chat_tools.py", "model_setup.py"):
+    for name in ("codigo.py", "Modelfile.codigo", "chat.py", "chat_tools.py", "bridge.py", "model_setup.py"):
         copiar(RAIZ / "menu" / name, PASTA_MENU / name, 0o600)
     web = RAIZ / "menu" / "web"
     for file in sorted(p for p in web.rglob("*") if p.is_file()):

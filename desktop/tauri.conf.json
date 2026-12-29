@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Matuta",
+  "mainBinaryName": "matuta",
+  "identifier": "io.github.realcaldeira.matuta",
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "deb"],
+    "icon": ["icon.png", "icon.ico"],
+    "category": "DeveloperTool",
+    "homepage": "https://github.com/realcaldeira/matuta",
+    "publisher": "realcaldeira",
+    "shortDescription": "Assistente de programação local que pensa em português",
+    "resources": { "../build/server": "server", "../build/ghostab": "ghostab" },
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerHooks": "install.nsh", "languages": ["PortugueseBR"] }
+    }
+  }
+}

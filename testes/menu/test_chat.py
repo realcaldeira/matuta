@@ -1,13 +1,16 @@
 import contextlib
 import http.client
+import http.server
 import io
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.request
 from pathlib import Path
@@ -15,9 +18,12 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "menu"))
+import bridge  # noqa: E402
 import chat  # noqa: E402
 import chat_tools as tools  # noqa: E402
 import codigo as menu  # noqa: E402
+
+menu.OLLAMA = "http://127.0.0.1:9"
 
 TREE = "\n".join(('textbox "Nome" [ref_1]', 'textbox "Senha" [ref_2] type="password"', 'button "Salvar" [ref_3]',
                   'button "Enviar pedido" [ref_4]', 'link "Outra" [ref_5] href="http://loja.test/outra"', 'button "" [ref_6]'))
@@ -78,6 +84,24 @@ class Risk(unittest.TestCase):
         self.assertIsNone(self.check("open", "", "http://loja.test/x"))
         self.assertIsNone(self.check("open", "", "https://outro.test/", request="abre outro.test"))
 
+    def free(self, name, *allowed):
+        return tools.risk(step("click", "ref_1"), {"ref_1": f'button "{name}" [ref_1]'}, "http://loja.test/", "", frozenset(allowed))
+
+    def test_only_the_chosen_items_stop_asking(self):
+        self.assertIsNone(self.free("Enviar", "send"))
+        self.assertTrue(self.free("Enviar", "buy", "delete", "accept", "sites", "unnamed", "simple"))
+        self.assertIsNone(self.free("Excluir conta", "delete"))
+        self.assertIsNone(self.free("Pagar agora", "buy"))
+        self.assertIsNone(self.free("Aceitar", "accept"))
+        self.assertIsNone(self.free("", "unnamed"))
+        self.assertIsNone(tools.risk(step("enter"), {}, "", "", frozenset({"send"})))
+        self.assertIsNone(tools.risk(step("open", "", "https://outro.test/"), {}, "http://loja.test/", "", frozenset({"sites"})))
+
+    def test_a_button_that_does_two_things_needs_both(self):
+        self.assertTrue(self.free("Aceitar e pagar", "accept"))
+        self.assertTrue(self.free("Confirmar compra", "accept"))
+        self.assertIsNone(self.free("Aceitar e pagar", "accept", "buy"))
+
     def test_passwords_and_cards_are_never_typed(self):
         for line in ('textbox "Senha" [ref_1]', 'textbox "x" [ref_1] type="password"', 'textbox "Número do cartão" [ref_1]', 'textbox "CVV" [ref_1]'):
             with self.subTest(line=line):
@@ -86,7 +110,7 @@ class Risk(unittest.TestCase):
 
 
 class Browse(unittest.TestCase):
-    def run_steps(self, steps, choices=(), browser=None, tab=None):
+    def run_steps(self, steps, choices=(), browser=None, tab=None, allowed=frozenset):
         browser, events, steps, choices = browser or FakeBrowser(), [], iter(steps), iter(choices)
         asked = []
 
@@ -94,7 +118,7 @@ class Browse(unittest.TestCase):
             asked.append(number)
             return next(choices)
         answer, tab = tools.browse("abre loja.test e salva", [], tab, browser, lambda messages: next(steps),
-                                   events.append, decide)
+                                   events.append, decide, allowed)
         return browser, answer, tab, asked, events
 
     def test_each_step_waits_for_approval(self):
@@ -114,6 +138,31 @@ class Browse(unittest.TestCase):
             [step("fill", "ref_1", "Ana"), step("click", "ref_3"), step("click", "ref_4"), step("finish", "", "ok")], ["all", "no"], tab=7)
         self.assertEqual(len(asked), 2)
         self.assertEqual([c["ref"] for c in browser.did("click")], ["ref_3"])
+
+    def test_everything_allowed_runs_without_asking_and_says_so(self):
+        browser, answer, _, asked, events = self.run_steps(
+            [step("open", "", "outro.test"), step("click", "ref_3"), step("click", "ref_4"), step("enter"), step("finish", "", "ok")],
+            tab=7, allowed=lambda: frozenset(tools.PERMISSIONS))
+        self.assertEqual((answer, asked, len(browser.did("click"))), ("ok", [], 2))
+        self.assertTrue(all(e["free"] for e in events if e.get("title")))
+
+    def test_an_allowed_item_does_not_free_the_others(self):
+        _, _, _, asked, _ = self.run_steps([step("click", "ref_4"), step("click", "ref_3"), step("finish", "", "ok")], ["yes"], tab=7,
+                                           allowed=lambda: frozenset({"send", "accept", "delete", "buy"}))
+        self.assertEqual(asked, [2])
+
+    def test_taking_a_permission_back_counts_in_the_next_step(self):
+        now = iter([frozenset(tools.PERMISSIONS), frozenset()])
+        _, _, _, asked, _ = self.run_steps([step("click", "ref_3"), step("click", "ref_5"), step("finish", "", "ok")], ["yes"], tab=7, allowed=lambda: next(now))
+        self.assertEqual(asked, [2])
+
+    def test_passwords_stay_with_the_person_even_with_everything_allowed(self):
+        browser, _, _, asked, _ = self.run_steps([step("fill", "ref_2", "123"), step("finish", "", "ok")], ["yes"], tab=7, allowed=lambda: frozenset(tools.PERMISSIONS))
+        self.assertEqual((browser.did("fill"), asked), ([], [1]))
+
+    def test_the_tab_in_use_is_told(self):
+        *_, events = self.run_steps([step("open", "", "loja.test"), step("finish", "", "ok")], ["yes"])
+        self.assertEqual([e["tab"] for e in events if e["type"] == "tab"], [7])
 
     def test_password_field_is_left_to_the_person(self):
         browser, _, _, _, events = self.run_steps([step("fill", "ref_2", "123"), step("finish", "", "ok")], ["yes"], tab=7)
@@ -193,6 +242,75 @@ class Answer(unittest.TestCase):
         self.assertTrue(any(e["type"] == "trimmed" for e in events))
 
 
+class Effort(unittest.TestCase):
+    def run_answer(self, effort, replies, request="Explique o que é cordel", **prefs):
+        calls, events, replies = [], [], iter(replies)
+
+        def fake(messages, thinking, options, limite=300, ao_vivo=None, formato=None):
+            calls.append((messages, thinking, options))
+            reply = next(replies)
+            if isinstance(reply, Exception):
+                raise reply
+            text, reason = reply if isinstance(reply, tuple) else (reply, "stop")
+            ao_vivo("content", text)
+            return dict(message=dict(content=text), done_reason=reason)
+        with mock.patch.object(menu, "consultar", fake):
+            result = chat.answer([], request, dict(menu.PADRAO, motor="ollama", **prefs), events.append, lambda: False, effort)
+        return calls, result, events
+
+    def test_each_level_changes_the_work(self):
+        thinks, room = {}, {}
+        for effort in chat.EFFORTS:
+            calls, *_ = self.run_answer(effort, ["Folheto.", "CERTO"])
+            thinks[effort], room[effort] = calls[0][1], calls[0][2]["num_predict"]
+        self.assertEqual(thinks, dict(baixo=False, medio=False, alto=True, maximo=True))
+        self.assertEqual(room, dict(baixo=2048, medio=2048, alto=4096, maximo=4096))
+        self.assertTrue(self.run_answer("medio", ["9"], "Se todo A é B e todo B é C, então todo A é C? Deduza.")[0][0][1])
+        steps = [level["steps"] for level in chat.EFFORTS.values()]
+        self.assertEqual(steps, sorted(steps))
+
+    def test_a_long_request_keeps_its_place(self):
+        calls, *_ = self.run_answer("alto", ["Folheto."], "resuma " * 1700)
+        self.assertEqual(calls[0][2]["num_predict"], 2048)
+
+    def test_only_the_highest_reviews_its_own_answer(self):
+        for effort, count in dict(baixo=1, medio=1, alto=1, maximo=2).items():
+            with self.subTest(effort=effort):
+                self.assertEqual(len(self.run_answer(effort, ["Folheto.", "CERTO"])[0]), count)
+
+    def test_a_right_answer_stays_and_a_wrong_one_is_replaced(self):
+        for reply in ("CERTO", "Certo.", "**CERTO**"):
+            _, result, events = self.run_answer("maximo", ["Folheto.", reply])
+            self.assertEqual(result["content"], "Folheto.")
+            self.assertFalse([e for e in events if e["type"] == "replace"])
+        _, result, events = self.run_answer("maximo", ["Folheto.", "Poesia em folheto."])
+        self.assertEqual(result["content"], "Poesia em folheto.")
+        self.assertIn(dict(type="replace", text="Poesia em folheto."), events)
+
+    def test_a_review_that_fails_keeps_the_answer(self):
+        for reply in (OSError("caiu"), ValueError("grande"), ("Poesia em fo", "length"), "  "):
+            with self.subTest(reply=reply):
+                self.assertEqual(self.run_answer("maximo", ["Folheto.", reply])[1]["content"], "Folheto.")
+
+    def test_the_reasoning_of_the_review_is_shown_too(self):
+        events, count = [], iter((("Contei.", "Folheto."), ("Falta dizer poesia.", "Poesia em folheto.")))
+
+        def fake(messages, thinking, options, limite=300, ao_vivo=None, formato=None):
+            thought, text = next(count)
+            ao_vivo("thinking", thought)
+            ao_vivo("content", text)
+            return dict(message=dict(content=text), done_reason="stop")
+        with mock.patch.object(menu, "consultar", fake):
+            result = chat.answer([], "O que é cordel?", dict(menu.PADRAO, motor="ollama"), events.append, lambda: False, "maximo")
+        self.assertEqual(result["thinking"], "Contei.\n\nConferindo a resposta\n\nFalta dizer poesia.")
+        self.assertEqual("".join(e["text"] for e in events if e["type"] == "thinking"), result["thinking"])
+        self.assertEqual([e["text"] for e in events if e["type"] == "content"], ["Folheto."])
+
+    def test_no_review_when_it_would_not_fit(self):
+        calls, *_ = self.run_answer("maximo", ["palavra " * 1500], contexto=4096)
+        self.assertEqual(len(calls), 1)
+
+
 class Local(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -220,7 +338,7 @@ class Local(unittest.TestCase):
         return response, response.read()
 
     def talk(self, text="oi", **body):
-        def fake(history, request, prefs, emit, stopped):
+        def fake(history, request, prefs, emit, stopped, effort):
             emit(dict(type="content", text="Olá"))
             self.history = history
             return dict(content="Olá", thinking="", cut=False, stopped=False)
@@ -301,6 +419,60 @@ class Server(Local):
         rasante.run.return_value = (True, "Abri.")
         self.assertEqual(self.request("POST", "/api/mac", dict(text="abre as Notas"))[0].status, 200)
         rasante.run.assert_called_once()
+
+    def test_permissions_start_off_are_kept_and_can_be_taken_back(self):
+        def change(**body):
+            response, data = self.request("POST", "/api/permissions", body)
+            return response.status, json.loads(data)
+        with mock.patch.object(chat, "SYSTEM", "mac"):
+            self.app.rasante = mock.Mock()
+            self.assertFalse(any(item["on"] for item in json.loads(self.request("GET", "/api/state")[1])["permissions"]))
+            status, body = change(name="send", on=True)
+            self.assertEqual((status, [i["id"] for i in body["permissions"] if i["on"]]), (200, ["send"]))
+            self.assertEqual(chat.App(self.folder).allowed(), {"send"})
+            self.assertTrue(all(i["on"] for i in change(name="all", on=True)[1]["permissions"]))
+            self.assertFalse(any(i["on"] for i in change(name="all", on=False)[1]["permissions"]))
+        for body in (dict(name="senha", on=True), dict(name="send", on="sim"), dict(name="send"), dict(name=["send"], on=True)):
+            with self.subTest(body=body):
+                self.assertEqual(change(**body)[0], 400)
+
+    def test_effort_is_kept_and_follows_the_old_choice(self):
+        self.assertEqual(json.loads(self.request("GET", "/api/state")[1])["effort"], "baixo")
+        self.app.prefs = dict(self.app.prefs, pensar="sim")
+        self.assertEqual(self.app.effort(), "alto")
+        self.assertEqual(self.request("POST", "/api/effort", dict(value="maximo"))[0].status, 200)
+        self.assertEqual(chat.App(self.folder).effort(), "maximo")
+        for value in ("turbo", None, ["alto"]):
+            with self.subTest(value=value):
+                self.assertEqual(self.request("POST", "/api/effort", dict(value=value))[0].status, 400)
+        (self.folder / "esforco").write_bytes(b"\xff")
+        self.assertEqual(self.app.effort(), "alto")
+
+    def test_showing_the_reasoning_is_a_choice_that_stays(self):
+        state = lambda: json.loads(self.request("GET", "/api/state")[1])["reasoning"]
+        self.assertFalse(state())
+        for on in (True, False, True):
+            response, data = self.request("POST", "/api/reasoning", dict(on=on))
+            self.assertEqual((response.status, json.loads(data)), (200, dict(reasoning=on)))
+            self.assertEqual(state(), on)
+        self.assertTrue(chat.App(self.folder).reasoning())
+        self.assertEqual(self.request("POST", "/api/reasoning", dict(on="sim"))[0].status, 400)
+        self.app.power = False
+        self.assertEqual(self.request("POST", "/api/reasoning", dict(on=False))[0].status, 409)
+
+    def test_a_broken_permission_file_allows_nothing(self):
+        for text in ("{", "[]", '{"send": 1, "buy": "true"}', '["send", 3]', '{"allowed": "send"}'):
+            with self.subTest(text=text):
+                (self.folder / "permissoes.json").write_text(text)
+                self.assertEqual(chat.App(self.folder).allowed(), frozenset())
+
+    def test_cloud_permission_skips_only_that_question(self):
+        self.app.rasante = mock.Mock()
+        self.app.rasante.plan.return_value = dict(local=False, plan="", opens=False)
+        self.app.rasante.run.return_value = (True, "Feito.")
+        self.app.allow("cloud", True)
+        self.assertEqual(json.loads(self.request("POST", "/api/mac", dict(text="vê isso"))[1])["need"], "app")
+        self.assertEqual(self.request("POST", "/api/mac", dict(text="vê isso", app="Notas"))[0].status, 200)
 
     def test_stale_approval_is_ignored(self):
         run = self.app.start_run()
@@ -426,7 +598,7 @@ class Launch(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        for name in ("codigo.py", "chat.py", "chat_tools.py", "model_setup.py"):
+        for name in ("codigo.py", "chat.py", "chat_tools.py", "bridge.py", "model_setup.py"):
             shutil.copy(ROOT / "menu" / name, self.folder)
         shutil.copytree(ROOT / "menu" / "web", self.folder / "web")
         self.process = subprocess.Popen([sys.executable, "-IB", self.folder / "chat.py"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -444,13 +616,6 @@ class Launch(unittest.TestCase):
         self.process.stdin.close()
         self.assertEqual(self.process.wait(timeout=5), 0)
 
-    def test_node_saved_by_the_installer_is_used(self):
-        node = Path(self.folder, "lugar", "node")
-        (self.folder / "tools.json").write_text(json.dumps(dict(node=str(node))))
-        with mock.patch.dict(os.environ, PATH="antes"):
-            chat.App(self.folder).close()
-            self.assertEqual(os.environ["PATH"].split(os.pathsep)[:2], [str(node.parent), "antes"])
-
 
 class Bundled(unittest.TestCase):
     def setUp(self):
@@ -462,7 +627,7 @@ class Bundled(unittest.TestCase):
 
     def pack(self, version):
         (self.bundle / "manifest.json").write_text(json.dumps(dict(version=version)))
-        (self.bundle / "cli.cjs").write_text("console.log(JSON.stringify({ connected: true, node: Boolean(process.env.ELECTRON_RUN_AS_NODE) }))")
+        (self.bundle / "cli.cjs").touch()
 
     def open(self):
         with mock.patch.object(chat, "BUNDLED_GHOSTAB", self.bundle):
@@ -486,25 +651,118 @@ class Bundled(unittest.TestCase):
         (self.folder / "tools.json").write_text(json.dumps(dict(ghostab=str(mine))))
         self.assertEqual(self.open().ghostab.cli, mine / "cli.cjs")
 
-    @unittest.skipUnless(shutil.which("node"), "requer o Node")
-    def test_the_window_can_lend_its_own_node(self):
-        with mock.patch.dict(os.environ, MATUTA_NODE=shutil.which("node")):
-            self.assertTrue(self.open().ghostab._run("status")["node"])
 
-    def test_the_bridge_ends_with_the_app_only_if_the_app_started_it(self):
-        for answer, expected in ((dict(ready=True, bridge="started"), 1), (dict(ready=True, bridge="running"), 0)):
-            with self.subTest(answer=answer):
-                browser = tools.Ghostab(self.bundle, self.folder)
-                browser._run = mock.Mock(side_effect=lambda *args, **_: answer if args[0] == "start" else dict(connected=False))
-                browser.ready()
-                browser.close()
-                self.assertEqual(sum(call.args[0] == "stop" for call in browser._run.mock_calls), expected)
+class Door(unittest.TestCase):
+    """The bridge against a pretend extension, on a port of its own."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        with socket.create_server(("127.0.0.1", 0)) as free:
+            port = free.getsockname()[1]
+        for name, value in dict(PORT=port, POLL=2).items():
+            patch = mock.patch.object(bridge, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        (self.folder / "manifest.json").write_text(json.dumps(dict(version="9.9.9")))
+        self.browser = tools.Ghostab(self.folder, self.folder)
+        self.addCleanup(self.browser.close)
+        self.seen, self.leave = [], threading.Event()
+        self.addCleanup(self.leave.set)
 
-    def test_an_extension_that_left_chrome_points_to_the_guide(self):
-        browser = tools.Ghostab(self.bundle, self.folder)
-        browser._run = mock.Mock(side_effect=lambda *args, **_: dict(ready=False, error="extension-disconnected") if args[0] == "start" else {})
-        with self.assertRaisesRegex(tools.ToolError, "Conectar o Chrome"):
-            browser.ready()
+    def ask(self, path, body=None, method="POST", **headers):
+        line = http.client.HTTPConnection("127.0.0.1", bridge.PORT, timeout=8)
+        self.addCleanup(line.close)
+        sent = {"Content-Type": "application/json", "Origin": bridge.EXTENSION, **{k.replace("_", "-"): v for k, v in headers.items()}}
+        line.request(method, path, None if body is None else json.dumps(body), {k: v for k, v in sent.items() if v is not None})
+        return line.getresponse()
+
+    def extension(self, answer):
+        def live():
+            while not self.leave.is_set():
+                with contextlib.suppress(OSError, http.client.HTTPException):
+                    for line in self.ask("/poll?stream=1"):
+                        item = json.loads(line)
+                        self.seen.append(item["command"])
+                        self.ask("/reply", dict(id=item["id"], response=answer(item["command"]))).read()
+        threading.Thread(target=live, daemon=True).start()
+
+    def test_a_command_goes_to_the_extension_and_back(self):
+        self.extension(lambda command: dict(version="1") if command["action"] == "ping" else dict(tabId=7))
+        self.browser.ready()
+        self.assertEqual(self.browser.call("open", url="https://example.com"), dict(tabId=7))
+        self.assertEqual(self.seen[-1], dict(action="open", groupName="Ghostab · Matuta", url="https://example.com"))
+        self.assertEqual(self.browser._ask("/status")["version"], "9.9.9")
+
+    def test_an_error_of_the_page_is_told(self):
+        self.extension(lambda command: dict(version="1") if command["action"] == "ping" else dict(error="no-tab"))
+        self.browser.ready()
+        with self.assertRaisesRegex(tools.ToolError, "no-tab"):
+            self.browser.call("front", tabId=7)
+
+    def test_the_picture_goes_to_the_folder_of_the_app_and_nowhere_else(self):
+        self.extension(lambda command: dict(version="1") if command["action"] == "ping" else dict(ok=True, imageBase64="Zm90bw=="))
+        self.browser.ready()
+        self.assertEqual(self.browser.screenshot(7), "1.jpg")
+        self.assertEqual((self.folder / "1.jpg").read_bytes(), b"foto")
+        outside = Path.home() / "matuta-nao-pode.jpg"
+        for file in (str(outside), str(self.folder / "x.sh"), str(self.folder / ".." / ".." / ".." / ".." / ".." / ".." / "x.jpg")):
+            with self.subTest(file=file), self.assertRaisesRegex(tools.ToolError, "image-path-not-allowed"):
+                self.browser.call("screenshot", file=file)
+        self.assertFalse(outside.exists())
+        with self.assertRaisesRegex(tools.ToolError, "image-path-not-allowed"):
+            self.browser.call("batch", steps=[dict(action="screenshot", file=str(outside))])
+        with self.assertRaisesRegex(tools.ToolError, "upload"):
+            self.browser.call("upload", files=["/etc/hosts"])
+
+    def test_only_the_extension_reads_commands_and_no_page_sends_them(self):
+        self.browser.begin()
+        for path in ("/poll", "/reply", "/pending"):
+            for origin in (None, "https://example.com", "chrome-extension://outra"):
+                with self.subTest(path=path, origin=origin):
+                    self.assertEqual(self.ask(path, {}, Origin=origin).status, 403)
+        for headers in (dict(), dict(Origin="https://example.com"), dict(Origin=None, Content_Type="text/plain"), dict(Origin=None, Host="example.com")):
+            for path in ("/command", "/shutdown"):
+                with self.subTest(path=path, headers=headers):
+                    self.assertEqual(self.ask(path, dict(action="ping"), **headers).status, 403)
+        self.assertEqual(self.ask("/poll", method="OPTIONS").getheader("Access-Control-Allow-Origin"), bridge.EXTENSION)
+        self.assertEqual(self.ask("/poll", method="GET").status, 405)
+        self.assertEqual(self.ask("/command", dict(action=""), Origin=None).status, 400)
+
+    def test_an_extension_that_left_points_to_the_guide(self):
+        with mock.patch.object(tools, "EXTENSION_WAIT", 0.3), self.assertRaisesRegex(tools.ToolError, "Conectar o Chrome"):
+            self.browser.ready()
+        started = time.monotonic()
+        status, body = self.browser.bridge.send(dict(action="tabs", timeoutMs=1))
+        self.assertEqual((status, body["error"]), (504, "extension-disconnected"))
+        self.assertLess(time.monotonic() - started, 4)
+        self.assertFalse(self.browser.bridge.pending or self.browser.bridge.queue)
+
+    def test_the_bridge_ends_with_the_app_only_if_the_app_opened_it(self):
+        self.browser.begin()
+        guest = tools.Ghostab(self.folder, self.folder)
+        guest.begin()
+        guest.close()
+        self.assertEqual(self.browser.look(), (False, None))
+        self.browser.close()
+        self.assertIsNone(self.browser._ask("/status"))
+
+    def test_another_program_on_the_port_is_told(self):
+        class Other(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"oi")
+
+            def log_message(self, *args):
+                pass
+        other = http.server.HTTPServer(("127.0.0.1", bridge.PORT), Other)
+        self.addCleanup(other.server_close)
+        self.addCleanup(other.shutdown)
+        threading.Thread(target=other.serve_forever, args=(0.02,), daemon=True).start()
+        self.assertIn("3939", self.browser.look()[1])
+        with self.assertRaisesRegex(tools.ToolError, "3939"):
+            self.browser.ready()
 
 
 class Connect(Local):
@@ -513,10 +771,12 @@ class Connect(Local):
         folder = self.folder / "ghostab"
         folder.mkdir()
         (folder / "cli.cjs").touch()
-        self.answer = dict(error="bridge-not-running", connected=False)
+        self.answer = None
         self.app.ghostab = self.browser = tools.Ghostab(folder, self.folder)
-        self.browser._run = mock.Mock(side_effect=lambda *args, **_: self.answer)
-        self.browser._command = lambda *args: dict(args=[sys.executable, "-c", "import time; time.sleep(60)"])
+        self.browser._ask = lambda *args, **_: self.answer
+        opened = mock.patch.object(bridge, "Bridge")
+        self.opened = opened.start()
+        self.addCleanup(opened.stop)
 
     def ask(self, **body):
         response, data = self.request("POST", "/api/ghostab", body)
@@ -525,21 +785,17 @@ class Connect(Local):
     def tools(self):
         return json.loads(self.request("GET", "/api/tools")[1])
 
-    def test_waiting_for_the_extension_does_not_hold_the_page(self):
+    def test_the_page_opens_and_closes_the_door(self):
         self.assertEqual(self.ask(do="start"), (200, dict(ok=True)))
-        first = self.browser.starting
-        self.assertIsNone(first.poll())
-        self.ask(do="start")
-        self.assertIs(self.browser.starting, first)
+        self.opened.assert_called_once()
         self.assertEqual(self.ask(do="stop")[0], 200)
-        self.assertIsNotNone(first.poll())
-        self.assertEqual(self.browser._run.mock_calls[-1].args, ("stop",))
+        self.opened.return_value.close.assert_called_once()
 
-    def test_a_bridge_of_someone_else_is_never_stopped(self):
+    def test_a_bridge_of_someone_else_is_used_and_never_stopped(self):
         self.answer = dict(connected=False)
         self.ask(do="start")
         self.ask(do="stop")
-        self.assertNotIn(mock.call("stop"), [mock.call(*call.args) for call in self.browser._run.mock_calls])
+        self.opened.assert_not_called()
 
     def test_once_connected_the_app_remembers(self):
         self.assertEqual(self.tools(), dict(ghostab=False, linked=False, problem=None, apps=[]))
@@ -551,9 +807,37 @@ class Connect(Local):
 
     def test_an_extension_that_left_is_forgotten(self):
         self.app.link(True)
-        self.answer = dict(ready=False, error="extension-disconnected")
-        self.assertEqual(self.request("POST", "/api/browse", dict(text="abre example.com"))[0].status, 200)
+        self.answer = dict(connected=False)
+        with mock.patch.object(tools, "EXTENSION_WAIT", 0):
+            self.assertEqual(self.request("POST", "/api/browse", dict(text="abre example.com"))[0].status, 200)
         self.assertFalse(self.app.linked)
+
+    def test_the_tab_comes_to_the_front(self):
+        self.answer = dict(connected=True, version="1")
+        self.browser.call = mock.Mock(return_value=dict(ok=True))
+        with mock.patch.object(tools, "launch", return_value=True):
+            self.assertEqual(self.ask(do="tab", tab=7), (200, dict(ok=True)))
+        self.browser.call.assert_called_once_with("front", tabId=7)
+        for tab in (None, "7", True, 0):
+            with self.subTest(tab=tab):
+                self.assertEqual(self.ask(do="tab", tab=tab)[0], 400)
+
+    def test_a_closed_tab_is_told(self):
+        self.answer = dict(connected=True, version="1")
+        self.browser.call = mock.Mock(side_effect=tools.ToolError("no-tab"))
+        status, body = self.ask(do="tab", tab=7)
+        self.assertEqual(status, 404)
+        self.assertIn("fechada", body["error"])
+
+    def test_an_old_extension_is_updated_once(self):
+        self.answer = dict(connected=True, version="1")
+        self.browser.call = mock.Mock(side_effect=[tools.ToolError("unknown-action"), dict(reloading=True), dict(ok=True)])
+        with mock.patch.object(tools, "launch", return_value=True), mock.patch.object(tools.time, "sleep"):
+            self.assertEqual(self.ask(do="tab", tab=7)[0], 200)
+        self.assertEqual([c.args[0] for c in self.browser.call.mock_calls], ["front", "reload", "front"])
+        self.browser.call = mock.Mock(side_effect=[tools.ToolError("unknown-action"), dict(reloading=True), tools.ToolError("unknown-action")])
+        with mock.patch.object(tools.time, "sleep"):
+            self.assertIn("chrome://extensions", self.ask(do="tab", tab=7)[1]["error"])
 
     def test_a_taken_port_is_told(self):
         self.answer = dict(error="port-in-use")
@@ -577,7 +861,7 @@ class Connect(Local):
     def test_nothing_happens_while_the_model_is_off(self):
         self.app.power = False
         self.assertEqual(self.ask(do="start")[0], 409)
-        self.browser._run.assert_not_called()
+        self.opened.assert_not_called()
 
     def test_unknown_orders_are_refused(self):
         self.assertEqual(self.ask(do="rm")[0], 400)

@@ -16,7 +16,7 @@ Mac com chip Apple e macOS 14, Windows 10 ou Ubuntu e Debian de 64 bits. Em outr
 
 ![Tela inicial do app: um jabuti de chapéu de palha no sertão, com sugestões de conversa e os modos Conversar e Navegador](docs/img/app.png)
 
-Conversa, escreve código e usa o Chrome para você: o Ghostab já vem junto, e o app mostra como [conectar o Chrome](docs/app.md#o-navegador) em três passos. Na primeira vez, o app mostra como instalar o [Ollama](https://ollama.com/download) e baixa o modelo (7,3 GB). Depois, um botão liga e desliga. O sistema avisa que não conhece o desenvolvedor: veja [como abrir](docs/app.md#instalar).
+Conversa, escreve código e usa o Chrome para você: o [Ghostab](https://github.com/realcaldeira/Ghostab) já vem junto, e o app mostra como [conectar o Chrome](docs/app.md#o-navegador) em três passos. No Mac, também age em outros apps pelo [Rasante](https://github.com/realcaldeira/rasante). Você escolhe o [esforço](docs/app.md#esforço-e-raciocínio), vê o raciocínio e decide [o que ele faz sem perguntar](docs/app.md#o-que-ele-não-faz-sozinho). Na primeira vez, o app mostra como instalar o [Ollama](https://ollama.com/download) e baixa o modelo (7,3 GB). Depois, um botão liga e desliga. O sistema avisa que não conhece o desenvolvedor: veja [como abrir](docs/app.md#instalar).
 
 ## Usar no terminal
 

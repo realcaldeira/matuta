@@ -44,6 +44,7 @@
 <h2 class="brand" aria-label="Matuta"><span aria-hidden="true">M</span><span aria-hidden="true">a</span><span aria-hidden="true">t</span><span aria-hidden="true">u</span><span aria-hidden="true">t</span><span aria-hidden="true">a</span></h2>
 <button type="button" class="chunky new" id="new">Nova conversa</button>
 <ul class="talks" id="talks"></ul>
+<button type="button" class="tune" id="tools">Ferramentas</button>
 <button type="button" class="tune" id="tune">Ajustes</button>
 <button type="button" class="tune off" id="turnOff">Desligar o modelo</button>
 </nav>
@@ -66,7 +67,7 @@
 <fieldset class="modes">
 <label><input type="radio" name="mode" value="chat" checked><span>Conversar</span></label>
 <label><input type="radio" name="mode" value="browser"><span>Navegador</span></label>
-<label data-mac hidden><input type="radio" name="mode" value="mac"><span>Mac</span></label>
+<label data-mac hidden><input type="radio" name="mode" value="mac"><span>Apps do Mac</span></label>
 </fieldset>
 <div class="walk"><svg class="jabuti" viewBox="0 0 330 224" aria-hidden="true">
 <g class="leg r1 b"><rect x="74" y="146" width="34" height="58" rx="15" class="skin dark"/></g><g class="leg r2"><rect x="196" y="146" width="34" height="58" rx="15" class="skin dark"/></g>
@@ -84,22 +85,45 @@
 </div>
 <div class="box">
 <div class="files" id="files"></div>
+<div class="where" id="where" hidden>
+<label for="app">Agir em</label>
+<select id="app"></select>
+<div class="tries" id="tries"></div>
+</div>
 <textarea id="input" rows="2" aria-label="Mensagem para o Matuta"></textarea>
 <div class="row">
 <button type="button" id="attach">Anexar arquivo</button>
 <button type="button" id="attachFolder">Escolher pasta</button>
 <button type="button" id="connect" hidden>Conectar o Chrome</button>
-<select id="app" aria-label="App em que o Rasante vai agir" hidden><option value="">Em qual app?</option></select>
+<button type="button" id="goTab" hidden>Ir para a aba</button>
+<button type="button" id="ask" hidden></button>
+<button type="button" id="effort" aria-haspopup="true" popovertarget="efforts"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="effortName"></span></button>
 <span class="grow" id="notice" role="status"></span>
 <button type="submit" class="send" id="send">Enviar</button>
 <button type="button" class="send" id="stop" hidden>Parar</button>
 </div>
 <input type="file" id="picker" multiple hidden>
-<input type="file" id="folderPicker" webkitdirectory multiple hidden>
+<input type="file" id="folderPicker" accept="inode/directory" webkitdirectory multiple hidden>
 </div>
 </div>
 </form>
 </main>
+<div id="efforts" popover role="group" aria-label="Esforço"></div>
+<dialog id="free" aria-labelledby="freeTitle">
+<h2 id="freeTitle">O que fazer sem perguntar</h2>
+<p>O que estiver ligado o Matuta faz direto, sem esperar o seu clique. Você pode parar a qualquer momento.</p>
+<div id="freeItems"></div>
+<p class="limit">Senhas e cartões continuam com você: o Matuta nunca digita. <span data-mac hidden>No modo Apps do Mac, o último clique de ações como apagar e enviar também é seu, porque quem segura é o Rasante.</span></p>
+<p class="note bad" id="freeNote" role="status"></p>
+<div class="pick"><button type="button" class="act main" data-close>Fechar</button></div>
+</dialog>
+<dialog id="kit" aria-labelledby="kitTitle">
+<h2 id="kitTitle">Ferramentas</h2>
+<p>Você pede em português aqui no Matuta, e elas fazem.</p>
+<div class="kit" id="kitItems"></div>
+<p class="note bad" id="kitNote" role="status"></p>
+<div class="pick"><button type="button" class="act main" data-close>Fechar</button></div>
+</dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <h2 id="settingsTitle">Ajustes</h2>
 <div id="options"></div>

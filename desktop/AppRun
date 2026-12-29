@@ -1,0 +1,9 @@
+#!/bin/sh
+here=$(dirname "$(readlink -f "$0")")
+if ldd "$here/usr/bin/matuta" 2>/dev/null | grep -q "not found"; then
+  text="Falta o WebKitGTK 4.1 neste Linux. Instale o pacote webkit2gtk4.1 (Fedora), webkit2gtk-4.1 (Arch) ou libwebkit2gtk-4.1-0 (Debian e Ubuntu) e abra o Matuta de novo."
+  zenity --error --title Matuta --text "$text" 2>/dev/null || kdialog --title Matuta --error "$text" 2>/dev/null || notify-send Matuta "$text" 2>/dev/null
+  echo "$text" >&2
+  exit 1
+fi
+exec "$here/usr/bin/matuta" "$@"

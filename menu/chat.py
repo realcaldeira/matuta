@@ -28,13 +28,19 @@ BUNDLED_GHOSTAB = Path(sys.executable).resolve().parents[1] / "ghostab"
 SYSTEM = dict(darwin="mac", win32="windows").get(sys.platform, "linux")
 PAGES = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"), "/folder.js": ("folder.js", "text/javascript"),
          **{f"/fonts/{name}": (f"fonts/{name}", "font/woff2") for name in ("lilita-one.woff2", "nunito.woff2")}}
-SETTINGS = ("foco", "estilo", "pensar", "idioma", "temperatura", "limite", "contexto", "memoria", "motor")
+SETTINGS = ("foco", "estilo", "idioma", "temperatura", "limite", "contexto", "memoria", "motor")
 POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; "
           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 FILES_LIMIT = 14000
 WEEK = 7 * 24 * 3600
-LOCKED = {"ghostab", "chat", "browse", "mac", "prefs", "conversations"}
+LOCKED = {"ghostab", "chat", "browse", "mac", "prefs", "permissions", "effort", "reasoning", "rasante", "conversations"}
 BODY_LIMIT = 300_000
+EFFORTS = dict(baixo=dict(name="Baixo", note="Responde direto. O mais rápido.", think="não", steps=15),
+               medio=dict(name="Médio", note="Raciocina só quando há conta ou dedução.", think="auto", steps=20),
+               alto=dict(name="Alto", note="Raciocina antes de toda resposta e pode escrever mais.", think="sim", steps=30),
+               maximo=dict(name="Máximo", note="Raciocina, responde, confere e corrige a própria resposta. O mais demorado.", think="sim", steps=40))
+REVIEW = ("Confira a sua última resposta contra o pedido: fatos, contas, código e se faltou algo. "
+          "Se ela estiver certa e completa, responda só CERTO. Se não, escreva a resposta inteira já corrigida, sem falar da conferência.")
 FAILURES = (OSError, ValueError, subprocess.TimeoutExpired, http.client.HTTPException, tools.ToolError)
 
 
@@ -72,12 +78,32 @@ def engine_ready():
         return False
 
 
-def answer(history, request, prefs, emit, stopped):
+def review(messages, content, options, hear, emit):
+    """A second look at the answer. Returns the corrected one, or None to keep the first."""
+    asked = [*messages, dict(role="assistant", content=content), dict(role="user", content=REVIEW)]
+    room = options["num_ctx"] - sum(len(m["content"]) for m in asked) // 3
+    if room < max(700, len(content) // 3 * 2):
+        return None
+    emit(dict(type="status", text="Conferindo a resposta"))
+    hear("thinking", "\n\nConferindo a resposta\n\n")
+    try:
+        again = menu.consultar(asked, True, dict(options, num_predict=min(room, options["num_predict"])), ao_vivo=hear)
+    except FAILURES:
+        return None
+    better = menu.texto_seguro(again["message"]["content"]).strip()
+    if again.get("done_reason") == "length" or re.fullmatch(r"\W*(?:certo)?\W*", better, re.I):
+        return None
+    return better
+
+
+def answer(history, request, prefs, emit, stopped, effort="baixo"):
     command = menu.rollout_command(request)
     if command:
         emit(dict(type="content", text=command))
         return dict(content=command, thinking="", cut=False, stopped=False)
     prefs = menu.select_engine(prefs)
+    more = effort in ("alto", "maximo") and len(request) // 3 + 4096 + 600 <= prefs["contexto"]
+    prefs = dict(prefs, pensar=EFFORTS[effort]["think"], limite=max(prefs["limite"], 4096) if more else prefs["limite"])
     asked = menu.acrescentar(request, "\nSó código sem Markdown.") if prefs["estilo"] == "só código" else request
     thinking = menu.wants_reasoning(prefs, asked)
     options = menu.generation_options(prefs, asked, thinking)
@@ -104,9 +130,17 @@ def answer(history, request, prefs, emit, stopped):
         if stopped():
             raise Stopped()
 
+    def hear(kind, part):
+        (piece if kind == "thinking" else quiet)(kind, part)
+
     try:
         result = menu.consultar(messages, thinking, options, ao_vivo=piece)
         cut = result.get("done_reason") == "length"
+        if effort == "maximo" and not cut and text["content"].strip():
+            better = review(messages, text["content"], options, hear, emit)
+            if better:
+                text["content"] = better
+                emit(dict(type="replace", text=better))
         if menu.needs_check(prefs, request) and not cut and text["content"].strip():
             emit(dict(type="status", text="Conferindo o código"))
 
@@ -149,9 +183,8 @@ class App:
             saved = json.loads((self.folder / "tools.json").read_text(encoding="utf-8"))
         if not isinstance(saved, dict):
             saved = {}
-        homes = [str(Path(saved["node"]).parent)] if saved.get("node") else []
         extra = ["/opt/homebrew/bin", "/usr/local/bin"] if SYSTEM == "mac" else []
-        os.environ["PATH"] = os.pathsep.join([*homes, os.environ.get("PATH", os.defpath), *extra])
+        os.environ["PATH"] = os.pathsep.join([os.environ.get("PATH", os.defpath), *extra])
         places = dict(ghostab=[saved.get("ghostab"), self.unpack_ghostab()])
         if SYSTEM == "mac":
             places["rasante"] = [saved.get("rasante"), "/Applications/Rasante.app"]
@@ -168,6 +201,35 @@ class App:
         file = self.folder / "chrome-conectado"
         with contextlib.suppress(OSError):
             file.touch() if on else file.unlink(missing_ok=True)
+
+    def allowed(self):
+        """What the person chose to stop confirming. Anything unreadable allows nothing."""
+        try:
+            saved = json.loads((self.folder / "permissoes.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return frozenset()
+        valid = isinstance(saved, list) and all(isinstance(name, str) and name in tools.PERMISSIONS for name in saved)
+        return frozenset(saved) if valid else frozenset()
+
+    def allow(self, name, on):
+        names = set(tools.PERMISSIONS) if name == "all" else {name}
+        chosen = self.allowed() | names if on else self.allowed() - names
+        self.write(self.folder / "permissoes.json", json.dumps(sorted(chosen)))
+
+    def effort(self):
+        try:
+            saved = (self.folder / "esforco").read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            saved = ""
+        return saved if saved in EFFORTS else dict(sim="alto", auto="medio").get(self.prefs["pensar"], "baixo")
+
+    def reasoning(self):
+        return (self.folder / "raciocinio").is_file()
+
+    def permissions(self):
+        chosen = self.allowed()
+        return [dict(id=name, name=title, note=note, on=name in chosen) for name, (title, note) in tools.PERMISSIONS.items()
+                if name != "cloud" or SYSTEM == "mac"]
 
     def look_at_chrome(self):
         on, problem = self.ghostab.look() if self.ghostab else (False, None)
@@ -370,7 +432,8 @@ class Handler(BaseHTTPRequestHandler):
             file.unlink()
             return self.reply(200, dict(ok=True))
         elif self.command == "POST" and not item:
-            action = dict(setup=self.prepare, ghostab=self.link_chrome, chat=self.chat, browse=self.browse, mac=self.mac, prefs=self.prefs, decision=self.decision, stop=self.stop, power=self.power).get(name)
+            action = dict(setup=self.prepare, ghostab=self.link_chrome, chat=self.chat, browse=self.browse, mac=self.mac, prefs=self.prefs, decision=self.decision, stop=self.stop, power=self.power,
+                          effort=self.effort, reasoning=self.reasoning, permissions=self.permissions, rasante=self.open_rasante).get(name)
             if action and path.startswith("/api/"):
                 return action(self.body())
         raise Refused(404, "Não encontrado.")
@@ -392,7 +455,8 @@ class Handler(BaseHTTPRequestHandler):
         return dict(on=on, need=None if on or engine_ready() else setup.need(), system=SYSTEM, engine=menu.BINARIO.is_file(), prefs={k: self.app.prefs[k] for k in SETTINGS}, names={k: menu.NOMES[k] for k in SETTINGS},
                     choices={k: menu.ESCOLHAS.get(k, ["auto", 0, 0.2, 0.6, 1]) for k in SETTINGS},
                     conversations=self.app.listing(), ghostab=str(self.app.ghostab.cli.parent) if self.app.ghostab else None, linked=self.app.linked,
-                    rasante=bool(self.app.rasante))
+                    rasante=bool(self.app.rasante), permissions=self.app.permissions(),
+                    effort=self.app.effort(), reasoning=self.app.reasoning(), efforts=[dict(id=k, name=v["name"], note=v["note"]) for k, v in EFFORTS.items()])
 
     def prefs(self, body):
         name = body.get("name")
@@ -411,6 +475,35 @@ class Handler(BaseHTTPRequestHandler):
                 self.app.unload()
                 self.app.load_model()
         self.reply(200, dict(prefs={k: self.app.prefs[k] for k in SETTINGS}))
+
+    def effort(self, body):
+        value = body.get("value")
+        if not isinstance(value, str) or value not in EFFORTS:
+            raise Refused(400, "Esforço desconhecido.")
+        self.app.write(self.app.folder / "esforco", value)
+        self.reply(200, dict(effort=value))
+
+    def reasoning(self, body):
+        on, file = body.get("on"), self.app.folder / "raciocinio"
+        if not isinstance(on, bool):
+            raise Refused(400, "Escolha mostrar ou esconder.")
+        if on:
+            self.app.write(file, "")
+        else:
+            file.unlink(missing_ok=True)
+        self.reply(200, dict(reasoning=on))
+
+    def permissions(self, body):
+        name, on = body.get("name"), body.get("on")
+        if not isinstance(name, str) or name != "all" and name not in tools.PERMISSIONS or not isinstance(on, bool):
+            raise Refused(400, "Permissão desconhecida.")
+        self.app.allow(name, on)
+        self.reply(200, dict(permissions=self.app.permissions()))
+
+    def open_rasante(self, body):
+        if not self.app.rasante:
+            raise Refused(404, "O Rasante não foi encontrado neste Mac.")
+        self.reply(200, dict(ok=tools.launch(["/usr/bin/open", str(self.app.rasante.app)])))
 
     def power(self, body):
         if not isinstance(body.get("on"), bool):
@@ -490,12 +583,12 @@ class Handler(BaseHTTPRequestHandler):
         talk = self.app.open_talk(body.get("conversation"), text)
         history = [dict(role=m["role"], content=m["content"]) for m in talk["messages"]]
         with self.streaming(talk) as (run, emit):
-            result = answer(history, content, self.app.prefs, emit, run.stop.is_set)
+            result = answer(history, content, self.app.prefs, emit, run.stop.is_set, self.app.effort())
             if result["content"].strip():
                 self.app.save(talk, dict(role="user", mode="chat", content=content, text=text, files=files),
                               dict(role="assistant", mode="chat", content=result["content"], thinking=result["thinking"], cut=result["cut"]))
             elif not result["stopped"]:
-                raise ValueError("A resposta veio vazia. Desligue o raciocínio ou aumente o limite nos ajustes.")
+                raise ValueError("A resposta veio vazia. Escolha um esforço menor ou aumente o limite nos ajustes.")
             emit(dict(type="done", cut=result["cut"], stopped=result["stopped"]))
 
     def link_chrome(self, body):
@@ -515,7 +608,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, dict(ok=tools.open_chrome(SYSTEM)))
         if order == "folder":
             return self.reply(200, dict(ok=tools.show_folder(SYSTEM, self.app.ghostab.cli.parent)))
+        if order == "tab":
+            return self.show_tab(body.get("tab"))
         raise Refused(400, "Pedido inválido.")
+
+    def show_tab(self, tab):
+        if type(tab) is not int or tab <= 0:
+            raise Refused(400, "Esta conversa ainda não abriu nenhuma aba.")
+        try:
+            self.app.ghostab.ready()
+            self.app.ghostab.front(tab)
+        except tools.ToolError as error:
+            if "no-tab" in str(error):
+                raise Refused(404, "Essa aba já foi fechada no Chrome. No próximo pedido, o Matuta abre outra.") from None
+            raise Refused(502, str(error)) from None
+        tools.show_chrome(SYSTEM)
+        self.reply(200, dict(ok=True))
 
     def browse(self, body):
         text, _, _ = self.question(dict(body, files=[]))
@@ -527,7 +635,7 @@ class Handler(BaseHTTPRequestHandler):
 
             def record(event):
                 if event["type"] == "step":
-                    steps.setdefault(event["number"], {}).update({k: event[k] for k in ("title", "status") if k in event})
+                    steps.setdefault(event["number"], {}).update({k: event[k] for k in ("title", "status", "free") if k in event})
                 emit(event)
 
             def decide(number):
@@ -548,7 +656,8 @@ class Handler(BaseHTTPRequestHandler):
             self.app.link(True)
             emit(dict(type="status", text="Olhando a página"))
             recent = [dict(role=m["role"], content=m["content"]) for m in talk["messages"]]
-            result, talk["tab"] = tools.browse(text, recent, talk.get("tab"), self.app.ghostab, self.app.ask_step(run), record, decide)
+            result, talk["tab"] = tools.browse(text, recent, talk.get("tab"), self.app.ghostab, self.app.ask_step(run), record, decide, self.app.allowed,
+                                               EFFORTS[self.app.effort()]["steps"])
             result = menu.texto_seguro(result)
             emit(dict(type="content", text=result))
             self.app.save(talk, dict(role="user", mode="browser", content=text, text=text, files=[]),
@@ -566,7 +675,7 @@ class Handler(BaseHTTPRequestHandler):
             plan = self.app.rasante.plan(text)
         except tools.ToolError as error:
             raise Refused(502, str(error)) from None
-        if not plan["local"] and body.get("cloud") is not True:
+        if not plan["local"] and body.get("cloud") is not True and "cloud" not in self.app.allowed():
             raise Refused(428, "Este pedido precisa da IA configurada no Rasante, que pode receber o conteúdo da janela.", need="cloud")
         if not target and not plan["opens"]:
             raise Refused(428, "Escolha em qual app o Rasante deve agir.", need="app")

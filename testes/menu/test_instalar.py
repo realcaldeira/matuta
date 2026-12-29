@@ -141,13 +141,6 @@ class MacApp(unittest.TestCase):
         self.assertTrue(found["rasante"].endswith("rasante/dist/Rasante.app"))
         self.assertEqual(found["python"], sys.executable)
 
-    def test_the_lasting_path_of_node_is_saved(self):
-        node = falso(self.folder / "v1" / "node", "")
-        (self.folder / "shell").mkdir()
-        (self.folder / "shell" / "node").symlink_to(node)
-        with mock.patch.dict(os.environ, PATH=str(self.folder / "shell")), mock.patch("builtins.print"):
-            self.assertEqual(instalar.find_tools(None, None, [])["node"], str(node))
-
     def test_a_wrong_path_is_refused(self):
         with self.assertRaises(SystemExit):
             instalar.find_tools(str(self.folder), None, [])

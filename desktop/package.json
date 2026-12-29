@@ -1,33 +1,7 @@
 {
-  "name": "matuta",
-  "productName": "Matuta",
-  "version": "1.2.0",
+  "name": "matuta-desktop",
   "private": true,
-  "description": "Assistente de programação local que pensa em português",
-  "homepage": "https://github.com/realcaldeira/matuta",
-  "author": "realcaldeira <realcaldeira@users.noreply.github.com>",
-  "main": "main.cjs",
   "devDependencies": {
-    "electron": "45.8.2",
-    "electron-builder": "26.18.0"
-  },
-  "build": {
-    "appId": "io.github.realcaldeira.matuta",
-    "files": ["main.cjs", "icon.png"],
-    "directories": { "output": "../dist" },
-    "icon": "icon.png",
-    "electronLanguages": ["pt-BR", "en-US"],
-    "extraResources": [
-      { "from": "../build/server", "to": "server" },
-      { "from": "../build/ghostab", "to": "ghostab" }
-    ],
-    "win": { "target": "nsis", "artifactName": "Matuta-Windows.${ext}" },
-    "nsis": { "oneClick": true, "perMachine": false },
-    "linux": {
-      "target": ["deb", "AppImage"],
-      "artifactName": "Matuta-Linux.${ext}",
-      "category": "Development",
-      "maintainer": "realcaldeira <realcaldeira@users.noreply.github.com>"
-    }
+    "@tauri-apps/cli": "2.13.1"
   }
 }

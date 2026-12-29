@@ -87,9 +87,6 @@ import WebKit
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     if let bundled = Bundle.main.resourceURL?.appending(path: "server/matuta-server"), FileManager.default.isExecutableFile(atPath: bundled.path) {
       process.executableURL = bundled
-      if let node = Bundle.main.resourceURL?.appending(path: "node/node"), FileManager.default.isExecutableFile(atPath: node.path) {
-        process.environment = ProcessInfo.processInfo.environment.merging(["MATUTA_NODE": node.path]) { _, new in new }
-      }
     } else {
       process.executableURL = URL(filePath: python())
       process.arguments = ["-IB", folder.appending(path: "chat.py").path]
