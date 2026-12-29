@@ -36,7 +36,7 @@ O Matuta percebe sozinho quando a extensão entra. Se ela já estava no Chrome, 
 python3 scripts/instalar.py --app
 ```
 
-Usa o perfil que já está no Ollama e o motor em Rust, se estiver instalado. Precisa das ferramentas da Apple (`xcode-select --install`). Montado assim, o modo Navegador usa o [Node.js](https://nodejs.org) que estiver no Mac; o do download já vem no app. O instalador procura o Ghostab e o Rasante ao lado deste projeto. Em outro lugar, use `--ghostab pasta` e `--rasante caminho/Rasante.app`.
+Usa o perfil que já está no Ollama e o motor em Rust, se estiver instalado. Precisa das ferramentas da Apple (`xcode-select --install`). Montado assim, o modo Navegador usa o [Node.js](https://nodejs.org) que estiver no Mac; o do download já vem no app. O instalador procura o Ghostab e o Rasante ao lado deste projeto. O Ghostab é copiado para a pasta de dados do Matuta: rode o instalador de novo para atualizá-lo. Em outro lugar, use `--ghostab pasta` e `--rasante caminho/Rasante.app`.
 
 ## Usar
 

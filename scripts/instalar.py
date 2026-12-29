@@ -164,6 +164,15 @@ def install_app(target, resources=()):
     return app
 
 
+def keep_ghostab(source, target):
+    """macOS asks before an app reads Documents, Desktop or Downloads, so the app uses its own copy."""
+    source, target = Path(source), Path(target)
+    if source.resolve() != target.resolve():
+        shutil.rmtree(target, ignore_errors=True)
+        shutil.copytree(source, target, ignore=shutil.ignore_patterns(".*", "docs", "e2e", "test", "node_modules"))
+    return str(target)
+
+
 def install_chat(ghostab, rasante):
     if not shutil.which("swiftc"):
         print("• app do Mac não instalado: faltam as ferramentas da Apple (xcode-select --install)")
@@ -174,6 +183,8 @@ def install_chat(ghostab, rasante):
     web = RAIZ / "menu" / "web"
     for file in sorted(p for p in web.rglob("*") if p.is_file()):
         copiar(file, PASTA_MENU / "web" / file.relative_to(web), 0o600)
+    if found.get("ghostab"):
+        found["ghostab"] = keep_ghostab(found["ghostab"], PASTA_MENU / "ghostab")
     (PASTA_MENU / "tools.json").write_text(json.dumps(found, indent=1), encoding="utf-8")
     target = Path("/Applications") if os.access("/Applications", os.W_OK) else Path.home() / "Applications"
     target.mkdir(exist_ok=True)

@@ -152,6 +152,18 @@ class MacApp(unittest.TestCase):
         with self.assertRaises(SystemExit):
             instalar.find_tools(str(self.folder), None, [])
 
+    def test_ghostab_is_kept_where_macos_does_not_ask_for_permission(self):
+        source, target = self.folder / "Documents" / "Ghostab", self.folder / "dados" / "ghostab"
+        for name in ("cli.cjs", "manifest.json", ".git/HEAD", "test/a.cjs"):
+            falso(source / name, "novo")
+        falso(target / "cli.cjs", "velho")
+        falso(target / "sobra.js", "")
+        self.assertEqual(instalar.keep_ghostab(source, target), str(target))
+        self.assertEqual(sorted(p.name for p in target.iterdir()), ["cli.cjs", "manifest.json"])
+        self.assertIn("novo", (target / "cli.cjs").read_text())
+        self.assertEqual(instalar.keep_ghostab(target, target), str(target))
+        self.assertTrue((target / "cli.cjs").is_file())
+
     @unittest.skipUnless(sys.platform == "darwin" and instalar.shutil.which("swiftc"), "requer o Swift")
     def test_app_is_built_signed_and_replaced(self):
         target = self.folder / "Apps"

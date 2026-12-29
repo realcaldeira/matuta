@@ -566,7 +566,8 @@ class Connect(Local):
                 self.assertEqual(self.ask(do="chrome"), (200, dict(ok=True)))
                 self.assertEqual(self.ask(do="folder"), (200, dict(ok=True)))
                 self.assertIn("hrome", str(launch.mock_calls[0].args))
-                self.assertIn(str(self.folder), str(launch.mock_calls[1].args))
+                command = launch.mock_calls[1].args[0]
+                self.assertIn(str(self.folder), command if isinstance(command, str) else command[-1])
 
     def test_a_missing_chrome_is_told(self):
         with mock.patch.object(chat, "SYSTEM", "linux"), mock.patch.object(tools.shutil, "which", return_value=None):

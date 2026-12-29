@@ -19,10 +19,13 @@ import WebKit
     web = WKWebView(frame: .zero, configuration: settings)
     web.navigationDelegate = self
     web.uiDelegate = self
-    web.underPageBackgroundColor = NSColor(red: 0.09, green: 0.075, blue: 0.278, alpha: 1)
+    let night = NSColor(red: 0.09, green: 0.075, blue: 0.278, alpha: 1)
+    web.underPageBackgroundColor = night
+    web.setValue(false, forKey: "drawsBackground")
     window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1080, height: 760), styleMask: [.titled, .closable, .miniaturizable, .resizable],
                       backing: .buffered, defer: false)
     window.title = "Matuta"
+    window.backgroundColor = night
     window.contentView = web
     window.contentMinSize = NSSize(width: 420, height: 560)
     window.isReleasedWhenClosed = false
