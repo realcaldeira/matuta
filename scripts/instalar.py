@@ -2,7 +2,8 @@
 """Cria o perfil do Matuta no Ollama e instala os comandos.
 
 Uso:
-  python3 scripts/instalar.py
+  python3 scripts/instalar.py          tudo
+  python3 scripts/instalar.py --app    só o app do Mac, sem mexer no modelo
 
 Baixa o Gemma 4 12B em GGUF Q4_K_M (7,1 GB) do Hugging Face, se ainda não estiver no Ollama.
 Durante a criação do modelo o disco precisa de cerca de 15 GB livres. O arquivo baixado é apagado no fim.
@@ -123,6 +124,63 @@ def instalar_motor():
         return True
 
 
+def find_tools(ghostab, rasante, folders):
+    """Onde estão as ferramentas que o app usa. Sem caminho informado, procura ao lado deste projeto."""
+    marks = dict(ghostab="cli.cjs", rasante="Contents/MacOS/Rasante")
+    places = dict(ghostab=[Path(ghostab)] if ghostab else [f / "Ghostab" for f in folders],
+                  rasante=[Path(rasante)] if rasante else [Path("/Applications/Rasante.app"), *(f / "rasante" / "dist" / "Rasante.app" for f in folders)])
+    node = shutil.which("node")
+    found = dict(python=sys.executable, node=str(Path(node).resolve()) if node else None)
+    for name, mark in marks.items():
+        place = next((p.expanduser().resolve() for p in places[name] if (p.expanduser() / mark).is_file()), None)
+        if place:
+            found[name] = str(place)
+        elif dict(ghostab=ghostab, rasante=rasante)[name]:
+            sys.exit(f"Não achei o {name.capitalize()} em {places[name][0]}.")
+        else:
+            print(f"• {name.capitalize()} não encontrado: o app abre sem ele. Informe o caminho com --{name}.")
+    return found
+
+
+def install_app(target, resources=()):
+    app = target / "Matuta.app"
+    with tempfile.TemporaryDirectory(dir=target) as folder:
+        contents = Path(folder, "Matuta.app", "Contents")
+        (contents / "MacOS").mkdir(parents=True)
+        (contents / "Resources").mkdir()
+        shutil.copyfile(RAIZ / "mac" / "Info.plist", contents / "Info.plist")
+        shutil.copyfile(RAIZ / "mac" / "Matuta.icns", contents / "Resources" / "Matuta.icns")
+        for resource in resources:
+            shutil.copytree(resource, contents / "Resources" / resource.name, symlinks=True)
+        built = subprocess.run(["swiftc", "-O", "-parse-as-library", "-swift-version", "6", "-target", f"{os.uname().machine}-apple-macosx14.0", "-o", contents / "MacOS" / "Matuta",
+                                RAIZ / "mac" / "Matuta.swift"], text=True, capture_output=True)
+        if built.returncode:
+            sys.exit("O app não compilou.\n" + built.stderr[-1500:])
+        subprocess.run(["codesign", "--force", "--deep", "--sign", "-", contents.parent], check=True, capture_output=True)
+        if app.exists():
+            app.rename(Path(folder, "old.app"))
+        contents.parent.rename(app)
+    print(f"• instalado {app}")
+    return app
+
+
+def install_chat(ghostab, rasante):
+    if not shutil.which("swiftc"):
+        print("• app do Mac não instalado: faltam as ferramentas da Apple (xcode-select --install)")
+        return
+    found = find_tools(ghostab, rasante, RAIZ.parents[:2])
+    for name in ("codigo.py", "Modelfile.codigo", "chat.py", "chat_tools.py", "model_setup.py"):
+        copiar(RAIZ / "menu" / name, PASTA_MENU / name, 0o600)
+    web = RAIZ / "menu" / "web"
+    for file in sorted(p for p in web.rglob("*") if p.is_file()):
+        copiar(file, PASTA_MENU / "web" / file.relative_to(web), 0o600)
+    (PASTA_MENU / "tools.json").write_text(json.dumps(found, indent=1), encoding="utf-8")
+    target = Path("/Applications") if os.access("/Applications", os.W_OK) else Path.home() / "Applications"
+    target.mkdir(exist_ok=True)
+    install_app(target)
+    return True
+
+
 def install_assistant():
     destination = PASTA_MENU / MTP_FILE
     if destination.is_file() and assinatura(destination) == MTP_SHA256:
@@ -140,7 +198,15 @@ def install_assistant():
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mtp", action="store_true", help="Instala o auxiliar Gemma MTP de 465 MB para o motor Rust.")
+    parser.add_argument("--app", action="store_true", help="Instala só o app do Mac, com o modelo que já está no Ollama.")
+    parser.add_argument("--ghostab", help="Pasta do Ghostab, se não estiver ao lado deste projeto.")
+    parser.add_argument("--rasante", help="Caminho do Rasante.app, se não estiver em Aplicativos nem ao lado deste projeto.")
     args = parser.parse_args()
+
+    if args.app:
+        if install_chat(args.ghostab, args.rasante):
+            print("\nPronto. Abra o Matuta em Aplicativos, ou aperte Control+Option+M com ele aberto.")
+        return
 
     if ollama("list", capture_output=True).returncode:
         sys.exit("Não consegui falar com o Ollama. Abra o app e tente de novo.")
@@ -154,6 +220,7 @@ def main():
     copiar(RAIZ / "menu" / "Modelfile.codigo", PASTA_MENU / "Modelfile.codigo", 0o600)
     installed = instalar_motor()
     instalar_atalhos()
+    install_chat(args.ghostab, args.rasante)
     if args.mtp:
         if not installed:
             sys.exit("O auxiliar MTP requer a compilação do motor Rust.")

@@ -1,0 +1,126 @@
+name: App
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths: [".github/workflows/app.yml", "desktop/**", "mac/**", "menu/**", "scripts/**", "testes/app/**", "testes/menu/test_chat.py", "testes/menu/test_model_setup.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Mac, runner: macos-15 }
+          - { system: Windows, runner: windows-2025 }
+          - { system: Linux, runner: ubuntu-24.04 }
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Test
+        run: |
+          python -B testes/menu/test_model_setup.py
+          python -B testes/menu/test_chat.py
+      - name: Package
+        run: |
+          python -m pip install --quiet pyinstaller==6.22.3
+          python scripts/package_app.py
+      - name: Check the packaged server
+        run: python -B testes/app/check_server.py build/server/matuta-server${{ runner.os == 'Windows' && '.exe' || '' }}
+      - name: Check the Mac app
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -quiet -mountpoint /tmp/matuta dist/Matuta-Mac.dmg
+          codesign --verify --deep --strict /tmp/matuta/Matuta.app
+          cp -R /tmp/matuta/Matuta.app /Applications/
+          hdiutil detach -quiet /tmp/matuta
+          open /Applications/Matuta.app
+          sleep 8
+          pgrep -f Matuta.app/Contents/Resources/server/matuta-server
+      - name: Install
+        if: runner.os != 'macOS'
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix testes/app playwright@1.66.1
+          if [ "$RUNNER_OS" = Windows ]; then
+            powershell -Command "Start-Process -Wait dist/Matuta-Windows.exe /S"
+            echo "PROGRAM=$(cygpath -m "$LOCALAPPDATA")/Programs/matuta/Matuta.exe" >> "$GITHUB_ENV"
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq xvfb "./dist/Matuta-Linux.deb"
+            echo "PROGRAM=/opt/Matuta/matuta" >> "$GITHUB_ENV"
+          fi
+      - name: Check the installed app
+        if: runner.os != 'macOS'
+        run: |
+          python -B testes/app/fake_ollama.py &
+          if [ "$RUNNER_OS" = Windows ]; then
+            node testes/app/check_window.mjs "$PROGRAM" shots
+          else
+            xvfb-run -a node testes/app/check_window.mjs "$PROGRAM" shots
+          fi
+      - name: Check the AppImage
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          chmod +x dist/Matuta-Linux.AppImage
+          python -B testes/app/fake_ollama.py &
+          xvfb-run -a node testes/app/check_window.mjs "$PWD/dist/Matuta-Linux.AppImage" shots-appimage
+      - uses: actions/upload-artifact@v7
+        if: always() && runner.os != 'macOS'
+        with:
+          name: shots-${{ matrix.system }}
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-${{ matrix.system }}
+          path: dist/Matuta-*
+          retention-days: 7
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: app-*
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          ls -l Matuta-Mac.dmg Matuta-Windows.exe Matuta-Linux.deb Matuta-Linux.AppImage
+          sha256sum Matuta-Mac.dmg Matuta-Windows.exe Matuta-Linux.deb Matuta-Linux.AppImage > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" Matuta-Mac.dmg Matuta-Windows.exe Matuta-Linux.deb Matuta-Linux.AppImage SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "Matuta ${GITHUB_REF_NAME#v}" --notes-file ../docs/release.md

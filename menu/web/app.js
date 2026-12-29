@@ -1,0 +1,630 @@
+const $ = (selector) => document.querySelector(selector);
+const root = document.documentElement;
+const messages = $("#messages");
+const scroller = $("#scroll");
+const input = $("#input");
+const hints = {
+  chat: "Pergunte ou peça um código",
+  browser: "Diga o que fazer no Chrome. Ex.: abre g1.globo.com e me diz a manchete",
+  mac: "Diga o que fazer no Mac. Ex.: abre a Calculadora"
+};
+const moods = { chat: "Pensando", browser: "Conectando ao Chrome", mac: "Chamando o Rasante" };
+let state = { conversations: [], prefs: {} };
+let conversation = null;
+let mode = "chat";
+let run = null;
+let busy = false;
+let files = [];
+let sticky = true;
+let front = "";
+let power = "off";
+let need = null;
+
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name === "on") for (const [event, action] of Object.entries(value)) node.addEventListener(event, action);
+    else if (value === true) node.setAttribute(name, "");
+    else if (value !== false && value != null) node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child != null));
+  return node;
+}
+
+async function api(path, body, method = body ? "POST" : "GET") {
+  const response = await fetch("/api/" + path, {
+    method, headers: body ? { "Content-Type": "application/json" } : {}, body: body && JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status, need: data.need });
+  return data;
+}
+
+function explain(error) {
+  return error instanceof TypeError ? "O Matuta parou. Feche o app, abra de novo e repita o pedido." : error.message;
+}
+
+function inline(text) {
+  const nodes = [];
+  const pattern = /(`+)([\s\S]+?)\1|\*\*([\s\S]+?)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>)\]]+[^\s<>)\].,;:!?])|(?<![\w*])\*([^\s*][^*]*?)\*(?![\w*])/g;
+  let from = 0;
+  for (const match of text.matchAll(pattern)) {
+    nodes.push(text.slice(from, match.index));
+    from = match.index + match[0].length;
+    if (match[2] != null) nodes.push(el("code", {}, match[2].trim() || match[2]));
+    else if (match[3] != null) nodes.push(el("strong", {}, ...inline(match[3])));
+    else if (match[5] || match[6]) nodes.push(el("a", { href: match[5] || match[6], target: "_blank", rel: "noopener noreferrer" }, match[4] || match[6]));
+    else nodes.push(el("em", {}, ...inline(match[7])));
+  }
+  nodes.push(text.slice(from));
+  return nodes.filter((node) => node !== "");
+}
+
+function codeBlock(language, code) {
+  const copy = el("button", { type: "button", on: { click: () => {
+    const box = el("textarea", { readonly: true });
+    box.value = code;
+    document.body.append(box);
+    box.select();
+    copy.textContent = document.execCommand("copy") ? "Copiado" : "Selecione e copie";
+    box.remove();
+    setTimeout(() => { copy.textContent = "Copiar"; }, 1600);
+  } } }, "Copiar");
+  return el("div", { class: "block" }, el("header", {}, el("span", {}, language || "código"), copy), el("pre", { tabindex: "0" }, el("code", {}, code)));
+}
+
+function list(lines) {
+  const ordered = /^\s*\d+[.)]\s/.test(lines[0]);
+  const node = el(ordered ? "ol" : "ul", ordered ? { start: parseInt(lines[0], 10) } : {});
+  const base = lines[0].match(/^\s*/)[0].length;
+  let nested = [];
+  const flush = () => {
+    if (nested.length && node.lastChild) node.lastChild.append(/^\s*(?:[-*+]|\d+[.)])\s/.test(nested[0]) ? list(nested) : el("div", {}, ...inline(nested.map((l) => l.trim()).join(" "))));
+    nested = [];
+  };
+  for (const line of lines) {
+    const item = line.match(/^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/);
+    if (item && item[1].length <= base + 1) {
+      flush();
+      node.append(el("li", {}, ...inline(item[2])));
+    } else nested.push(line);
+  }
+  flush();
+  return node;
+}
+
+function markdown(text) {
+  const out = document.createDocumentFragment();
+  const lines = text.replace(/\r/g, "").split("\n");
+  const special = /^\s*(?:```|~~~)|^#{1,6}\s|^\s*(?:[-*+]|\d+[.)])\s|^>|^\s*(?:---+|\*\*\*+)\s*$/;
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i];
+    const fence = line.match(/^\s*(```+|~~~+)\s*([\w+#.-]*)/);
+    if (fence) {
+      const code = [];
+      for (i += 1; i < lines.length && !lines[i].trim().startsWith(fence[1]); i += 1) code.push(lines[i]);
+      i += 1;
+      out.append(codeBlock(fence[2], code.join("\n")));
+    } else if (/^#{1,6}\s/.test(line)) {
+      const depth = Math.min(4, Math.max(2, line.match(/^#+/)[0].length));
+      out.append(el("h" + depth, {}, ...inline(line.replace(/^#+\s+/, ""))));
+      i += 1;
+    } else if (/^\s*(?:---+|\*\*\*+)\s*$/.test(line)) {
+      out.append(el("hr"));
+      i += 1;
+    } else if (/^>/.test(line)) {
+      const quote = [];
+      for (; i < lines.length && /^>/.test(lines[i]); i += 1) quote.push(lines[i].replace(/^>\s?/, ""));
+      out.append(el("blockquote", {}, markdown(quote.join("\n"))));
+    } else if (/^\s*(?:[-*+]|\d+[.)])\s/.test(line)) {
+      const items = [];
+      for (; i < lines.length && (/^\s*(?:[-*+]|\d+[.)])\s/.test(lines[i]) || /^\s{2,}\S/.test(lines[i])); i += 1) items.push(lines[i]);
+      out.append(list(items));
+    } else if (line.includes("|") && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || "")) {
+      const cells = (row) => row.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+      const table = el("table", {}, el("tr", {}, ...cells(line).map((cell) => el("th", {}, ...inline(cell)))));
+      for (i += 2; i < lines.length && lines[i].includes("|"); i += 1) table.append(el("tr", {}, ...cells(lines[i]).map((cell) => el("td", {}, ...inline(cell)))));
+      out.append(el("div", { class: "wide" }, table));
+    } else if (line.trim()) {
+      const paragraph = [line];
+      for (i += 1; i < lines.length && lines[i].trim() && !special.test(lines[i]); i += 1) paragraph.push(lines[i]);
+      out.append(el("p", {}, ...inline(paragraph.join("\n"))));
+    } else i += 1;
+  }
+  return out;
+}
+
+function setPower(next, message = "", bad = false) {
+  const gate = $("#gate");
+  const was = power;
+  power = next;
+  const view = next === "off" && need ? need : next;
+  gate.dataset.power = next;
+  gate.classList.toggle("day", next === "starting" || next === "on");
+  document.querySelectorAll(".side, .stage").forEach((part) => { part.inert = next !== "on"; });
+  $("#gateTitle").textContent = { off: "O Matuta está dormindo", ollama: "Falta o Ollama", model: "Falta baixar o modelo", getting: "Baixando o modelo", starting: "Acordando o Matuta", on: "Bom dia!" }[view];
+  $("#gateNote").textContent = message || {
+    off: "Ligue o modelo para usar o app. Ele fica ligado até você desligar ou sair.",
+    ollama: "É o programa gratuito que roda o modelo neste computador. Instale, abra uma vez e volte aqui.",
+    model: "São 7,3 GB, uma vez só. Depois o Matuta conversa sem internet.",
+    getting: "Começando", starting: "Leva alguns segundos.", on: ""
+  }[view];
+  $("#gateNote").classList.toggle("bad", bad);
+  $("#turnOn").textContent = { off: "Ligar o modelo", model: "Baixar o modelo", getting: "Pausar", starting: "Ligando", on: "Ligado" }[view];
+  $("#turnOn").disabled = next === "starting" || next === "on";
+  $("#turnOn").hidden = view === "ollama";
+  $("#getOllama").hidden = $("#again").hidden = view !== "ollama";
+  $("#gateBar").hidden = next !== "getting";
+  if (next === "on") {
+    if (was !== "on") setTimeout(() => { gate.hidden = power === "on"; }, 1000);
+  } else {
+    gate.hidden = false;
+    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  }
+  window.arrive();
+}
+
+async function turn(on) {
+  if (power === "starting" || busy) return;
+  if (on) setPower("starting");
+  $("#turnOff").disabled = true;
+  try {
+    await api("power", { on });
+    setPower(on ? "on" : "off");
+    if (on) await refresh();
+  } catch (error) {
+    if (on) {
+      need = error.need || null;
+      setPower("off", need ? "" : explain(error), !need);
+    }
+    else $("#notice").textContent = explain(error);
+  }
+  $("#turnOff").disabled = false;
+}
+
+async function getModel() {
+  if (busy) return;
+  busy = true;
+  const began = { at: 0, done: 0 };
+  let message = "";
+  let bad = false;
+  setPower("getting");
+  try {
+    await stream("setup", {}, { receive(event) {
+      if (event.type === "error") throw new Error(event.text);
+      if (event.type === "status") $("#gateNote").textContent = event.text;
+      if (event.type === "done") {
+        this.finished = true;
+        if (event.stopped) message = "Pausado. O download continua de onde parou.";
+        else need = null;
+      }
+      if (event.type !== "progress" || !event.total) return;
+      if (!began.at) Object.assign(began, { at: Date.now(), done: event.done });
+      const speed = (event.done - began.done) / (Date.now() - began.at);
+      const minutes = Date.now() - began.at > 5000 && speed ? Math.ceil((event.total - event.done) / speed / 60000) : 0;
+      const size = (bytes) => (bytes / 1e9).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      $("#gateBar").value = event.done / event.total;
+      $("#gate").style.setProperty("--far", event.done / event.total);
+      $("#gateNote").textContent = `${size(event.done)} de ${size(event.total)} GB` + (minutes ? `. ${minutes > 1 ? `Faltam uns ${minutes} minutos` : "Falta cerca de 1 minuto"}` : "");
+    } });
+  } catch (error) {
+    message = explain(error);
+    bad = true;
+  }
+  busy = false;
+  run = null;
+  setPower("off", message || (need ? "" : "Modelo pronto. É só ligar."), bad);
+}
+
+window.arrive = () => {
+  if (power === "off" && need === "ollama") $("#getOllama").focus();
+  else if (power === "off" || power === "getting") $("#turnOn").focus();
+  else if (power === "on" && !document.querySelector("dialog[open]")) input.focus();
+};
+
+function mood(name) {
+  root.dataset.mood = name;
+}
+
+function follow(force) {
+  if (force) sticky = true;
+  if (sticky && $("#welcome").hidden) scroller.scrollTop = scroller.scrollHeight;
+}
+
+function said(text, names = []) {
+  const node = el("div", { class: "turn" }, el("div", { class: "said" }, text, names.length ? el("small", {}, "Com " + names.join(", ")) : null));
+  messages.append(node);
+  return node;
+}
+
+class Reply {
+  constructor() {
+    this.steps = new Map();
+    this.content = "";
+    this.thinking = "";
+    this.status = el("p", { class: "note", role: "status" });
+    this.stepList = el("ol", { class: "steps", hidden: true });
+    this.thoughtText = el("div");
+    this.thought = el("details", { class: "thought", hidden: true }, el("summary", {}, "Raciocínio"), this.thoughtText);
+    this.text = el("div", { class: "text" });
+    this.node = el("div", { class: "turn" }, this.thought, this.stepList, this.text, this.status);
+    messages.append(this.node);
+  }
+  say(text, bad = false) {
+    this.status.textContent = text;
+    this.status.classList.toggle("bad", bad);
+  }
+  draw() {
+    if (this.queued) return;
+    this.queued = true;
+    setTimeout(() => {
+      this.queued = false;
+      this.thoughtText.textContent = this.thinking.trim();
+      this.thought.hidden = !this.thinking.trim();
+      this.text.replaceChildren(markdown(this.content));
+    }, 40);
+  }
+  step(event, live = true) {
+    const step = Object.assign(this.steps.get(event.number) || {}, event);
+    this.steps.set(event.number, step);
+    this.stepList.hidden = false;
+    const answer = (choice) => async () => {
+      node.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+      try {
+        await api("decision", { run, step: step.number, choice });
+      } catch (error) {
+        this.say(explain(error), true);
+      }
+    };
+    const choices = step.status === "waiting" && live ? el("div", { class: "pick" },
+      el("button", { type: "button", class: "act main", on: { click: answer("yes") } }, step.manual ? "Já preenchi, continuar" : "Fazer este passo"),
+      step.manual || step.reason ? null : el("button", { type: "button", class: "act", on: { click: answer("all") } }, "Fazer e seguir sem perguntar"),
+      el("button", { type: "button", class: "act", on: { click: answer("no") } }, "Parar aqui")) : null;
+    const outcome = { failed: "Não deu certo. O Matuta vai tentar outro caminho.", refused: "Não foi feito." }[step.status];
+    const shot = step.shot ? el("img", { src: "/api/shots/" + step.shot, alt: "Página depois do passo " + step.number }) : null;
+    const node = el("li", { class: "step", "data-status": step.status }, el("span", { class: "mark", "aria-hidden": "true" }, String(step.number)),
+      el("div", {}, el("b", {}, step.title), step.thought ? el("p", {}, step.thought) : null,
+        step.reason && step.status === "waiting" ? el("p", { class: "why" }, step.reason) : null, outcome ? el("p", {}, outcome) : null, choices,
+        shot && el("button", { type: "button", "aria-label": "Ampliar a página do passo " + step.number, on: { click: () => { $("#shot img").src = shot.src; $("#shot").showModal(); } } }, shot)));
+    if (step.node) step.node.replaceWith(node);
+    else this.stepList.append(node);
+    step.node = node;
+    if (live) {
+      mood(step.status === "waiting" ? "waiting" : "busy");
+      this.say(step.status === "waiting" ? "Esperando você" : "Trabalhando");
+      if (choices && !step.reason && !input.value) choices.firstChild.focus({ preventScroll: true });
+    }
+    follow(true);
+  }
+  receive(event) {
+    if (event.type === "content" || event.type === "thinking") {
+      this[event.type] += event.text;
+      this.thought.open = event.type === "thinking";
+      this.say(event.type === "thinking" ? "Raciocinando" : "");
+      this.draw();
+    } else if (event.type === "replace") {
+      this.content = event.text;
+      this.draw();
+    } else if (event.type === "status") this.say(event.text);
+    else if (event.type === "trimmed") this.trimmed = true;
+    else if (event.type === "step") this.step(event);
+    else if (event.type === "error") throw new Error(event.text);
+    else if (event.type === "done") {
+      this.finished = true;
+      this.say(event.stopped ? (this.content ? "Você parou a resposta aqui." : "Parado.")
+        : event.cut ? "A resposta parou no limite. Peça para continuar ou aumente o limite nos ajustes."
+          : this.trimmed ? "A conversa ficou longa, e o começo dela não foi lido desta vez." : "");
+    }
+  }
+}
+
+async function stream(path, body, reply) {
+  const response = await fetch("/api/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!response.ok) {
+    const data = await response.json();
+    throw Object.assign(new Error(data.error), { status: response.status, need: data.need });
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const lines = (rest + value).split("\n");
+    rest = lines.pop();
+    for (const line of lines.filter(Boolean)) {
+      const event = JSON.parse(line);
+      if (event.type === "start") {
+        run = event.run;
+        reply.conversation = event.conversation;
+      } else reply.receive(event);
+    }
+  }
+  if (!reply.finished) throw new Error("A ligação com o Matuta caiu no meio da resposta. Tente de novo.");
+}
+
+function working(on) {
+  busy = on;
+  $("#send").hidden = on;
+  $("#stop").hidden = !on;
+  $("#turnOff").disabled = on;
+  if (on) mood("busy");
+}
+
+function consent(reply, text) {
+  return new Promise((resolve) => {
+    const pick = el("div", { class: "pick" },
+      el("button", { type: "button", class: "act main", on: { click: () => { pick.remove(); resolve(true); } } }, "Usar a IA do Rasante"),
+      el("button", { type: "button", class: "act", on: { click: () => { pick.remove(); resolve(false); } } }, "Cancelar"));
+    reply.say(text);
+    reply.node.append(pick);
+    mood("waiting");
+    follow(true);
+    pick.lastChild.focus();
+  });
+}
+
+async function send() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  const sent = mode === "chat" ? files : [];
+  $("#welcome").hidden = true;
+  const question = said(text, sent.map((file) => file.name));
+  const reply = new Reply();
+  const body = { text, conversation, files: sent };
+  if (mode === "mac") body.app = $("#app").value;
+  input.value = "";
+  grow();
+  run = null;
+  working(true);
+  reply.say(moods[mode]);
+  follow(true);
+  const path = { chat: "chat", browser: "browse", mac: "mac" }[mode];
+  let failed = false;
+  try {
+    try {
+      await stream(path, body, reply);
+    } catch (error) {
+      if (error.need !== "cloud") throw error;
+      if (!await consent(reply, error.message)) throw Object.assign(new Error("Pedido cancelado. Nada foi enviado."), { calm: true });
+      mood("busy");
+      reply.say(moods.mac);
+      await stream(path, { ...body, cloud: true }, reply);
+    }
+    if (reply.content) conversation = reply.conversation;
+    if (sent.length) setFiles([]);
+  } catch (error) {
+    failed = !error.calm;
+    reply.say(explain(error), failed);
+    if (!input.value) input.value = text;
+    grow();
+    if (error.need === "app") $("#app").focus();
+    question.classList.add("unsent");
+  }
+  run = null;
+  working(false);
+  mood(failed ? "hidden" : "awake");
+  setTimeout(() => { if (!busy) mood("rest"); }, 2600);
+  await refresh();
+}
+
+async function stop() {
+  if (run) await api("stop", { run }).catch(() => {});
+}
+
+function setMode(next) {
+  mode = next;
+  root.dataset.mode = next;
+  $(`.modes input[value="${next}"]`).checked = true;
+  input.placeholder = hints[next];
+  $("#attach").hidden = next !== "chat";
+  $("#files").hidden = next !== "chat";
+  $("#app").hidden = next !== "mac";
+  checkTools();
+}
+
+async function checkTools() {
+  const notice = $("#notice");
+  notice.textContent = "";
+  if (mode === "chat") return;
+  if (mode === "browser" && !state.ghostab) notice.textContent = "Ghostab não encontrado neste computador.";
+  if (notice.textContent) return;
+  const asked = mode;
+  const found = await api("tools").catch(() => null);
+  if (!found || asked !== mode) return;
+  if (mode === "browser") notice.textContent = found.ghostab ? "Chrome conectado" : "O Chrome será conectado no envio";
+  if (mode === "mac") {
+    const chosen = front || $("#app").value;
+    $("#app").replaceChildren(el("option", { value: "" }, "Em qual app?"), ...found.apps.map((app) => el("option", { value: app.id }, app.name)));
+    if (found.apps.some((app) => app.id === chosen)) $("#app").value = chosen;
+  }
+}
+
+function drawTalks() {
+  $("#talks").replaceChildren(...state.conversations.map((talk) => el("li", { class: talk.id === conversation ? "now" : "" },
+    el("button", { type: "button", class: "open", title: talk.title, "aria-current": talk.id === conversation ? "true" : null, on: { click: () => openTalk(talk.id) } }, talk.title),
+    el("button", { type: "button", class: "drop", "aria-label": "Apagar a conversa " + talk.title, on: { click: () => dropTalk(talk) } }, "Apagar"))));
+}
+
+async function refresh() {
+  try {
+    state = await api("state");
+    drawTalks();
+    document.querySelectorAll("[data-mac]").forEach((part) => { part.hidden = !state.rasante; });
+    if (!state.on && power === "off" && state.need !== need) {
+      need = state.need;
+      setPower("off");
+    }
+    if (state.on && power === "off") setPower("on");
+    if (!state.on && power === "on") setPower("off", "O modelo desligou. Ligue de novo para continuar.");
+  } catch (error) {
+    $("#notice").textContent = explain(error);
+  }
+}
+
+function clear() {
+  conversation = null;
+  messages.replaceChildren();
+  $("#welcome").hidden = false;
+  scroller.scrollTop = 0;
+  drawTalks();
+}
+
+async function openTalk(id) {
+  if (busy) return;
+  let talk;
+  try {
+    talk = await api("conversations/" + id);
+  } catch (error) {
+    $("#notice").textContent = explain(error);
+    return;
+  }
+  clear();
+  conversation = id;
+  $("#welcome").hidden = true;
+  for (const message of talk.messages) {
+    if (message.role === "user") {
+      said(message.text ?? message.content, message.files);
+      continue;
+    }
+    const reply = new Reply();
+    (message.steps || []).forEach((step, index) => reply.step({ ...step, number: index + 1 }, false));
+    reply.content = message.content;
+    reply.thinking = message.thinking || "";
+    reply.draw();
+  }
+  setMode(talk.messages.at(-1)?.mode || "chat");
+  drawTalks();
+  follow(true);
+  input.focus();
+}
+
+function dropTalk(talk) {
+  if (busy && talk.id === conversation) return;
+  $("#dropName").textContent = `“${talk.title}” será apagada deste computador. Não dá para desfazer.`;
+  $("#dropYes").onclick = async () => {
+    $("#drop").close();
+    await api("conversations/" + talk.id, null, "DELETE").catch(() => {});
+    if (talk.id === conversation) clear();
+    await refresh();
+  };
+  $("#drop").showModal();
+}
+
+function drawOptions() {
+  $("#options").replaceChildren(...Object.keys(state.prefs).filter((name) => name !== "motor" || state.engine).map((name) => {
+    const select = el("select", { id: "option-" + name, on: { change: async () => {
+      const heavy = name === "motor" || name === "memoria";
+      if (heavy) {
+        $("#tuneNote").textContent = "Ligando o modelo de novo";
+        $("#settings").querySelectorAll("select, button").forEach((control) => { control.disabled = true; });
+      }
+      try {
+        state.prefs = (await api("prefs", { name, value: select.value })).prefs;
+        $("#tuneNote").textContent = "Salvo. Vale a partir da próxima resposta.";
+      } catch (error) {
+        $("#tuneNote").textContent = explain(error);
+        select.value = String(state.prefs[name]);
+      }
+      if (heavy) {
+        $("#settings").querySelectorAll("select, button").forEach((control) => { control.disabled = false; });
+        await refresh();
+      }
+    } } });
+    const choices = [...new Set([...state.choices[name], state.prefs[name]].map(String))];
+    select.append(...choices.map((choice) => el("option", { value: choice }, choice)));
+    select.value = String(state.prefs[name]);
+    return el("div", { class: "option" }, el("label", { for: "option-" + name }, state.names[name]), select);
+  }));
+}
+
+function setFiles(next) {
+  files = next;
+  $("#files").replaceChildren(...files.map((file) => el("button", { type: "button", "aria-label": "Tirar " + file.name, on: { click: () => setFiles(files.filter((other) => other !== file)) } }, file.name + "  ×")));
+}
+
+async function addFiles(chosen) {
+  const added = [];
+  for (const file of chosen) {
+    const text = file.size > 30000 ? null : await file.text();
+    if (text == null || text.includes("\u0000")) $("#notice").textContent = `${file.name} não entrou: só arquivos de texto de até 30 KB.`;
+    else added.push({ name: file.name, text });
+  }
+  setFiles([...files.filter((old) => !added.some((file) => file.name === old.name)), ...added]);
+}
+
+function grow() {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 220) + "px";
+}
+
+window.frontApp = (id) => {
+  front = id;
+  if (mode === "mac" && !busy) checkTools();
+};
+new ResizeObserver(() => follow()).observe(messages);
+scroller.addEventListener("scroll", () => {
+  sticky = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+});
+input.addEventListener("input", () => {
+  grow();
+  if (!busy) mood(input.value ? "awake" : "rest");
+});
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    send();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && busy && !document.querySelector("dialog[open]")) stop();
+});
+$("#form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  send();
+});
+$("#stop").addEventListener("click", stop);
+$("#turnOn").addEventListener("click", () => {
+  if (power === "getting") stop();
+  else if (need === "model") getModel();
+  else turn(true);
+});
+$("#again").addEventListener("click", refresh);
+$("#turnOff").addEventListener("click", () => turn(false));
+window.addEventListener("focus", () => { if (["on", "off"].includes(power) && !busy) refresh(); });
+$("#new").addEventListener("click", () => {
+  if (busy) return;
+  clear();
+  input.focus();
+});
+$("#tune").addEventListener("click", () => {
+  $("#tuneNote").textContent = "";
+  drawOptions();
+  $("#settings").showModal();
+});
+$("#attach").addEventListener("click", () => $("#picker").click());
+$("#picker").addEventListener("change", async (event) => {
+  await addFiles(event.target.files);
+  event.target.value = "";
+});
+document.addEventListener("dragover", (event) => event.preventDefault());
+document.addEventListener("drop", (event) => {
+  event.preventDefault();
+  if (power === "on" && mode === "chat" && event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
+});
+document.querySelectorAll(".modes input").forEach((option) => option.addEventListener("change", () => {
+  setMode(option.value);
+  input.focus();
+}));
+document.querySelectorAll(".booklet").forEach((booklet) => booklet.addEventListener("click", () => {
+  setMode(booklet.dataset.mode);
+  input.value = booklet.dataset.text;
+  grow();
+  mood("awake");
+  input.focus();
+}));
+document.querySelectorAll("dialog [data-close]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
+
+$(".sleeper").append($(".jabuti").cloneNode(true));
+$(".dawn").append($(".welcome .sun").cloneNode(true));
+setPower("off");
+refresh().then(() => setMode("chat"));

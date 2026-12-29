@@ -11,7 +11,6 @@ import json
 import os
 from pathlib import Path
 import re
-import resource
 import secrets
 import select
 import shlex
@@ -20,11 +19,16 @@ import signal
 import subprocess
 import sys
 import tempfile
-import termios
 import textwrap
 import urllib.error
 import urllib.request
 import warnings
+
+try:
+    import resource
+    import termios
+except ImportError:
+    resource = termios = None
 
 MODELO = "matuta-gemma"
 OLLAMA = "http://127.0.0.1:11434"
@@ -1154,15 +1158,24 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, 
     return dict(melhor, tentativas=tentativas)
 
 
-PASTA_MENU = Path.home() / "Library" / "Application Support" / "MatutaGemma"
-PREFS = (PASTA_MENU if (PASTA_MENU / "codigo.py").is_file() else Path(__file__).parent) / "preferencias.json"
+def data_folder(system, environment, home):
+    if system == "darwin":
+        return home / "Library" / "Application Support" / "MatutaGemma"
+    if system == "win32":
+        return Path(environment.get("LOCALAPPDATA") or home / "AppData" / "Local") / "Matuta"
+    return Path(environment.get("XDG_DATA_HOME") or home / ".local" / "share") / "matuta"
+
+
+PACKAGED = getattr(sys, "frozen", False)
+PASTA_MENU = data_folder(sys.platform, os.environ, Path.home())
+PREFS = (PASTA_MENU if PACKAGED or (PASTA_MENU / "codigo.py").is_file() else Path(__file__).parent) / "preferencias.json"
 # Temperatura "auto": baixa sem raciocínio, em que acertou mais código, e uma mais alta com ele,
 # porque o raciocínio com temperatura muito baixa tende a entrar em repetição.
 AUTO = {False: 0.2, True: 0.6}
 # Para sugerir casos vale variar. Com temperatura baixa o modelo repetia o mesmo caso até o limite.
 OPCOES_DOS_CASOS = dict(temperature=0.6, presence_penalty=1.0, num_predict=900)
 OPCOES_DA_LEITURA = dict(temperature=0, num_predict=150)
-BINARIO = Path(__file__).with_name("matuta")
+BINARIO = PASTA_MENU / "matuta" if PACKAGED else Path(__file__).with_name("matuta")
 MTP_FILE = "mtp-gemma-4-12b-it-Q8_0.gguf"
 MTP_SIZE = 465109248
 MTP_SHA256 = "145db9094bc0f85f1701e255a2ed216dcc9800fc8bc8631ad00905b456bd451b"
@@ -1466,13 +1479,21 @@ def gramatica(formato):
             'letra ::= [^"\\\\\\x7F\\x00-\\x1F] | [\\\\] (["\\\\bfnrt] | "u" [0-9a-fA-F]{4})\n')
 
 
+KEEP_ALIVE = "2m"
+RAW = False
+
+
+def hold_ollama(keep_alive, timeout, **options):
+    request = urllib.request.Request(OLLAMA + "/api/generate", json.dumps(dict(model=MODELO, keep_alive=keep_alive, options=options)).encode(),
+                                     {"Content-Type": "application/json"})
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=timeout) as answer:
+        answer.read()
+
+
 def liberar_ollama():
     """Tira o perfil da memória do Ollama. Com 16 GB, os dois motores juntos fazem o Mac usar o disco e tudo trava."""
-    pedido = urllib.request.Request(OLLAMA + "/api/generate", json.dumps(dict(model=MODELO, keep_alive=0)).encode(),
-                                    {"Content-Type": "application/json"})
     try:
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(pedido, timeout=10) as r:
-            r.read()
+        hold_ollama(0, 10)
     except (OSError, http.client.HTTPException):
         pass  # Ollama fechado: não há o que liberar
 
@@ -1665,7 +1686,7 @@ def juntar_trechos(fluxo, ao_vivo, pensar=False):
         obj = json.loads(linha)
         if "error" in obj:
             return obj
-        mensagem = obj.get("message") or {}
+        mensagem = obj.get("message") or dict(content=obj.get("response"), thinking=obj.get("thinking"))
         if mensagem.get("thinking"):
             separador = None  # o Ollama já está separando
         for tipo in juntos:
@@ -1711,13 +1732,20 @@ def consultar(mensagens, pensar, opcoes, limite=300, ao_vivo=None, formato=None)
     else:
         MOTOR.fechar()  # depois de /motor ollama, os dois modelos juntos não cabem na memória
     payload = dict(model=MODELO, messages=mensagens, stream=bool(ao_vivo), think=pensar,
-                   keep_alive="2m", truncate=False, options=opcoes, **({"format": formato} if formato else {}))
-    req = urllib.request.Request(OLLAMA + "/api/chat", json.dumps(payload).encode(),
+                   keep_alive=KEEP_ALIVE, truncate=False, options=opcoes, **({"format": formato} if formato else {}))
+    path = "/api/chat"
+    if RAW:
+        path = "/api/generate"
+        del payload["messages"], payload["think"]
+        payload.update(prompt="".join(montar_prompt(mensagens, pensar, profile_instruction())), raw=True)
+    req = urllib.request.Request(OLLAMA + path, json.dumps(payload).encode(),
                                  {"Content-Type":"application/json"})
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         with local.open(req, timeout=limite) as fluxo:
             obj = juntar_trechos(fluxo, ao_vivo, pensar) if ao_vivo else json.load(fluxo)
+            if RAW and not ao_vivo and "error" not in obj:
+                obj["message"] = dict(content=obj.get("response") or "", thinking=obj.get("thinking") or "")
             if pensar and not ao_vivo:
                 obj = separar_pensamento(obj)
     except urllib.error.HTTPError as e:
@@ -1891,6 +1919,10 @@ def response_budget(prefs, pedido, thinking):
     return limit
 
 
+def profile_instruction():
+    return Path(__file__).with_name("Modelfile.codigo").read_text(encoding="utf-8").split('"""')[1].strip()
+
+
 def instrucoes(prefs, pedido):
     """A mensagem de sistema com o que a pessoa escolheu no menu. Sem escolha nenhuma a dizer, vale a do próprio perfil."""
     idioma = {"pt-br":"português brasileiro","inglês":"inglês","espanhol":"espanhol"}[prefs["idioma"]]
@@ -1926,7 +1958,7 @@ def instrucoes(prefs, pedido):
         return [dict(role="system", content=f"Responda em {idioma}. Dê diretamente o resultado com unidade, sem código ou passos. Seja breve. Quando faltar informação, diga o que falta. Não invente dados.")]
     if not extras:
         return []
-    base = Path(__file__).with_name("Modelfile.codigo").read_text(encoding="utf-8").split('"""')[1].strip()
+    base = profile_instruction()
     if prefs["idioma"] != "pt-br":
         base = base.replace("Responda em português brasileiro.", "Responda em " + idioma + ".")
     return [dict(role="system", content=base + "\n" + "\n".join(extras))]
@@ -2077,14 +2109,17 @@ def check_source(language, source):
             Path(folder, name).write_text(source, encoding="utf-8")
             command = [find_javac(), "-proc:none", "-encoding", "UTF-8", "-classpath", ".", "-sourcepath", ".", name]
         elif language == "bash":
-            command = [shutil.which("bash"), "--noprofile", "--norc", "-n"]
+            command = [os.name == "posix" and shutil.which("bash"), "--noprofile", "--norc", "-n"]
         else:
             module = language == "mjs" or (language != "cjs" and re.search(r"(?m)^\s*(?:import\s|export\s)", source))
             command = [shutil.which("node"), "--check", "--input-type=" + ("module" if module else "commonjs")]
         if not command[0]:
             return None, "ferramenta local indisponível"
-        result = subprocess.run(command, cwd=folder, input=source, text=True, capture_output=True,
-                                timeout=8, env={"PATH": os.defpath, "LC_ALL": "C", "HOME": folder})
+        environment = {"PATH": os.defpath, "LC_ALL": "C", "HOME": folder}
+        if os.name == "nt":
+            environment.update(SYSTEMROOT=os.environ.get("SYSTEMROOT", r"C:\Windows"), TEMP=folder, TMP=folder)
+        result = subprocess.run(command, cwd=folder, input=source, encoding="utf-8", errors="replace", capture_output=True,
+                                timeout=8, env=environment)
         if not result.returncode:
             return True, ""
         error = texto_seguro(result.stderr).replace(folder, ".")[:600]
@@ -2297,12 +2332,7 @@ def explicit_function(request):
     return ("js", name, True) if name else None
 
 
-def conversar(historico, pedido, prefs, exemplos=()):
-    command = None if exemplos else rollout_command(pedido)
-    if command:
-        historico.extend([dict(role="user", content=pedido), dict(role="assistant", content=command)])
-        print("Matuta ›", command)
-        return command
+def select_engine(prefs):
     compact = prefs["memoria"] == "economica"
     if compact != MOTOR.compact:
         MOTOR.fechar()
@@ -2311,18 +2341,36 @@ def conversar(historico, pedido, prefs, exemplos=()):
         prefs = dict(prefs, contexto=context_limit(prefs))
     MOTOR.ligado = prefs["motor"] == "rust"
     if not MOTOR.ligado:
-        MOTOR.falha = None  # /motor ollama e depois /motor rust tenta abrir de novo
+        MOTOR.falha = None
+    return prefs
+
+
+def wants_reasoning(prefs, pedido, exemplos=()):
+    return (prefs["pensar"] == "sim" or prefs["pensar"] == "auto" and precisa_pensar(pedido)
+            or not exemplos and chained_percentages(pedido))
+
+
+def generation_options(prefs, pedido, pensar, exemplos=()):
+    options = dict(temperature=AUTO[pensar] if prefs["temperatura"] == "auto" else prefs["temperatura"], num_ctx=prefs["contexto"],
+                   num_predict=response_budget(prefs, pedido, pensar) if not exemplos else min(prefs["contexto"] // 2, prefs["limite"]))
+    if prefs["semente"] != -1:
+        options["seed"] = prefs["semente"]
+    return options
+
+
+def conversar(historico, pedido, prefs, exemplos=()):
+    command = None if exemplos else rollout_command(pedido)
+    if command:
+        historico.extend([dict(role="user", content=pedido), dict(role="assistant", content=command)])
+        print("Matuta ›", command)
+        return command
+    prefs = select_engine(prefs)
     topics = expertise(prefs, pedido)
     mensagens = [*instrucoes(prefs, pedido), *historico]
     if prefs["estilo"] == "só código":
         pedido = acrescentar(pedido, "\nSó código sem Markdown.")
-    pensar = (prefs["pensar"] == "sim" or prefs["pensar"] == "auto" and precisa_pensar(pedido)
-              or not exemplos and chained_percentages(pedido))
-    temperatura = AUTO[pensar] if prefs["temperatura"] == "auto" else prefs["temperatura"]
-    opcoes = dict(temperature=temperatura, num_ctx=prefs["contexto"],
-                  num_predict=response_budget(prefs, pedido, pensar) if not exemplos else min(prefs["contexto"] // 2, prefs["limite"]))
-    if prefs["semente"] != -1:
-        opcoes["seed"] = prefs["semente"]
+    pensar = wants_reasoning(prefs, pedido, exemplos)
+    opcoes = generation_options(prefs, pedido, pensar, exemplos)
     java_topic = "java" in topics and "javascript" not in topics
     if exemplos and java_topic:
         try:

@@ -6,6 +6,7 @@ Tudo o que o Matuta faz, como funciona por dentro e o que ele não faz bem.
 
 - **`matuta-gemma`**: o perfil. Usa o Gemma 4 12B em GGUF Q4_K_M (7,1 GB em disco), na conversão da Unsloth, e gera cerca de 18 tokens por segundo num Mac M6 de 16 GB.
 - **Menu de programação**: abre com `ollama run matuta-gemma` e deixa anexar arquivos do projeto, buscar trechos e rodar os testes para mandar o resultado junto com a pergunta.
+- **`Matuta.app`**: a janela do Matuta no Mac, com os modos Conversar, Navegador e Mac. Veja [o app do Mac](app.md).
 - **`ia`**: chat de terminal para perguntas rápidas, com o pensamento em português, em cinza, antes da resposta. Usa os mesmos pesos, com uma instrução geral em vez da de programação. Não entrou no benchmark.
 
 ## Instalação

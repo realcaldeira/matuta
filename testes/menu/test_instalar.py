@@ -127,5 +127,42 @@ class Coletor(unittest.TestCase):
             self.assertEqual(ficou, {(antigas[0]["tarefa"], 2), (antigas[1]["tarefa"], 1)})
 
 
+class MacApp(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name).resolve()
+
+    def test_sibling_tools_are_found(self):
+        falso(self.folder / "projetos" / "Ghostab" / "cli.cjs", "")
+        falso(self.folder / "projetos" / "rasante" / "dist" / "Rasante.app" / "Contents" / "MacOS" / "Rasante", "")
+        found = instalar.find_tools(None, None, [self.folder / "projetos" / "x", self.folder / "projetos"])
+        self.assertEqual(found["ghostab"], str(self.folder / "projetos" / "Ghostab"))
+        self.assertTrue(found["rasante"].endswith("rasante/dist/Rasante.app"))
+        self.assertEqual(found["python"], sys.executable)
+
+    def test_the_lasting_path_of_node_is_saved(self):
+        node = falso(self.folder / "v1" / "node", "")
+        (self.folder / "shell").mkdir()
+        (self.folder / "shell" / "node").symlink_to(node)
+        with mock.patch.dict(os.environ, PATH=str(self.folder / "shell")), mock.patch("builtins.print"):
+            self.assertEqual(instalar.find_tools(None, None, [])["node"], str(node))
+
+    def test_a_wrong_path_is_refused(self):
+        with self.assertRaises(SystemExit):
+            instalar.find_tools(str(self.folder), None, [])
+
+    @unittest.skipUnless(sys.platform == "darwin" and instalar.shutil.which("swiftc"), "requer o Swift")
+    def test_app_is_built_signed_and_replaced(self):
+        target = self.folder / "Apps"
+        target.mkdir()
+        falso(target / "Matuta.app" / "Contents" / "velho", "")
+        with mock.patch("builtins.print"):
+            app = instalar.install_app(target)
+        self.assertFalse((app / "Contents" / "velho").exists())
+        self.assertTrue(os.access(app / "Contents" / "MacOS" / "Matuta", os.X_OK))
+        self.assertEqual(subprocess.run(["codesign", "--verify", "--strict", app], capture_output=True).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

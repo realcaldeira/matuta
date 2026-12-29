@@ -10,6 +10,8 @@ ollama run matuta-gemma        # menu de programação
 ia "Quanto é 15% de 80?"       # pergunta rápida
 ```
 
+Prefere um aplicativo? O instalador também monta o [**Matuta.app**](docs/app.md): conversa, Chrome pelo Ghostab e apps do Mac pelo Rasante. Um botão liga o modelo.
+
 Precisa do Ollama aberto, de Python 3 e de uns 15 GB livres durante a instalação. Node só para rodar os testes de JavaScript.
 
 ![Como o raciocínio começa na pergunta 'Quantos minutos há em 2,5 horas?': o Matuta raciocina em português em 36 de 38 perguntas, o Qwen em 0 de 40 e o Ornith em 8 de 37.](docs/img/pensamento.png)
