@@ -71,7 +71,7 @@ class Setup(unittest.TestCase):
         fake = self.ollama(delay=0.01)
         seen = []
         with self.assertRaises(KeyboardInterrupt):
-            setup.download(seen.append, lambda: len(seen) > 3)
+            setup.download(seen.append, lambda: bool(seen))
         self.assertEqual(fake.models, set())
         self.assertEqual(fake.did("/api/create"), [])
 

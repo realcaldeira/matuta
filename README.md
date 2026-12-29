@@ -2,7 +2,21 @@
 
 # Assistente de programação que pensa em português
 
-100% local no seu Mac, sem internet. É o **Gemma 4 12B** (Q4_K_M, 7,1 GB) com instrução curta de programação, raciocínio em português, um menu que testa o código antes de entregar e um motor opcional em Rust. A conversa é em português. Comentários e nomes novos no código saem em inglês.
+100% local no seu computador, sem internet. É o **Gemma 4 12B** (Q4_K_M, 7,1 GB) com instrução curta de programação, raciocínio em português, um menu que testa o código antes de entregar e um motor opcional em Rust. A conversa é em português. Comentários e nomes novos no código saem em inglês.
+
+## Baixar o app
+
+<p>
+  <a href="https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Mac.dmg"><img src="docs/img/baixar-mac.svg" height="80" alt="Baixar para Mac"></a>
+  <a href="https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Windows.exe"><img src="docs/img/baixar-windows.svg" height="80" alt="Baixar para Windows"></a>
+  <a href="https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Linux.deb"><img src="docs/img/baixar-linux.svg" height="80" alt="Baixar para Linux"></a>
+</p>
+
+Mac com chip Apple e macOS 14, Windows 10 ou Ubuntu e Debian de 64 bits. Em outro Linux, use o [AppImage](https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Linux.AppImage). Recomendado: 16 GB de memória.
+
+Conversa, escreve código e usa o Chrome para você. Na primeira vez, o app mostra como instalar o [Ollama](https://ollama.com/download) e baixa o modelo (7,3 GB). Depois, um botão liga e desliga. O sistema avisa que não conhece o desenvolvedor: veja [como abrir](docs/app.md#instalar).
+
+## Usar no terminal
 
 ```bash
 git clone https://github.com/realcaldeira/matuta.git && cd matuta && python3 scripts/instalar.py
@@ -10,9 +24,7 @@ ollama run matuta-gemma        # menu de programação
 ia "Quanto é 15% de 80?"       # pergunta rápida
 ```
 
-Prefere um aplicativo? O instalador também monta o [**Matuta.app**](docs/app.md): conversa, Chrome pelo Ghostab e apps do Mac pelo Rasante. Um botão liga o modelo.
-
-Precisa do Ollama aberto, de Python 3 e de uns 15 GB livres durante a instalação. Node só para rodar os testes de JavaScript.
+Este caminho é para o Mac e precisa do Ollama aberto, de Python 3 e de uns 15 GB livres durante a instalação. Node só para rodar os testes de JavaScript.
 
 ![Como o raciocínio começa na pergunta 'Quantos minutos há em 2,5 horas?': o Matuta raciocina em português em 36 de 38 perguntas, o Qwen em 0 de 40 e o Ornith em 8 de 37.](docs/img/pensamento.png)
 

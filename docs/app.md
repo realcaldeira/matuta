@@ -1,32 +1,57 @@
-# O app do Mac
+# O app
 
-O Matuta também abre como aplicativo. O modelo começa desligado, e nada funciona até você clicar em **Ligar o modelo**. Ele fica ligado, ocupando memória, até você clicar em **Desligar o modelo** ou sair do app (`⌘Q`).
+O mesmo Matuta em Mac, Windows e Linux. O modelo começa desligado, e nada funciona até você clicar em **Ligar o modelo**. Ele fica ligado, ocupando memória, até você clicar em **Desligar o modelo** ou sair do app.
 
 ## Instalar
+
+| Sistema | Arquivo | Na primeira abertura |
+|:---|:---|:---|
+| Mac com chip Apple, macOS 14 ou mais novo | [`Matuta-Mac.dmg`](https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Mac.dmg) | Arraste para Aplicativos e abra. No aviso, clique em **OK**, vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. |
+| Windows 10 ou 11, 64 bits | [`Matuta-Windows.exe`](https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Windows.exe) | No aviso do SmartScreen, clique em **Mais informações** e em **Executar assim mesmo**. |
+| Ubuntu, Debian e derivados, 64 bits | [`Matuta-Linux.deb`](https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Linux.deb) | `sudo apt install ./Matuta-Linux.deb` |
+| Outro Linux, 64 bits | [`Matuta-Linux.AppImage`](https://github.com/realcaldeira/matuta/releases/latest/download/Matuta-Linux.AppImage) | `chmod +x Matuta-Linux.AppImage` e abra o arquivo. |
+
+Os avisos aparecem porque os instaladores ainda não têm assinatura paga da Apple e da Microsoft. Para conferir o arquivo, compare com o `SHA256SUMS.txt` da mesma [versão](https://github.com/realcaldeira/matuta/releases/latest).
+
+Depois o app mostra o que falta:
+
+1. **Ollama**, o programa gratuito que roda o modelo. O botão abre a página dele.
+2. **O modelo**, um download de 7,3 GB, uma vez só. Dá para pausar e continuar.
+
+Recomendado: 16 GB de memória. Sem placa de vídeo compatível, o modelo responde bem mais devagar.
+
+### O navegador
+
+O Ghostab já vem no app. Falta só pôr a extensão no Chrome, uma vez:
+
+1. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor**.
+2. Clique em **Carregar sem compactação** e escolha a pasta `ghostab` dos dados do Matuta (o app mostra o caminho completo se ela faltar).
+
+No Mac, este modo também precisa do [Node.js](https://nodejs.org).
+
+### Montar a partir do código, no Mac
 
 ```bash
 python3 scripts/instalar.py --app
 ```
 
-Monta o `Matuta.app` em Aplicativos com o perfil que já está no Ollama. Precisa das ferramentas da Apple (`xcode-select --install`). O instalador completo faz o mesmo no fim.
-
-O Ghostab e o Rasante são opcionais. O instalador procura os dois ao lado deste projeto, e o Rasante também em Aplicativos. Em outro lugar, use `--ghostab pasta` e `--rasante caminho/Rasante.app`.
+Usa o perfil que já está no Ollama e o motor em Rust, se estiver instalado. Precisa das ferramentas da Apple (`xcode-select --install`). O instalador procura o Ghostab e o Rasante ao lado deste projeto. Em outro lugar, use `--ghostab pasta` e `--rasante caminho/Rasante.app`.
 
 ## Usar
 
-`⌃⌥M` mostra e esconde a janela com o app aberto. Fechar a janela não fecha o app: o jabuti continua na barra de menus.
+`Ctrl+Alt+M` (`⌃⌥M` no Mac) mostra e esconde a janela com o app aberto. No Mac, fechar a janela não fecha o app: o jabuti continua na barra de menus. No Windows e no Linux, fechar a janela sai do app e desliga o modelo.
 
 | Modo | O que faz |
 |:---|:---|
-| **Conversar** | Responde e escreve código no próprio Mac. Aceita arquivos de texto. |
+| **Conversar** | Responde e escreve código no próprio computador. Aceita arquivos de texto. |
 | **Navegador** | Propõe um passo por vez no Chrome, pelo Ghostab, e mostra a página depois de cada um. |
-| **Mac** | Passa o pedido ao Rasante, que age no app escolhido. |
+| **Mac** | Passa o pedido ao Rasante, que age no app escolhido. Só aparece no Mac com o Rasante instalado. |
 
-Os ajustes são os mesmos do menu no terminal. Trocar o motor ou a memória liga o modelo de novo na hora. Os comandos `/teste`, `/casos`, `/exemplos` e a revisão continuam só no terminal, em `ollama run matuta-gemma`.
+No Mac, os ajustes são os mesmos do menu no terminal. Trocar o motor ou a memória liga o modelo de novo na hora. Os comandos `/teste`, `/casos`, `/exemplos` e a revisão continuam só no terminal do Mac, em `ollama run matuta-gemma`.
 
 ## O que ele não faz sozinho
 
-- O código da conversa sai sem teste, e pode ter erro. Para o Matuta testar antes de entregar, use `/casos sim` no terminal.
+- O código da conversa sai sem teste, e pode ter erro. Para o Matuta testar antes de entregar, use `/casos sim` no terminal do Mac.
 - No Navegador, cada passo espera um clique. **Fazer e seguir sem perguntar** libera os passos simples, mas botões de enviar, apagar, comprar, pagar ou confirmar, a tecla Enter e a ida para um site não citado sempre perguntam.
 - Senhas e cartões nunca são digitados pelo Matuta.
 - O texto das páginas entra como dado, e não como ordem. A lista de palavras que marca um botão como arriscado pode deixar passar um nome incomum: leia o passo antes de liberar.
@@ -35,4 +60,14 @@ Os ajustes são os mesmos do menu no terminal. Trocar o motor ou a memória liga
 
 ## Por dentro
 
-`mac/Matuta.swift` é a janela. Ela abre `menu/chat.py`, um servidor que só escuta em `127.0.0.1`, em uma porta e com uma chave que mudam a cada abertura, e que termina junto com o app. Outra página não consegue mandar pedidos: o servidor confere a chave, o endereço e a origem. Com o modelo desligado, ele recusa qualquer pedido. `menu/chat_tools.py` fala com o Ghostab e o Rasante. As conversas ficam em `~/Library/Application Support/MatutaGemma/conversas`, legíveis só pelo seu usuário.
+`mac/Matuta.swift` é a janela do Mac, e `desktop/main.cjs` a do Windows e do Linux. As duas abrem `menu/chat.py`, um servidor que só escuta em `127.0.0.1`, em uma porta e com uma chave que mudam a cada abertura, e que termina junto com o app. Outra página não consegue mandar pedidos: o servidor confere a chave, o endereço e a origem. Com o modelo desligado, ele recusa qualquer pedido. `menu/chat_tools.py` fala com o Ghostab e o Rasante. `menu/model_setup.py` liga o Ollama e baixa o modelo.
+
+As conversas ficam só no seu computador, na pasta `conversas` dos dados do Matuta:
+
+| Sistema | Pasta de dados |
+|:---|:---|
+| Mac | `~/Library/Application Support/MatutaGemma` |
+| Windows | `%LOCALAPPDATA%\Matuta` |
+| Linux | `~/.local/share/matuta` |
+
+`scripts/package_app.py` monta o instalador do sistema em que roda. O GitHub testa e monta os três a cada mudança, e publica uma versão a cada tag `v*`.
