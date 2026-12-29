@@ -516,7 +516,7 @@ def main():
     IMG.mkdir(parents=True, exist_ok=True)
     vitrine_clara = None
     for nome, t in TEMAS.items():
-        v = vitrine.figuras(t, RAIZ, resultados[0], resultados[-1])
+        v = vitrine.figuras(t, RAIZ, resultados[0], json.loads((RAIZ / "testes/programacao/placar-gemma.json").read_text(encoding="utf-8")))
         if nome == "claro":
             vitrine_clara = v
         for figura, svg in (figuras(t, *resultados) | v).items():

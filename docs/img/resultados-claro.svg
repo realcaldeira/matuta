@@ -1,56 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 476" width="760" height="476" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
-<title id="t">O Matuta ao lado do Qwen e do Ornith</title>
-<desc id="d">Código certo, acertos em 100 pedidos; a diferença pode ser acaso: Matuta 53, Qwen 45, Ornith 47. Tamanho da resposta, tokens num pedido comum; menor é melhor: Matuta 265, Qwen 949, Ornith 723. Perguntas gerais, acertos em 40 perguntas; a diferença pode ser acaso: Matuta 36, Qwen 36, Ornith 39. Tempo de resposta, mediana, com o raciocínio ligado; menor é melhor: Matuta 16,6 s, Qwen 38,0 s, Ornith 12,6 s.</desc>
-<rect width="760" height="476" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 668" width="760" height="668" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">O Matuta com Gemma ao lado do anterior, do Qwen e do Ornith</title>
+<desc id="d">Código certo, acertos em 100 pedidos, só com o pedido: Matuta 76, Anterior 53, Qwen 45, Ornith 47. Com /casos sim, acertos em 100, com os testes confirmados: Matuta 85, Anterior 59, Qwen não fez esta prova, Ornith não fez esta prova. Pedido comum, acertos em 20 pedidos, sem limite de formato: Matuta 14, Anterior 12, Qwen 8, Ornith 11. Perguntas gerais, acertos em 40 perguntas; o Gemma ficou atrás: Matuta 33, Anterior 36, Qwen 36, Ornith 39. Tempo de resposta, mediana, com o raciocínio ligado; menor é melhor: Matuta 29,6 s, Anterior 16,6 s, Qwen 38,0 s, Ornith 12,6 s.</desc>
+<rect width="760" height="668" fill="#ffffff"/>
 <text x="0" y="26" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Código certo</text>
-<text x="0" y="52" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >acertos em 100 pedidos;</text>
-<text x="0" y="74" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >a diferença pode ser acaso</text>
+<text x="0" y="52" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >acertos em 100 pedidos,</text>
+<text x="0" y="74" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >só com o pedido</text>
 <text x="252" y="26" fill="#1f2328" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
-<path d="M326 12h186.8a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-186.8z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
-<text x="526.8" y="26" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >53</text>
-<text x="252" y="56" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
-<path d="M326 42h158.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-158.0z" fill="#8c959f"/>
-<text x="498.0" y="56" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >45</text>
-<text x="252" y="86" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
-<path d="M326 72h165.2a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-165.2z" fill="#8c959f"/>
-<text x="505.2" y="86" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >47</text>
-<line x1="0" y1="118" x2="760" y2="118" stroke="#d1d9e0"/>
-<text x="0" y="148" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Tamanho da resposta</text>
-<text x="0" y="174" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >tokens num pedido comum;</text>
-<text x="0" y="196" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >menor é melhor</text>
-<text x="252" y="148" fill="#1f2328" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
-<path d="M326 134h96.5a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-96.5z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
-<text x="436.5" y="148" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >265</text>
-<text x="252" y="178" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
-<path d="M326 164h356.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-356.0z" fill="#8c959f"/>
-<text x="696.0" y="178" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >949</text>
-<text x="252" y="208" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
-<path d="M326 194h270.3a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-270.3z" fill="#8c959f"/>
-<text x="610.3" y="208" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >723</text>
-<line x1="0" y1="240" x2="760" y2="240" stroke="#d1d9e0"/>
-<text x="0" y="270" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Perguntas gerais</text>
-<text x="0" y="296" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >acertos em 40 perguntas;</text>
-<text x="0" y="318" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >a diferença pode ser acaso</text>
-<text x="252" y="270" fill="#1f2328" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
-<path d="M326 256h320.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-320.0z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
-<text x="660.0" y="270" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >36</text>
-<text x="252" y="300" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
-<path d="M326 286h320.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-320.0z" fill="#8c959f"/>
-<text x="660.0" y="300" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >36</text>
-<text x="252" y="330" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
-<path d="M326 316h347.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-347.0z" fill="#8c959f"/>
-<text x="687.0" y="330" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >39</text>
-<line x1="0" y1="362" x2="760" y2="362" stroke="#d1d9e0"/>
-<text x="0" y="392" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Tempo de resposta</text>
-<text x="0" y="418" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >mediana, com o raciocínio</text>
-<text x="0" y="440" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >ligado; menor é melhor</text>
-<text x="252" y="392" fill="#1f2328" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
-<path d="M326 378h153.3a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-153.3z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
-<text x="493.3" y="392" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >16,6 s</text>
-<text x="252" y="422" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
-<path d="M326 408h356.0a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-356.0z" fill="#8c959f"/>
-<text x="696.0" y="422" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >38,0 s</text>
-<text x="252" y="452" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
-<path d="M326 438h115.4a4 4 0 0 1 4 4v9a4 4 0 0 1 -4 4h-115.4z" fill="#8c959f"/>
-<text x="455.4" y="452" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >12,6 s</text>
+<path d="M342 12h254.4a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-254.4z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
+<text x="610.4" y="26" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >76</text>
+<text x="252" y="53" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Anterior</text>
+<path d="M342 39h176.2a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-176.2z" fill="#8c959f"/>
+<text x="532.2" y="53" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >53</text>
+<text x="252" y="80" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
+<path d="M342 66h149.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-149.0z" fill="#8c959f"/>
+<text x="505.0" y="80" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >45</text>
+<text x="252" y="107" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
+<path d="M342 93h155.8a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-155.8z" fill="#8c959f"/>
+<text x="511.8" y="107" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >47</text>
+<line x1="0" y1="134" x2="760" y2="134" stroke="#d1d9e0"/>
+<text x="0" y="162" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Com /casos sim</text>
+<text x="0" y="188" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >acertos em 100, com os</text>
+<text x="0" y="210" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >testes confirmados</text>
+<text x="252" y="162" fill="#1f2328" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
+<path d="M342 148h285.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-285.0z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
+<text x="641.0" y="162" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >85</text>
+<text x="252" y="189" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Anterior</text>
+<path d="M342 175h196.6a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-196.6z" fill="#8c959f"/>
+<text x="552.6" y="189" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >59</text>
+<text x="252" y="216" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
+<text x="342" y="216" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >não fez esta prova</text>
+<text x="252" y="243" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
+<text x="342" y="243" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >não fez esta prova</text>
+<line x1="0" y1="270" x2="760" y2="270" stroke="#d1d9e0"/>
+<text x="0" y="298" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Pedido comum</text>
+<text x="0" y="324" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >acertos em 20 pedidos,</text>
+<text x="0" y="346" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >sem limite de formato</text>
+<text x="252" y="298" fill="#1f2328" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
+<path d="M342 284h234.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-234.0z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
+<text x="590.0" y="298" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >14</text>
+<text x="252" y="325" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Anterior</text>
+<path d="M342 311h200.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-200.0z" fill="#8c959f"/>
+<text x="556.0" y="325" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >12</text>
+<text x="252" y="352" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
+<path d="M342 338h132.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-132.0z" fill="#8c959f"/>
+<text x="488.0" y="352" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >8</text>
+<text x="252" y="379" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
+<path d="M342 365h183.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-183.0z" fill="#8c959f"/>
+<text x="539.0" y="379" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >11</text>
+<line x1="0" y1="406" x2="760" y2="406" stroke="#d1d9e0"/>
+<text x="0" y="434" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Perguntas gerais</text>
+<text x="0" y="460" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >acertos em 40 perguntas;</text>
+<text x="0" y="482" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >o Gemma ficou atrás</text>
+<text x="252" y="434" fill="#1f2328" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
+<path d="M342 420h276.5a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-276.5z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
+<text x="632.5" y="434" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >33</text>
+<text x="252" y="461" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Anterior</text>
+<path d="M342 447h302.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-302.0z" fill="#8c959f"/>
+<text x="658.0" y="461" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >36</text>
+<text x="252" y="488" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
+<path d="M342 474h302.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-302.0z" fill="#8c959f"/>
+<text x="658.0" y="488" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >36</text>
+<text x="252" y="515" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
+<path d="M342 501h327.5a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-327.5z" fill="#8c959f"/>
+<text x="683.5" y="515" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >39</text>
+<line x1="0" y1="542" x2="760" y2="542" stroke="#d1d9e0"/>
+<text x="0" y="570" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Tempo de resposta</text>
+<text x="0" y="596" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >mediana, com o raciocínio</text>
+<text x="0" y="618" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >ligado; menor é melhor</text>
+<text x="252" y="570" fill="#1f2328" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
+<path d="M342 556h260.8a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-260.8z" fill="#f7c948" stroke="#17130a" stroke-width="1.5"/>
+<text x="616.8" y="570" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" >29,6 s</text>
+<text x="252" y="597" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Anterior</text>
+<path d="M342 583h144.5a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-144.5z" fill="#8c959f"/>
+<text x="500.5" y="597" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >16,6 s</text>
+<text x="252" y="624" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Qwen</text>
+<path d="M342 610h336.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-336.0z" fill="#8c959f"/>
+<text x="692.0" y="624" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >38,0 s</text>
+<text x="252" y="651" fill="#1f2328" font-size="17" font-weight="400" text-anchor="start" >Ornith</text>
+<path d="M342 637h108.7a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-108.7z" fill="#8c959f"/>
+<text x="464.7" y="651" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >12,6 s</text>
 </svg>

@@ -1,54 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 484" width="760" height="484" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
-<title id="t">Motor em Rust e modos de memória</title>
-<desc id="d">Motor em Rust vs. Ollama: 40,5 vs. 23,4 tokens por segundo; corrigindo código 57,9 vs. 44,5; tempo médio 4,1 s vs. 7,2 s. Em 16 pedidos: automático 14 de 16 em 27,8 s (6,99 GB), econômico 14 de 16 em 38,8 s (6,35 GB), anterior 11 de 16 em 39,1 s (6,35 GB).</desc>
-<rect width="760" height="484" fill="#0d1117"/>
-<text x="0" y="22" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >Motor em Rust vs. Ollama</text>
-<text x="760" y="22" fill="#9198a1" font-size="15" font-weight="400" text-anchor="end" >Apple M6 · 16 GB · mesmos pesos Q4_K_M</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Motor em Rust e Ollama</title>
+<desc id="d">Código certo: Ollama 76, Rust 77. Velocidade: Ollama 17,4 tok/s, Rust 17,2 tok/s. Tempo por resposta: Ollama 14,4 s, Rust 13,8 s. Empate; o padrão é o Ollama. Memória 7,9 GB, disco 7,1 GB.</desc>
+<rect width="760" height="372" fill="#0d1117"/>
+<text x="0" y="22" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >Motor em Rust e Ollama</text>
+<text x="760" y="22" fill="#9198a1" font-size="15" font-weight="400" text-anchor="end" >Apple M6 · 16 GB · mesmos pesos, 100 pedidos</text>
 <line x1="0" y1="40" x2="760" y2="40" stroke="#3d444d"/>
-<text x="0" y="66" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Velocidade</text>
-<text x="0" y="88" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >100 pedidos de código;</text>
-<text x="0" y="107" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >maior é melhor</text>
-<text x="252" y="68" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Rust</text>
-<path d="M326 54h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948"/>
-<text x="651.0" y="68" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >40,5 tok/s</text>
-<text x="252" y="97" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
-<path d="M326 83h177.9a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-177.9z" fill="#6e7681"/>
-<text x="517.9" y="97" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >23,4 tok/s</text>
+<text x="0" y="68" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Código certo</text>
+<text x="0" y="90" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >de 100 pedidos</text>
+<text x="252" y="70" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Ollama</text>
+<path d="M326 56h235.4a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-235.4z" fill="#f7c948"/>
+<text x="575.4" y="70" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >76</text>
+<text x="252" y="99" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
+<path d="M326 85h238.6a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-238.6z" fill="#6e7681"/>
+<text x="578.5" y="99" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >77</text>
 <line x1="0" y1="126" x2="760" y2="126" stroke="#3d444d"/>
-<text x="0" y="152" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Corrigindo código</text>
-<text x="0" y="174" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >13 pedidos de conserto;</text>
-<text x="0" y="193" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >maior é melhor</text>
-<text x="252" y="154" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Rust</text>
-<path d="M326 140h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948"/>
-<text x="651.0" y="154" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >57,9 tok/s</text>
-<text x="252" y="183" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
-<path d="M326 169h238.2a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-238.2z" fill="#6e7681"/>
-<text x="578.2" y="183" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >44,5 tok/s</text>
+<text x="0" y="154" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Velocidade</text>
+<text x="0" y="176" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >tokens por segundo</text>
+<text x="252" y="156" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Ollama</text>
+<path d="M326 142h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948"/>
+<text x="651.0" y="156" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >17,4 tok/s</text>
+<text x="252" y="185" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
+<path d="M326 171h307.4a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-307.4z" fill="#6e7681"/>
+<text x="647.4" y="185" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >17,2 tok/s</text>
 <line x1="0" y1="212" x2="760" y2="212" stroke="#3d444d"/>
-<text x="0" y="238" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Tempo por resposta</text>
-<text x="0" y="260" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >1ª palavra: 0,24 s vs. 0,39 s;</text>
-<text x="0" y="279" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >menor é melhor</text>
-<text x="252" y="240" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Rust</text>
-<path d="M326 226h174.8a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-174.8z" fill="#f7c948"/>
-<text x="514.8" y="240" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >4,1 s</text>
-<text x="252" y="269" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Ollama</text>
-<path d="M326 255h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#6e7681"/>
-<text x="651.0" y="269" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >7,2 s</text>
-<line x1="0" y1="310" x2="760" y2="310" stroke="#3d444d"/>
-<text x="0" y="340" fill="#f0f6fc" font-size="19" font-weight="700" text-anchor="start" >Dois modos no Mac de 16 GB · 16 pedidos com execução</text>
-<path d="M2.2 356.3L49.2 356.0L96.2 357.0L143.2 355.3L190.3 355.5L237.8 355.8L237.2 414.7L237.8 474.1L190.2 473.1L143.0 474.1L96.2 474.5L49.8 473.8L1.6 474.2L2.5 414.8Z" fill="#f7c948"/>
-<text x="16" y="382" fill="#17130a" font-size="15.5" font-weight="700" text-anchor="start" >Automático · padrão</text>
-<text x="16" y="418" fill="#17130a" font-size="26" font-weight="700" text-anchor="start" >14 de 16</text>
-<text x="16" y="442" fill="#17130a" font-size="15.5" font-weight="600" text-anchor="start" >27,8 s  ·  6,99 GB</text>
-<text x="16" y="462" fill="#17130a" font-size="13.5" font-weight="400" text-anchor="start" >/memoria auto · com 0,8B</text>
-<rect x="260" y="356" width="240" height="118" rx="10" fill="#2a3038" stroke="#3d444d" stroke-width="1"/>
-<text x="276" y="382" fill="#f0f6fc" font-size="15.5" font-weight="700" text-anchor="start" >Econômico</text>
-<text x="276" y="418" fill="#f0f6fc" font-size="26" font-weight="700" text-anchor="start" >14 de 16</text>
-<text x="276" y="442" fill="#f0f6fc" font-size="15.5" font-weight="600" text-anchor="start" >38,8 s  ·  6,35 GB</text>
-<text x="276" y="462" fill="#9198a1" font-size="13.5" font-weight="400" text-anchor="start" >/memoria economica · sem 0,8B</text>
-<rect x="520" y="356" width="240" height="118" rx="10" fill="#2a3038" stroke="#3d444d" stroke-width="1"/>
-<text x="536" y="382" fill="#f0f6fc" font-size="15.5" font-weight="700" text-anchor="start" >Versão anterior</text>
-<text x="536" y="418" fill="#f0f6fc" font-size="26" font-weight="700" text-anchor="start" >11 de 16</text>
-<text x="536" y="442" fill="#f0f6fc" font-size="15.5" font-weight="600" text-anchor="start" >39,1 s  ·  6,35 GB</text>
-<text x="536" y="462" fill="#9198a1" font-size="13.5" font-weight="400" text-anchor="start" >referência antes dos ajustes</text>
+<text x="0" y="240" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >Tempo por resposta</text>
+<text x="0" y="262" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="start" >mediana; menor é melhor</text>
+<text x="252" y="242" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Ollama</text>
+<path d="M326 228h311.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-311.0z" fill="#f7c948"/>
+<text x="651.0" y="242" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >14,4 s</text>
+<text x="252" y="271" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="start" >Rust</text>
+<path d="M326 257h297.9a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-297.9z" fill="#6e7681"/>
+<text x="637.9" y="271" fill="#f0f6fc" font-size="16.5" font-weight="400" text-anchor="start" >13,8 s</text>
+<path d="M2.2 304.3L70.8 304.0L139.2 305.0L207.8 303.3L276.4 303.5L345.3 303.5L413.6 303.7L482.7 304.1L551.2 303.1L620.0 304.1L689.0 304.5L758.3 303.9L757.6 360.2L689.8 359.8L620.9 359.6L552.6 360.7L483.7 360.9L413.8 360.1L346.1 360.6L276.7 359.3L208.4 359.2L139.9 359.0L70.6 360.0L1.6 360.0Z" fill="#43360e" stroke="#f7c948" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="18" y="328" fill="#f0f6fc" font-size="17" font-weight="700" text-anchor="start" >Empate: o padrão do menu é o Ollama. O Rust fica em /motor rust.</text>
+<text x="18" y="349" fill="#f0f6fc" font-size="14.5" font-weight="400" text-anchor="start" >Memória do modelo carregado: 7,9 GB. Em disco: 7,1 GB.</text>
 </svg>

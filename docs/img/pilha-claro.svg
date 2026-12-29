@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 382" width="760" height="382" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">O que há dentro do Matuta</title>
-<desc id="d">Uma pilha nas costas do jabuti. Feito neste projeto: Menu de terminal, anexa arquivos, roda testes, executa o código; Perfil qwen3.5-pt-codigo, instrução curta e pensamento que já começa em português. Igual ao original: Pesos do Qwen3.5 9B, os mesmos do original, sem treino novo. Tudo no seu Mac, pelo Ollama ou motor em Rust, sem internet.</desc>
+<desc id="d">Uma pilha nas costas do jabuti. Feito neste projeto: Menu de terminal, anexa arquivos, roda testes, executa o código; Perfil matuta-gemma, instrução curta e pensamento que já começa em português. Igual ao original: Pesos do Gemma 4 12B, os mesmos do original, sem treino novo. Tudo no seu Mac, pelo Ollama ou motor em Rust, sem internet.</desc>
 <rect width="760" height="382" fill="#ffffff"/>
 <path d="M8.6 4.5L65.8 4.0L123.4 3.2L180.6 4.3L238.6 3.0L294.7 3.0L353.3 4.5L408.8 5.2L468.3 4.4L524.7 3.6L523.9 70.0L466.1 69.3L409.2 68.9L352.4 69.9L296.0 70.0L238.2 70.0L180.9 69.9L122.7 71.2L67.0 70.8L8.8 69.8Z" fill="#f7c948" stroke="#17130a" stroke-width="2" stroke-linejoin="round"/>
 <text x="28.523795535098188" y="32" fill="#17130a" font-size="20" font-weight="700" text-anchor="start" >Menu de terminal</text>
 <text x="28.523795535098188" y="55" fill="#17130a" font-size="17" font-weight="400" text-anchor="start" >anexa arquivos, roda testes, executa o código</text>
 <path d="M6.0 72.5L64.3 72.8L121.8 72.7L179.4 73.8L234.4 72.3L293.9 72.9L351.4 72.8L406.6 73.3L465.6 72.4L521.8 72.8L522.9 139.3L464.0 138.4L406.7 137.9L351.0 138.2L293.1 138.9L234.9 139.6L177.4 139.3L120.0 138.8L62.9 138.4L6.9 139.4Z" fill="#f7c948" stroke="#17130a" stroke-width="2" stroke-linejoin="round"/>
-<text x="26.296659016079055" y="101" fill="#17130a" font-size="20" font-weight="700" text-anchor="start" >Perfil qwen3.5-pt-codigo</text>
+<text x="26.296659016079055" y="101" fill="#17130a" font-size="20" font-weight="700" text-anchor="start" >Perfil matuta-gemma</text>
 <text x="26.296659016079055" y="124" fill="#17130a" font-size="17" font-weight="400" text-anchor="start" >instrução curta e pensamento que já começa em português</text>
 <path d="M7.5 141.7L64.1 142.9L122.0 141.0L180.2 141.3L235.8 142.7L293.3 141.5L350.0 141.0L408.6 141.4L466.0 141.7L523.0 142.6L523.0 208.1L466.6 207.2L407.5 209.0L351.8 207.4L293.0 208.6L237.4 207.3L180.1 208.9L122.0 207.8L63.4 206.9L7.6 207.7Z" fill="#e6e9ec"/>
-<text x="27.041451498709897" y="170" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Pesos do Qwen3.5 9B</text>
+<text x="27.041451498709897" y="170" fill="#1f2328" font-size="20" font-weight="700" text-anchor="start" >Pesos do Gemma 4 12B</text>
 <text x="27.041451498709897" y="193" fill="#59636e" font-size="17" font-weight="400" text-anchor="start" >os mesmos do original, sem treino novo</text>
 <path d="M546.0 8.0L556.0 8.0L556.0 133.0L546.0 133.0" fill="none" stroke="#59636e" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="572" y="65.5" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >feito neste</text>

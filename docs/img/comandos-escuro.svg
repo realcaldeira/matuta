@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 458" width="760" height="458" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Comandos essenciais do menu</title>
-<desc id="d">/arquivo caminho: Anexa um arquivo do projeto à pergunta; /teste comando: Roda seus testes e anexa o resultado; /exemplos: Executa o código contra os seus exemplos; /casos sim: Sugere testes e valida em até 3 tentativas; /motor rust: Usa o motor rápido (padrão se instalado); /memoria economica: Dispensa o auxiliar 0,8B para poupar RAM; /pensar auto: Liga o raciocínio só em conta e dedução; /pensar sim: Mostra o raciocínio em português antes; /foco geral: Identifica o assunto de cada pedido; /foco java · javascript: Prioriza a linguagem escolhida; /foco devops · segurança: Orienta infra ou segurança defensiva; /config · /salvar: Lista todas as opções e grava sua escolha.</desc>
+<desc id="d">/arquivo caminho: Anexa um arquivo do projeto à pergunta; /teste comando: Roda seus testes e anexa o resultado; /exemplos: Executa o código contra os seus exemplos; /casos sim: Sugere testes e valida em até 3 tentativas; /motor rust: Responde pelo motor em Rust; /memoria economica: Contexto menor no motor em Rust; /pensar auto: Liga o raciocínio só em conta e dedução; /pensar sim: Mostra o raciocínio em português antes; /foco geral: Identifica o assunto de cada pedido; /foco java · javascript: Prioriza a linguagem escolhida; /foco devops · segurança: Orienta infra ou segurança defensiva; /config · /salvar: Lista todas as opções e grava sua escolha.</desc>
 <rect width="760" height="458" fill="#0d1117"/>
 <text x="0" y="22" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >No menu de programação</text>
-<text x="760" y="22" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>ollama run qwen3.5-pt-codigo</text>
+<text x="760" y="22" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>ollama run matuta-gemma</text>
 <rect x="0" y="44" width="368" height="404" rx="12" fill="#2a3038" stroke="#3d444d"/>
 <text x="18" y="74" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >Contexto, testes e motor</text>
 <line x1="18" y1="86" x2="350" y2="86" stroke="#3d444d"/>
@@ -23,13 +23,13 @@
 <text x="28" y="288.5" fill="#17130a" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/casos sim</text>
 <text x="18" y="315" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Sugere testes e valida em até 3 tentativas</text>
 <line x1="18" y1="323" x2="350" y2="323" stroke="#3d444d" stroke-opacity="0.55"/>
-<rect x="18" y="330" width="112" height="24" rx="6" fill="#f7c948"/>
-<text x="28" y="346.5" fill="#17130a" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/motor rust</text>
-<text x="18" y="373" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Usa o motor rápido (padrão se instalado)</text>
+<rect x="18" y="330" width="112" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
+<text x="28" y="346.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/motor rust</text>
+<text x="18" y="373" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Responde pelo motor em Rust</text>
 <line x1="18" y1="381" x2="350" y2="381" stroke="#3d444d" stroke-opacity="0.55"/>
 <rect x="18" y="388" width="171" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
 <text x="28" y="404.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/memoria economica</text>
-<text x="18" y="431" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Dispensa o auxiliar 0,8B para poupar RAM</text>
+<text x="18" y="431" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Contexto menor no motor em Rust</text>
 <rect x="392" y="44" width="368" height="404" rx="12" fill="#2a3038" stroke="#3d444d"/>
 <text x="410" y="74" fill="#f0f6fc" font-size="16.5" font-weight="700" text-anchor="start" >Raciocínio, foco e opções</text>
 <line x1="410" y1="86" x2="742" y2="86" stroke="#3d444d"/>
