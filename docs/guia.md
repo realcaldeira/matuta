@@ -64,7 +64,7 @@ O menu e o perfil são deste projeto. Os pesos são os do Gemma 4 12B, sem trein
 
 Pedir na instrução de sistema não bastou: o raciocínio saía misturado ou inteiro em inglês. O que resolveu foi começar o pensamento por ele. O modelo continua o texto no idioma em que o texto começa, então o prompt já abre o bloco de raciocínio com "Certo, vou pensar em português do Brasil, passo a passo. Primeiro," e ele segue daí. Como o perfil abre o bloco, o Ollama não separa o raciocínio da resposta: o menu e o `ia` fazem essa separação na marca `<channel|>`.
 
-No Ollama isso esbarra em um detalhe: o `gemma4` vem com um montador de prompt embutido, que ignora o `TEMPLATE` do Modelfile, e não existe opção para desligá-lo. O instalador regrava a configuração do perfil sem esse campo ([`scripts/instalar.py`](../scripts/instalar.py), função `tirar_renderer`). O modelo original e os pesos não são tocados. O comando `ia` chega ao mesmo resultado por outro caminho: monta o prompt por conta própria e chama a API em modo bruto.
+No Ollama isso esbarra em um detalhe: o `gemma4` vem com um montador de prompt embutido, que ignora o `TEMPLATE` do Modelfile, e não existe opção para desligá-lo. O instalador regrava a configuração do perfil sem esse campo ([`menu/codigo.py`](../menu/codigo.py), função `tirar_renderer`, usada pelo instalador e pelo `/aplicar`). O modelo original e os pesos não são tocados. O comando `ia` chega ao mesmo resultado por outro caminho: monta o prompt por conta própria e chama a API em modo bruto.
 
 ### Perfil de programação
 

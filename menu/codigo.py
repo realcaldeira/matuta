@@ -4,6 +4,7 @@ import ast
 import codecs
 import contextlib
 import functools
+import hashlib
 import http.client
 import io
 import json
@@ -1243,7 +1244,7 @@ def painel(prefs):
     print("""
   Semente -1 usa a escolha do Ollama. A revisão verifica respostas com código.
   Com /pensar sim o raciocínio aparece antes da resposta, em português. Com auto, só em conta e dedução.
-  /motor rust responde mais rápido, fora do Ollama, e é o padrão quando está instalado. Se ele falhar, o Ollama assume.
+  /motor rust responde fora do Ollama, na mesma velocidade. O padrão é o Ollama, que também assume se o motor falhar.
   /memoria economica limita o contexto a 4096 tokens.
   Altere uma opção com /foco javascript ou /idioma pt-br
   /salvar    /aplicar    /padrao    /limpar    /sair
@@ -1320,6 +1321,50 @@ REPETIU = "token repeat limit"  # o erro do Ollama quando o modelo fica repetind
 
 
 MODELOS = Path(os.environ.get("OLLAMA_MODELS") or Path.home() / ".ollama" / "models")
+
+
+def achar_manifesto(nome):
+    """Devolve o caminho do manifesto do modelo, no formato novo ou no antigo."""
+    nome, _, tag = nome.partition(":")
+    tag = tag or "latest"
+    for base in ("manifests-v2/ollama.com/library", "manifests/registry.ollama.ai/library"):
+        caminho = MODELOS / base / nome / tag
+        if caminho.exists():
+            return caminho
+    raise FileNotFoundError(f"manifesto de {nome}:{tag} não encontrado em {MODELOS}")
+
+
+def tirar_renderer(nome):
+    """Remove o montador de prompt interno do perfil, para o TEMPLATE do Modelfile valer.
+
+    O gemma4 vem com "renderer": "gemma4" na configuração. Enquanto esse campo existe, o Ollama
+    monta o prompt em código e ignora o TEMPLATE, e o Modelfile não tem como desligar isso
+    (RENDERER none é recusado). Por isso a configuração é regravada sem o campo. Só o perfil
+    derivado muda. O modelo original e os pesos ficam como estão.
+    """
+    blobs = MODELOS / "blobs"
+    link = achar_manifesto(nome)
+    manifesto = json.loads(link.read_text())
+    config = json.loads((blobs / manifesto["config"]["digest"].replace(":", "-")).read_text())
+    if "renderer" not in config:
+        return False
+    del config["renderer"]
+
+    def gravar(dados):
+        bruto = json.dumps(dados).encode()
+        digest = hashlib.sha256(bruto).hexdigest()
+        (blobs / f"sha256-{digest}").write_bytes(bruto)
+        return digest, len(bruto)
+
+    digest, tamanho = gravar(config)
+    manifesto["config"]["digest"], manifesto["config"]["size"] = "sha256:" + digest, tamanho
+    if link.is_symlink():  # formato novo: o nome aponta para um manifesto guardado como blob
+        digest, _ = gravar(manifesto)
+        link.unlink()
+        link.symlink_to(Path("../../../../blobs") / f"sha256-{digest}")
+    else:
+        link.write_text(json.dumps(manifesto))
+    return True
 PENSAR_LIGADO = "<|channel>thought\nCerto, vou pensar em português do Brasil, passo a passo.\n\nPrimeiro,"
 PENSAR_DESLIGADO = "<|channel>thought\n<channel|>"
 # O perfil abre o raciocínio em português, e aí o Ollama não o separa: ele chega junto da resposta, até esta marca.
@@ -2284,6 +2329,10 @@ def aplicar(prefs):
                               timeout=180, capture_output=True, text=True)
     if proc.returncode:
         raise ValueError("O Ollama não confirmou a alteração. " + texto_seguro(proc.stderr[-220:]))
+    try:
+        tirar_renderer(MODELO)
+    except (OSError, ValueError, KeyError):
+        raise ValueError("O perfil foi gravado, mas o raciocínio pode sair em inglês. Rode o instalador de novo.") from None
     print("Perfil atualizado no Ollama. O menu usa /salvar para lembrar todas as opções.")
 
 

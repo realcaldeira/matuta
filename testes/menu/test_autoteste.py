@@ -1674,6 +1674,25 @@ class PromptDoMotor(unittest.TestCase):
         self.assertTrue(self.montar(("user", "a"), ("assistant", "b"), ("user", "c"))[0].startswith(antes))
 
 
+class Aplicar(unittest.TestCase):
+    def test_o_perfil_regravado_continua_sem_o_montador_do_ollama(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            modelos = Path(pasta)
+            manifesto = modelos / "manifests/registry.ollama.ai/library" / menu.MODELO / "latest"
+            manifesto.parent.mkdir(parents=True)
+            (modelos / "blobs").mkdir()
+
+            def criar(*args, **kw):  # o Ollama devolve o montador interno a cada `ollama create`
+                (modelos / "blobs" / "sha256-antes").write_text(json.dumps(dict(renderer="gemma4", parser="gemma4")))
+                manifesto.write_text(json.dumps(dict(config=dict(digest="sha256:antes", size=1))))
+                return subprocess.CompletedProcess(args, 0, "", "")
+            with mock.patch.object(menu, "MODELOS", modelos), mock.patch.object(menu.subprocess, "run", criar), \
+                    mock.patch.object(menu, "perguntar", lambda texto: "s"), mock.patch("builtins.print"):
+                menu.aplicar(dict(menu.PADRAO))
+            digest = json.loads(manifesto.read_text())["config"]["digest"].replace(":", "-")
+            self.assertEqual(json.loads((modelos / "blobs" / digest).read_text()), dict(parser="gemma4"))
+
+
 class ComandoDireto(unittest.TestCase):
     """O pedido feito na linha de comando segue a mesma temperatura automática do menu."""
 
