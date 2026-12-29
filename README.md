@@ -45,28 +45,39 @@ Os 76 não são totalmente às cegas. A primeira rodada deu **72**. Depois dela 
 
 ### Tarefa a tarefa (acertos em 5)
 
-| Tarefa | Linguagem | Gemma | Matuta anterior | Qwen original |
-|---|---|---|---|---|
-| p1_cesar | Python | 5 | 3 | 2 |
-| p2_pares | Python | 5 | 5 | 5 |
-| p3_comprimir | Python | 5 | 5 | 5 |
-| p4_versoes | Python | 5 | 5 | 4 |
-| p5_minutos | Python | 0 | 1 | 0 |
-| p6_girar | Python | 5 | 5 | 1 |
-| p7_achatar | Python | 5 | 5 | 5 |
-| p8_medias | Python | 5 | 5 | 5 |
-| p9_centavos | Python | 4 | 0 | 0 |
-| p10_modelo | Python | 0 | 0 | 1 |
-| p11_fila | JavaScript | 5 | 5 | 4 |
-| p12_consulta | JavaScript | 5 | 2 | 0 |
-| p13_diferenca | JavaScript | 0 | 2 | 3 |
-| p14_ordenar | JavaScript | 5 | 0 | 0 |
-| p15_limite | JavaScript | 5 | 0 | 1 |
-| p16_serie | JavaScript | 5 | 5 | 4 |
-| p17_truncar | JavaScript | 2 | 0 | 0 |
-| p18_iguais | JavaScript | 5 | 0 | 0 |
-| p19_camel | JavaScript | 0 | 0 | 0 |
-| p20_faixa | JavaScript | 5 | 5 | 5 |
+"Anterior" é o Matuta sobre o Qwen.
+
+| Tarefa | Linguagem | Gemma | Gemma `/casos sim` | Gemma no Rust | Anterior | Anterior `/casos sim` | Ornith | Qwen original |
+|---|---|---|---|---|---|---|---|---|
+| p1_cesar | Python | 5 | 5 | 5 | 3 | 5 | 0 | 2 |
+| p2_pares | Python | 5 | 5 | 5 | 5 | 5 | 4 | 5 |
+| p3_comprimir | Python | 5 | 5 | 5 | 5 | 5 | 3 | 5 |
+| p4_versoes | Python | 5 | 5 | 5 | 5 | 5 | 4 | 4 |
+| p5_minutos | Python | 0 | 4 | 0 | 1 | 2 | 1 | 0 |
+| p6_girar | Python | 5 | 5 | 5 | 5 | 5 | 1 | 1 |
+| p7_achatar | Python | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| p8_medias | Python | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| p9_centavos | Python | 4 | 5 | 4 | 0 | 0 | 0 | 0 |
+| p10_modelo | Python | 0 | 2 | 0 | 0 | 0 | 2 | 1 |
+| p11_fila | JavaScript | 5 | 5 | 5 | 5 | 3 | 2 | 4 |
+| p12_consulta | JavaScript | 5 | 5 | 5 | 2 | 0 | 1 | 0 |
+| p13_diferenca | JavaScript | 0 | 0 | 0 | 2 | 5 | 1 | 3 |
+| p14_ordenar | JavaScript | 5 | 5 | 5 | 0 | 0 | 0 | 0 |
+| p15_limite | JavaScript | 5 | 5 | 5 | 0 | 2 | 5 | 1 |
+| p16_serie | JavaScript | 5 | 5 | 5 | 5 | 5 | 5 | 4 |
+| p17_truncar | JavaScript | 2 | 2 | 3 | 0 | 0 | 0 | 0 |
+| p18_iguais | JavaScript | 5 | 5 | 5 | 0 | 0 | 2 | 0 |
+| p19_camel | JavaScript | 0 | 2 | 0 | 0 | 2 | 1 | 0 |
+| p20_faixa | JavaScript | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| **Total de 100** | | **76** | **85** | **77** | **53** | **59** | **47** | **45** |
+
+### Tempo por resposta em programação (mediana)
+
+| Gemma | Gemma `/casos sim` | Gemma no Rust | Anterior | Anterior `/casos sim` | Ornith | Qwen original |
+|---|---|---|---|---|---|---|
+| 14,4 s | 30,6 s | 13,8 s | 10,8 s | 30,9 s | 12,6 s | 13,8 s |
+
+Os tempos vêm de rodadas em dias diferentes, e na do Ornith a aceleração por repetição do Ollama estava ligada. Compare com folga.
 
 ### Perguntas gerais: 40 perguntas, com raciocínio
 
