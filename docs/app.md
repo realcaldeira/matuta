@@ -44,9 +44,14 @@ Usa o perfil que já está no Ollama e o motor em Rust, se estiver instalado. Pr
 
 | Modo | O que faz |
 |:---|:---|
-| **Conversar** | Responde e escreve código no próprio computador. Aceita arquivos de texto. |
+| **Conversar** | Responde e escreve código no próprio computador. Aceita arquivos de texto e pastas. |
 | **Navegador** | Propõe um passo por vez no Chrome, pelo Ghostab, e mostra a página depois de cada um. |
 | **Mac** | Passa o pedido ao Rasante, que age no app escolhido. Só aparece no Mac com o Rasante instalado. |
+
+No modo Conversar, dá para usar o que está no seu computador:
+
+- **Anexar arquivo** abre a janela do sistema para escolher arquivos de texto. Eles vão só na próxima pergunta.
+- **Escolher pasta** abre a mesma janela para escolher uma pasta. Ela fica até você tirá-la, e cada pergunta usa a lista de arquivos e os que combinam com o pedido. Cite o nome de um arquivo para ele ir primeiro. O Matuta só lê: não muda nem apaga nada. Pastas ocultas, dependências, chaves, `.env` e arquivos que não são texto ficam de fora.
 
 No Mac, os ajustes são os mesmos do menu no terminal. Trocar o motor ou a memória liga o modelo de novo na hora. Os comandos `/teste`, `/casos`, `/exemplos` e a revisão continuam só no terminal do Mac, em `ollama run matuta-gemma`.
 

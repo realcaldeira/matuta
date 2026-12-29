@@ -4,7 +4,7 @@ on:
   push:
     branches: ["**"]
     tags: ["v*"]
-    paths: [".github/workflows/app.yml", "desktop/**", "mac/**", "menu/**", "scripts/**", "testes/app/**", "testes/menu/test_chat.py", "testes/menu/test_model_setup.py"]
+    paths: [".github/workflows/app.yml", "desktop/**", "mac/**", "menu/**", "scripts/**", "testes/app/**", "testes/menu/test_chat.py", "testes/menu/test_folder.mjs", "testes/menu/test_model_setup.py"]
   workflow_dispatch:
 
 permissions:
@@ -44,6 +44,7 @@ jobs:
         run: |
           python -B testes/menu/test_model_setup.py
           python -B testes/menu/test_chat.py
+          node --test testes/menu/test_folder.mjs
       - name: Package
         run: |
           python -m pip install --quiet pyinstaller==6.22.3

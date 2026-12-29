@@ -15,6 +15,7 @@ let mode = "chat";
 let run = null;
 let busy = false;
 let files = [];
+let folder = null;
 let sticky = true;
 let front = "";
 let power = "off";
@@ -384,7 +385,7 @@ function consent(reply, text) {
 async function send() {
   const text = input.value.trim();
   if (!text || busy || !await chromeReady() || busy) return;
-  const sent = mode === "chat" ? files : [];
+  const sent = mode === "chat" ? [...files, ...folderPieces(text)] : [];
   showWelcome(false);
   const question = said(text, sent.map((file) => file.name));
   const reply = new Reply();
@@ -410,7 +411,7 @@ async function send() {
       await stream(path, { ...body, cloud: true }, reply);
     }
     if (reply.content) conversation = reply.conversation;
-    if (sent.length) setFiles([]);
+    if (files.length) setFiles([]);
   } catch (error) {
     failed = !error.calm;
     reply.say(explain(error), failed);
@@ -438,6 +439,7 @@ function setMode(next) {
   input.placeholder = hints[next];
   $("#attach").hidden = next !== "chat";
   $("#files").hidden = next !== "chat";
+  $("#attachFolder").hidden = next !== "chat";
   $("#app").hidden = next !== "mac";
   $("#connect").hidden = true;
   checkTools();
@@ -624,13 +626,42 @@ function drawOptions() {
 
 function setFiles(next) {
   files = next;
-  $("#files").replaceChildren(...files.map((file) => el("button", { type: "button", "aria-label": "Tirar " + file.name, on: { click: () => setFiles(files.filter((other) => other !== file)) } }, file.name + "  ×")));
+  const place = folder && el("button", { type: "button", class: "place", "aria-label": "Tirar a pasta " + folder.name, on: { click: () => setFolder(null) } },
+    `${folder.name}, ${folder.entries.length} ${folder.entries.length === 1 ? "arquivo" : "arquivos"}  ×`);
+  $("#files").replaceChildren(...(place ? [place] : []), ...files.map((file) => el("button", { type: "button", "aria-label": "Tirar " + file.name, on: { click: () => setFiles(files.filter((other) => other !== file)) } }, file.name + "  ×")));
+}
+
+function setFolder(next) {
+  folder = next;
+  setFiles(files);
+}
+
+async function chooseFolder(chosen) {
+  if (!chosen.length) return;
+  const notice = $("#notice");
+  notice.textContent = "Lendo a pasta";
+  const found = await folderTools.readFolder(chosen);
+  if (!found.entries.length) {
+    notice.textContent = `Não achei arquivos de texto em ${found.name}.`;
+    return;
+  }
+  setFolder(found);
+  notice.textContent = found.more ? "A pasta é grande: parte dela ficou de fora." : "O Matuta só lê, e usa os arquivos que combinam com a pergunta.";
+  input.focus();
+}
+
+function folderPieces(text) {
+  if (!folder) return [];
+  const { contexto, memoria } = state.prefs;
+  const most = Number(contexto) <= 4096 || memoria === "economica" ? 5000 : Number(contexto) === 16384 ? 27000 : 11000;
+  const used = folderTools.weigh(text) + files.reduce((sum, file) => sum + folderTools.weigh(file.name + file.text) + 3, 0);
+  return most - used > 600 ? folderTools.fromFolder(folder, text, most - used) : [];
 }
 
 async function addFiles(chosen) {
   const added = [];
   for (const file of chosen) {
-    const text = file.size > 30000 ? null : await file.text();
+    const text = file.size > 30000 ? null : await file.text().catch(() => null);
     if (text == null || text.includes("\u0000")) $("#notice").textContent = `${file.name} não entrou: só arquivos de texto de até 30 KB.`;
     else added.push({ name: file.name, text });
   }
@@ -707,6 +738,11 @@ $("#chrome").addEventListener("close", () => {
 $("#chromeGo").addEventListener("click", () => {
   $("#chrome").close();
   send();
+});
+$("#attachFolder").addEventListener("click", () => $("#folderPicker").click());
+$("#folderPicker").addEventListener("change", async (event) => {
+  await chooseFolder([...event.target.files]);
+  event.target.value = "";
 });
 $("#picker").addEventListener("change", async (event) => {
   await addFiles(event.target.files);

@@ -87,6 +87,7 @@
 <textarea id="input" rows="2" aria-label="Mensagem para o Matuta"></textarea>
 <div class="row">
 <button type="button" id="attach">Anexar arquivo</button>
+<button type="button" id="attachFolder">Escolher pasta</button>
 <button type="button" id="connect" hidden>Conectar o Chrome</button>
 <select id="app" aria-label="App em que o Rasante vai agir" hidden><option value="">Em qual app?</option></select>
 <span class="grow" id="notice" role="status"></span>
@@ -94,6 +95,7 @@
 <button type="button" class="send" id="stop" hidden>Parar</button>
 </div>
 <input type="file" id="picker" multiple hidden>
+<input type="file" id="folderPicker" webkitdirectory multiple hidden>
 </div>
 </div>
 </form>
@@ -127,6 +129,7 @@
 <div class="pick"><button type="button" class="act" data-close>Manter</button><button type="button" class="act main" id="dropYes">Apagar</button></div>
 </dialog>
 <dialog id="shot" aria-label="Página ampliada"><img alt="Página ampliada"><div class="pick"><button type="button" class="act main" data-close>Fechar</button></div></dialog>
+<script src="/folder.js" defer></script>
 <script src="/app.js" type="module"></script>
 </body>
 </html>

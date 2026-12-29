@@ -146,7 +146,11 @@ import WebKit
 
   func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo) async -> [URL]? {
     let panel = NSOpenPanel()
-    panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+    panel.canChooseDirectories = parameters.allowsDirectories
+    panel.canChooseFiles = !parameters.allowsDirectories
+    panel.allowsMultipleSelection = parameters.allowsMultipleSelection && !parameters.allowsDirectories
+    if parameters.allowsDirectories { panel.message = "Escolha a pasta que o Matuta pode ler" }
+    panel.prompt = "Escolher"
     return await panel.beginSheetModal(for: window) == .OK ? panel.urls : nil
   }
 

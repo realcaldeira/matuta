@@ -26,7 +26,7 @@ import model_setup as setup  # noqa: E402
 WEB = Path(__file__).resolve().parent / "web"
 BUNDLED_GHOSTAB = Path(sys.executable).resolve().parents[1] / "ghostab"
 SYSTEM = dict(darwin="mac", win32="windows").get(sys.platform, "linux")
-PAGES = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
+PAGES = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"), "/folder.js": ("folder.js", "text/javascript"),
          **{f"/fonts/{name}": (f"fonts/{name}", "font/woff2") for name in ("lilita-one.woff2", "nunito.woff2")}}
 SETTINGS = ("foco", "estilo", "pensar", "idioma", "temperatura", "limite", "contexto", "memoria", "motor")
 POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; "
