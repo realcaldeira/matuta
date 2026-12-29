@@ -248,4 +248,4 @@ Na prova original, o Gemma trocou `paraCamel` por `forCamel`. O menu agora tenta
 
 **Para ir além:** [Guia completo](docs/guia.md) · [Como o Gemma entrou](docs/gemma.md) · [Resultados](docs/resultados.md), [estudo](docs/estudo.md) e [reprodução](docs/reproduzir.md) da versão anterior · [Pendências](PENDENCIAS.md)
 
-<sub>O Gemma é do Google. A licença está na <a href="https://huggingface.co/unsloth/gemma-4-12b-it-GGUF">página dos pesos em GGUF</a>, convertidos pela Unsloth.</sub>
+<sub>O código do Matuta usa a <a href="LICENSE">licença MIT</a>. A fonte dos títulos do app, Barlow Condensed, usa a <a href="menu/web/fonts/OFL.txt">OFL</a>. O Gemma é do Google, e a licença dele está na <a href="https://huggingface.co/unsloth/gemma-4-12b-it-GGUF">página dos pesos em GGUF</a>, convertidos pela Unsloth.</sub>
