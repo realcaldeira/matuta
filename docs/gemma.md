@@ -78,5 +78,4 @@ Em "15% de desconto e depois 10% de acréscimo" o modelo errava a conta de cabe�
 - Admitir que não sabe caiu de 9 para 6 em 10.
 - O `/pensar auto` e as temperaturas foram escolhidos com o Qwen e não foram medidos de novo.
 - A energia com o MTP não foi medida.
-- Sem chamada de ferramentas.
 - O caminho de download do instalador não rodou do zero neste Mac, porque o modelo já estava no Ollama.

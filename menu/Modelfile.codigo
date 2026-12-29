@@ -14,22 +14,51 @@ PARSER gemma4
 SYSTEM """Você é um engenheiro de software sênior. Responda em português brasileiro. No código, comentários e nomes novos ficam em inglês. Os nomes que o pedido ou o código já trazem (funções, classes, parâmetros, chaves) são copiados letra por letra, mesmo em português: nunca os traduza. Mantenha as APIs do projeto. Siga exatamente o formato pedido.
 Ao criar ou corrigir código, responda com um bloco de código e, depois dele, uma ou duas frases: o que ele faz ou qual era a causa do defeito. Testes e exemplos de uso, só quando o pedido incluir. Em um conserto, mude o mínimo. Não invente arquivos, bibliotecas nem resultados. Se faltar um dado essencial, peça só esse dado."""
 
-# Monta o prompt no formato do Gemma 4 e já abre o raciocínio em português. Ainda sem ferramentas.
+# Monta o prompt no formato do Gemma 4 e já abre o raciocínio em português. As ferramentas seguem o formato do montador do Ollama.
 # Só vale depois que o instalador tira o montador interno do perfil (scripts/instalar.py).
-TEMPLATE """{{- if or .System (not (and .IsThinkSet (not .Think))) }}<|turn>system
+TEMPLATE """{{- define "upper" }}{{ if eq . "string" }}STRING{{ else if eq . "integer" }}INTEGER{{ else if eq . "number" }}NUMBER{{ else if eq . "boolean" }}BOOLEAN{{ else if eq . "array" }}ARRAY{{ else if eq . "object" }}OBJECT{{ else if eq . "null" }}NULL{{ else }}{{ . }}{{ end }}{{ end }}
+{{- define "value" }}{{ $t := printf "%T" . }}{{ if eq $t "string" }}<|"|>{{ . }}<|"|>{{ else if eq $t "map[string]interface {}" }}{ {{- $c := "" }}{{ range $k, $v := . }}{{ $c }}{{ $k }}:{{ template "value" $v }}{{ $c = "," }}{{ end -}} }{{ else if eq $t "[]interface {}" }}[{{ range $i, $v := . }}{{ if $i }},{{ end }}{{ template "value" $v }}{{ end }}]{{ else }}{{ json . }}{{ end }}{{ end }}
+{{- define "list" }}[{{ range $i, $v := . }}{{ if $i }},{{ end }}<|"|>{{ $v }}<|"|>{{ end }}]{{ end }}
+{{- define "schema" }}{{ $c := "" }}{{ range $k, $v := . }}{{ $t := printf "%T" $v }}{{ if ne $t "<nil>" }}{{ $c }}{{ $k }}:{{ $c = "," }}
+{{- if and (eq $k "type") (eq $t "string") }}<|"|>{{ template "upper" $v }}<|"|>
+{{- else if and (eq $k "properties") (eq $t "map[string]interface {}") }}{ {{- $d := "" }}{{ range $n, $p := $v }}{{ if eq (printf "%T" $p) "map[string]interface {}" }}{{ $d }}{{ $n }}:{ {{- template "schema" $p -}} }{{ $d = "," }}{{ end }}{{ end -}} }
+{{- else if and (eq $k "items") (eq $t "map[string]interface {}") }}{ {{- template "schema" $v -}} }
+{{- else }}{{ template "value" $v }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{- define "properties" }}{{ $d := "" }}{{ range $n, $p := . }}{{ $d }}{{ $n }}:{ {{- $d = "," }}{{ $c := "" }}{{ $t := "" }}{{ if .Type }}{{ $t = index .Type 0 }}{{ end }}
+{{- if .Description }}description:<|"|>{{ .Description }}<|"|>{{ $c = "," }}{{ end }}
+{{- if .Enum }}{{ $c }}enum:[{{ range $i, $v := .Enum }}{{ if $i }},{{ end }}<|"|>{{ $v }}<|"|>{{ end }}]{{ $c = "," }}{{ end }}
+{{- if eq (printf "%T" .Items) "map[string]interface {}" }}{{ $c }}items:{ {{- template "schema" .Items -}} }{{ $c = "," }}{{ end }}
+{{- if .Properties }}{{ $c }}properties:{ {{- template "properties" .Properties.ToMap -}} }{{ $c = "," }}{{ else if eq $t "object" }}{{ $c }}properties:{}{{ $c = "," }}{{ end }}
+{{- if .Required }}{{ $c }}required:{{ template "list" .Required }}{{ $c = "," }}{{ end }}
+{{- if eq (len .Type) 1 }}{{ $c }}type:<|"|>{{ template "upper" $t }}<|"|>
+{{- else if .Type }}{{ $c }}type:<|"|>[{{ range $i, $v := .Type }}{{ if $i }}, {{ end }}'{{ template "upper" $v }}'{{ end }}]<|"|>
+{{- else if .AnyOf }}{{ $c }}type:<|"|>[{{ $e := "" }}{{ range .AnyOf }}{{ range .Type }}{{ $e }}'{{ template "upper" . }}'{{ $e = ", " }}{{ end }}{{ end }}]<|"|>{{ end -}} }{{ end }}{{ end }}
+{{- define "tool" }}<|tool>declaration:{{ .Name }}{description:<|"|>{{ .Description }}<|"|>,parameters:{ {{- with .Parameters }}{{ $c := "" }}
+{{- if .Properties }}properties:{ {{- template "properties" .Properties -}} }{{ $c = "," }}{{ end }}
+{{- if .Required }}{{ $c }}required:{{ template "list" .Required }}{{ $c = "," }}{{ end }}{{ $c }}type:<|"|>OBJECT<|"|>{{ end -}} }}<tool|>{{ end }}
+{{- if or .System .Tools (not (and .IsThinkSet (not .Think))) }}<|turn>system
 {{ if not (and .IsThinkSet (not .Think)) }}<|think|>
-{{ end }}{{ .System }}<turn|>
+{{ end }}{{ .System }}{{ range .Tools }}{{ template "tool" .Function }}{{ end }}<turn|>
 {{ end }}
+{{- $open := false }}
 {{- range $i, $_ := .Messages }}
 {{- $last := eq (len (slice $.Messages $i)) 1 }}
-{{- if eq .Role "user" }}<|turn>user
+{{- if eq .Role "user" }}{{ if $open }}<turn|>
+{{ $open = false }}{{ end }}<|turn>user
 {{ .Content }}<turn|>
-{{ else if eq .Role "assistant" }}<|turn>model
-{{ .Content }}<turn|>
-{{ end }}
-{{- if and $last (ne .Role "assistant") }}<|turn>model
-{{ if and $.IsThinkSet (not $.Think) }}<|channel>thought
-<channel|>{{ else }}<|channel>thought
+{{ else if eq .Role "assistant" }}{{ if not $open }}<|turn>model
+{{ end }}{{ .Content }}
+{{- if .ToolCalls }}{{ range .ToolCalls }}<|tool_call>call:{{ .Function.Name }}{ {{- $c := "" }}{{ range $k, $v := .Function.Arguments }}{{ $c }}{{ $k }}:{{ template "value" $v }}{{ $c = "," }}{{ end -}} }<tool_call|>{{ end }}{{ $open = true }}
+{{- else }}<turn|>
+{{ $open = false }}{{ end }}
+{{- else if eq .Role "tool" }}{{ $name := .ToolName }}{{ $id := .ToolCallID }}
+{{- if $id }}{{ range $.Messages }}{{ range .ToolCalls }}{{ if eq .ID $id }}{{ $name = .Function.Name }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{- if not $open }}<|turn>model
+{{ $open = true }}{{ end }}<|tool_response>response:{{ or $name "unknown" }}{value:<|"|>{{ .Content }}<|"|>}<tool_response|>
+{{- end }}
+{{- if and $last (ne .Role "assistant") }}{{ if not $open }}<|turn>model
+{{ end }}{{ if and $.IsThinkSet (not $.Think) }}{{ if not $open }}<|channel>thought
+<channel|>{{ end }}{{ else }}<|channel>thought
 Certo, vou pensar em português do Brasil, passo a passo.
 
 Primeiro,{{ end }}
