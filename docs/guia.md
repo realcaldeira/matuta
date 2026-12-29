@@ -69,7 +69,7 @@ No Ollama isso esbarra em um detalhe: o `gemma4` vem com um montador de prompt e
 
 ### Perfil de programação
 
-O menu pode regravar o `matuta-gemma` com as opções escolhidas, e nessa hora só a instrução e os parâmetros mudam. Para o raciocínio em português sobreviver a isso, o perfil é recriado a partir dele mesmo, o que mantém o formato do prompt. Esse formato está em [`menu/Modelfile.codigo`](../menu/Modelfile.codigo) e reproduz o do Gemma 4, sem as chamadas de ferramenta.
+O menu pode regravar o `matuta-gemma` com as opções escolhidas, e nessa hora só a instrução e os parâmetros mudam. Para o raciocínio em português sobreviver a isso, o perfil é recriado a partir dele mesmo, o que mantém o formato do prompt. Esse formato está em [`menu/Modelfile.codigo`](../menu/Modelfile.codigo) e reproduz o do Gemma 4, com as chamadas de ferramenta.
 
 ### Instrução de sistema
 
@@ -153,7 +153,7 @@ for v in OLLAMA_KEEP_ALIVE LLAMA_ARG_CACHE_RAM LLAMA_ARG_SPEC_TYPE; do launchctl
 ## Limites conhecidos
 
 - O pedido de uma função `paraCamel` sai como `forCamel`. O Gemma puro faz o mesmo, e a instrução de não traduzir nomes não resolveu. Confira os nomes.
-- O perfil não faz chamada de ferramentas. Outros apps que dependam disso não vão funcionar com ele.
+- Outros apps podem usar o perfil com ferramentas, pela API do Ollama. Prefira o raciocínio desligado (`think: false`): ligado, o pensamento vem no texto da resposta, junto da chamada.
 - Chamado fora do menu e do `ia`, com raciocínio, o perfil devolve o pensamento junto da resposta, separado por `<channel|>`.
 - Cinco das 20 tarefas da prova continuam abaixo da metade dos acertos: `p5_minutos`, `p10_modelo`, `p13_diferenca`, `p17_truncar` e `p19_camel`.
 - Nos exemplos do menu, a comparação de números é exata: `soma(0.1, 0.2) -> 0.3` reprova o código certo, que dá 0,30000000000000004. Escreva `round(soma(0.1, 0.2), 2) -> 0.3`.
