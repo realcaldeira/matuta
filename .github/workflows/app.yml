@@ -76,6 +76,7 @@ jobs:
         if: runner.os != 'macOS'
         run: |
           python -B testes/app/fake_ollama.py &
+          trap "kill $!" EXIT
           if [ "$RUNNER_OS" = Windows ]; then
             node testes/app/check_window.mjs "$PROGRAM" shots
           else
@@ -88,6 +89,7 @@ jobs:
         run: |
           chmod +x dist/Matuta-Linux.AppImage
           python -B testes/app/fake_ollama.py &
+          trap "kill $!" EXIT
           xvfb-run -a node testes/app/check_window.mjs "$PWD/dist/Matuta-Linux.AppImage" shots-appimage
       - uses: actions/upload-artifact@v7
         if: always() && runner.os != 'macOS'

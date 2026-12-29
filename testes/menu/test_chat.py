@@ -256,7 +256,8 @@ class Server(Local):
         saved = json.loads(self.request("GET", f"/api/conversations/{conversation}")[1])
         self.assertEqual((saved["title"], len(saved["messages"])), ("Qual é a capital?", 4))
         file = self.folder / "conversas" / f"{conversation}.json"
-        self.assertEqual(os.stat(file).st_mode & 0o777, 0o600)
+        if os.name == "posix":
+            self.assertEqual(os.stat(file).st_mode & 0o777, 0o600)
         self.assertEqual(self.request("DELETE", f"/api/conversations/{conversation}")[0].status, 200)
         self.assertFalse(file.exists())
 
