@@ -3,14 +3,13 @@ import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright";
 
 const [program, shots] = process.argv.slice(2);
 const windows = process.platform === "win32";
 const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
 mkdirSync(shots, { recursive: true });
 const home = mkdtempSync(path.join(tmpdir(), "matuta-"));
-const env = { ...process.env, HOME: home, LOCALAPPDATA: home, XDG_DATA_HOME: home, TAURI_WEBVIEW_AUTOMATION: "true", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9333", WEBVIEW2_USER_DATA_FOLDER: path.join(home, "webview") };
+const env = { ...process.env, HOME: home, LOCALAPPDATA: home, XDG_DATA_HOME: home, TAURI_WEBVIEW_AUTOMATION: "true", WEBVIEW2_USER_DATA_FOLDER: path.join(home, "webview") };
 
 async function until(check, what) {
   for (const limit = Date.now() + 40000; Date.now() < limit; await pause(200)) {
@@ -20,38 +19,24 @@ async function until(check, what) {
   throw new Error("não aconteceu: " + what);
 }
 
-function showWhatIsOpen() {
-  const file = path.resolve(shots, `${process.platform}-falha.png`);
+function picture(name) {
+  const file = path.resolve(shots, `${process.platform}-janela-${name}.png`);
   if (!windows) return execFileSync("import", ["-window", "root", file]);
-  const look = `Get-CimInstance Win32_Process | Where-Object Name -match 'matuta|webview2' | ForEach-Object { $_.CommandLine }
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $image = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
 [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
-$image.Save('${file}')`;
-  execFileSync("powershell", ["-NoProfile", "-Command", look], { stdio: "inherit" });
+$image.Save('${file}')`]);
 }
 
 process.on("uncaughtException", (error) => {
   console.error(error);
   try {
-    showWhatIsOpen();
+    picture("falha");
   } finally {
     process.exit(1);
   }
 });
-
-async function openOnWindows() {
-  spawn(program, [], { env, stdio: "ignore" });
-  const browser = await until(() => chromium.connectOverCDP("http://127.0.0.1:9333"), "a janela abrir");
-  const page = await until(() => browser.contexts()[0].pages()[0], "a página abrir");
-  return {
-    run: (code) => page.evaluate(code),
-    click: (selector) => page.locator(selector).click(),
-    shot: (file) => page.screenshot({ path: file }),
-    close: () => execFileSync("taskkill", ["/IM", "matuta.exe"])
-  };
-}
 
 async function openOnLinux() {
   const driver = spawn("WebKitWebDriver", ["--port=9444"], { env, stdio: "inherit" });
@@ -87,10 +72,38 @@ function serverIsAlive() {
   }
 }
 
+function saved(text) {
+  return readdirSync(home, { recursive: true }).some((name) => /conversas.*\.json$/.test(name) && readFileSync(path.join(home, name), "utf8").includes(text));
+}
+
+async function checkWithKeys() {
+  const app = spawn(program, [], { env, stdio: "ignore" });
+  const keys = async (order, time, front = true) => {
+    const activate = front ? `if (-not (New-Object -ComObject WScript.Shell).AppActivate(${app.pid})) { exit 1 }; Start-Sleep -Milliseconds 400;` : "";
+    execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms; ${activate} [System.Windows.Forms.SendKeys]::SendWait('${order}')`]);
+    await pause(time);
+  };
+  await until(serverIsAlive, "o servidor abrir");
+  await pause(6000);
+  picture("1-falta");
+  await keys("{ENTER}", 6000);
+  await keys("{ENTER}", 5000);
+  await keys("Explique cordel{ENTER}", 0);
+  await until(() => saved("Cordel é poesia popular impressa em folhetos."), "a resposta ficar na conversa");
+  await pause(1500);
+  picture("2-resposta");
+  await keys("{TAB}{TAB} ", 4000);
+  picture("3-escolha");
+  await keys(project.replace(/[+^%~(){}[\]]/g, "{$&}") + "{ENTER}", 4000, false);
+  picture("4-pasta");
+  await keys("Quanto custa o frete?{ENTER}", 0);
+  await until(() => saved("export const frete = 10;"), "o arquivo da pasta chegar na conversa");
+  assert.equal(serverIsAlive(), true);
+  execFileSync("taskkill", ["/PID", String(app.pid)]);
+  await until(() => !serverIsAlive(), "o servidor terminar com a janela");
+}
+
 async function chooseFolder(turnOn, attachFolder, input) {
-  const project = path.join(home, "loja");
-  mkdirSync(project);
-  writeFileSync(path.join(project, "frete.js"), "export const frete = 10;");
   const x = (...order) => String(execFileSync("xdotool", order)).trim();
   const find = (name) => until(() => x("search", "--onlyvisible", "--name", name).split("\n")[0], `a janela ${name} aparecer`);
   const press = async (window, place) => {
@@ -111,37 +124,43 @@ async function chooseFolder(turnOn, attachFolder, input) {
   await press(window, [input[0], input[1] - 40]);
   x("type", "--delay", "30", "Quanto custa o frete?");
   x("key", "Return");
-  const talks = () => readdirSync(home, { recursive: true }).filter((name) => /conversas.*\.json$/.test(name)).map((name) => readFileSync(path.join(home, name), "utf8"));
-  await until(() => talks().some((talk) => talk.includes("export const frete = 10;")), "o arquivo da pasta chegar na conversa");
-  execFileSync("import", ["-window", "root", path.join(shots, "linux-janela-3-pasta.png")]);
+  await until(() => saved("export const frete = 10;"), "o arquivo da pasta chegar na conversa");
+  picture("3-pasta");
   execFileSync("pkill", ["-TERM", "-x", "matuta"]);
   await until(() => !serverIsAlive(), "o servidor terminar de novo");
 }
 
-const app = await (windows ? openOnWindows() : openOnLinux());
-const see = (selector, text) => until(() => app.run(`document.querySelector(${JSON.stringify(selector)})?.textContent.includes(${JSON.stringify(text)})`), text);
-const shot = (name) => app.shot(path.join(shots, `${process.platform}-janela-${name}.png`));
-const middle = (selector) => app.run(`(({ x, y, width, height }) => [x + width / 2, y + height / 2].map(Math.round))(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`);
-await see("#gateTitle", "Falta baixar o modelo");
-await shot("1-falta");
-const place = await app.run("location.origin");
-assert.match(place, /^http:\/\/127\.0\.0\.1:\d+$/);
-await app.click("#turnOn");
-await see("#gateNote", "Modelo pronto");
-const turnOn = await middle("#turnOn");
-await app.click("#turnOn");
-await until(() => app.run("document.querySelector('#gate').hidden"), "o modelo ligar");
-await app.run("(document.querySelector('#input').value = 'O que é cordel?', document.querySelector('#input').dispatchEvent(new Event('input', { bubbles: true })))");
-await app.click("#send");
-await see(".text", "Cordel é poesia popular impressa em folhetos.");
-await shot("2-resposta");
-await app.run("void (location.href = 'https://example.com/')");
-await pause(1500);
-assert.equal(await app.run("location.origin"), place);
-const [attachFolder, input] = [await middle("#attachFolder"), await middle("#input")];
-assert.equal(serverIsAlive(), true);
-await app.close();
-await until(() => !serverIsAlive(), "o servidor terminar com a janela");
-if (!windows) await chooseFolder(turnOn, attachFolder, input);
+async function checkWithDriver() {
+  const app = await openOnLinux();
+  const see = (selector, text) => until(() => app.run(`document.querySelector(${JSON.stringify(selector)})?.textContent.includes(${JSON.stringify(text)})`), text);
+  const shot = (name) => app.shot(path.join(shots, `linux-janela-${name}.png`));
+  const middle = (selector) => app.run(`(({ x, y, width, height }) => [x + width / 2, y + height / 2].map(Math.round))(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`);
+  await see("#gateTitle", "Falta baixar o modelo");
+  await shot("1-falta");
+  const place = await app.run("location.origin");
+  assert.match(place, /^http:\/\/127\.0\.0\.1:\d+$/);
+  await app.click("#turnOn");
+  await see("#gateNote", "Modelo pronto");
+  const turnOn = await middle("#turnOn");
+  await app.click("#turnOn");
+  await until(() => app.run("document.querySelector('#gate').hidden"), "o modelo ligar");
+  await app.run("(document.querySelector('#input').value = 'O que é cordel?', document.querySelector('#input').dispatchEvent(new Event('input', { bubbles: true })))");
+  await app.click("#send");
+  await see(".text", "Cordel é poesia popular impressa em folhetos.");
+  await shot("2-resposta");
+  await app.run("void (location.href = 'https://example.com/')");
+  await pause(1500);
+  assert.equal(await app.run("location.origin"), place);
+  const [attachFolder, input] = [await middle("#attachFolder"), await middle("#input")];
+  assert.equal(serverIsAlive(), true);
+  await app.close();
+  await until(() => !serverIsAlive(), "o servidor terminar com a janela");
+  await chooseFolder(turnOn, attachFolder, input);
+}
+
+const project = path.join(home, "loja");
+mkdirSync(project);
+writeFileSync(path.join(project, "frete.js"), "export const frete = 10;");
+await (windows ? checkWithKeys() : checkWithDriver());
 console.log("janela instalada: ok");
 process.exit(0);
