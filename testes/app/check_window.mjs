@@ -78,10 +78,19 @@ function saved(text) {
 
 async function checkWithKeys() {
   const app = spawn(program, [], { env, stdio: "ignore" });
-  const keys = async (order, time, front = true) => {
-    const activate = front ? `if (-not (New-Object -ComObject WScript.Shell).AppActivate(${app.pid})) { exit 1 }; Start-Sleep -Milliseconds 400;` : "";
-    execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms; ${activate} [System.Windows.Forms.SendKeys]::SendWait('${order}')`]);
+  const chooser = "'Escolha a pasta que o Matuta pode ler'";
+  const activate = (window) => `if (-not (New-Object -ComObject WScript.Shell).AppActivate(${window})) { exit 1 }; Start-Sleep -Milliseconds 400;`;
+  const keys = async (order, time, window = app.pid) => {
+    execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms; ${activate(window)} [System.Windows.Forms.SendKeys]::SendWait('${order}')`]);
     await pause(time);
+  };
+  const isOpen = (window) => {
+    try {
+      execFileSync("powershell", ["-NoProfile", "-Command", activate(window)], { stdio: "ignore" });
+      return true;
+    } catch {
+      return false;
+    }
   };
   await until(serverIsAlive, "o servidor abrir");
   await pause(6000);
@@ -97,10 +106,16 @@ $place.Top -ge $room.Top -and $place.Bottom -le $room.Bottom + 10`], { stdio: ["
   await until(() => saved("Cordel é poesia popular impressa em folhetos."), "a resposta ficar na conversa");
   await pause(1500);
   picture("2-resposta");
-  await keys("{TAB}{TAB} ", 4000);
+  await keys("{TAB}{TAB} ", 0);
+  await until(() => isOpen(chooser), "a escolha da pasta abrir");
+  await pause(2000);
   picture("3-escolha");
-  await keys(project.replace(/[+^%~(){}[\]]/g, "{$&}") + "{ENTER}", 2000, false);
-  await keys("{ENTER}", 4000, false);
+  for (let tries = 0; tries < 3 && isOpen(chooser); tries++) {
+    await keys(project.replace(/[+^%~(){}[\]]/g, "{$&}") + "{ENTER}", 2000, chooser);
+    if (isOpen(chooser)) await keys("{ENTER}", 2000, chooser);
+  }
+  assert.equal(isOpen(chooser), false, "a escolha da pasta não fechou");
+  await pause(2000);
   picture("4-pasta");
   await keys("Quanto custa o frete?{ENTER}", 0);
   await until(() => saved("export const frete = 10;"), "o arquivo da pasta chegar na conversa");
