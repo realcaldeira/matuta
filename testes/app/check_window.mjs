@@ -86,6 +86,11 @@ async function checkWithKeys() {
   await until(serverIsAlive, "o servidor abrir");
   await pause(6000);
   picture("1-falta");
+  assert.equal(String(execFileSync("powershell", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms, UIAutomationClient, UIAutomationTypes
+$place = [System.Windows.Automation.AutomationElement]::FromHandle((Get-Process -Id ${app.pid}).MainWindowHandle).Current.BoundingRectangle
+$room = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+[Console]::Error.WriteLine('janela ' + $place + ', livre ' + $room)
+$place.Top -ge $room.Top -and $place.Bottom -le $room.Bottom + 10`], { stdio: ["ignore", "pipe", "inherit"] })).trim(), "True", "a janela passa da área livre da tela");
   await keys("{ENTER}", 6000);
   await keys("{ENTER}", 5000);
   await keys("Explique cordel{ENTER}", 0);
@@ -94,7 +99,8 @@ async function checkWithKeys() {
   picture("2-resposta");
   await keys("{TAB}{TAB} ", 4000);
   picture("3-escolha");
-  await keys(project.replace(/[+^%~(){}[\]]/g, "{$&}") + "{ENTER}", 4000, false);
+  await keys(project.replace(/[+^%~(){}[\]]/g, "{$&}") + "{ENTER}", 2000, false);
+  await keys("{ENTER}", 4000, false);
   picture("4-pasta");
   await keys("Quanto custa o frete?{ENTER}", 0);
   await until(() => saved("export const frete = 10;"), "o arquivo da pasta chegar na conversa");

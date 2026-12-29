@@ -133,6 +133,7 @@ fn build(app: &mut tauri::App) -> std::result::Result<(), Box<dyn std::error::Er
         .inner_size(1080.0, 760.0)
         .min_inner_size(436.0, 600.0)
         .prevent_overflow()
+        .center()
         .background_color(Color(0x17, 0x13, 0x47, 0xff))
         .on_navigation(move |address| {
             let ours = is_ours(&inside, address);
