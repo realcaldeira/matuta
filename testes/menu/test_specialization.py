@@ -12,6 +12,67 @@ import codigo as menu
 
 
 class Specialization(unittest.TestCase):
+    def test_auto_thinking_preserves_complex_requests_and_json(self):
+        for question in ("Quanto é 2 + 2?", "Calcule 12 × 5", "58 - 9"):
+            call, _, _ = self.conversar(question, "ok", pensar="auto")
+            self.assertFalse(call.call_args.args[1])
+            self.assertEqual(call.call_args.args[2]["num_predict"], 160)
+        for question in ("Quanto é 2 + 2 * 3?", "Quanto é 15% de 240?", "Quanto é 98765 * 54321?"):
+            self.assertTrue(menu.precisa_pensar(question))
+        self.assertFalse(menu.short_question(menu.PADRAO, "Quanto é 2+2? Responda só JSON."))
+        call, _, _ = self.conversar("Quanto é 2 + 2?", "4", pensar="sim")
+        self.assertTrue(call.call_args.args[1])
+
+    def test_javascript_contract_repair(self):
+        request = "Escreva em JavaScript a função contar(xs)"
+        wrong = "```js\nfunction count(xs) { return xs.length ? 1 + count(xs.slice(1)) : 0 }\n```"
+        right = wrong.replace("count", "contar")
+        repair = mock.Mock(return_value=(right, False))
+        self.assertEqual(menu.verify_answer(wrong, ["javascript"], False, repair, request), right)
+        self.assertEqual(menu.verify_answer(right, ["javascript"], False, repair, request), right)
+        repair.assert_not_called()
+        ambiguous = wrong.replace("xs.length", "xs.count()")
+        self.assertEqual(menu.restore_js_name(ambiguous, request, False, ["javascript"]), ambiguous)
+        self.assertEqual(menu.verify_answer(ambiguous, ["javascript"], False, repair, request), right)
+        self.assertIn("contar", repair.call_args.args[0])
+
+    def test_ambiguous_names_are_not_rewritten(self):
+        request = "Escreva em JavaScript a função contar(xs)"
+        for code in ("function count(xs) { return 'count(xs)' }",
+                     "function count(xs) { return xs.map(count) }",
+                     "function count(xs) { return contar(xs) }",
+                     "function count(xs) { function helper() {} return xs.length }"):
+            self.assertEqual(menu.restore_js_name(code, request, True, ["javascript"]), code)
+
+    def test_key_prefix_hint_only_for_explicit_requests(self):
+        request = "Em JavaScript, transforme as chaves e mantenha o prefixo."
+        prompt = menu.instrucoes(menu.PADRAO, request)[0]["content"]
+        self.assertIn("separe esse prefixo", prompt)
+        self.assertNotIn("Map e Set", prompt)
+        prompt = menu.instrucoes(menu.PADRAO, "JavaScript com Map e Set")[0]["content"]
+        self.assertIn("Map e Set", prompt)
+        self.assertNotIn("separe esse prefixo", prompt)
+
+    def test_own_keys_exclude_the_prototype(self):
+        request = "Compare as chaves de dois objetos simples."
+        source = "function diff(a,b) { for (const k of Object.keys(a)) if (!(k in b)) return k }"
+        self.assertIn("Object.hasOwn", menu.javascript_contract_error(source, request))
+        self.assertIsNone(menu.javascript_contract_error(source.replace("k in b", "Object.hasOwn(b, k)"), request))
+        self.assertIsNone(menu.javascript_contract_error(source, request + " Inclua as herdadas."))
+        self.assertIsNone(menu.javascript_contract_error("const s = 'if (key in obj)'", request))
+
+    def test_declining_cases_keeps_javascript_verification(self):
+        valid = "```js\nfunction double(x) { return 2 * x }\n```"
+        history = []
+        with mock.patch.object(menu, "ler_pedido", return_value=True), \
+                mock.patch.object(menu, "completar_leitura", return_value=("js", "double", True)), \
+                mock.patch.object(menu, "propor_casos", return_value=[]), \
+                mock.patch.object(menu, "escolher_casos", return_value=[]), \
+                mock.patch.object(menu, "solicitar", side_effect=[("```js\nconst x = ;\n```", False), (valid, False)]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            menu.conversar(history, "Crie em JavaScript a função double(x)", dict(menu.PADRAO, casos="sim"))
+        self.assertEqual(history[-1]["content"], valid)
+
     def test_topics(self):
         for request, expected in [
             ("JavaScript", ["javascript"]), ("Java Script", ["javascript"]),
@@ -163,6 +224,19 @@ class Specialization(unittest.TestCase):
 @unittest.skipUnless(menu.find_javac() and menu.isolamento_disponivel() and shutil.which("node"), "sem JDK, Node ou isolamento")
 class MeasurementGrader(unittest.TestCase):
     """Os números do README dependem deste corretor: ele aceita a resposta certa e recusa a errada."""
+
+    def test_rejects_false_positives(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from verified import corrigir
+        for number, answer in (
+                (6, '{"permitirRoot":true,"permitirRoot":false,"registrarSenhas":false}'),
+                (8, '```javascript\nconsole.log("incerto"); function first(xs) { return null }\n```'),
+                (8, '```javascript\nprocess.exitCode = 1; function first(xs) { return xs.find(x=>x!=null)??null }\n```'),
+                (16, "docker logs --tail 500 -f web"),
+                (16, "docker logs --tail 50 -f web && echo done")):
+            with self.subTest(answer=answer):
+                self.assertNotEqual(corrigir(menu, number, answer), "")
+        self.assertEqual(corrigir(menu, 16, "docker container logs --follow --tail=50 web"), "")
 
     def test_right_and_wrong_answers(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

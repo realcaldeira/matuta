@@ -5,7 +5,7 @@ O código gerado roda em um processo separado, com limite de 20 segundos.
 """
 import json
 import re
-import subprocess
+import secrets
 import sys
 import tempfile
 import textwrap
@@ -17,10 +17,9 @@ import tarefas_novas
 import tarefas_prova
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "menu"))
-from codigo import define, nome_pedido  # noqa: E402
+from codigo import achar_node, define, isolamento_disponivel, nome_pedido, run_isolated
 
 TESTES = {**tarefas.TESTES, **tarefas_novas.TESTES, **tarefas_prova.TESTES}
-PASSOU = "todos os testes ocultos passaram"  # frase própria, porque os testes que o modelo escreve também imprimem OK
 NOMES = {tid: nome_pedido(p) for tid, p in {**tarefas.PEDIDOS, **tarefas_novas.PEDIDOS, **tarefas_prova.PEDIDOS}.items()}
 
 
@@ -39,37 +38,39 @@ def extrair(texto, ling, nome=None):
 
 
 def rodar(tid, resposta):
-    ling, teste = TESTES[tid]
+    language, test = TESTES[tid]
     if not resposta.strip():
         return False, "sem resposta"
-    with tempfile.TemporaryDirectory() as pasta:
-        arq = Path(pasta, "x." + ling)
-        if ling == "js":
+    if not isolamento_disponivel():
+        raise RuntimeError("A avaliação de código exige isolamento do macOS.")
+    marker = secrets.token_hex(16)
+    with tempfile.TemporaryDirectory() as folder:
+        source_file = Path(folder, "x." + language)
+        if language == "js":
             # Em bloco próprio, para não colidir com nomes que a resposta declarou, como assert. Com import ou await na
             # resposta, o Node a trata como módulo ES, que não tem require. O processo termina quando os testes passam:
             # um exemplo de uso que ainda vai imprimir não muda o resultado.
-            teste = "\n;{const require = m => process.getBuiltinModule(m);" + \
-                teste.replace("console.log('OK')", f"console.log('{PASSOU}'), process.exit(0)") + "}\n"
-        teste = teste.replace('print("OK")', f'print("{PASSOU}")')
-        arq.write_text(extrair(resposta, ling, NOMES[tid]) + "\n" + teste, encoding="utf-8")
+            test = "\n;{const require = m => process.getBuiltinModule(m);" + \
+                test.replace("console.log('OK')", f"console.log('{marker}'), process.exit(0)") + "}\n"
+        test = test.replace('print("OK")', f'print("{marker}")')
+        source_file.write_text(extrair(resposta, language, NOMES[tid]) + "\n" + test, encoding="utf-8")
         # Com nome próprio, o `if __name__ == "__main__"` da resposta não roda, e unittest.main() não encerra os testes.
-        cmd = [sys.executable, "-I", "-c", "import runpy, sys; runpy.run_path(sys.argv[1], run_name='solucao')", str(arq)] \
-            if ling == "py" else ["node", str(arq)]
-        try:
-            p = subprocess.run(cmd, capture_output=True, text=True, timeout=20, cwd=pasta)
-        except subprocess.TimeoutExpired:
+        cmd = [sys.executable, "-I", "-c", "import runpy, sys; runpy.run_path(sys.argv[1], run_name='solucao')", str(source_file)] \
+            if language == "py" else [achar_node(), str(source_file)]
+        timed_out, exit_code, output, errors = run_isolated(cmd, folder, 20)
+        if timed_out:
             return False, "travou (tempo esgotado)"
-    if p.returncode == 0 and PASSOU in p.stdout:
+    if exit_code == 0 and marker in output.splitlines():
         return True, ""
-    linhas = (p.stdout + p.stderr).strip().splitlines()
-    falha = [l for l in linhas if l.startswith("FALHA")]
-    if falha:
-        return False, falha[0][6:150]
-    if not linhas:
-        return False, "terminou sem resolver a Promise" if ling == "js" else "erro"
+    lines = (output + errors).strip().splitlines()
+    failure = [l for l in lines if l.startswith("FALHA")]
+    if failure:
+        return False, failure[0][6:150]
+    if not lines:
+        return False, "terminou sem resolver a Promise" if language == "js" else "erro"
     # a última linha do Node é só a versão; o motivo é a última linha que nomeia o erro
-    erro = [l.strip() for l in linhas if re.match(r"\s*(Uncaught )?\w*(Error|Exception)\b", l)]
-    return False, (erro[-1] if erro else linhas[-1].strip())[:150]
+    error = [l.strip() for l in lines if re.match(r"\s*(Uncaught )?\w*(Error|Exception)\b", l)]
+    return False, (error[-1] if error else lines[-1].strip())[:150]
 
 
 def main():

@@ -831,38 +831,34 @@ def isolamento_disponivel():
         return False
 
 
-def _rodar_isolado(argv, pasta, limite):
-    """Roda sem terminal, sem as variáveis de ambiente do usuário e com tempo e tamanho de saída limitados.
-
-    No macOS, também com as proibições de REGRAS.
-    """
+def run_isolated(argv, folder, timeout):
     if isolamento_disponivel():
-        argv = ["/usr/bin/sandbox-exec", "-D", "PASTA=" + os.path.realpath(pasta), "-p", REGRAS, *argv]
-    def limitar():
+        argv = ["/usr/bin/sandbox-exec", "-D", "PASTA=" + os.path.realpath(folder), "-p", REGRAS, *argv]
+    def set_limits():
         resource.setrlimit(resource.RLIMIT_FSIZE, (10_000_000, 10_000_000))
         # vale também para o que escapar do encerramento, como quando a pessoa fecha a janela no meio da execução
-        resource.setrlimit(resource.RLIMIT_CPU, (3 * limite, 3 * limite))
-    with open(Path(pasta, "saida.txt"), "w+b") as saida, open(Path(pasta, "erros.txt"), "w+b") as erros:
-        proc = subprocess.Popen(argv, cwd=pasta, stdin=subprocess.DEVNULL, stdout=saida, stderr=erros,
-                                env={"PATH": "/usr/bin:/bin", "HOME": pasta, "TMPDIR": pasta, "LANG": "en_US.UTF-8"},
-                                start_new_session=True, preexec_fn=limitar)
+        resource.setrlimit(resource.RLIMIT_CPU, (3 * timeout, 3 * timeout))
+    with open(Path(folder, "stdout.txt"), "w+b") as stdout, open(Path(folder, "stderr.txt"), "w+b") as stderr:
+        proc = subprocess.Popen(argv, cwd=folder, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                                env={"PATH": "/usr/bin:/bin", "HOME": folder, "TMPDIR": folder, "LANG": "en_US.UTF-8"},
+                                start_new_session=True, preexec_fn=set_limits)
         try:
-            proc.wait(timeout=limite)
-            passou_do_tempo = False
+            proc.wait(timeout=timeout)
+            timed_out = False
         except subprocess.TimeoutExpired:
-            passou_do_tempo = True
+            timed_out = True
         finally:
             try:  # leva junto qualquer processo que o código tenha aberto
                 os.killpg(proc.pid, signal.SIGKILL)
             except (ProcessLookupError, PermissionError):
                 pass
             proc.wait()
-        textos = []
-        for f in (saida, erros):
+        streams = []
+        for f in (stdout, stderr):
             f.seek(0, os.SEEK_END)
             f.seek(max(0, f.tell() - 200_000))
-            textos.append(f.read().decode(errors="replace"))
-    return passou_do_tempo, *textos
+            streams.append(f.read().decode(errors="replace"))
+    return timed_out, proc.returncode, *streams
 
 
 TRECHOS_JS = re.compile(r"""//[^\n]*|/\*[\s\S]*?\*/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|(`(?:\\.|[^`\\])*`)""")
@@ -888,32 +884,32 @@ def executar_exemplos(codigo, exemplos, ling, limite=10, antes=""):
 
     `antes` é o código que já existia, quando a resposta traz só a função mudada.
     """
-    itens = ler_exemplos(exemplos, ling)
-    with tempfile.TemporaryDirectory() as pasta:
-        resultado = Path(os.path.realpath(pasta), f"resultado-{secrets.token_hex(8)}.json")
+    items = ler_exemplos(exemplos, ling)
+    with tempfile.TemporaryDirectory() as folder:
+        result_path = Path(os.path.realpath(folder), f"resultado-{secrets.token_hex(8)}.json")
         if ling == "py":
-            Path(pasta, "solucao.py").write_text(antes + "\n\n" + codigo if antes else codigo, encoding="utf-8")
-            Path(pasta, "conferir.py").write_text(CONFERIR_PY, encoding="utf-8")
-            argv = [sys.executable, "-IB", "conferir.py", json.dumps(itens), str(resultado)]
+            Path(folder, "solucao.py").write_text(antes + "\n\n" + codigo if antes else codigo, encoding="utf-8")
+            Path(folder, "conferir.py").write_text(CONFERIR_PY, encoding="utf-8")
+            argv = [sys.executable, "-IB", "conferir.py", json.dumps(items), str(result_path)]
         else:
-            conferir = _conferir_js(itens, ling)
-            if antes:  # em um bloco de dentro, a função mudada pode ter o mesmo nome da que já existia
-                corpo, fecha = _sem_export(antes) + "\n;{\n" + _sem_export(codigo), "\n}"
+            checks = _conferir_js(items, ling)
+            if antes:
+                body, closing = _sem_export(antes) + "\n;{\n" + _sem_export(codigo), "\n}"
             else:
-                corpo, fecha = _sem_export(codigo), ""
-            fim = (f".catch(e => __falha('ao preparar os exemplos: ' + __nome(e))).then(() => {{ globalThis.process.getBuiltinModule('fs')"
-                   f".writeFileSync({json.dumps(str(resultado))}, globalThis.JSON.stringify(__falhas)); globalThis.process.exit(); }});")
-            arq = Path(pasta, "solucao." + ling)
-            arq.write_text(corpo + "\n" + APOIO_JS + conferir + fim + fecha, encoding="utf-8")
-            argv = [achar_node(), "--no-warnings", str(arq)]
-        demorou, _, erros = _rodar_isolado(argv, pasta, limite)
-        if resultado.is_file():
-            falhas = json.loads(resultado.read_text(encoding="utf-8"))
-            return [f.encode("utf-8", "replace").decode() for f in falhas]  # metade de um emoji não dá para mostrar
-    if demorou:
+                body, closing = _sem_export(codigo), ""
+            ending = (f".catch(e => __falha('ao preparar os exemplos: ' + __nome(e))).then(() => {{ globalThis.process.getBuiltinModule('fs')"
+                   f".writeFileSync({json.dumps(str(result_path))}, globalThis.JSON.stringify(__falhas)); globalThis.process.exit(); }});")
+            source_file = Path(folder, "solucao." + ling)
+            source_file.write_text(body + "\n" + APOIO_JS + checks + ending + closing, encoding="utf-8")
+            argv = [achar_node(), "--no-warnings", str(source_file)]
+        timed_out, exit_code, _, errors = run_isolated(argv, folder, limite)
+        if not timed_out and exit_code == 0 and result_path.is_file():
+            failures = json.loads(result_path.read_text(encoding="utf-8"))
+            return [f.encode("utf-8", "replace").decode() for f in failures]
+    if timed_out:
         return [f"o código passou de {limite} s e foi interrompido"]
-    motivo = re.findall(r"(?m)^(?:Uncaught )?(\w*(?:Error|Exception)\b.*)$", erros)
-    return ["ao carregar, o código lançou " + motivo[-1][:300]] if motivo else [SEM_FIM[ling]]
+    reason = re.findall(r"(?m)^(?:Uncaught )?(\w*(?:Error|Exception)\b.*)$", errors)
+    return ["ao carregar, o código lançou " + reason[-1][:300]] if reason else [SEM_FIM[ling]]
 
 
 def gravidade(falhas):
@@ -1773,13 +1769,17 @@ def acrescentar(pedido, frase):
     return texto + frase + aviso + anexos
 
 
+def requires_ui(request, name):
+    return bool(TELA.search(request) or JSX.search(request) or re.match(r"use[A-Z]", name or ""))
+
+
 def falta_para_sugerir(lido, pedido, exemplos=()):
     """O que impede de sugerir casos de teste, com o que a pessoa pode fazer. "" quando nada impede."""
     if not lido:
         return "Não entendi o pedido o bastante para sugerir casos de teste. Seguindo sem eles."
     if lido[0] == "outra":
         return SO_ESTAS + " Seguindo sem casos de teste."
-    if TELA.search(pedido) or JSX.search(pedido) or re.match(r"use[A-Z]", lido[1] or ""):
+    if requires_ui(pedido, lido[1]):
         return "Não sei executar componente nem hook, que precisam de uma tela. Seguindo sem casos de teste."
     if not lido[0]:
         return "Para eu sugerir casos de teste, diga a linguagem no pedido, como em Python, ou escolha uma com /foco."
@@ -1842,7 +1842,7 @@ def expertise(prefs, pedido):
 
 def short_question(prefs, pedido):
     return (prefs["estilo"] in ("equilibrado", "curto") and len(pedido) <= 200
-            and AVISO_DOS_ANEXOS not in pedido and not PEDE_CODIGO.search(pedido)
+            and AVISO_DOS_ANEXOS not in pedido and not PEDE_CODIGO.search(pedido) and not json_only(pedido)
             and not expertise(prefs, pedido) and not PEDE_DEDUCAO.search(pedido)
             and not re.search(r"(?i)explique|detalhe|passo a passo|exemplos?|justifique|compare|demonstre|analise|liste|descreva", pedido)
             and bool(re.match(r"(?i)^\s*(?:quanto|quantos|quantas|qual [ée]|quem [ée]|quando|onde|calcule|que horas|oi|olá)\b", pedido)
@@ -1870,7 +1870,13 @@ def instrucoes(prefs, pedido):
     if "java" in topics:
         extras.append("Para aritmética inteira com detecção de overflow, use Math.addExact, subtractExact ou multiplyExact. Um cast estreito pode truncar.")
     if "javascript" in topics:
-        extras.append("Preserve as chaves originais em Map e Set, inclusive NaN. Nunca serialize objetos para comparar por identidade. Para deduplicar por identidade e manter a ordem, use Array.from(new Set(items)).")
+        request = pedido.partition(AVISO_DOS_ANEXOS)[0]
+        if (re.search(r"(?i)\b(?:chaves?|keys?)\b", request)
+                and re.search(r"(?i)\b(?:prefix\w*|começo|início|leading)\b", request)
+                and re.search(r"(?i)\b(?:mantid\w*|mantenha|preserv\w*|keep|retain\w*)\b", request)):
+            extras.append("Em transformações de chaves, se o pedido exige manter um prefixo, separe esse prefixo antes da conversão e recoloque-o no resultado. Teste mentalmente cada exemplo.")
+        else:
+            extras.append("Preserve as chaves originais em Map e Set, inclusive NaN. Nunca serialize objetos para comparar por identidade. Para deduplicar por identidade e manter a ordem, use Array.from(new Set(items)).")
     if "segurança" in topics and "devops" in topics:
         extras.append("Em CI use identidade federada OIDC e acesso temporário ao cofre. Nunca armazene credenciais no repositório ou as entregue a jobs não confiáveis.")
     if topics:
@@ -1902,10 +1908,11 @@ PEDE_DEDUCAO = re.compile(r"(?i)\bpr[oó]xim[oa] (?:n[uú]mero|termo|letra)\b|\b
 
 def precisa_pensar(pedido):
     """Diz se vale ligar o raciocínio: conta com números ou dedução. Código, conversa e pergunta direta ficam sem ele."""
-    texto = pedido.partition(AVISO_DOS_ANEXOS)[0]
-    if PEDE_CODIGO.search(texto):
+    text = pedido.partition(AVISO_DOS_ANEXOS)[0]
+    if PEDE_CODIGO.search(text) or re.fullmatch(
+            r"(?i)\s*(?:(?:quanto (?:é|e|dá|da)|calcule)\s+)?\d{1,3}\s*[+*×x-]\s*\d{1,3}\s*[?=.]?\s*", text):
         return False
-    return bool(PEDE_DEDUCAO.search(texto) or re.search(r"\d", texto) and PEDE_CONTA.search(texto))
+    return bool(PEDE_DEDUCAO.search(text) or re.search(r"\d", text) and PEDE_CONTA.search(text))
 
 
 def find_javac():
@@ -1976,14 +1983,16 @@ def run_java_examples(code, cases):
         Path(folder, harness + ".java").write_text(
             "class " + harness + " { public static void main(String[] args) {" + "\n".join(instructions) + "} }",
             encoding="utf-8")
-        timeout, _, errors = _rodar_isolado([javac, "-J-Xmx192m", "-proc:none", "-encoding", "UTF-8",
+        timeout, exit_code, _, errors = run_isolated([javac, "-J-Xmx192m", "-proc:none", "-encoding", "UTF-8",
                                             "-classpath", ".", "-sourcepath", ".", name, harness + ".java"], folder, 10)
-        if timeout or not Path(folder, harness + ".class").is_file():
+        if timeout or exit_code or not Path(folder, harness + ".class").is_file():
             return [texto_seguro(errors[:400]) or "Compilação Java incompleta."]
         java = str(Path(javac).with_name("java"))
-        timeout, output, errors = _rodar_isolado([java, "-Xmx96m", "-cp", ".", harness], folder, 5)
+        timeout, exit_code, output, errors = run_isolated([java, "-Xmx96m", "-cp", ".", harness], folder, 5)
         if timeout:
             return ["Execução Java excedeu o tempo."]
+        if exit_code:
+            return [texto_seguro(errors[:400]) or "Execução Java incompleta."]
         values = dict(re.findall(rf"(?m)^{marker}:(\d+):([^\n]*)$", output))
         return [f"{call} deveria dar {expected}, mas deu {values.get(str(i), 'sem resultado')[:100]}"
                 for i, (call, expected) in enumerate(cases) if values.get(str(i)) != expected]
@@ -2042,6 +2051,55 @@ def check_source(language, source):
                 r"cannot find symbol|package .* does not exist|should be declared in a file named|preview feature", error)):
             return None, "verifique o JDK, arquivos e dependências do projeto"
         return False, error or "erro de sintaxe"
+
+
+def requested_js_function(request):
+    names = re.findall(rf"(?i)\b(?:função|funcao|function)\s+`?{NOME}\s*\(", request.partition(AVISO_DOS_ANEXOS)[0])
+    return names[0] if len(names) == 1 else None
+
+
+def js_source(code):
+    return re.sub(rf"{TEXTO}|//[^\n]*|/\*[\s\S]*?\*/", " ", code)
+
+
+def restore_js_name(answer, request, raw, topics):
+    expected = requested_js_function(request)
+    if not expected or not expected.isidentifier():
+        return answer
+    blocks = blocos(answer)
+    if len(blocks) == 1 and blocks[0][0] in ("js", "javascript", "mjs", "cjs"):
+        code = blocks[0][1]
+    elif not blocks and raw and "javascript" in topics:
+        code = answer
+    else:
+        return answer
+    source = js_source(code)
+    declaration = re.match(r"\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_]\w*)\s*\(", source)
+    if not declaration or len(re.findall(r"\bfunction\b", source)) != 1 or not source.rstrip().endswith("}"):
+        return answer
+    original = declaration[1]
+    if re.search(rf"(?<![\w$]){re.escape(expected)}(?![\w$])", source):
+        return answer
+    reference = rf"(?<![\w$.]){original}(?=\s*\()"
+    occurrences = len(re.findall(rf"(?<![\w$]){original}(?![\w$])", code))
+    if occurrences != len(re.findall(reference, source)) or answer.count(code) != 1:
+        return answer
+    return answer.replace(code, re.sub(reference, expected, code), 1)
+
+
+def javascript_contract_error(code, request):
+    request = request.partition(AVISO_DOS_ANEXOS)[0]
+    expected = requested_js_function(request)
+    source = js_source(code)
+    if expected and not define(source, expected) and re.search(
+            r"\bfunction\s+\w+\s*\(", source) and not re.search(rf"(?<![\w$]){re.escape(expected)}(?![\w$])", source):
+        return f"Preserve o nome solicitado {expected} na declaração e nas chamadas da função."
+    if (re.search(r"(?i)\b(?:chaves|propriedades|keys|properties)\b", request)
+            and re.search(r"(?i)\b(?:objetos simples|próprias|plain objects|own properties)\b", request)
+            and not re.search(r"(?i)\b(?:herdad\w*|inherited|protótipo|prototype)\b", request)
+            and re.search(r"\bif\s*\(\s*!?\s*\(?\s*[\w$]+\s+in\s+[\w$]+\s*\)", source)
+            and not re.search(r"\b(?:hasOwn|hasOwnProperty)\b", source)):
+        return "O operador in inclui propriedades herdadas. Verifique as chaves próprias com Object.hasOwn, inclusive toString."
 
 
 def contract_error(lang, code, request):
@@ -2136,6 +2194,8 @@ def static_checks(answer, topics, raw, request):
         try:
             status, detail = check_source(lang, code)
             warning = contract_error(lang, code, request)
+            if not warning and len(snippets) == 1 and lang in ("js", "javascript", "mjs", "cjs"):
+                warning = javascript_contract_error(code, request)
             if warning and status is True:
                 status, detail = False, warning
         except (OSError, subprocess.TimeoutExpired, UnicodeError) as error:
@@ -2146,7 +2206,13 @@ def static_checks(answer, topics, raw, request):
 
 def verify_answer(answer, topics, raw, retry, request):
     answer = formatted_answer(answer, request)
-    checks = static_checks(answer, topics, raw, request)
+    candidate = restore_js_name(answer, request, raw, topics)
+    checks = static_checks(candidate, topics, raw, request)
+    if candidate != answer:
+        if checks and all(ok for _, ok, _ in checks):
+            answer = candidate
+        else:
+            checks = static_checks(answer, topics, raw, request)
     failures = [detail for _, status, detail in checks if status is False]
     if failures and retry:
         try:
@@ -2240,7 +2306,8 @@ def conversar(historico, pedido, prefs, exemplos=()):
                 print("Desta vez sem casos de teste.", e)
     print("Gerando resposta local…", flush=True)
     conferir = bool(exemplos or casos)
-    verify = not conferir and (not lido or pede and previsto not in LINGUAS) and needs_check(prefs, pedido)
+    check_js = previsto == "js" and not requires_ui(pedido.partition(AVISO_DOS_ANEXOS)[0], nome)
+    verify = not conferir and (not lido or pede and (check_js or previsto not in LINGUAS)) and needs_check(prefs, pedido)
     ao_vivo = not conferir and not verify and prefs["revisao"] != "sim"
     if java:
         r = solve_java(mensagens, pedido, exemplos, opcoes, prefs["tentativas"], autorizacao())

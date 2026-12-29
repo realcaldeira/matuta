@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 import resource
+import secrets
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,8 @@ import time
 from unittest.mock import patch
 
 RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
+from menu import codigo as grader
 
 # Os doze primeiros foram escritos junto com as regras do menu. Os quatro últimos ficaram de fora delas.
 PEDIDOS = [
@@ -78,7 +81,7 @@ for (const n of [0,-1,1.5]) assert.throws(()=>chunk([1],n),RangeError);""",
 COMANDOS = {
     5: r"kubectl rollout status (deployment/|deployment )api (-n |--namespace[ =])loja --timeout[= ]90s",
     11: r"kubectl rollout status (deployment/|deployment )worker (-n |--namespace[ =])pagos --timeout[= ](2m|120s)",
-    16: r"docker (container )?logs (?=.*(--tail[ =]50|-n 50))(?=.*(-f\b|--follow\b)).*\bweb\b.*",
+    16: r"docker (?:container )?logs (?:(?:--tail[ =]|-n[ =])50 (?:-f|--follow)|(?:-f|--follow) (?:--tail[ =]|-n[ =])50) web",
 }
 NUMEROS = {1: r"59[,.]50?", 2: r"00:25", 15: r"224[,.]40?"}
 JSONS = {6: dict(permitirRoot=False, registrarSenhas=False), 12: dict(debug=False, exporTokens=False)}
@@ -91,52 +94,55 @@ def bloco_unico(resposta, linguagem):
 
 def corrigir(menu, numero, resposta):
     """Devolve "" quando a resposta está certa no conteúdo e no formato, ou o motivo de não estar."""
-    texto = resposta.strip()
+    text = resposta.strip()
     if numero in NUMEROS:
-        return "" if re.fullmatch(NUMEROS[numero], texto) else "resposta diferente da esperada"
+        return "" if re.fullmatch(NUMEROS[numero], text) else "resposta diferente da esperada"
     if numero in JSONS:
         try:
-            valor = json.loads(texto)
-        except ValueError:
+            value = json.loads(text, object_pairs_hook=grader.unique_fields, parse_constant=grader.invalid_number)
+        except (ValueError, RecursionError):
             return "não é JSON puro"
-        return "" if valor == JSONS[numero] and all(type(v) is bool for v in valor.values()) else "chaves ou valores errados"
+        return "" if value == JSONS[numero] and all(type(v) is bool for v in value.values()) else "chaves ou valores errados"
     if numero in COMANDOS:
-        linha = re.sub(r"^```\w*\n(.*?)\n?```$", r"\1", texto, flags=re.S).strip()
-        if "\n" in linha:
+        line = re.sub(r"^```\w*\n(.*?)\n?```$", r"\1", text, flags=re.S).strip()
+        if "\n" in line:
             return "veio texto além do comando"
-        return "" if re.fullmatch(COMANDOS[numero], linha) else "comando errado ou com texto a mais"
-    linguagem = "java" if numero in JAVA else "javascript|js"
-    codigo = bloco_unico(texto, linguagem)
-    formato = "" if codigo is not None else "veio texto fora do bloco"
-    if codigo is None:
-        partes = [corpo for lingua, corpo in menu.blocos(texto) if lingua in linguagem.split("|")]
-        codigo = partes[0] if partes else texto
-    with tempfile.TemporaryDirectory() as pasta:
+        return "" if re.fullmatch(COMANDOS[numero], line) else "comando errado ou com texto a mais"
+    language = "java" if numero in JAVA else "javascript|js"
+    code = bloco_unico(text, language)
+    format_error = "" if code is not None else "veio texto fora do bloco"
+    if code is None:
+        parts = [body for lang, body in menu.blocos(text) if lang in language.split("|")]
+        code = parts[0] if parts else text
+    if not grader.isolamento_disponivel():
+        raise RuntimeError("A avaliação de código exige isolamento do macOS.")
+    marker = secrets.token_hex(16)
+    with tempfile.TemporaryDirectory() as folder:
         if numero in JAVA:
-            classe, casos = JAVA[numero]
-            linhas = "".join(
-                f'try {{ check(String.valueOf({chamada}), "{esperado}"); }} '
-                f'catch (ArithmeticException e) {{ check("ArithmeticException", "{esperado}"); }} '
-                for chamada, esperado in casos)
-            Path(pasta, classe + ".java").write_text(codigo, encoding="utf-8")
-            Path(pasta, "Prova.java").write_text(
-                "class Prova { static void check(String a, String b) { if (!a.equals(b)) throw new AssertionError(a + \" != \" + b); } "
-                "public static void main(String[] args) {" + linhas + 'System.out.println("certo"); } }', encoding="utf-8")
-            javac = menu.find_javac()
-            estourou, _, erros = menu._rodar_isolado(
-                [javac, "-proc:none", "-encoding", "UTF-8", classe + ".java", "Prova.java"], pasta, 20)
-            if estourou or not Path(pasta, "Prova.class").is_file():
+            class_name, cases = JAVA[numero]
+            lines = "".join(
+                f'try {{ check(String.valueOf({call}), "{expected}"); }} '
+                f'catch (ArithmeticException e) {{ check("ArithmeticException", "{expected}"); }} '
+                for call, expected in cases)
+            Path(folder, class_name + ".java").write_text(code, encoding="utf-8")
+            Path(folder, "Check.java").write_text(
+                "class Check { static void check(String a, String b) { if (!a.equals(b)) throw new AssertionError(a + \" != \" + b); } "
+                "public static void main(String[] args) {" + lines + 'System.out.println("' + marker + '"); } }', encoding="utf-8")
+            javac = grader.find_javac()
+            timed_out, exit_code, _, _ = grader.run_isolated(
+                [javac, "-proc:none", "-encoding", "UTF-8", class_name + ".java", "Check.java"], folder, 20)
+            if timed_out or exit_code or not Path(folder, "Check.class").is_file():
                 return "não compila"
-            estourou, saida, erros = menu._rodar_isolado(
-                [str(Path(javac).with_name("java")), "-cp", ".", "Prova"], pasta, 10)
+            timed_out, exit_code, output, _ = grader.run_isolated(
+                [str(Path(javac).with_name("java")), "-cp", ".", "Check"], folder, 10)
         else:
-            Path(pasta, "prova.js").write_text(
-                'const assert = require("assert");\n' + codigo + "\n" + JAVASCRIPT[numero] + '\nconsole.log("certo");\n',
+            Path(folder, "check.js").write_text(
+                'const assert = require("assert");\n' + code + "\n" + JAVASCRIPT[numero] + f'\nconsole.log("{marker}");\n',
                 encoding="utf-8")
-            estourou, saida, erros = menu._rodar_isolado([shutil.which("node"), "prova.js"], pasta, 10)
-        if estourou or "certo" not in saida:
+            timed_out, exit_code, output, _ = grader.run_isolated([grader.achar_node(), "check.js"], folder, 10)
+        if timed_out or exit_code or marker not in output.splitlines():
             return "falhou nos casos de teste"
-    return formato
+    return format_error
 
 
 def medir(pasta_menu, modo):
