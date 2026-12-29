@@ -22,6 +22,10 @@ def perguntar(perfil, pergunta):
     inicio = time.time()
     r = json.load(urllib.request.urlopen(req, timeout=LIMITE))
     m = r.get("message", {})
+    # No Matuta com Gemma o raciocínio chega junto da resposta, até a marca <channel|> (ver menu/codigo.py).
+    antes, marca, depois = m.get("content", "").partition("<channel|>")
+    if marca and not m.get("thinking"):
+        m = dict(thinking=antes.rstrip(), content=depois.lstrip())
     # Perfis com os mesmos pesos dividem um processo, e o Ollama o lista com o nome de quem carregou
     # primeiro. Por isso a memória é a do modelo usado por último, não a do nome pedido.
     carregados = json.load(urllib.request.urlopen(API + "/api/ps")).get("models", [])

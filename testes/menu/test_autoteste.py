@@ -1420,14 +1420,26 @@ class AoVivo(unittest.TestCase):
 
     def test_mostra_cada_trecho_e_devolve_o_texto_inteiro(self):
         r, saida = self.pedir(self.trecho("\n"), self.trecho("Olá"), self.trecho(", mun\x1b[31mdo\n  fim"), self.FIM)
-        self.assertEqual(saida, "Qwen › Olá, mun[31mdo\n  fim\n")
+        self.assertEqual(saida, "Matuta › Olá, mun[31mdo\n  fim\n")
         self.assertEqual(r, ("\nOlá, mun[31mdo\n  fim", False))
         self.assertTrue(self.pedido["stream"])
 
     def test_raciocinio_aparece_antes_e_so_quando_esta_ligado(self):
         trechos = [self.trecho(" ", "thinking"), self.trecho("vou somar", "thinking"), self.trecho("\n\n"), self.trecho("5"), self.FIM]
-        self.assertEqual(self.pedir(*trechos, pensar=True)[1], "\nRaciocínio › Primeiro, vou somar\n\nQwen › 5\n")
-        self.assertEqual(self.pedir(*trechos)[1], "Qwen › 5\n")
+        self.assertEqual(self.pedir(*trechos, pensar=True)[1], "\nRaciocínio › Primeiro, vou somar\n\nMatuta › 5\n")
+        self.assertEqual(self.pedir(*trechos)[1], "Matuta › 5\n")
+
+    def test_raciocinio_aberto_pelo_perfil_sai_da_resposta(self):
+        trechos = [self.trecho(" vou somar"), self.trecho("\n\n"), self.trecho("<channel|>"), self.trecho("5"), self.FIM]
+        r, saida = self.pedir(*trechos, pensar=True)
+        self.assertEqual(saida, "\nRaciocínio › Primeiro, vou somar\n\nMatuta › 5\n")
+        self.assertEqual(r, ("5", False))
+
+    def test_sem_transmissao_o_raciocinio_tambem_sai_da_resposta(self):
+        with mock.patch.object(menu.urllib.request, "build_opener") as abrir:
+            abrir.return_value.open.return_value = io.BytesIO(
+                b'{"message": {"content": " vou somar\\n<channel|>5"}, "done_reason": "stop"}')
+            self.assertEqual(menu.consultar([], True, {})["message"], dict(thinking=" vou somar", content="5"))
 
     def test_resposta_cortada_ou_repetida_e_avisada(self):
         self.assertEqual(self.pedir(self.trecho("a"), dict(self.FIM, done_reason="length"))[0], ("a", True))
@@ -1468,7 +1480,7 @@ class AoVivo(unittest.TestCase):
 
     def test_erro_no_meio_e_conexao_que_cai(self):
         r, saida = self.pedir(self.trecho("a"), dict(error="out of memory"))
-        self.assertEqual((r, saida), ("out of memory", "Qwen › a\n"))
+        self.assertEqual((r, saida), ("out of memory", "Matuta › a\n"))
         self.assertIn("parou no meio", self.pedir(self.trecho("a"))[0])
 
 
@@ -1531,7 +1543,7 @@ while cabecalho := sys.stdin.buffer.readline():
         for i in (0, 1): sys.stdout.buffer.write(b"T 1\\n" + b[i:i+1])
     elif "CABECALHO" in comeco: sair(cabecalho.decode())
     elif "PENSA" in comeco:
-        for t in (" vou somar", "\\n\\n</thi", "nk>\\n", "\\n5"): sair(t)
+        for t in (" vou somar", "\\n\\n<chan", "nel|>", "\\n5"): sair(t)
     else: sair("oi")
     if "CAIR NO MEIO" in comeco: sys.exit(1)
     linha("F stop 9 4 0.5 3 1.5 0 0")
@@ -1553,7 +1565,7 @@ class MotorRust(unittest.TestCase):
         self.addCleanup(self.motor.fechar)
         perfil = (Path("pesos"), "Instrução.", dict(top_k=20, top_p=0.95, temperature=0.6))
         self.ollama = mock.Mock(side_effect=lambda *a, **k: io.BytesIO(json.dumps(AoVivo.FIM | dict(message=dict(content="do ollama"))).encode()))
-        for alvo, valor in dict(MOTOR=self.motor, BINARIO=binario, AUXILIAR=binario, ler_perfil=lambda: perfil, liberar_ollama=lambda: None).items():
+        for alvo, valor in dict(MOTOR=self.motor, BINARIO=binario, ler_perfil=lambda: perfil, liberar_ollama=lambda: None).items():
             p = mock.patch.object(menu, alvo, valor)
             p.start()
             self.addCleanup(p.stop)
@@ -1618,11 +1630,8 @@ class MotorRust(unittest.TestCase):
             self.pedir("CHEIO")
         self.ollama.assert_not_called()
 
-    def test_so_e_o_padrao_com_o_motor_e_o_auxiliar_instalados(self):
-        self.assertEqual(menu.motor_padrao(), "rust")
-        for alvo in ("BINARIO", "AUXILIAR"):
-            with mock.patch.object(menu, alvo, Path("/nao/existe")):
-                self.assertEqual(menu.motor_padrao(), "ollama")
+    def test_o_padrao_e_o_ollama_mesmo_com_o_motor_instalado(self):
+        self.assertEqual(menu.motor_padrao(), "ollama")
 
     def test_motor_que_nao_esta_instalado_vai_para_o_ollama(self):
         with mock.patch.object(menu, "BINARIO", Path("/nao/existe")):
@@ -1648,14 +1657,17 @@ class PromptDoMotor(unittest.TestCase):
         return menu.montar_prompt([dict(role=p, content=t) for p, t in mensagens], pensar, "S")
 
     def test_igual_ao_do_ollama(self):  # o esperado foi copiado de um pedido com _debug_render_only
-        comeco, fim = self.montar(("user", "oi"), ("assistant", " olá \n"), ("user", "a"), ("user", "b\n"))
-        self.assertEqual(comeco, "<|im_start|>system\nS<|im_end|>\n<|im_start|>user\noi<|im_end|>\n<|im_start|>assistant\n olá \n<|im_end|>\n"
-                                 "<|im_start|>user\na\n\nb\n<|im_end|>\n")
-        self.assertEqual(fim, "<|im_start|>assistant\n<think>\n\n</think>\n\n")
-        self.assertTrue(self.montar(("user", "x"), pensar=True)[1].endswith("passo a passo.\n\nPrimeiro,"))
+        mensagens = (("user", "oi"), ("assistant", " olá \n"), ("user", "a"), ("user", "b\n"))
+        comeco, fim = self.montar(*mensagens)
+        self.assertEqual(comeco, "<|turn>system\nS<turn|>\n<|turn>user\noi<turn|>\n<|turn>model\n olá \n<turn|>\n"
+                                 "<|turn>user\na\n\nb\n<turn|>\n")
+        self.assertEqual(fim, "<|turn>model\n<|channel>thought\n<channel|>")
+        comeco, fim = self.montar(*mensagens, pensar=True)
+        self.assertTrue(comeco.startswith("<|turn>system\n<|think|>\nS<turn|>\n"))
+        self.assertEqual(fim, "<|turn>model\n<|channel>thought\nCerto, vou pensar em português do Brasil, passo a passo.\n\nPrimeiro,")
 
     def test_instrucao_do_pedido_troca_a_do_perfil(self):
-        self.assertTrue(self.montar(("system", "A"), ("system", "B"), ("user", "x"))[0].startswith("<|im_start|>system\nA\n\nB<|im_end|>"))
+        self.assertTrue(self.montar(("system", "A"), ("system", "B"), ("user", "x"))[0].startswith("<|turn>system\nA\n\nB<turn|>"))
 
     def test_a_pergunta_seguinte_comeca_com_a_anterior(self):
         antes = self.montar(("user", "a"))[0]
@@ -1713,17 +1725,17 @@ class Menu(unittest.TestCase):
     def test_com_exemplos_ou_revisao_a_resposta_so_aparece_pronta(self):
         saida = self.abrir(self.EXEMPLOS + ["t"], [PY_CERTO])
         self.assertEqual(self.ao_vivo, [False])
-        self.assertIn("return x * 2", saida.split("Qwen ›")[1])
+        self.assertIn("return x * 2", saida.split("Matuta ›")[1])
         saida = self.abrir(["/revisao sim", "O que é uma lista?"], ["Uma sequência."])
         self.assertEqual(self.ao_vivo, [False])
-        self.assertIn("Qwen › Uma sequência.", saida)
+        self.assertIn("Matuta › Uma sequência.", saida)
 
     EXEMPLOS = ["/exemplos", "dobro(3) -> 6", "/fim", "Escreva em Python dobro(x)"]
 
     def test_corrige_e_avisa_em_qual_tentativa_passou(self):
         saida = self.abrir(self.EXEMPLOS + ["s", "s"], [PY_ERRADO, PY_CERTO])
         self.assertIn("Passou nos exemplos na tentativa 2", saida)
-        self.assertIn("return x * 2", saida.split("Qwen ›")[1])
+        self.assertIn("return x * 2", saida.split("Matuta ›")[1])
         self.assertEqual([o["seed"] for _, o in self.chamadas], [42, 43])
 
     def test_t_autoriza_todas_as_tentativas_da_pergunta(self):
@@ -1910,7 +1922,7 @@ class Menu(unittest.TestCase):
     def test_casos_dispensa_escrever_exemplos(self):
         saida = self.abrir(["/casos sim", "Escreva em Python a função dobro(x)", "1", "t"], [self.CASOS, PY_ERRADO, PY_CERTO])
         self.assertIn("dobro(0) -> 0", self.chamadas[1][0][-1]["content"])
-        self.assertIn("return x * 2", saida.split("Qwen ›")[1])
+        self.assertIn("return x * 2", saida.split("Matuta ›")[1])
         self.assertIn("Passou nos casos na tentativa 2", saida)
 
     def test_casos_script_sem_funcao_responde_sem_sugerir(self):
@@ -2084,7 +2096,7 @@ class Menu(unittest.TestCase):
             with self.subTest(aviso):
                 saida = self.abrir(self.EXEMPLOS + ["t", "muda o nome para duplicar"], [PY_ERRADO, erro, "ok"])
                 self.assertRegex(saida, "A tentativa 2 não terminou.*" + aviso)
-                self.assertIn("Qwen › " + PY_ERRADO, saida)
+                self.assertIn("Matuta › " + PY_ERRADO, saida)
                 self.assertIn("return x + 2", str(self.conversa(2)))
                 self.assertIn("dobro(3) deveria dar 6, mas deu 5", str(self.conversa(2)))
 

@@ -139,7 +139,7 @@ class Conversa(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             motor = menu.Motor()
             binario = motor_de_mentira(pasta, "sys.exit(101)\n")
-            with mock.patch.object(menu, "BINARIO", binario), mock.patch.object(menu, "AUXILIAR", binario), \
+            with mock.patch.object(menu, "BINARIO", binario), \
                     mock.patch.object(menu, "ler_perfil", lambda: ("p", "", {})), mock.patch.object(menu, "liberar_ollama") as liberar:
                 for _ in range(3):
                     with self.assertRaises(menu.MotorFalhou):
@@ -160,7 +160,7 @@ class Conversa(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             motor = menu.Motor()
             binario = motor_de_mentira(pasta, "print('P', flush=True)\nsys.stdin.readline()\nif n == 0:\n    os.close(1); time.sleep(0.5)\nelse:\n    print('F ok', flush=True); time.sleep(5)\n")
-            with mock.patch.object(menu, "BINARIO", binario), mock.patch.object(menu, "AUXILIAR", binario), \
+            with mock.patch.object(menu, "BINARIO", binario), \
                     mock.patch.object(menu, "ler_perfil", lambda: ("p", "", {})), mock.patch.object(menu, "liberar_ollama"):
                 motor.abrir()
                 try:
@@ -171,7 +171,7 @@ class Conversa(unittest.TestCase):
     def motor_que_responde_aos_pedacos(self, pasta, roteiro):
         motor = menu.Motor()
         binario = motor_de_mentira(pasta, "import signal\nsignal.signal(signal.SIGUSR1, lambda *a: None)\nprint('P', flush=True)\n" + roteiro)
-        for nome, valor in (("BINARIO", binario), ("AUXILIAR", binario), ("ler_perfil", lambda: ("p", "", {})), ("liberar_ollama", lambda: None)):
+        for nome, valor in (("BINARIO", binario), ("ler_perfil", lambda: ("p", "", {})), ("liberar_ollama", lambda: None)):
             troca = mock.patch.object(menu, nome, valor)
             troca.start()
             self.addCleanup(troca.stop)

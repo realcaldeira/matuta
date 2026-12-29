@@ -1,5 +1,7 @@
 # Resultados
 
+> Este documento descreve a versão anterior do Matuta, feita sobre o Qwen3.5 9B. Os números da versão atual, sobre o Gemma 4 12B, estão no [README](../README.md).
+
 Todas as medidas do Matuta ao lado dos outros modelos. As hipóteses e o método estão em [estudo.md](estudo.md), e os comandos para refazer cada medida, em [reproduzir.md](reproduzir.md).
 
 ## Comparação com os outros modelos

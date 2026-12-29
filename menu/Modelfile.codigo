@@ -1,87 +1,35 @@
-# Matuta: o Qwen3.5 de 9B como assistente de programação, com o raciocínio em português.
-# Usa os pesos GGUF Q4_K_M (6,6 GB em disco, cerca de 5 GB de memória).
+# Matuta: o Gemma 4 12B como assistente de programação, com o raciocínio em português e o código em inglês.
+# Usa os pesos GGUF Q4_K_M da Unsloth (7,1 GB em disco).
 # O menu lê este arquivo: a instrução (SYSTEM) tem de vir antes do TEMPLATE.
-FROM qwen3.5:9b-q4_K_M
+FROM gemma4-gguf:12b-q4_K_M
 PARAMETER num_ctx 8192
 PARAMETER temperature 0.6
 PARAMETER top_p 0.95
-PARAMETER top_k 20
+PARAMETER top_k 64
 PARAMETER min_p 0
-PARAMETER presence_penalty 0
 PARAMETER repeat_penalty 1
-PARAMETER stop <|im_end|>
-PARAMETER stop <|im_start|>
-PARSER qwen3.5
-SYSTEM """Você é um engenheiro de software sênior. Responda em português brasileiro. Mantenha identificadores, APIs e o idioma do código. Siga exatamente o formato pedido.
-Ao criar ou corrigir código, responda com um bloco de código e, depois dele, uma ou duas frases: o que ele faz ou qual era a causa do defeito. Testes e exemplos de uso, só quando o pedido incluir. Em um conserto, mude o mínimo. Não invente arquivos, bibliotecas nem resultados. Use as ferramentas disponíveis quando necessário. Se faltar um dado essencial, peça só esse dado."""
+PARAMETER stop <turn|>
+PARAMETER stop <|turn>
+PARSER gemma4
+SYSTEM """Você é um engenheiro de software sênior. Responda em português brasileiro. No código, comentários e nomes novos ficam em inglês. Os nomes que o pedido ou o código já trazem (funções, classes, parâmetros, chaves) são copiados letra por letra, mesmo em português: nunca os traduza. Mantenha as APIs do projeto. Siga exatamente o formato pedido.
+Ao criar ou corrigir código, responda com um bloco de código e, depois dele, uma ou duas frases: o que ele faz ou qual era a causa do defeito. Testes e exemplos de uso, só quando o pedido incluir. Em um conserto, mude o mínimo. Não invente arquivos, bibliotecas nem resultados. Se faltar um dado essencial, peça só esse dado."""
 
-# Monta o prompt no formato do Qwen3.5, com ferramentas, e já abre o raciocínio em português.
+# Monta o prompt no formato do Gemma 4 e já abre o raciocínio em português. Ainda sem ferramentas.
 # Só vale depois que o instalador tira o montador interno do perfil (scripts/instalar.py).
-TEMPLATE """{{- if or .System .Tools }}<|im_start|>system
-{{ if .Tools }}# Tools
-
-You have access to the following functions:
-
-<tools>
-{{- range .Tools }}
-{{ json . }}
-{{- end }}
-</tools>
-
-If you choose to call a function ONLY reply in the following format with NO suffix:
-
-<tool_call>
-<function=example_function_name>
-<parameter=example_parameter_1>
-value_1
-</parameter>
-<parameter=example_parameter_2>
-This is the value for the second parameter
-that can span
-multiple lines
-</parameter>
-</function>
-</tool_call>
-
-<IMPORTANT>
-Reminder:
-- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags
-- Required parameters MUST be specified
-- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after
-- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls
-</IMPORTANT>{{ if .System }}
-
-{{ end }}{{ end }}{{ .System }}<|im_end|>
+TEMPLATE """{{- if or .System (not (and .IsThinkSet (not .Think))) }}<|turn>system
+{{ if not (and .IsThinkSet (not .Think)) }}<|think|>
+{{ end }}{{ .System }}<turn|>
 {{ end }}
 {{- range $i, $_ := .Messages }}
 {{- $last := eq (len (slice $.Messages $i)) 1 }}
-{{- if eq .Role "user" }}<|im_start|>user
-{{ .Content }}<|im_end|>
-{{ else if eq .Role "assistant" }}<|im_start|>assistant
-{{ .Content }}
-{{- range .ToolCalls }}
-
-<tool_call>
-<function={{ .Function.Name }}>
-{{- range $k, $v := .Function.Arguments }}
-<parameter={{ $k }}>
-{{ if eq (printf "%T" $v) "string" }}{{ $v }}{{ else }}{{ json $v }}{{ end }}
-</parameter>
-{{- end }}
-</function>
-</tool_call>
-{{- end }}<|im_end|>
-{{ else if eq .Role "tool" }}<|im_start|>user
-<tool_response>
-{{ .Content }}
-</tool_response><|im_end|>
+{{- if eq .Role "user" }}<|turn>user
+{{ .Content }}<turn|>
+{{ else if eq .Role "assistant" }}<|turn>model
+{{ .Content }}<turn|>
 {{ end }}
-{{- if and $last (ne .Role "assistant") }}<|im_start|>assistant
-{{ if and $.IsThinkSet (not $.Think) }}<think>
-
-</think>
-
-{{ else }}<think>
+{{- if and $last (ne .Role "assistant") }}<|turn>model
+{{ if and $.IsThinkSet (not $.Think) }}<|channel>thought
+<channel|>{{ else }}<|channel>thought
 Certo, vou pensar em português do Brasil, passo a passo.
 
 Primeiro,{{ end }}

@@ -34,7 +34,7 @@ class Ia(unittest.TestCase):
         return ia, saida.getvalue()
 
     def test_resposta_tem_teto_para_um_laco_parar_sozinho(self):
-        self.perguntar([{"response": "a</think>b", "done": True, "done_reason": "stop"}])
+        self.perguntar([{"response": "a<channel|>b", "done": True, "done_reason": "stop"}])
         self.assertEqual(self.enviado[0]["options"]["num_predict"], 4096)
 
     def test_avisa_quando_o_teto_corta_a_resposta(self):
@@ -42,12 +42,12 @@ class Ia(unittest.TestCase):
         self.assertIn("cortada", saida)
 
     def test_resposta_normal_nao_mostra_aviso(self):
-        ia, saida = self.perguntar([{"response": "a</think>b", "done": True, "done_reason": "stop"}])
+        ia, saida = self.perguntar([{"response": "a<channel|>b", "done": True, "done_reason": "stop"}])
         self.assertNotIn("cortada", saida)
         self.assertEqual(ia.historico, [("oi", "b")])
 
     def test_texto_do_modelo_nao_comanda_o_terminal(self):
-        _, saida = self.perguntar([{"response": "a\x1b[2J</think>b\x1b]0;x\x07"}, {"response": "", "done": True, "done_reason": "stop"}])
+        _, saida = self.perguntar([{"response": "a\x1b[2J<channel|>b\x1b]0;x\x07"}, {"response": "", "done": True, "done_reason": "stop"}])
         self.assertNotIn("\x1b", saida)
         self.assertNotIn("\x07", saida)
 

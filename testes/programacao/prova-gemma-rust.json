@@ -1,0 +1,1082 @@
+[
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    result = []\n    for char in texto:\n        if 'a' <= char <= 'z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('a') + desloc) % 26\n            result.append(chr(ord('a') + new_pos))\n        elif 'A' <= char <= 'Z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('A') + desloc) % 26\n            result.append(chr(ord('A') + new_pos))\n        else:\n            result.append(char)\n    return \"\".join(result)\n```\n\nA função utiliza aritmética modular para garantir que o deslocamento permaneça dentro do intervalo de 26 letras, tratando maiúsculas e minúsculas separadamente.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 1,
+  "tokens": 215,
+  "segundos": 13.5
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    \n    for char in texto:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack.pop() != mapping[char]:\n                return False\n                \n    return len(stack) == 0\n```\n\nA função utiliza uma pilha para rastrear os caracteres de abertura e valida se cada caractere de fechamento corresponde ao último aberto.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 1,
+  "tokens": 126,
+  "segundos": 7.2
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return \"\"\n    \n    result = []\n    count = 1\n    \n    for i in range(1, len(texto)):\n        if texto[i] == texto[i-1]:\n            count += 1\n        else:\n            result.append(texto[i-1])\n            if count > 1:\n                result.append(str(count))\n            count = 1\n            \n    result.append(texto[-1])\n    if count > 1:\n        result.append(str(count))\n        \n    return \"\".join(result)\n```\n\nA função percorre a string comparando caracteres adjacentes e armazena o contador para anexar ao caractere apenas se for maior que 1.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 1,
+  "tokens": 183,
+  "segundos": 11.2
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    parts_a = [int(x) for x in a.split('.')]\n    parts_b = [int(x) for x in b.split('.')]\n    \n    max_length = max(len(parts_a), len(parts_b))\n    \n    for i in range(max_length):\n        val_a = parts_a[i] if i < len(parts_a) else 0\n        val_b = parts_b[i] if i < len(parts_b) else 0\n        \n        if val_a > val_b:\n            return 1\n        if val_a < val_b:\n            return -1\n            \n    return 0\n```\n\nA função converte as strings em listas de inteiros e compara cada segmento, tratando índices ausentes como zero. Ela retorna a diferença de ordem entre as versões fornecidas.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 1,
+  "tokens": 214,
+  "segundos": 12.7
+ },
+ {
+  "resposta": "A função calcula a diferença em minutos entre dois horários, tratando a transição de dia caso o horário final seja menor que o inicial.\n\n```python\nimport datetime\n\ndef minutos_entre(inicio, fim):\n    def parse_time(time_str):\n        if len(time_str) != 5 or time_str[2] != \":\" or not time_str.isdigit():\n            raise ValueError(\"Invalid format. Use HH:MM.\")\n        \n        hours, minutes = map(int, time_str.split(\":\"))\n        \n        if not (0 <= hours <= 23 and 0 <= minutes <= 59):\n            raise ValueError(\"Time out of range.\")\n            \n        return hours * 60 + minutes\n\n    start_total_minutes = parse_time(inicio)\n    end_total_minutes = parse_time(fim)\n    \n    difference = end_total_minutes - start_total_minutes\n    \n    if difference < 0:\n        difference += 1440  # Total minutes in a day (24 * 60)\n        \n    return difference\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 1,
+  "tokens": 250,
+  "segundos": 15.0
+ },
+ {
+  "resposta": "A função utiliza a técnica de transposição seguida de uma inversão da ordem das linhas para rotacionar a matriz 90 graus no sentido horário.\n\n```python\ndef girar(matriz):\n    if not matriz or not matriz[0]:\n        return []\n    \n    # Transpose the matrix and reverse each row to rotate 90 degrees clockwise\n    # This handles non-square matrices correctly\n    return [list(row) for row in zip(*matriz[::-1])]\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 1,
+  "tokens": 108,
+  "segundos": 7.5
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    result = []\n    for item in lista:\n        if isinstance(item, list):\n            result.extend(achatar(item))\n        else:\n            result.append(item)\n    return result\n```\n\nA função utiliza recursão para percorrer a lista e extrair elementos de sublistas em qualquer profundidade. Ela garante que apenas objetos do tipo `list` sejam descompactados, mantendo outros tipos intactos.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 1,
+  "tokens": 106,
+  "segundos": 7.1
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"janela must be at least 1\")\n    \n    if len(valores) < janela:\n        return []\n    \n    result = []\n    # Iterate through the list to calculate the moving average\n    for i in range(len(valores) - janela + 1):\n        window_slice = valores[i : i + janela]\n        result.append(sum(window_slice) / janela)\n        \n    return result\n```\n\nA função calcula a média móvel de uma lista baseada em uma janela deslizante. O erro ocorria se a janela fosse menor que 1 ou se a lista fosse menor que a própria janela.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 1,
+  "tokens": 164,
+  "segundos": 9.5
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para validar o formato estrito e extrair os dígitos, removendo os separadores de milhar e convertendo a vírgula decimal para obter o valor em centavos.\n\n```python\nimport re\n\ndef ler_reais(texto):\n    # Regex explanation:\n    # ^(-?)R\\$\\s          -> Optional minus, R$, and a mandatory space\n    # (\\d{1,3}(?:\\.\\d{3})*) -> One to three digits, followed by zero or more groups of .XXX\n    # ,\\d{2}$              -> A mandatory comma followed by exactly two digits\n    pattern = r\"^(-?)R\\$\\s(\\d{1,3}(?:\\.\\d{3})*,\\d{2})$\"\n    match = re.match(pattern, texto)\n    \n    if not match:\n        raise ValueError(\"Invalid format\")\n    \n    sign, amount_str = match.groups()\n    \n    # Remove dots (thousands separator) and replace comma with nothing to get total cents\n    clean_amount = amount_str.replace(\".\", \"\").replace(\",\", \"\")\n    value = int(clean_amount)\n    \n    return -value if sign == \"-\" else value\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 1,
+  "tokens": 271,
+  "segundos": 15.8
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para identificar padrões de chaves, tratando escapes de chaves duplas e substituindo as variáveis conforme os dados fornecidos.\n\n```python\nimport re\n\ndef preencher(modelo, dados):\n    # Pattern matches {{...}} as a literal or {key} as a variable\n    # The lookbehind/lookahead ensures we don't match {{ }} as a single { }\n    pattern = re.compile(r'\\{\\{.*?\\}\\}|\\{([a-zA-Z0-9_]+)\\}')\n    \n    def replace_match(match):\n        full_match = match.group(0)\n        key = match.group(1)\n        \n        # If it's a double brace {{...}}, return it as a single brace {...}\n        if full_match.startswith('{{'):\n            return full_match[1:-1]\n        \n        # Otherwise, it's a single brace {key}, fetch from data\n        if key is not None:\n            if key not in dados:\n                raise KeyError(f\"Key '{key}' not found in data\")\n            return str(dados[key])\n        \n        return full_match\n\n    # We use a loop or a single pass to ensure substituted text is not re-processed\n    # re.sub with a function handles this naturally as it moves the pointer forward\n    return pattern.sub(replace_match, modelo)\n```\n\nO código utiliza `re.sub` com uma função de callback para garantir que cada parte do texto seja processada apenas uma vez, evitando substituições recursivas.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 1,
+  "tokens": 349,
+  "segundos": 20.1
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #items = [];\n\n  get tamanho() {\n    return this.#items.length;\n  }\n\n  inserir(valor, prioridade) {\n    this.#items.push({ valor, prioridade, index: this.#items.length });\n    this.#sortItems();\n  }\n\n  retirar() {\n    if (this.#items.length === 0) {\n      return undefined;\n    }\n    const item = this.#items.shift();\n    return item.valor;\n  }\n\n  #sortItems() {\n    this.#items.sort((a, b) => {\n      if (a.prioridade !== b.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.index - b.index;\n    });\n  }\n}\n```\n\nA classe implementa uma fila de prioridade onde itens com maior prioridade são removidos primeiro, mantendo a ordem de inserção para prioridades iguais. O uso de um índice interno garante a estabilidade da ordenação durante o processo de inserção.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 1,
+  "tokens": 251,
+  "segundos": 14.4
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const result = {};\n  if (!texto) return result;\n\n  const queryString = texto.startsWith('?') ? texto.slice(1) : texto;\n  const pairs = queryString.split('&');\n\n  for (const pair of pairs) {\n    if (!pair) continue;\n\n    const [rawKey, ...rawValueParts] = pair.split('=');\n    const key = decodeURIComponent(rawKey.replace(/\\+/g, ' '));\n    const value = decodeURIComponent((rawValueParts.join('=') || '').replace(/\\+/g, ' '));\n\n    if (result.hasOwnProperty(key)) {\n      if (Array.isArray(result[key])) {\n        result[key].push(value);\n      } else {\n        result[key] = [result[key], value];\n      }\n    } else {\n      result[key] = value;\n    }\n  }\n\n  return result;\n}\n```\n\nA função converte uma query string em um objeto, tratando chaves repetidas como arrays e decodificando caracteres especiais. Ela lida corretamente com o prefixo '?', valores vazios e a conversão de sinais de '+' para espaços.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 1,
+  "tokens": 270,
+  "segundos": 15.8
+ },
+ {
+  "resposta": "A função compara as chaves dos dois objetos para identificar quais foram inseridas, removidas ou modificadas, ordenando os resultados alfabeticamente.\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n\n  // Check for removed and altered\n  for (const chave of chavesAntes) {\n    if (!(chave in depois)) {\n      removidas.push(chave);\n    } else if (!Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);\n    }\n  }\n\n  // Check for added\n  for (const chave of chavesDepois) {\n    if (!(chave in antes)) {\n      adicionadas.push(chave);\n    }\n  }\n\n  return {\n    adicionadas: adicionadas.sort(),\n    removidas: removidas.sort(),\n    alteradas: alteradas.sort()\n  };\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 1,
+  "tokens": 256,
+  "segundos": 14.8
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const sortedList = [...lista];\n\n  sortedList.sort((a, b, indexA, indexB) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a[keyName];\n      const valB = b[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = 0;\n      if (valA < valB) {\n        comparison = -1;\n      } else if (valA > valB) {\n        comparison = 1;\n      }\n\n      return isDescending ? -comparison : comparison;\n    }\n    return 0;\n  });\n\n  // To maintain original order on ties, we use a stable sort approach.\n  // Since Array.prototype.sort() is stable in modern engines, \n  // the logic above handles it by returning 0 for ties.\n  \n  // Re-implementing to ensure stability and correct logic:\n  const result = [...lista].map((item, index) => ({ item, index }));\n\n  result.sort((a, b) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a.item[keyName];\n      const valB = b.item[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = valA < valB ? -1 : 1;\n      if (isDescending) comparison *= -1;\n      \n      if (comparison !== 0) return comparison;\n    }\n    return a.index - b.index;\n  });\n\n  return result.map(obj => obj.item);\n}\n```\n\nA função cria uma cópia da lista e utiliza um algoritmo de ordenação estável para comparar os objetos pelas chaves fornecidas, tratando o prefixo '-' como inversão de ordem.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 1,
+  "tokens": 516,
+  "segundos": 29.1
+ },
+ {
+  "resposta": "A função utiliza `Promise.race` para competir entre a execução da promessa original e um temporizador, garantindo que o processo não fique pendente além do limite especificado.\n\n```javascript\nfunction comLimite(promessa, ms) {\n  let timeoutId;\n\n  const timeoutPromise = new Promise((_, reject) => {\n    timeoutId = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n\n  return Promise.race([promessa, timeoutPromise]).finally(() => {\n    if (timeoutId) {\n      clearTimeout(timeoutId);\n    }\n  });\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 1,
+  "tokens": 144,
+  "segundos": 8.6
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let resultadoAnterior = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      resultadoAnterior = await funcao(resultadoAnterior);\n      resultados.push(resultadoAnterior);\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```\n\nA função percorre o array de funções sequencialmente, aguardando a conclusão de cada uma e passando o resultado anterior para a próxima. Ela interrompe a execução e lança o erro caso qualquer função falhe.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 1,
+  "tokens": 140,
+  "segundos": 8.4
+ },
+ {
+  "resposta": "A função verifica se o texto excede o limite e, se sim, tenta encontrar o maior prefixo de palavras inteiras que caiba no limite antes de adicionar as reticências.\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) {\n    return texto;\n  }\n\n  // The maximum length available for the text before adding '…'\n  const limit = max - 1;\n  let result = \"\";\n\n  // Try to find the longest prefix of whole words\n  // We iterate backwards from the limit to find the last space\n  let lastSpace = texto.lastIndexOf(\" \", limit);\n\n  if (lastSpace > 0) {\n    // If a space is found, it means we can include whole words\n    result = texto.substring(0, lastSpace);\n  } else {\n    // If no space is found or it's at the start, we cut the word at the limit\n    result = texto.substring(0, limit);\n  }\n\n  // Remove trailing space if it exists and append ellipsis\n  return result.trimEnd() + \"…\";\n}\n```\n\nA função identifica o último espaço antes do limite para preservar palavras inteiras ou corta o texto diretamente caso nenhuma palavra completa caiba.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 1,
+  "tokens": 279,
+  "segundos": 16.1
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (a === b) {\n    return true;\n  }\n\n  if (Number.isNaN(a) && Number.isNaN(b)) {\n    return true;\n  }\n\n  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {\n    return false;\n  }\n\n  if (Array.isArray(a) !== Array.isArray(b)) {\n    return false;\n  }\n\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n\n  if (keysA.length !== keysB.length) {\n    return false;\n  }\n\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(b, key)) {\n      return false;\n    }\n    if (!iguais(a[key], b[key])) {\n      return false;\n    }\n  }\n\n  return true;\n}\n```\n\nA função realiza uma comparação profunda recursiva verificando tipos, estruturas de arrays, chaves existentes e valores de NaN.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 1,
+  "tokens": 260,
+  "segundos": 14.7
+ },
+ {
+  "resposta": "A função percorre recursivamente o objeto, transformando as chaves de `snake_case` para `camelCase` enquanto preserva a estrutura original e os valores.\n\n```javascript\nfunction forCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => forCamel(item));\n  }\n\n  if (valor !== null && typeof valor === 'object') {\n    const novoObjeto = {};\n    for (const chave in valor) {\n      if (Object.prototype.hasOwnProperty.call(valor, chave)) {\n        const novaChave = chave.replace(/_([a-z])/g, (match, letra) => {\n          // If the underscore is at the start, keep it and capitalize the next letter\n          if (chave.startsWith('_')) {\n            return '_' + letra.toUpperCase();\n          }\n          return letra.toUpperCase();\n        });\n\n        // Special handling for leading underscore to ensure it's preserved correctly\n        // The regex above handles most, but let's ensure _id_interno -> _idInterno\n        let finalKey = chave;\n        if (chave.startsWith('_')) {\n          const partes = chave.split('_');\n          // partes[0] is empty string because it starts with _\n          // parts[1] is 'id', parts[2] is 'interno'\n          finalKey = '_' + partes.slice(1).map((p, i) => \n            i === 0 ? p : p.charAt(0).toUpperCase() + p.slice(1)\n          ).join('');\n        } else {\n          finalKey = chave.replace(/_([a-z])/g, (match, letra) => letra.toUpperCase());\n        }\n\n        novoObjeto[finalKey] = forCamel(valor[chave]);\n      }\n    }\n    return novoObjeto;\n  }\n\n  return valor;\n}\n```\n\nA função utiliza recursão para tratar objetos aninhados e arrays, aplicando uma expressão regular para converter sublinhados em letras maiúsculas, exceto quando o sublinhado é o primeiro caractere da chave.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 1,
+  "tokens": 474,
+  "segundos": 27.3
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Step cannot be zero\");\n  }\n\n  const result = [];\n  let current = inicio;\n\n  if (passo > 0) {\n    while (current < fim) {\n      result.push(current);\n      current += passo;\n    }\n  } else {\n    while (current > fim) {\n      result.push(current);\n      current += passo;\n    }\n  }\n\n  return result;\n}\n```\n\nA função gera um array iterando do `inicio` até o `fim` baseado no sinal do `passo`. Ela valida o passo zero e retorna um array vazio se a direção do passo for oposta ao objetivo.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 1,
+  "tokens": 182,
+  "segundos": 10.5
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    result = []\n    for char in texto:\n        if 'a' <= char <= 'z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('a') + desloc) % 26\n            result.append(chr(ord('a') + new_pos))\n        elif 'A' <= char <= 'Z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('A') + desloc) % 26\n            result.append(chr(ord('A') + new_pos))\n        else:\n            result.append(char)\n    return \"\".join(result)\n```\n\nA função utiliza aritmética modular para garantir que o deslocamento permaneça dentro do intervalo de 26 letras, tratando maiúsculas e minúsculas separadamente.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 2,
+  "tokens": 215,
+  "segundos": 13.4
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    \n    for char in texto:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack.pop() != mapping[char]:\n                return False\n                \n    return len(stack) == 0\n```\n\nA função utiliza uma pilha para rastrear os caracteres de abertura e valida se cada caractere de fechamento corresponde ao último aberto.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 2,
+  "tokens": 126,
+  "segundos": 7.2
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return \"\"\n    \n    result = []\n    count = 1\n    \n    for i in range(1, len(texto)):\n        if texto[i] == texto[i-1]:\n            count += 1\n        else:\n            result.append(texto[i-1])\n            if count > 1:\n                result.append(str(count))\n            count = 1\n            \n    result.append(texto[-1])\n    if count > 1:\n        result.append(str(count))\n        \n    return \"\".join(result)\n```\n\nA função percorre a string comparando caracteres adjacentes e armazena o contador para anexar ao caractere apenas se for maior que 1.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 2,
+  "tokens": 183,
+  "segundos": 10.7
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    parts_a = [int(x) for x in a.split('.')]\n    parts_b = [int(x) for x in b.split('.')]\n    \n    max_length = max(len(parts_a), len(parts_b))\n    \n    for i in range(max_length):\n        val_a = parts_a[i] if i < len(parts_a) else 0\n        val_b = parts_b[i] if i < len(parts_b) else 0\n        \n        if val_a > val_b:\n            return 1\n        if val_a < val_b:\n            return -1\n            \n    return 0\n```\n\nA função converte as strings em listas de inteiros e compara cada segmento, tratando índices ausentes como zero. Isso garante que '1.10' seja maior que '1.9' e que '1.2' seja igual a '1.2.0'.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 2,
+  "tokens": 236,
+  "segundos": 13.6
+ },
+ {
+  "resposta": "A função calcula a diferença em minutos entre dois horários, tratando a transição de dia caso o horário final seja menor que o inicial.\n\n```python\nimport datetime\n\ndef minutos_entre(inicio, fim):\n    def parse_time(time_str):\n        # Validate format and range\n        if len(time_str) != 5 or time_str[2] != ':' or not time_str.isdigit():\n            raise ValueError(\"Invalid format. Use HH:MM.\")\n        \n        hours, minutes = map(int, time_str.split(':'))\n        if not (0 <= hours <= 23 and 0 <= minutes <= 59):\n            raise ValueError(\"Time out of range.\")\n            \n        return hours, minutes\n\n    h1, m1 = parse_time(inicio)\n    h2, m2 = parse_time(fim)\n\n    # Convert both to total minutes from 00:00\n    total_min1 = h1 * 60 + m1\n    total_min2 = h2 * 60 + m2\n\n    # Calculate difference\n    diff = total_min2 - total_min1\n\n    # If negative, it means the end time is on the next day\n    if diff < 0:\n        diff += 24 * 60\n\n    return diff\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 2,
+  "tokens": 298,
+  "segundos": 17.2
+ },
+ {
+  "resposta": "A função utiliza a técnica de transposição seguida de uma inversão da ordem das linhas para rotacionar a matriz 90 graus no sentido horário.\n\n```python\ndef girar(matriz):\n    if not matriz or not matriz[0]:\n        return []\n    \n    # Transpose the matrix and reverse each row to rotate 90 degrees clockwise\n    # This handles non-square matrices correctly\n    return [list(row) for row in zip(*matriz[::-1])]\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 2,
+  "tokens": 108,
+  "segundos": 6.6
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    result = []\n    for item in lista:\n        if isinstance(item, list):\n            result.extend(achatar(item))\n        else:\n            result.append(item)\n    return result\n```\n\nA função utiliza recursão para percorrer listas aninhadas e extrair seus elementos para uma nova lista plana.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 2,
+  "tokens": 84,
+  "segundos": 5.1
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"janela must be at least 1\")\n    \n    if len(valores) < janela:\n        return []\n    \n    result = []\n    # Iterate through the list to calculate moving averages\n    for i in range(len(valores) - janela + 1):\n        window_slice = valores[i : i + janela]\n        result.append(sum(window_slice) / janela)\n        \n    return result\n```\n\nA função calcula a média móvel de uma lista com base em um tamanho de janela especificado. Ela valida se a janela é positiva e retorna uma lista vazia caso a entrada seja menor que a janela.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 2,
+  "tokens": 164,
+  "segundos": 9.5
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para validar o formato estrito e extrai os dígitos, removendo os separadores de milhar e convertendo a vírgula decimal para obter o valor em centavos.\n\n```python\nimport re\n\ndef ler_reais(texto):\n    # Regex explanation:\n    # ^(-?R\\$\\s) -> Optional minus, R$, and a mandatory space\n    # (\\d{1,3}(?:\\.\\d{3})*) -> One to three digits, followed by zero or more groups of .XXX\n    # ,\\d{2}$ -> A mandatory comma followed by exactly two digits\n    pattern = r\"^-?R\\$\\s(\\d{1,3}(?:\\.\\d{3})*),\\d{2}$\"\n    \n    match = re.match(pattern, texto)\n    if not match:\n        raise ValueError(\"Invalid format\")\n    \n    # Extract the numeric part (reals) and the decimal part (cents)\n    # The regex group 1 captures the part before the comma\n    reals_part = match.group(1).replace(\".\", \"\")\n    \n    # The decimal part is always the last two digits of the string\n    # Since the regex ensures exactly two digits after the comma:\n    cents_part = texto[-3:-1]\n    \n    # Determine sign\n    is_negative = texto.startswith(\"-\")\n    \n    # Combine parts into an integer\n    total_cents = int(reals_part + cents_part)\n    \n    return -total_cents if is_negative else total_cents\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 2,
+  "tokens": 352,
+  "segundos": 20.3
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para identificar padrões de chaves, tratando escapes de chaves duplas e substituindo as variáveis conforme o dicionário fornecido.\n\n```python\nimport re\n\ndef preencher(modelo, dados):\n    # Pattern matches {{ }} (escaped) or {key} (variable)\n    # The lookbehind/lookahead ensures we don't match {{ }} as a variable\n    pattern = re.compile(r'\\{\\{.*?\\}\\}|\\{([a-zA-Z0-9_]+)\\}')\n    \n    def replace_match(match):\n        full_match = match.group(0)\n        key = match.group(1)\n        \n        # If it's a double brace {{...}}, return single brace {...}\n        if full_match.startswith('{{'):\n            return full_match[1:-1]\n        \n        # Otherwise, it's a variable key\n        if key is None:\n            return full_match\n            \n        if key not in dados:\n            raise KeyError(f\"Key '{key}' not found in data\")\n            \n        return str(dados[key])\n\n    # We use a single pass to ensure replaced text is not re-processed\n    return pattern.sub(replace_match, modelo)\n```\n\nA função utiliza `re.sub` com uma função de callback para garantir que cada parte do texto seja processada apenas uma vez, evitando recursividade indesejada.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 2,
+  "tokens": 320,
+  "segundos": 18.4
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #items = [];\n\n  get tamanho() {\n    return this.#items.length;\n  }\n\n  inserir(valor, prioridade) {\n    this.#items.push({ valor, prioridade, index: this.#items.length });\n    this.#sortItems();\n  }\n\n  retirar() {\n    if (this.#items.length === 0) {\n      return undefined;\n    }\n    const item = this.#items.shift();\n    return item.valor;\n  }\n\n  #sortItems() {\n    this.#items.sort((a, b) => {\n      if (a.prioridade !== b.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.index - b.index;\n    });\n  }\n}\n```\n\nA classe implementa uma fila de prioridade onde itens com maior prioridade são removidos primeiro, mantendo a ordem de inserção para prioridades iguais. O método `retirar` utiliza `shift` após a ordenação para garantir a consistência da fila.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 2,
+  "tokens": 253,
+  "segundos": 14.5
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const result = {};\n  if (!texto) return result;\n\n  const queryString = texto.startsWith('?') ? texto.slice(1) : texto;\n  const pairs = queryString.split('&');\n\n  for (const pair of pairs) {\n    if (!pair) continue;\n\n    const [rawKey, ...rawValueParts] = pair.split('=');\n    const key = decodeURIComponent(rawKey.replace(/\\+/g, ' '));\n    const value = decodeURIComponent((rawValueParts.join('=') || '').replace(/\\+/g, ' '));\n\n    if (result.hasOwnProperty(key)) {\n      if (Array.isArray(result[key])) {\n        result[key].push(value);\n      } else {\n        result[key] = [result[key], value];\n      }\n    } else {\n      result[key] = value;\n    }\n  }\n\n  return result;\n}\n```\n\nA função converte uma query string em um objeto, tratando chaves repetidas como arrays e decodificando caracteres especiais. Ela lida corretamente com o prefixo '?', valores vazios e a conversão de sinais de '+' para espaços.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 2,
+  "tokens": 270,
+  "segundos": 15.7
+ },
+ {
+  "resposta": "A função compara as chaves dos dois objetos para identificar quais foram inseridas, removidas ou modificadas, ordenando os resultados alfabeticamente.\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n\n  // Check for removed and altered\n  for (const chave of chavesAntes) {\n    if (!(chave in depois)) {\n      removidas.push(chave);\n    } else if (!Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);\n    }\n  }\n\n  // Check for added\n  for (const chave of chavesDepois) {\n    if (!(chave in antes)) {\n      adicionadas.push(chave);\n    }\n  }\n\n  return {\n    adicionadas: adicionadas.sort(),\n    removidas: removidas.sort(),\n    alteradas: alteradas.sort()\n  };\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 2,
+  "tokens": 256,
+  "segundos": 14.9
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const sortedList = [...lista];\n\n  sortedList.sort((a, b, indexA, indexB) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a[keyName];\n      const valB = b[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = 0;\n      if (valA < valB) {\n        comparison = -1;\n      } else if (valA > valB) {\n        comparison = 1;\n      }\n\n      return isDescending ? -comparison : comparison;\n    }\n    return 0;\n  });\n\n  // Since Array.prototype.sort is not guaranteed to be stable in all environments \n  // (though it is in modern ones), and we need to maintain original order on ties:\n  // We use a stable sort approach by mapping to objects with original indices.\n  \n  const indexedList = lista.map((item, index) => ({ item, index }));\n\n  indexedList.sort((a, b) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a.item[keyName];\n      const valB = b.item[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = 0;\n      if (valA < valB) {\n        comparison = -1;\n      } else if (valA > valB) {\n        comparison = 1;\n      }\n\n      if (isDescending) return -comparison;\n      return comparison;\n    }\n    return a.index - b.index;\n  });\n\n  return indexedList.map(obj => obj.item);\n}\n```\n\nA função cria uma cópia da lista e utiliza um algoritmo de ordenação estável para comparar os objetos baseando-se nas chaves fornecidas, respeitando a direção da ordenação e a ordem original em caso de empates.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 2,
+  "tokens": 544,
+  "segundos": 30.9
+ },
+ {
+  "resposta": "A função utiliza `Promise.race` para competir entre a execução da promessa original e um temporizador, garantindo que o processo não fique pendente além do limite de tempo.\n\n```javascript\nfunction comLimite(promessa, ms) {\n  let timeoutId;\n\n  const timeoutPromise = new Promise((_, reject) => {\n    timeoutId = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n\n  return Promise.race([promessa, timeoutPromise]).finally(() => {\n    if (timeoutId) {\n      clearTimeout(timeoutId);\n    }\n  });\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 2,
+  "tokens": 144,
+  "segundos": 8.7
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let resultadoAnterior = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      resultadoAnterior = await funcao(resultadoAnterior);\n      resultados.push(resultadoAnterior);\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```\n\nA função percorre o array de funções sequencialmente, aguardando a conclusão de cada uma antes de passar o resultado para a próxima. Ela interrompe a execução e lança uma exceção caso qualquer função falhe.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 2,
+  "tokens": 141,
+  "segundos": 8.7
+ },
+ {
+  "resposta": "A função verifica se o texto excede o limite e, se sim, tenta encontrar o maior prefixo de palavras inteiras que caiba no limite antes de adicionar as reticências.\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) {\n    return texto;\n  }\n\n  const limit = max - 3; // Space for '…'\n  if (limit <= 0) {\n    return texto.substring(0, max) + '…';\n  }\n\n  let truncated = texto.substring(0, limit);\n  \n  // If the last character of the substring is a space, remove it\n  if (truncated.endsWith(' ')) {\n    truncated = truncated.slice(0, -1);\n  }\n\n  // If the substring ends in the middle of a word, \n  // we need to find the last space to keep only whole words.\n  if (truncated.length > 0 && !truncated.endsWith(' ')) {\n    const lastSpace = truncated.lastIndexOf(' ');\n    if (lastSpace !== -1) {\n      truncated = truncated.substring(0, lastSpace);\n    }\n  }\n\n  // If after removing partial words we have an empty string, \n  // it means the first word itself was longer than the limit.\n  if (truncated === \"\" && texto.length > max) {\n    return texto.substring(0, max) + '…';\n  }\n\n  return truncated + '…';\n}\n```\n\nA função identifica o limite de caracteres permitindo as reticências e retrocede até o último espaço para garantir palavras inteiras, ou corta no meio se a primeira palavra for longa demais.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 2,
+  "tokens": 376,
+  "segundos": 21.7
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (a === b) {\n    return true;\n  }\n\n  if (Number.isNaN(a) && Number.isNaN(b)) {\n    return true;\n  }\n\n  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {\n    return false;\n  }\n\n  if (Array.isArray(a) !== Array.isArray(b)) {\n    return false;\n  }\n\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n\n  if (keysA.length !== keysB.length) {\n    return false;\n  }\n\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(b, key)) {\n      return false;\n    }\n    if (!iguais(a[key], b[key])) {\n      return false;\n    }\n  }\n\n  return true;\n}\n```\n\nA função realiza uma comparação profunda recursiva verificando tipos, estruturas de arrays, presença de chaves e valores de NaN.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 2,
+  "tokens": 261,
+  "segundos": 14.9
+ },
+ {
+  "resposta": "A função percorre recursivamente o objeto, transformando as chaves de `snake_case` para `camelCase` enquanto preserva a estrutura original e os valores.\n\n```javascript\nfunction forCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => forCamel(item));\n  }\n\n  if (valor !== null && typeof valor === 'object') {\n    const novoObjeto = {};\n    for (const chave in valor) {\n      if (Object.prototype.hasOwnProperty.call(valor, chave)) {\n        const novaChave = chave.replace(/_([a-z])/g, (match, letra) => {\n          // If the underscore is at the start, keep it and capitalize the next letter\n          if (chave.startsWith('_')) {\n            return '_' + letra.toUpperCase();\n          }\n          return letra.toUpperCase();\n        });\n\n        // Special case for leading underscore: _id_interno -> _idInterno\n        // The regex above handles _id_interno -> _IdInterno, \n        // so we adjust to ensure the first letter after _ stays lowercase if needed,\n        // but the requirement says _id_interno -> _idInterno.\n        // Let's refine the logic to match the specific requirement:\n        let finalKey = chave;\n        if (chave.includes('_')) {\n          const parts = chave.split('_');\n          if (parts[0] === '') {\n            // Handles leading underscore: _id_interno\n            finalKey = '_' + parts[1] + (parts[2] ? '_' + parts[2].charAt(0).toUpperCase() + parts[2].slice(1) : '');\n            // Re-evaluating: a simple regex is better but needs to respect the leading underscore.\n          }\n        }\n\n        // Correct implementation for the specific rules:\n        const transform = (str) => {\n          if (str.startsWith('_')) {\n            const rest = str.substring(1);\n            return '_' + rest.replace(/_([a-z])/g, (m, l) => l.toUpperCase());\n          }\n          return str.replace(/_([a-z])/g, (m, l) => l.toUpperCase());\n        };\n\n        const key = transform(chave);\n        novoObjeto[key] = forCamel(valor[chave]);\n      }\n    }\n    return novoObjeto;\n  }\n\n  return valor;\n}\n```\n\nA função utiliza recursão para tratar objetos aninhados e arrays, aplicando uma expressão regular para converter sublinhados em letras maiúsculas, exceto quando o sublinhado é o primeiro caractere da chave.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 2,
+  "tokens": 600,
+  "segundos": 34.5
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Step cannot be zero\");\n  }\n\n  const result = [];\n  let current = inicio;\n\n  if (passo > 0) {\n    while (current < fim) {\n      result.push(current);\n      current += passo;\n    }\n  } else {\n    while (current > fim) {\n      result.push(current);\n      current += passo;\n    }\n  }\n\n  return result;\n}\n```\n\nA função gera um array iterando do valor inicial até o limite, tratando passos positivos e negativos e validando o passo zero.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 2,
+  "tokens": 163,
+  "segundos": 9.5
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    result = []\n    for char in texto:\n        if 'a' <= char <= 'z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('a') + desloc) % 26\n            result.append(chr(ord('a') + new_pos))\n        elif 'A' <= char <= 'Z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('A') + desloc) % 26\n            result.append(chr(ord('A') + new_pos))\n        else:\n            result.append(char)\n    return \"\".join(result)\n```\n\nA função utiliza aritmética modular para garantir que o deslocamento permaneça dentro do intervalo de 26 letras, tratando maiúsculas e minúsculas separadamente.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 3,
+  "tokens": 215,
+  "segundos": 13.5
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    \n    for char in texto:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack.pop() != mapping[char]:\n                return False\n                \n    return len(stack) == 0\n```\n\nA função utiliza uma pilha para verificar se cada par de delimitadores é fechado na ordem correta. Ela retorna `False` se encontrar um fechamento incorreto ou se a pilha não estiver vazia ao final.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 3,
+  "tokens": 144,
+  "segundos": 8.2
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return \"\"\n    \n    result = []\n    count = 1\n    \n    for i in range(1, len(texto)):\n        if texto[i] == texto[i-1]:\n            count += 1\n        else:\n            result.append(texto[i-1])\n            if count > 1:\n                result.append(str(count))\n            count = 1\n            \n    result.append(texto[-1])\n    if count > 1:\n        result.append(str(count))\n        \n    return \"\".join(result)\n```\n\nA função percorre a string comparando caracteres adjacentes e armazena o contador para anexar ao caractere apenas se for maior que 1.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 3,
+  "tokens": 183,
+  "segundos": 10.8
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    parts_a = [int(x) for x in a.split('.')]\n    parts_b = [int(x) for x in b.split('.')]\n    \n    max_length = max(len(parts_a), len(parts_b))\n    \n    for i in range(max_length):\n        val_a = parts_a[i] if i < len(parts_a) else 0\n        val_b = parts_b[i] if i < len(parts_b) else 0\n        \n        if val_a > val_b:\n            return 1\n        if val_a < val_b:\n            return -1\n            \n    return 0\n```\n\nA função converte as strings em listas de inteiros e compara cada segmento, tratando índices ausentes como zero. Isso garante que '1.10' seja maior que '1.9' e '1.2' seja igual a '1.2.0'.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 3,
+  "tokens": 235,
+  "segundos": 13.6
+ },
+ {
+  "resposta": "A função calcula a diferença em minutos entre dois horários, tratando o caso de virada de dia e validando o formato de entrada.\n\n```python\nfrom datetime import datetime\n\ndef minutos_entre(inicio, fim):\n    time_format = \"%H:%M\"\n    \n    try:\n        # Validate format and range using datetime.strptime\n        start_time = datetime.strptime(inicio, time_format)\n        end_time = datetime.strptime(fim, time_format)\n        \n        # Check if strings have exactly 5 characters (HH:MM)\n        if len(inicio) != 5 or len(fim) != 5:\n            raise ValueError(\"Invalid format\")\n            \n    except ValueError:\n        raise ValueError(\"Invalid time format or range\")\n\n    # Convert both times to total minutes from 00:00\n    start_minutes = start_time.hour * 60 + start_time.minute\n    end_minutes = end_time.hour * 60 + end_time.minute\n    \n    # Calculate difference\n    diff = end_minutes - start_minutes\n    \n    # If end is before start, it's the next day (add 1440 minutes)\n    if diff < 0:\n        diff += 1440\n        \n    return diff\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 3,
+  "tokens": 297,
+  "segundos": 17.2
+ },
+ {
+  "resposta": "A função utiliza a técnica de transposição seguida de uma inversão da ordem das linhas para rotacionar a matriz 90 graus no sentido horário.\n\n```python\ndef girar(matriz):\n    if not matriz or not matriz[0]:\n        return []\n    \n    # Transpose the matrix and reverse each row to rotate 90 degrees clockwise\n    # This handles non-square matrices correctly.\n    return [list(row) for row in zip(*matriz[::-1])]\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 3,
+  "tokens": 109,
+  "segundos": 6.7
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    result = []\n    for item in lista:\n        if isinstance(item, list):\n            result.extend(achatar(item))\n        else:\n            result.append(item)\n    return result\n```\n\nA função utiliza recursão para percorrer a lista e extrair elementos de sublistas em qualquer profundidade. Ela garante que apenas objetos do tipo `list` sejam descompactados, mantendo outros tipos intactos.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 3,
+  "tokens": 106,
+  "segundos": 6.3
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"janela must be at least 1\")\n    \n    if len(valores) < janela:\n        return []\n    \n    result = []\n    # Iterate through the list to calculate moving averages\n    for i in range(len(valores) - janela + 1):\n        window_slice = valores[i : i + janela]\n        result.append(sum(window_slice) / janela)\n        \n    return result\n```\n\nA função calcula a média móvel de uma lista baseada em uma janela deslizante. Ela valida se a janela é positiva e retorna uma lista vazia caso a entrada seja menor que a janela especificada.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 3,
+  "tokens": 164,
+  "segundos": 9.5
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para validar o formato estrito e extrai os dígitos, removendo os separadores de milhar e convertendo a vírgula decimal para obter o valor em centavos.\n\n```python\nimport re\n\ndef ler_reais(texto):\n    # Regex explanation:\n    # ^(-?)R\\$\\s : Optional minus, then R$, then a mandatory space\n    # (\\d{1,3}(?:\\.\\d{3})*) : One to three digits, followed by zero or more groups of .XXX\n    # ,\\d{2}$ : A mandatory comma followed by exactly two digits\n    pattern = r\"^(-?)R\\$\\s(\\d{1,3}(?:\\.\\d{3})*),\\d{2}$\"\n    match = re.match(pattern, texto)\n    \n    if not match:\n        raise ValueError(\"Invalid format\")\n    \n    sign, amount_part = match.groups()\n    \n    # Remove the thousands separator (dot)\n    clean_amount = amount_part.replace(\".\", \"\")\n    \n    # The decimal part is always the last two digits\n    # We need to combine the integer part and the decimal part\n    # Since the regex ensures exactly two digits after comma, we just append them\n    # But wait, the regex captures the part BEFORE the comma.\n    # Let's refine the logic: the regex above captures the part before the comma.\n    # Let's re-evaluate the regex to capture the decimal part too.\n    \n    pattern_fixed = r\"^(-?)R\\$\\s(\\d{1,3}(?:\\.\\d{3})*),(\\d{2})$\"\n    match_fixed = re.match(pattern_fixed, texto)\n    \n    if not match_fixed:\n        raise ValueError(\"Invalid format\")\n        \n    sign, integer_part, decimal_part = match_fixed.groups()\n    \n    # Remove dots from integer part\n    integer_digits = integer_part.replace(\".\", \"\")\n    \n    # Combine digits\n    total_cents = int(integer_digits + decimal_part)\n    \n    return -total_cents if sign == \"-\" else total_cents\n```\n\nA função valida o formato exato usando Regex e concatena a parte inteira (sem pontos) com os dois dígitos decimais para retornar o valor em centavos.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 3,
+  "tokens": 524,
+  "segundos": 30.1
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para identificar padrões de chaves, tratando escapes de chaves duplas e substituindo as variáveis conforme os dados fornecidos.\n\n```python\nimport re\n\ndef preencher(modelo, dados):\n    # Pattern matches {{...}} as a literal or {key} as a variable\n    # The lookbehind/lookahead ensures we don't match {{ }} as a single { }\n    pattern = re.compile(r'\\{\\{.*?\\}\\}|\\{([a-zA-Z0-9_]+)\\}')\n    \n    def replace_match(match):\n        full_match = match.group(0)\n        key = match.group(1)\n        \n        # If it's a double brace {{...}}, return it as a single brace { }\n        if full_match.startswith('{{'):\n            return full_match[1:-1]\n        \n        # Otherwise, it's a single brace {key}\n        if key is not None:\n            if key not in dados:\n                raise KeyError(f\"Key '{key}' not found in data\")\n            return str(dados[key])\n        \n        return full_match\n\n    return pattern.sub(replace_match, modelo)\n```\n\nA função utiliza `re.sub` com uma função de callback para distinguir entre escapes de chaves e variáveis dinâmicas.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 3,
+  "tokens": 300,
+  "segundos": 17.9
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #items = [];\n\n  get tamanho() {\n    return this.#items.length;\n  }\n\n  inserir(valor, prioridade) {\n    this.#items.push({ valor, prioridade, index: this.#items.length });\n    this.#sortItems();\n  }\n\n  retirar() {\n    if (this.#items.length === 0) {\n      return undefined;\n    }\n    const item = this.#items.shift();\n    return item.valor;\n  }\n\n  #sortItems() {\n    this.#items.sort((a, b) => {\n      if (a.prioridade !== b.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.index - b.index;\n    });\n  }\n}\n```\n\nA classe implementa uma fila de prioridade onde itens com maior prioridade são removidos primeiro, mantendo a ordem de inserção para prioridades iguais. O método `retirar` utiliza `shift` após a ordenação para garantir a consistência da fila.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 3,
+  "tokens": 253,
+  "segundos": 15.0
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const result = {};\n  if (!texto) return result;\n\n  const queryString = texto.startsWith('?') ? texto.slice(1) : texto;\n  const pairs = queryString.split('&');\n\n  for (const pair of pairs) {\n    if (!pair) continue;\n\n    const [rawKey, ...rest] = pair.split('=');\n    const key = decodeURIComponent(rawKey.replace(/\\+/g, ' '));\n    const value = rest.length > 0 ? decodeURIComponent(rest.join('=').replace(/\\+/g, ' ')) : '';\n\n    if (result.hasOwnProperty(key)) {\n      if (Array.isArray(result[key])) {\n        result[key].push(value);\n      } else {\n        result[key] = [result[key], value];\n      }\n    } else {\n      result[key] = value;\n    }\n  }\n\n  return result;\n}\n```\n\nA função converte uma query string em um objeto, tratando chaves repetidas como arrays e decodificando caracteres especiais. Ela lida corretamente com o prefixo '?', valores ausentes e a substituição de '+' por espaços.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 3,
+  "tokens": 273,
+  "segundos": 16.4
+ },
+ {
+  "resposta": "A função compara as chaves dos dois objetos para identificar quais foram inseridas, removidas ou modificadas, ordenando os resultados alfabeticamente.\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n\n  // Check for removed and altered\n  for (const chave of chavesAntes) {\n    if (!(chave in depois)) {\n      removidas.push(chave);\n    } else if (!Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);\n    }\n  }\n\n  // Check for added\n  for (const chave of chavesDepois) {\n    if (!(chave in antes)) {\n      adicionadas.push(chave);\n    }\n  }\n\n  return {\n    adicionadas: adicionadas.sort(),\n    removidas: removidas.sort(),\n    alteradas: alteradas.sort()\n  };\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 3,
+  "tokens": 256,
+  "segundos": 14.9
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const sortedList = [...lista];\n\n  sortedList.sort((a, b, indexA, indexB) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a[keyName];\n      const valB = b[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = 0;\n      if (valA < valB) {\n        comparison = -1;\n      } else if (valA > valB) {\n        comparison = 1;\n      }\n\n      return isDescending ? -comparison : comparison;\n    }\n    return 0;\n  });\n\n  // Since Array.prototype.sort is not guaranteed to be stable in all environments \n  // (though it is in modern ones), and the requirement asks to maintain original \n  // order on ties, we use a stable sort approach by mapping indices first.\n  \n  const indexedList = lista.map((item, index) => ({ item, index }));\n\n  indexedList.sort((a, b) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a.item[keyName];\n      const valB = b.item[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = 0;\n      if (valA < valB) {\n        comparison = -1;\n      } else if (valA > valB) {\n        comparison = 1;\n      }\n\n      if (isDescending) return -comparison;\n      return comparison;\n    }\n    return a.index - b.index;\n  });\n\n  return indexedList.map(obj => obj.item);\n}\n```\n\nA função utiliza uma abordagem de ordenação estável mapeando índices originais para garantir que empates mantenham a ordem inicial. Ela percorre as chaves fornecidas, invertendo a lógica de comparação caso a chave comece com um hífen.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 3,
+  "tokens": 546,
+  "segundos": 30.9
+ },
+ {
+  "resposta": "A função utiliza `Promise.race` para competir entre a execução da promessa original e um temporizador, garantindo que o processo não fique pendente além do limite estipulado.\n\n```javascript\nfunction comLimite(promessa, ms) {\n  let timeoutId;\n\n  const timeoutPromise = new Promise((_, reject) => {\n    timeoutId = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n\n  return Promise.race([promessa, timeoutPromise]).finally(() => {\n    if (timeoutId) {\n      clearTimeout(timeoutId);\n    }\n  });\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 3,
+  "tokens": 145,
+  "segundos": 8.7
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let resultadoAnterior = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      resultadoAnterior = await funcao(resultadoAnterior);\n      resultados.push(resultadoAnterior);\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```\n\nA função percorre o array de funções sequencialmente, aguardando a conclusão de cada uma antes de passar o resultado para a próxima. Ela interrompe a execução e lança o erro caso qualquer função falhe.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 3,
+  "tokens": 140,
+  "segundos": 8.4
+ },
+ {
+  "resposta": "A função verifica se o texto excede o limite e, se sim, tenta encontrar o maior prefixo de palavras inteiras que caiba no limite antes de adicionar as reticências.\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) {\n    return texto;\n  }\n\n  const limit = max - 3; // Reserve space for '…'\n  \n  // If even the first word is too long to fit with '…'\n  if (texto.indexOf(' ') === -1 || texto.indexOf(' ') > limit) {\n    return texto.substring(0, limit) + '…';\n  }\n\n  // Find the last space within the allowed limit\n  let lastSpace = -1;\n  for (let i = 0; i <= limit; i++) {\n    if (texto[i] === ' ') {\n      lastSpace = i;\n    }\n  }\n\n  if (lastSpace !== -1) {\n    return texto.substring(0, lastSpace) + '…';\n  }\n\n  return texto.substring(0, limit) + '…';\n}\n```\n\nA função utiliza um loop para identificar a última posição de espaço dentro do limite permitido para garantir que palavras não sejam cortadas, a menos que a primeira palavra já exceda esse limite.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 3,
+  "tokens": 296,
+  "segundos": 17.0
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (a === b) {\n    return true;\n  }\n\n  if (Number.isNaN(a) && Number.isNaN(b)) {\n    return true;\n  }\n\n  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {\n    return false;\n  }\n\n  if (Array.isArray(a) !== Array.isArray(b)) {\n    return false;\n  }\n\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n\n  if (keysA.length !== keysB.length) {\n    return false;\n  }\n\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(b, key)) {\n      return false;\n    }\n    if (!iguais(a[key], b[key])) {\n      return false;\n    }\n  }\n\n  return true;\n}\n```\n\nA função realiza uma comparação profunda recursiva verificando tipos, estruturas de arrays, presença de chaves e valores de NaN.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 3,
+  "tokens": 261,
+  "segundos": 14.7
+ },
+ {
+  "resposta": "A função percorre recursivamente o objeto, transformando as chaves de `snake_case` para `camelCase` enquanto preserva a estrutura original e os valores.\n\n```javascript\nfunction forCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => forCamel(item));\n  }\n\n  if (valor !== null && typeof valor === 'object') {\n    const novoObjeto = {};\n    for (const chave in valor) {\n      if (Object.prototype.hasOwnProperty.call(valor, chave)) {\n        const novaChave = chave.replace(/_([a-z])/g, (match, letra) => {\n          // If the underscore is at the start, keep it and capitalize the next letter\n          if (chave.startsWith('_')) {\n            return '_' + letra.toUpperCase();\n          }\n          return letra.toUpperCase();\n        });\n\n        // Special handling for leading underscore to ensure it stays if it was there\n        // The regex above handles _id_interno -> _idInterno correctly\n        // but we need to ensure the very first underscore isn't removed.\n        const finalKey = chave.startsWith('_') \n          ? '_' + chave.substring(1).replace(/_([a-z])/g, (_, l) => l.toUpperCase())\n          : chave.replace(/_([a-z])/g, (_, l) => l.toUpperCase());\n\n        novoObjeto[finalKey] = forCamel(valor[chave]);\n      }\n    }\n    return novoObjeto;\n  }\n\n  return valor;\n}\n```\n\nA função utiliza recursão para tratar objetos aninhados e arrays, aplicando uma expressão regular para converter sublinhados em letras maiúsculas, exceto quando o sublinhado é o primeiro caractere da chave.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 3,
+  "tokens": 403,
+  "segundos": 23.3
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Step cannot be zero\");\n  }\n\n  const result = [];\n  let current = inicio;\n\n  if (passo > 0) {\n    while (current < fim) {\n      result.push(current);\n      current += passo;\n    }\n  } else {\n    while (current > fim) {\n      result.push(current);\n      current += passo;\n    }\n  }\n\n  return result;\n}\n```\n\nA função gera um array iterando de `inicio` até `fim` com base no sinal do `passo`. Ela valida o passo zero e retorna um array vazio se a direção do passo for oposta ao objetivo.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 3,
+  "tokens": 182,
+  "segundos": 10.6
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    result = []\n    for char in texto:\n        if 'a' <= char <= 'z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('a') + desloc) % 26\n            result.append(chr(ord('a') + new_pos))\n        elif 'A' <= char <= 'Z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('A') + desloc) % 26\n            result.append(chr(ord('A') + new_pos))\n        else:\n            result.append(char)\n    return \"\".join(result)\n```\n\nA função utiliza aritmética modular para garantir que o deslocamento permaneça dentro do intervalo de 26 letras, tratando maiúsculas e minúsculas separadamente.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 4,
+  "tokens": 215,
+  "segundos": 13.5
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    \n    for char in texto:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack.pop() != mapping[char]:\n                return False\n                \n    return len(stack) == 0\n```\n\nA função utiliza uma pilha para verificar se cada parêntese, colchete ou chave é fechado na ordem correta. Ela retorna `False` se encontrar um fechamento incorreto ou se a pilha não estiver vazia ao final.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 4,
+  "tokens": 149,
+  "segundos": 8.5
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return \"\"\n    \n    result = []\n    count = 1\n    \n    for i in range(1, len(texto)):\n        if texto[i] == texto[i-1]:\n            count += 1\n        else:\n            result.append(texto[i-1])\n            if count > 1:\n                result.append(str(count))\n            count = 1\n            \n    result.append(texto[-1])\n    if count > 1:\n        result.append(str(count))\n        \n    return \"\".join(result)\n```\n\nA função percorre a string comparando caracteres adjacentes e armazena o contador para anexar ao caractere apenas se for maior que 1.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 4,
+  "tokens": 183,
+  "segundos": 10.7
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    parts_a = [int(x) for x in a.split('.')]\n    parts_b = [int(x) for x in b.split('.')]\n    \n    max_length = max(len(parts_a), len(parts_b))\n    \n    for i in range(max_length):\n        val_a = parts_a[i] if i < len(parts_a) else 0\n        val_b = parts_b[i] if i < len(parts_b) else 0\n        \n        if val_a > val_b:\n            return 1\n        if val_a < val_b:\n            return -1\n            \n    return 0\n```\n\nA função converte as strings em listas de inteiros e compara cada segmento, tratando índices ausentes como zero. Ela retorna a diferença de precedência baseada na comparação numérica de cada parte da versão.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 4,
+  "tokens": 220,
+  "segundos": 12.7
+ },
+ {
+  "resposta": "A função calcula a diferença em minutos entre dois horários, tratando a virada de dia caso o horário final seja menor que o inicial.\n\n```python\nimport datetime\n\ndef minutos_entre(inicio, fim):\n    def parse_time(time_str):\n        if len(time_str) != 5 or time_str[2] != \":\" or not time_str.isdigit():\n            raise ValueError(\"Invalid format. Use HH:MM.\")\n        \n        hours, minutes = map(int, time_str.split(\":\"))\n        \n        if not (0 <= hours <= 23 and 0 <= minutes <= 59):\n            raise ValueError(\"Time out of range.\")\n            \n        return hours * 60 + minutes\n\n    start_total = parse_time(inicio)\n    end_total = parse_time(fim)\n    \n    diff = end_total - start_total\n    \n    if diff < 0:\n        diff += 1440  # Add minutes in a full day (24 * 60)\n        \n    return diff\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 4,
+  "tokens": 243,
+  "segundos": 14.1
+ },
+ {
+  "resposta": "A função utiliza a técnica de transposição seguida de uma inversão da ordem das linhas para rotacionar a matriz 90 graus no sentido horário sem modificar o objeto original.\n\n```python\ndef girar(matriz):\n    if not matriz or not matriz[0]:\n        return []\n    \n    # Transpose the matrix and reverse each row to rotate 90 degrees clockwise\n    # This handles non-square matrices correctly\n    return [list(row) for row in zip(*matriz[::-1])]\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 4,
+  "tokens": 113,
+  "segundos": 6.9
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    result = []\n    for item in lista:\n        if isinstance(item, list):\n            result.extend(achatar(item))\n        else:\n            result.append(item)\n    return result\n```\n\nA função utiliza recursão para percorrer listas aninhadas e extrair seus elementos para uma nova lista plana.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 4,
+  "tokens": 84,
+  "segundos": 5.0
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"janela must be at least 1\")\n    \n    if len(valores) < janela:\n        return []\n    \n    result = []\n    for i in range(len(valores) - janela + 1):\n        window = valores[i : i + janela]\n        result.append(sum(window) / janela)\n    \n    return result\n```\n\nA função calcula a média móvel de uma lista baseada em uma janela deslizante. O erro ocorria se a janela fosse menor que 1 ou se a lista fosse menor que a janela definida.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 4,
+  "tokens": 148,
+  "segundos": 8.6
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para validar o formato estrito e extrai os dígitos, removendo os separadores de milhar e convertendo a vírgula decimal para obter o valor em centavos.\n\n```python\nimport re\n\ndef ler_reais(texto):\n    # Regex explanation:\n    # ^(-?R\\$\\s) -> Optional minus, R$, and a mandatory space\n    # (\\d{1,3}(?:\\.\\d{3})*) -> One to three digits, followed by groups of .000\n    # ,\\d{2}$ -> A comma followed by exactly two digits at the end\n    pattern = r\"^-?R\\$\\s(\\d{1,3}(?:\\.\\d{3})*),\\d{2}$\"\n    match = re.match(pattern, texto)\n    \n    if not match:\n        raise ValueError(\"Invalid format\")\n    \n    # Extract the numeric part (reals) and the decimal part (cents)\n    # The regex group 1 captures the part before the comma\n    reals_part = match.group(1).replace(\".\", \"\")\n    \n    # Determine the sign\n    is_negative = texto.startswith(\"-\")\n    \n    # The decimal part is always the last two digits of the string\n    # Since the regex ensures ,XX at the end, we can find the index of the comma\n    comma_index = texto.rfind(\",\")\n    cents_part = texto[comma_index + 1:]\n    \n    # Combine parts into an integer\n    total_cents = int(reals_part + cents_part)\n    \n    return -total_cents if is_negative else total_cents\n```\n\nO código valida o formato exato usando regex, remove os pontos de milhar e concatena os centavos para retornar o valor inteiro.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 4,
+  "tokens": 404,
+  "segundos": 23.1
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para identificar padrões de chaves, tratando escapes de chaves duplas e substituindo as variáveis conforme os dados fornecidos.\n\n```python\nimport re\n\ndef preencher(modelo, dados):\n    # Pattern matches {{...}} as a literal {...} or {key} as a variable\n    # Using a lambda to decide whether to replace or escape\n    pattern = re.compile(r'\\{\\{.*?\\}\\}|\\{([a-zA-Z0-9_]+)\\}')\n    \n    def replace_match(match):\n        full_match = match.group(0)\n        key = match.group(1)\n        \n        if full_match.startswith('{{'):\n            # Return the inner content wrapped in single braces\n            return full_match[1:-1]\n        \n        if key is not None:\n            if key not in dados:\n                raise KeyError(f\"Key '{key}' not found in dados\")\n            return str(dados[key])\n        \n        return full_match\n\n    # We use a loop or a single pass to ensure the replaced text is not re-processed\n    # re.sub handles this naturally by moving the pointer forward\n    return pattern.sub(replace_match, modelo)\n```\n\nA função utiliza `re.sub` para garantir que cada parte do texto seja processada apenas uma vez, evitando substituições recursivas.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 4,
+  "tokens": 307,
+  "segundos": 17.7
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #items = [];\n\n  get tamanho() {\n    return this.#items.length;\n  }\n\n  inserir(valor, prioridade) {\n    this.#items.push({ valor, prioridade, index: this.#items.length });\n    this.#sortItems();\n  }\n\n  retirar() {\n    if (this.#items.length === 0) {\n      return undefined;\n    }\n    const item = this.#items.shift();\n    return item.valor;\n  }\n\n  #sortItems() {\n    this.#items.sort((a, b) => {\n      if (a.prioridade !== b.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.index - b.index;\n    });\n  }\n}\n```\n\nA classe utiliza um array interno para armazenar objetos com valor, prioridade e um índice de inserção para garantir a estabilidade da fila. O método `retirar` remove o primeiro elemento do array ordenado, que representa a maior prioridade.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 4,
+  "tokens": 250,
+  "segundos": 14.3
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const result = {};\n  if (!texto) return result;\n\n  const queryString = texto.startsWith('?') ? texto.slice(1) : texto;\n  const pairs = queryString.split('&');\n\n  for (const pair of pairs) {\n    if (!pair) continue;\n\n    const [rawKey, ...rawValueParts] = pair.split('=');\n    const key = decodeURIComponent(rawKey.replace(/\\+/g, ' '));\n    const value = decodeURIComponent((rawValueParts.join('=') || '').replace(/\\+/g, ' '));\n\n    if (result.hasOwnProperty(key)) {\n      if (Array.isArray(result[key])) {\n        result[key].push(value);\n      } else {\n        result[key] = [result[key], value];\n      }\n    } else {\n      result[key] = value;\n    }\n  }\n\n  return result;\n}\n```\n\nA função converte uma query string em um objeto, tratando chaves repetidas como arrays e decodificando caracteres especiais. Ela lida corretamente com o prefixo '?', valores vazios e a conversão de sinais de '+' para espaços.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 4,
+  "tokens": 270,
+  "segundos": 15.8
+ },
+ {
+  "resposta": "A função compara as chaves dos dois objetos para identificar quais foram inseridas, removidas ou modificadas, ordenando os resultados alfabeticamente.\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n\n  // Check for removed and altered\n  for (const chave of chavesAntes) {\n    if (!(chave in depois)) {\n      removidas.push(chave);\n    } else if (!Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);\n    }\n  }\n\n  // Check for added\n  for (const chave of chavesDepois) {\n    if (!(chave in antes)) {\n      adicionadas.push(chave);\n    }\n  }\n\n  // Ensure all arrays are sorted alphabetically\n  adicionadas.sort();\n  alteradas.sort();\n\n  return {\n    adicionadas,\n    removidas,\n    alteradas\n  };\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 4,
+  "tokens": 264,
+  "segundos": 15.3
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const sortedList = [...lista];\n\n  sortedList.sort((a, b, indexA, indexB) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.substring(1) : chave;\n\n      const valA = a[keyName];\n      const valB = b[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = 0;\n      if (valA < valB) {\n        comparison = -1;\n      } else if (valA > valB) {\n        comparison = 1;\n      }\n\n      return isDescending ? -comparison : comparison;\n    }\n    return 0;\n  });\n\n  // To maintain original order on ties, we use a stable sort approach.\n  // Since Array.prototype.sort() is stable in modern engines, \n  // the logic above handles it by returning 0 for ties.\n  \n  // Re-implementing to ensure stability and correct logic:\n  const result = [...lista].map((item, index) => ({ item, index }));\n\n  result.sort((a, b) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.substring(1) : chave;\n\n      const valA = a.item[keyName];\n      const valB = b.item[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = 0;\n      if (valA < valB) comparison = -1;\n      else if (valA > valB) comparison = 1;\n\n      if (isDescending) return -comparison;\n      return comparison;\n    }\n    return a.index - b.index;\n  });\n\n  return result.map(obj => obj.item);\n}\n```\n\nA função cria uma cópia da lista e utiliza um algoritmo de ordenação estável para comparar os objetos baseando-se nas chaves fornecidas, tratando o prefixo '-' como inversão de ordem.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 4,
+  "tokens": 532,
+  "segundos": 30.1
+ },
+ {
+  "resposta": "A função utiliza `Promise.race` para competir entre a execução da promessa original e um temporizador, garantindo que o processo não fique pendente além do limite especificado.\n\n```javascript\nfunction comLimite(promessa, ms) {\n  let timeoutId;\n\n  const timeoutPromise = new Promise((_, reject) => {\n    timeoutId = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n\n  return Promise.race([promessa, timeoutPromise]).finally(() => {\n    if (timeoutId) {\n      clearTimeout(timeoutId);\n    }\n  });\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 4,
+  "tokens": 144,
+  "segundos": 8.6
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let resultadoAnterior = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      resultadoAnterior = await funcao(resultadoAnterior);\n      resultados.push(resultadoAnterior);\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```\n\nA função percorre o array de funções sequencialmente, aguardando a conclusão de cada uma antes de passar o resultado para a próxima. Ela interrompe a execução e rejeita a Promise caso qualquer função lançar um erro.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 4,
+  "tokens": 142,
+  "segundos": 8.6
+ },
+ {
+  "resposta": "A função verifica se o texto excede o limite e, se sim, tenta encontrar o maior prefixo de palavras inteiras que caiba no limite antes de adicionar as reticências.\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) {\n    return texto;\n  }\n\n  // The maximum length available for the text before adding '…'\n  const limit = max - 1;\n  let result = \"\";\n\n  // Try to find the longest prefix of whole words\n  // We iterate backwards from the limit to find the last space\n  let lastSpace = texto.lastIndexOf(\" \", limit);\n\n  if (lastSpace > 0) {\n    // If a space exists, we take the text up to that space\n    result = texto.substring(0, lastSpace);\n  } else {\n    // If no space exists or it's at the start, we take the first 'limit' characters\n    result = texto.substring(0, limit);\n  }\n\n  // Remove trailing space if it exists and append ellipsis\n  return result.trimEnd() + \"…\";\n}\n```\n\nA função utiliza `lastIndexOf` para identificar o corte ideal em palavras inteiras e garante que o resultado final, incluindo as reticências, não ultrapasse o limite `max`.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 4,
+  "tokens": 289,
+  "segundos": 16.7
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (a === b) {\n    return true;\n  }\n\n  if (Number.isNaN(a) && Number.isNaN(b)) {\n    return true;\n  }\n\n  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {\n    return false;\n  }\n\n  if (Array.isArray(a) !== Array.isArray(b)) {\n    return false;\n  }\n\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n\n  if (keysA.length !== keysB.length) {\n    return false;\n  }\n\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(b, key)) {\n      return false;\n    }\n    if (!iguais(a[key], b[key])) {\n      return false;\n    }\n  }\n\n  return true;\n}\n```\n\nA função realiza uma comparação profunda recursiva verificando tipos, estruturas de arrays, chaves existentes e valores de NaN.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 4,
+  "tokens": 260,
+  "segundos": 14.7
+ },
+ {
+  "resposta": "A função percorre recursivamente o objeto, transformando as chaves de `snake_case` para `camelCase` enquanto preserva a estrutura original e os valores.\n\n```javascript\nfunction forCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => forCamel(item));\n  }\n\n  if (valor !== null && typeof valor === 'object') {\n    const novoObjeto = {};\n    for (const chave in valor) {\n      if (Object.prototype.hasOwnProperty.call(valor, chave)) {\n        const novaChave = chave.replace(/_([a-z])/g, (match, letra) => {\n          // If the underscore is at the start, keep it and capitalize the next letter\n          if (chave.startsWith('_')) {\n            return '_' + letra.toUpperCase();\n          }\n          return letra.toUpperCase();\n        });\n\n        // Special case: if it's just a single underscore at the start, \n        // the regex above might not catch it correctly depending on the pattern.\n        // Let's ensure _id_interno -> _idInterno\n        let finalKey = chave;\n        if (chave.startsWith('_')) {\n          const partes = chave.split('_');\n          // partes[0] is empty string because it starts with _\n          // partes[1] is 'id', partes[2] is 'interno'\n          finalKey = '_' + partes.slice(1).map((p, i) => \n            i === 0 ? p : p.charAt(0).toUpperCase() + p.slice(1)\n          ).join('');\n        } else {\n          finalKey = chave.replace(/_([a-z])/g, (match, letra) => letra.toUpperCase());\n        }\n\n        novoObjeto[finalKey] = forCamel(valor[chave]);\n      }\n    }\n    return novoObjeto;\n  }\n\n  return valor;\n}\n```\n\nA função utiliza recursão para tratar objetos aninhados e arrays, aplicando uma expressão regular para converter sublinhados em letras maiúsculas, exceto quando o sublinhado é o primeiro caractere da chave.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 4,
+  "tokens": 487,
+  "segundos": 28.1
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Step cannot be zero\");\n  }\n\n  const result = [];\n  let current = inicio;\n\n  if (passo > 0) {\n    while (current < fim) {\n      result.push(current);\n      current += passo;\n    }\n  } else {\n    while (current > fim) {\n      result.push(current);\n      current += passo;\n    }\n  }\n\n  return result;\n}\n```\n\nA função gera um array iterando do valor inicial até o limite, tratando passos positivos e negativos e validando o passo zero.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 4,
+  "tokens": 163,
+  "segundos": 9.5
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    result = []\n    for char in texto:\n        if 'a' <= char <= 'z':\n            # Calculate the new position in the 0-25 range\n            new_pos = (ord(char) - ord('a') + desloc) % 26\n            result.append(chr(ord('a') + new_pos))\n        elif 'A' <= char <= 'Z':\n            # Calculate the new position in the 0-25 range\n            new_pos = (ord(char) - ord('A') + desloc) % 26\n            result.append(chr(ord('A') + new_pos))\n        else:\n            result.append(char)\n    return \"\".join(result)\n```\n\nA função utiliza aritmética modular para garantir que o deslocamento permaneça dentro do intervalo do alfabeto, tratando letras maiúsculas e minúsculas separadamente.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p1_cesar",
+  "rodada": 5,
+  "tokens": 213,
+  "segundos": 13.3
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    \n    for char in texto:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack.pop() != mapping[char]:\n                return False\n                \n    return len(stack) == 0\n```\n\nA função utiliza uma pilha para rastrear os caracteres de abertura e valida se cada caractere de fechamento corresponde ao último aberto.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p2_pares",
+  "rodada": 5,
+  "tokens": 126,
+  "segundos": 7.2
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return \"\"\n    \n    result = []\n    count = 1\n    \n    for i in range(1, len(texto)):\n        if texto[i] == texto[i-1]:\n            count += 1\n        else:\n            result.append(texto[i-1])\n            if count > 1:\n                result.append(str(count))\n            count = 1\n            \n    result.append(texto[-1])\n    if count > 1:\n        result.append(str(count))\n        \n    return \"\".join(result)\n```\n\nA função percorre a string comparando caracteres adjacentes e armazena o contador para anexar ao caractere apenas se for maior que 1.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p3_comprimir",
+  "rodada": 5,
+  "tokens": 183,
+  "segundos": 10.8
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    parts_a = [int(x) for x in a.split('.')]\n    parts_b = [int(x) for x in b.split('.')]\n    \n    max_len = max(len(parts_a), len(parts_b))\n    \n    for i in range(max_len):\n        val_a = parts_a[i] if i < len(parts_a) else 0\n        val_b = parts_b[i] if i < len(parts_b) else 0\n        \n        if val_a > val_b:\n            return 1\n        if val_a < val_b:\n            return -1\n            \n    return 0\n```\n\nA função converte as strings em listas de inteiros e compara cada segmento, tratando índices ausentes como zero.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p4_versoes",
+  "rodada": 5,
+  "tokens": 202,
+  "segundos": 11.7
+ },
+ {
+  "resposta": "A função calcula a diferença em minutos entre dois horários, tratando o caso de virada de dia e validando o formato de entrada.\n\n```python\nfrom datetime import datetime\n\ndef minutos_entre(inicio, fim):\n    time_format = \"%H:%M\"\n    \n    try:\n        # Validate format and range using datetime.strptime\n        start_time = datetime.strptime(inicio, time_format)\n        end_time = datetime.strptime(fim, time_format)\n        \n        # Check if strings are exactly HH:MM (prevent 1:5 or 01:5)\n        if len(inicio) != 5 or len(fim) != 5:\n            raise ValueError(\"Invalid format\")\n            \n    except ValueError:\n        raise ValueError(\"Invalid time format or range\")\n\n    # Convert to total minutes from 00:00\n    start_minutes = start_time.hour * 60 + start_time.minute\n    end_minutes = end_time.hour * 60 + end_time.minute\n    \n    # Calculate difference\n    diff = end_minutes - start_minutes\n    \n    # If end is before start, it's the next day (add 1440 minutes)\n    if diff < 0:\n        diff += 1440\n        \n    return diff\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p5_minutos",
+  "rodada": 5,
+  "tokens": 303,
+  "segundos": 17.4
+ },
+ {
+  "resposta": "A função utiliza a técnica de inverter a ordem das linhas e depois transpor a matriz para realizar a rotação de 90 graus no sentido horário.\n\n```python\ndef girar(matriz):\n    if not matriz or not matriz[0]:\n        return []\n    \n    # Reverse the order of the rows and then transpose\n    # This effectively rotates the matrix 90 degrees clockwise\n    return [list(row) for row in zip(*matriz[::-1])]\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p6_girar",
+  "rodada": 5,
+  "tokens": 105,
+  "segundos": 6.5
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    result = []\n    for item in lista:\n        if isinstance(item, list):\n            result.extend(achatar(item))\n        else:\n            result.append(item)\n    return result\n```\n\nA função utiliza recursão para percorrer listas aninhadas e extrair seus elementos para uma nova lista plana.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p7_achatar",
+  "rodada": 5,
+  "tokens": 84,
+  "segundos": 5.1
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"janela must be at least 1\")\n    \n    if len(valores) < janela:\n        return []\n    \n    result = []\n    # Iterate through the list to calculate the moving average\n    for i in range(len(valores) - janela + 1):\n        window_slice = valores[i : i + janela]\n        result.append(sum(window_slice) / janela)\n        \n    return result\n```\n\nA função calcula a média móvel de uma lista baseada em uma janela deslizante. Ela valida se a janela é positiva e retorna uma lista vazia se os dados forem insuficientes.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p8_medias",
+  "rodada": 5,
+  "tokens": 161,
+  "segundos": 9.3
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para validar o formato estrito e extrai os dígitos, removendo os separadores de milhar e convertendo a vírgula decimal para obter o valor em centavos.\n\n```python\nimport re\n\ndef ler_reais(texto):\n    # Regex explanation:\n    # ^(-?)R\\$\\s : Optional minus, then R$, then a space\n    # (\\d{1,3}(?:\\.\\d{3})*) : One to three digits, followed by zero or more groups of .000\n    # ,\\d{2}$ : A comma followed by exactly two digits at the end\n    pattern = r\"^(-?)R\\$\\s(\\d{1,3}(?:\\.\\d{3})*),\\d{2}$\"\n    match = re.match(pattern, texto)\n    \n    if not match:\n        raise ValueError(\"Invalid format\")\n    \n    sign, amount_part = match.groups()\n    \n    # Remove the thousands separator (dot)\n    clean_amount = amount_part.replace(\".\", \"\")\n    \n    # The regex doesn't capture the decimals because of the comma separation in the pattern\n    # We need to re-evaluate the logic to capture the decimal part correctly\n    # Let's refine the approach to strictly match the requirement:\n    \n    # Re-matching to ensure we get the full numeric part including decimals\n    strict_pattern = r\"^(-?)R\\$\\s(\\d{1,3}(?:\\.\\d{3})*),(\\d{2})$\"\n    match = re.match(strict_pattern, texto)\n    \n    if not match:\n        raise ValueError(\"Invalid format\")\n        \n    sign, main_part, decimals = match.groups()\n    \n    # Combine main part (without dots) and decimals\n    total_cents = int(main_part.replace(\".\", \"\") + decimals)\n    \n    return -total_cents if sign == \"-\" else total_cents\n```\n\nA função valida o formato exato usando Regex, removendo os pontos de milhar e concatenando os centavos para retornar um inteiro.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p9_centavos",
+  "rodada": 5,
+  "tokens": 470,
+  "segundos": 26.8
+ },
+ {
+  "resposta": "A função utiliza expressões regulares para identificar padrões de chaves, tratando escapes de chaves duplas e substituindo as variáveis conforme os dados fornecidos.\n\n```python\nimport re\n\ndef preencher(modelo, dados):\n    # Pattern matches {{...}} as a literal or {key} as a variable\n    # Using a lambda to decide whether to replace or keep the escaped braces\n    pattern = re.compile(r'\\{\\{.*?\\}\\}|\\{([a-zA-Z0-9_]+)\\}')\n    \n    def replace_match(match):\n        full_match = match.group(0)\n        key = match.group(1)\n        \n        if full_match.startswith('{{'):\n            # Return the content inside {{ }} as { }\n            return full_match[1:-1]\n        \n        if key is not None:\n            if key not in dados:\n                raise KeyError(f\"Key '{key}' not found in data\")\n            return str(dados[key])\n        \n        return full_match\n\n    # We use a loop or a single pass to ensure the result is not re-processed\n    # Since re.sub handles non-overlapping matches, it satisfies the requirement\n    return pattern.sub(replace_match, modelo)\n```\n\nA função utiliza `re.sub` com uma função de callback para processar cada ocorrência de chaves uma única vez, garantindo que o texto inserido não seja reprocessado.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p10_modelo",
+  "rodada": 5,
+  "tokens": 321,
+  "segundos": 18.4
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #items = [];\n\n  get tamanho() {\n    return this.#items.length;\n  }\n\n  inserir(valor, prioridade) {\n    this.#items.push({ valor, prioridade, index: this.#items.length });\n    this.#sortItems();\n  }\n\n  retirar() {\n    if (this.#items.length === 0) {\n      return undefined;\n    }\n    const topItem = this.#items.shift();\n    return topItem.valor;\n  }\n\n  #sortItems() {\n    this.#items.sort((a, b) => {\n      if (a.prioridade !== b.prioridade) {\n        return b.prioridade - a.prioridade;\n      }\n      return a.index - b.index;\n    });\n  }\n}\n```\n\nA classe implementa uma fila de prioridade onde itens com maior prioridade são removidos primeiro, mantendo a ordem de inserção para prioridades iguais. O método `retirar` remove o primeiro elemento do array ordenado e retorna seu valor.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p11_fila",
+  "rodada": 5,
+  "tokens": 252,
+  "segundos": 14.4
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const result = {};\n  if (!texto) return result;\n\n  const queryString = texto.startsWith('?') ? texto.slice(1) : texto;\n  const pairs = queryString.split('&');\n\n  for (const pair of pairs) {\n    if (!pair) continue;\n\n    const [rawKey, ...rawValueParts] = pair.split('=');\n    const key = decodeURIComponent(rawKey.replace(/\\+/g, ' '));\n    const value = decodeURIComponent((rawValueParts.join('=')).replace(/\\+/g, ' '));\n\n    if (result.hasOwnProperty(key)) {\n      if (Array.isArray(result[key])) {\n        result[key].push(value);\n      } else {\n        result[key] = [result[key], value];\n      }\n    } else {\n      result[key] = value;\n    }\n  }\n\n  return result;\n}\n```\n\nA função converte uma query string em um objeto, tratando chaves repetidas como arrays e decodificando caracteres especiais. Ela lida corretamente com o prefixo '?', valores vazios e a conversão de sinais de '+' para espaços.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p12_consulta",
+  "rodada": 5,
+  "tokens": 268,
+  "segundos": 15.7
+ },
+ {
+  "resposta": "A função compara as chaves de dois objetos no primeiro nível e categoriza as diferenças em arrays ordenados alfabeticamente.\n\n```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n\n  // Check for removed and altered\n  for (const chave of chavesAntes) {\n    if (!(chave in depois)) {\n      removidas.push(chave);\n    } else if (!Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);\n    }\n  }\n\n  // Check for added\n  for (const chave of chavesDepois) {\n    if (!(chave in antes)) {\n      adicionadas.push(chave);\n    }\n  }\n\n  // Ensure all result arrays are sorted alphabetically\n  adicionadas.sort();\n  alteradas.sort();\n\n  return {\n    adicionadas,\n    removidas,\n    alteradas\n  };\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p13_diferenca",
+  "rodada": 5,
+  "tokens": 260,
+  "segundos": 15.2
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const sortedList = [...lista];\n\n  sortedList.sort((a, b, indexA, indexB) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a[keyName];\n      const valB = b[keyName];\n\n      if (valA === valB) continue;\n\n      let comparison = 0;\n      if (valA < valB) {\n        comparison = -1;\n      } else if (valA > valB) {\n        comparison = 1;\n      }\n\n      return isDescending ? -comparison : comparison;\n    }\n    return 0;\n  });\n\n  // To maintain original order on ties, we use a stable sort approach.\n  // Since Array.prototype.sort() is stable in modern engines, \n  // the logic above handles the primary and tie-breaking keys.\n  \n  // Re-implementing to ensure stability and correct logic:\n  const result = [...lista].sort((a, b) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a[keyName];\n      const valB = b[keyName];\n\n      if (valA === valB) continue;\n\n      const comparison = valA < valB ? -1 : 1;\n      return isDescending ? -comparison : comparison;\n    }\n    return 0;\n  });\n\n  return result;\n}\n```\n\nA função cria uma cópia da lista e utiliza o método `sort` para comparar os objetos baseando-se nas chaves fornecidas, tratando o prefixo '-' para inversão de ordem. O uso de um loop garante que as chaves subsequentes sejam usadas apenas em caso de empate.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p14_ordenar",
+  "rodada": 5,
+  "tokens": 490,
+  "segundos": 27.8
+ },
+ {
+  "resposta": "A função utiliza `Promise.race` para competir entre a execução da promessa original e um temporizador, garantindo que o processo não fique pendente além do limite estipulado.\n\n```javascript\nfunction comLimite(promessa, ms) {\n  let timeoutId;\n\n  const timeoutPromise = new Promise((_, reject) => {\n    timeoutId = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n\n  return Promise.race([promessa, timeoutPromise]).finally(() => {\n    if (timeoutId) {\n      clearTimeout(timeoutId);\n    }\n  });\n}\n```",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p15_limite",
+  "rodada": 5,
+  "tokens": 145,
+  "segundos": 8.7
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let resultadoAnterior = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      resultadoAnterior = await funcao(resultadoAnterior);\n      resultados.push(resultadoAnterior);\n    } catch (erro) {\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```\n\nA função percorre o array de funções sequencialmente, aguardando a conclusão de cada uma e passando o resultado anterior para a próxima. Ela interrompe a execução e lança o erro caso qualquer função falhe.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p16_serie",
+  "rodada": 5,
+  "tokens": 140,
+  "segundos": 8.4
+ },
+ {
+  "resposta": "A função verifica o comprimento do texto e, se exceder o limite, tenta encontrar o maior prefixo de palavras inteiras que caiba no espaço disponível antes de adicionar as reticências.\n\n```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) {\n    return texto;\n  }\n\n  // The maximum length available for the text before adding '…'\n  const limit = max - 1;\n  \n  // Try to find the longest prefix of whole words\n  let lastSpace = -1;\n  for (let i = 0; i <= limit; i++) {\n    if (texto[i] === ' ') {\n      lastSpace = i;\n    }\n  }\n\n  // If a space was found within the limit, truncate at that space\n  if (lastSpace !== -1) {\n    return texto.substring(0, lastSpace) + '…';\n  }\n\n  // If no space was found or the first word is too long, truncate at the limit\n  return texto.substring(0, limit) + '…';\n}\n```\n\nA função utiliza um loop para identificar a última posição de um espaço dentro do limite permitido para garantir que palavras não sejam cortadas, a menos que a primeira palavra já exceda o limite.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p17_truncar",
+  "rodada": 5,
+  "tokens": 286,
+  "segundos": 16.6
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  if (a === b) {\n    return true;\n  }\n\n  if (Number.isNaN(a) && Number.isNaN(b)) {\n    return true;\n  }\n\n  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {\n    return false;\n  }\n\n  if (Array.isArray(a) !== Array.isArray(b)) {\n    return false;\n  }\n\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n\n  if (keysA.length !== keysB.length) {\n    return false;\n  }\n\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(b, key)) {\n      return false;\n    }\n    if (!iguais(a[key], b[key])) {\n      return false;\n    }\n  }\n\n  return true;\n}\n```\n\nA função realiza uma comparação profunda recursiva verificando tipos, estruturas de arrays, presença de chaves e valores de propriedades.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p18_iguais",
+  "rodada": 5,
+  "tokens": 261,
+  "segundos": 14.8
+ },
+ {
+  "resposta": "A função percorre recursivamente o objeto, transformando as chaves de `snake_case` para `camelCase` enquanto preserva a estrutura original e os valores.\n\n```javascript\nfunction forCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => forCamel(item));\n  }\n\n  if (valor !== null && typeof valor === 'object') {\n    const novoObjeto = {};\n    for (const chave in valor) {\n      if (Object.prototype.hasOwnProperty.call(valor, chave)) {\n        const novaChave = chave.replace(/_([a-z])/g, (match, letra) => {\n          // If the underscore is at the start, keep it and capitalize the next letter\n          if (chave.startsWith('_')) {\n            return '_' + letra.toUpperCase();\n          }\n          // Otherwise, just capitalize the letter\n          return letra.toUpperCase();\n        });\n\n        // Special case: if it's just a single underscore followed by letters, \n        // the regex above handles it, but we ensure the logic follows the requirement.\n        // Example: _id_interno -> _idInterno\n        const finalKey = chave.split('_').reduce((acc, part, index) => {\n          if (index === 0) return part;\n          return acc + part.charAt(0).toUpperCase() + part.slice(1);\n        }, \"\");\n\n        // Re-evaluating the logic to strictly match: _id_interno -> _idInterno\n        // The requirement says _id_interno becomes _idInterno.\n        // This means the first underscore is preserved, and subsequent ones are used for camelCase.\n        let processedKey = chave;\n        if (chave.startsWith('_')) {\n          const parts = chave.split('_');\n          // parts[0] is empty string because it starts with _\n          // parts[1] is 'id', parts[2] is 'interno'\n          processedKey = '_' + parts.slice(1).map((part, i) => {\n            if (i === 0) return part;\n            return part.charAt(0).toUpperCase() + part.slice(1);\n          }).join('');\n        } else {\n          processedKey = chave.split('_').map((part, i) => {\n            if (i === 0) return part;\n            return part.charAt(0).toUpperCase() + part.slice(1);\n          }).join('');\n        }\n\n        novoObjeto[processedKey] = forCamel(valor[chave]);\n      }\n    }\n    return novoObjeto;\n  }\n\n  return valor;\n}\n```\n\nA função utiliza recursão para tratar objetos aninhados e arrays, aplicando uma lógica de mapeamento de strings para converter os nomes das chaves.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p19_camel",
+  "rodada": 5,
+  "tokens": 628,
+  "segundos": 35.9
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Step cannot be zero\");\n  }\n\n  const result = [];\n  let current = inicio;\n\n  if (passo > 0) {\n    while (current < fim) {\n      result.push(current);\n      current += passo;\n    }\n  } else {\n    while (current > fim) {\n      result.push(current);\n      current += passo;\n    }\n  }\n\n  return result;\n}\n```\n\nA função gera um array iterando de `inicio` até `fim` com base no sinal do `passo`. Ela valida o passo zero e retorna um array vazio se a direção do passo for oposta ao objetivo.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem exemplos",
+  "tarefa": "p20_faixa",
+  "rodada": 5,
+  "tokens": 182,
+  "segundos": 10.6
+ },
+ {
+  "resposta": "```python\ndef cifrar(texto, desloc):\n    result = []\n    for char in texto:\n        if 'a' <= char <= 'z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('a') + desloc) % 26\n            result.append(chr(ord('a') + new_pos))\n        elif 'A' <= char <= 'Z':\n            # Calculate the new position within the 26-letter alphabet\n            new_pos = (ord(char) - ord('A') + desloc) % 26\n            result.append(chr(ord('A') + new_pos))\n        else:\n            # Keep non-alphabetic characters as they are\n            result.append(char)\n    return \"\".join(result)\n```\n\nA função utiliza aritmética modular para garantir que o deslocamento permaneça dentro do intervalo de 26 letras, tratando maiúsculas e minúsculas separadamente.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p1_cesar",
+  "rodada": 1,
+  "tokens": 227,
+  "segundos": 14.0
+ },
+ {
+  "resposta": "```python\ndef fechado(texto):\n    stack = []\n    mapping = {')': '(', ']': '[', '}': '{'}\n    \n    for char in texto:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack.pop() != mapping[char]:\n                return False\n                \n    return len(stack) == 0\n```\n\nA função utiliza uma pilha para rastrear os caracteres de abertura e verifica se cada caractere de fechamento corresponde ao último item aberto. O retorno é `False` se houver um fechamento incorreto ou se a pilha não estiver vazia ao final.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p2_pares",
+  "rodada": 1,
+  "tokens": 152,
+  "segundos": 8.6
+ },
+ {
+  "resposta": "```python\ndef comprimir(texto):\n    if not texto:\n        return \"\"\n    \n    result = []\n    count = 1\n    \n    for i in range(1, len(texto)):\n        if texto[i] == texto[i-1]:\n            count += 1\n        else:\n            result.append(texto[i-1])\n            if count > 1:\n                result.append(str(count))\n            count = 1\n            \n    # Handle the last character group\n    result.append(texto[-1])\n    if count > 1:\n        result.append(str(count))\n        \n    return \"\".join(result)\n```\n\nA função percorre a string comparando o caractere atual com o anterior para contar sequências repetidas e monta a string resultante. Ela trata o caso de texto vazio e garante que números só apareçam para contagens maiores que 1.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p3_comprimir",
+  "rodada": 1,
+  "tokens": 208,
+  "segundos": 12.1
+ },
+ {
+  "resposta": "```python\ndef comparar_versoes(a, b):\n    # Split version strings into lists of integers\n    parts_a = [int(x) for x in a.split('.')]\n    parts_b = [int(x) for x in b.split('.')]\n    \n    # Determine the maximum length to normalize missing parts to zero\n    max_length = max(len(parts_a), len(parts_b))\n    \n    # Pad the shorter list with zeros\n    parts_a.extend([0] * (max_length - len(parts_a)))\n    parts_b.extend([0] * (max_length - len(parts_b)))\n    \n    # Compare each part numerically\n    for val_a, val_b in zip(parts_a, parts_b):\n        if val_a < val_b:\n            return -1\n        if val_a > val_b:\n            return 1\n            \n    return 0\n```\n\nA função converte as strings em listas de inteiros, preenche as partes faltantes com zero e compara cada segmento numericamente. Isso garante que '1.10' seja maior que '1.9' e que '1.2' seja igual a '1.2.0'.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p4_versoes",
+  "rodada": 1,
+  "tokens": 285,
+  "segundos": 16.3
+ },
+ {
+  "resposta": "```python\nfrom datetime import datetime\n\ndef minutos_entre(inicio, fim):\n    time_format = \"%H:%M\"\n    \n    try:\n        # Validate format and range using datetime.strptime\n        start_time = datetime.strptime(inicio, time_format)\n        end_time = datetime.strptime(fim, time_format)\n        \n        # Check if strings have exactly 5 characters (HH:MM)\n        if len(inicio) != 5 or len(fim) != 5:\n            raise ValueError(\"Invalid format\")\n            \n    except ValueError:\n        raise ValueError(\"Invalid time format or range\")\n\n    # Convert both times to total minutes from 00:00\n    start_minutes = start_time.hour * 60 + start_time.minute\n    end_minutes = end_time.hour * 60 + end_time.minute\n\n    # Calculate difference\n    diff = end_minutes - start_minutes\n\n    # If end is before start, it's the next day (add 1440 minutes)\n    if diff < 0:\n        diff += 1440\n        \n    return diff\n```\n\nA função converte as strings para objetos datetime para validar o formato e a faixa, calcula a diferença em minutos e ajusta para o dia seguinte caso o horário de fim seja menor que o de início.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p5_minutos",
+  "rodada": 1,
+  "tokens": 306,
+  "segundos": 17.5
+ },
+ {
+  "resposta": "```python\ndef girar(matriz):\n    if not matriz or not matriz[0]:\n        return []\n    \n    # Transpose the matrix and reverse each row to rotate 90 degrees clockwise\n    # For a non-square matrix, we iterate through the columns of the original matrix\n    num_rows = len(matriz)\n    num_cols = len(matriz[0])\n    \n    new_matrix = []\n    for j in range(num_cols):\n        new_row = []\n        for i in range(num_rows - 1, -1, -1):\n            new_row.append(matriz[i][j])\n        new_matrix.append(new_row)\n        \n    return new_matrix\n```\n\nA função percorre as colunas da matriz original de trás para frente para construir as novas linhas, garantindo a rotação de 90 graus no sentido horário sem modificar a entrada.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p6_girar",
+  "rodada": 1,
+  "tokens": 212,
+  "segundos": 12.5
+ },
+ {
+  "resposta": "```python\ndef achatar(lista):\n    result = []\n    for item in lista:\n        if isinstance(item, list):\n            # Recursively flatten the nested list and extend the result\n            result.extend(achatar(item))\n        else:\n            result.append(item)\n    return result\n```\n\nA função utiliza recursão para percorrer a lista e extrair elementos de sublistas em qualquer profundidade, mantendo a ordem original. Ela verifica especificamente o tipo `list` para garantir que outros tipos como tuplas ou dicionários não sejam desestruturados.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p7_achatar",
+  "rodada": 1,
+  "tokens": 129,
+  "segundos": 7.3
+ },
+ {
+  "resposta": "```python\ndef medias(valores, janela):\n    if janela < 1:\n        raise ValueError(\"Janela deve ser maior ou igual a 1\")\n    \n    if len(valores) < janela:\n        return []\n    \n    result = []\n    # Iterate through the list to calculate the average of each sliding window\n    for i in range(len(valores) - janela + 1):\n        window = valores[i : i + janela]\n        window_average = sum(window) / janela\n        result.append(window_average)\n        \n    return result\n```\n\nA função calcula a média móvel de uma lista baseada em uma janela deslizante, retornando uma lista de resultados. Ela valida se a janela é válida e trata o caso onde a lista é menor que a janela solicitada.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p8_medias",
+  "rodada": 1,
+  "tokens": 180,
+  "segundos": 10.3
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef ler_reais(texto):\n    # Regex to validate the specific Brazilian format:\n    # Optional minus sign, then 'R$ ', then digits with dots as thousands separators, \n    # a comma, and exactly two digits for cents.\n    pattern = r\"^-?R\\$\\s\\d{1,3}(\\.\\d{3})*,\\d{2}$\"\n    \n    if not re.match(pattern, texto):\n        raise ValueError(\"Invalid format\")\n    \n    # Remove the currency symbol, spaces, and dots\n    # Replace the comma with nothing to join the decimals\n    clean_value = texto.replace(\"R$\", \"\").replace(\" \", \"\").replace(\".\", \"\").replace(\",\", \"\")\n    \n    # Handle the negative sign if it exists\n    if texto.startswith(\"-\"):\n        return -int(clean_value)\n    \n    return int(clean_value)\n```\n\nA função utiliza uma expressão regular para validar rigorosamente o formato exigido e remove os separadores para converter a string em um inteiro de centavos.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p9_centavos",
+  "rodada": 1,
+  "tokens": 236,
+  "segundos": 13.8
+ },
+ {
+  "resposta": "```python\nimport re\n\ndef preencher(modelo, dados):\n    # Regex to find {key} where key is alphanumeric or underscore\n    # It uses a lookbehind/lookahead to ensure we don't match {{ or }}\n    # However, the requirement says {{ becomes { and }} becomes }.\n    # The most robust way is to find all occurrences of {key} and replace them.\n    \n    # First, we handle the double braces by temporarily replacing them \n    # with a placeholder or by processing the string in a way that \n    # doesn't trigger the key replacement.\n    \n    # A better approach: find all {key} patterns.\n    # We use a regex that captures the content inside {}.\n    pattern = re.compile(r'\\{([a-zA-Z0-9_]+)\\}')\n    \n    def replace_match(match):\n        key = match.group(1)\n        if key not in dados:\n            raise KeyError(key)\n        return str(dados[key])\n\n    # To handle {{ and }} correctly without re-processing:\n    # 1. Replace {{ with a unique placeholder\n    # 2. Replace }} with a unique placeholder\n    # 3. Perform the key replacement\n    # 4. Restore the placeholders to { and }\n    \n    result = modelo.replace('{{', '[[TEMP_OPEN]]').replace('}}', '[[TEMP_CLOSE]]')\n    \n    # Use a function for re.sub to ensure we don't process the replaced text again\n    result = pattern.sub(replace_match, result)\n    \n    # Restore the brackets\n    result = result.replace('[[TEMP_OPEN]]', '{').replace('[[TEMP_CLOSE]]', '}')\n    \n    return result\n```\n\nA função utiliza expressões regulares para identificar chaves com nomes válidos e substitui seus valores usando o dicionário fornecido. Ela trata as chaves duplas transformando-as em chaves simples após a substituição dos dados para evitar processamento recursivo.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p10_modelo",
+  "rodada": 1,
+  "tokens": 453,
+  "segundos": 26.0
+ },
+ {
+  "resposta": "```javascript\nclass FilaPrioridade {\n  #items = [];\n\n  get tamanho() {\n    return this.#items.length;\n  }\n\n  inserir(valor, prioridade) {\n    this.#items.push({ valor, prioridade });\n    // Sort by priority descending, then by insertion order (stable sort)\n    this.#items.sort((a, b) => b.prioridade - a.prioridade);\n  }\n\n  retirar() {\n    if (this.#items.length === 0) {\n      return undefined;\n    }\n    const firstItem = this.#items.shift();\n    return firstItem.valor;\n  }\n}\n```\n\nA classe utiliza um array interno para armazenar objetos contendo o valor e a prioridade, ordenando-os a cada inserção para garantir que o item de maior prioridade esteja sempre no início. O método `retirar` remove o primeiro elemento do array, garantindo a ordem de chegada para prioridades iguais devido à estabilidade da ordenação.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p11_fila",
+  "rodada": 1,
+  "tokens": 228,
+  "segundos": 13.2
+ },
+ {
+  "resposta": "```javascript\nfunction lerConsulta(texto) {\n  const result = {};\n  if (!texto) {\n    return result;\n  }\n\n  // Remove the leading '?' if it exists\n  let query = texto;\n  if (query.startsWith('?')) {\n    query = query.substring(1);\n  }\n\n  const pairs = query.split('&');\n\n  for (const pair of pairs) {\n    if (!pair) continue;\n\n    // Split only at the first '='\n    const [rawKey, ...rawValueParts] = pair.split('=');\n    \n    // Decode keys and values, replacing '+' with space\n    const key = decodeURIComponent(rawKey.replace(/\\+/g, ' '));\n    const value = decodeURIComponent(rawValueParts.join('=').replace(/\\+/g, ' '));\n\n    if (result.hasOwnProperty(key)) {\n      // If key exists and is not an array, convert to array\n      if (!Array.isArray(result[key])) {\n        result[key] = [result[key]];\n      }\n      result[key].push(value);\n    } else {\n      result[key] = value;\n    }\n  }\n\n  return result;\n}\n```\n\nA função processa a string de consulta, tratando chaves repetidas como arrays e decodificando caracteres especiais. Ela garante que apenas o primeiro sinal de igual seja usado como separador entre chave e valor.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p12_consulta",
+  "rodada": 1,
+  "tokens": 321,
+  "segundos": 18.6
+ },
+ {
+  "resposta": "```javascript\nfunction diferenca(antes, depois) {\n  const adicionadas = [];\n  const removidas = [];\n  const alteradas = [];\n\n  const chavesAntes = Object.keys(antes).sort();\n  const chavesDepois = Object.keys(depois).sort();\n\n  // Identify removed and altered\n  for (const chave of chavesAntes) {\n    if (!(chave in depois)) {\n      removidas.push(chave);\n    } else if (!Object.is(antes[chave], depois[chave])) {\n      alteradas.push(chave);\n    }\n  }\n\n  // Identify added\n  for (const chave of chavesDepois) {\n    if (!(chave in antes)) {\n      adicionadas.push(chave);\n    }\n  }\n\n  // Ensure all arrays are sorted alphabetically\n  adicionadas.sort();\n  alteradas.sort();\n  removidas.sort();\n\n  return {\n    adicionadas,\n    removidas,\n    alteradas\n  };\n}\n```\n\nA função percorre as chaves dos dois objetos para identificar inclusões, exclusões e mudanças de valor usando `Object.is`. Os resultados são organizados em arrays e ordenados alfabeticamente conforme solicitado.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p13_diferenca",
+  "rodada": 1,
+  "tokens": 283,
+  "segundos": 16.4
+ },
+ {
+  "resposta": "```javascript\nfunction ordenarPor(lista, ...chaves) {\n  const sortedList = [...lista];\n\n  sortedList.sort((a, b, indexA, indexB) => {\n    for (let i = 0; i < chaves.length; i++) {\n      const chave = chaves[i];\n      const isDescending = chave.startsWith('-');\n      const keyName = isDescending ? chave.slice(1) : chave;\n\n      const valA = a[keyName];\n      const valB = b[keyName];\n\n      if (valA === valB) {\n        continue;\n      }\n\n      let comparison = 0;\n      if (valA < valB) {\n        comparison = -1;\n      } else if (valA > valB) {\n        comparison = 1;\n      }\n\n      return isDescending ? -comparison : comparison;\n    }\n    return 0;\n  });\n\n  // Note: Array.prototype.sort() is stable in modern engines, \n  // preserving original order for ties.\n  return sortedList;\n}\n```\n\nA função cria uma cópia da lista e utiliza o método `sort` para comparar os objetos baseando-se nas chaves fornecidas, tratando o prefixo '-' para inverter a ordem. O uso de `[...lista]` garante que o array original não seja modificado.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p14_ordenar",
+  "rodada": 1,
+  "tokens": 308,
+  "segundos": 17.6
+ },
+ {
+  "resposta": "```javascript\nfunction comLimite(promessa, ms) {\n  let timeoutId;\n\n  const timeoutPromise = new Promise((_, reject) => {\n    timeoutId = setTimeout(() => {\n      reject(new Error('tempo esgotado'));\n    }, ms);\n  });\n\n  return Promise.race([promessa, timeoutPromise]).finally(() => {\n    if (timeoutId) {\n      clearTimeout(timeoutId);\n    }\n  });\n}\n```\n\nA função utiliza `Promise.race` para competir entre a promessa original e um temporizador, garantindo que o processo não fique pendente caso o tempo expire. O `finally` garante que o `clearTimeout` seja executado para liberar recursos assim que qualquer uma das promessas for resolvida ou rejeitada.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p15_limite",
+  "rodada": 1,
+  "tokens": 173,
+  "segundos": 10.2
+ },
+ {
+  "resposta": "```javascript\nasync function emSerie(funcoes) {\n  const resultados = [];\n  let resultadoAnterior = undefined;\n\n  for (const funcao of funcoes) {\n    try {\n      // Execute the function and wait for its result\n      resultadoAnterior = await funcao(resultadoAnterior);\n      resultados.push(resultadoAnterior);\n    } catch (erro) {\n      // If any function fails, the entire promise rejects immediately\n      throw erro;\n    }\n  }\n\n  return resultados;\n}\n```\n\nA função percorre o array de funções sequencialmente, aguardando a conclusão de cada uma antes de iniciar a próxima e passando o resultado anterior como argumento. Ela utiliza um bloco try-catch para garantir que qualquer erro interrompa a execução e rejeite a Promise principal.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p16_serie",
+  "rodada": 1,
+  "tokens": 175,
+  "segundos": 10.6
+ },
+ {
+  "resposta": "```javascript\nfunction truncar(texto, max) {\n  if (texto.length <= max) {\n    return texto;\n  }\n\n  // Try to find the longest prefix of whole words that fits within max - 3 (for '...')\n  let limit = max - 3;\n  let lastSpace = -1;\n  let bestPrefix = \"\";\n\n  // Check if the first word itself is longer than the limit\n  const firstSpace = texto.indexOf(' ');\n  if (firstSpace === -1 || firstSpace > limit) {\n    // If the first word is too long, truncate it at the limit\n    return texto.substring(0, limit) + '…';\n  }\n\n  // Iterate to find the last complete word that fits\n  for (let i = 0; i <= limit; i++) {\n    if (texto[i] === ' ' && i !== 0) {\n      lastSpace = i;\n    }\n  }\n\n  if (lastSpace !== -1) {\n    bestPrefix = texto.substring(0, lastSpace);\n    return bestPrefix + '…';\n  }\n\n  // Fallback: if no space was found but we are here, it means the first word was too long\n  return texto.substring(0, limit) + '…';\n}\n```\n\nA função identifica o maior prefixo de palavras inteiras que cabe no limite subtraindo os três caracteres do sufixo '…'. Caso a primeira palavra já exceda esse limite, ela realiza o corte parcial conforme solicitado.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p17_truncar",
+  "rodada": 1,
+  "tokens": 343,
+  "segundos": 19.7
+ },
+ {
+  "resposta": "```javascript\nfunction iguais(a, b) {\n  // Handle NaN equality\n  if (Number.isNaN(a) && Number.isNaN(b)) {\n    return true;\n  }\n\n  // Strict equality for primitives\n  if (a === b) {\n    return true;\n  }\n\n  // Ensure types are identical and not null\n  if (typeof a !== typeof b || a === null || b === null) {\n    return false;\n  }\n\n  // Handle Arrays\n  if (Array.isArray(a) && Array.isArray(b)) {\n    if (a.length !== b.length) {\n      return false;\n    }\n    for (let i = 0; i < a.length; i++) {\n      if (!iguais(a[i], b[i])) {\n        return false;\n      }\n    }\n    return true;\n  }\n\n  // Handle Objects (ensure not arrays, as typeof [] is 'object')\n  if (typeof a === 'object' && !Array.isArray(a) && !Array.isArray(b)) {\n    const keysA = Object.keys(a);\n    const keysB = Object.keys(b);\n\n    if (keysA.length !== keysB.length) {\n      return false;\n    }\n\n    for (const key of keysA) {\n      // Check if key exists in both (handles undefined vs missing)\n      if (!Object.prototype.hasOwnProperty.call(b, key)) {\n        return false;\n      }\n      if (!iguais(a[key], b[key])) {\n        return false;\n      }\n    }\n    return true;\n  }\n\n  return false;\n}\n```\n\nA função realiza uma comparação profunda recursiva, tratando especificamente a igualdade de `NaN`, a distinção entre arrays e objetos, e a diferenciação entre chaves ausentes e valores `undefined`.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p18_iguais",
+  "rodada": 1,
+  "tokens": 431,
+  "segundos": 24.2
+ },
+ {
+  "resposta": "```javascript\nfunction forCamel(valor) {\n  if (Array.isArray(valor)) {\n    return valor.map(item => forCamel(item));\n  }\n\n  if (valor !== null && typeof valor === 'object') {\n    const newObj = {};\n    for (const key in valor) {\n      if (Object.prototype.hasOwnProperty.call(valor, key)) {\n        const newKey = key.replace(/_([a-z])/g, (match, letter) => {\n          return letter.toUpperCase();\n        });\n        newObj[newKey] = forCamel(valor[key]);\n      }\n    }\n    return newObj;\n  }\n\n  return valor;\n}\n```\n\nA função percorre recursivamente objetos e arrays, utilizando uma expressão regular para converter sublinhados seguidos de letras em camelCase, preservando o valor original. Ela garante a imutabilidade do objeto de entrada ao criar novas estruturas durante a recursão.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p19_camel",
+  "rodada": 1,
+  "tokens": 217,
+  "segundos": 12.5
+ },
+ {
+  "resposta": "```javascript\nfunction faixa(inicio, fim, passo = 1) {\n  if (passo === 0) {\n    throw new RangeError(\"Step cannot be zero\");\n  }\n\n  const result = [];\n  let current = inicio;\n\n  if (passo > 0) {\n    while (current < fim) {\n      result.push(current);\n      current += passo;\n    }\n  } else {\n    while (current > fim) {\n      result.push(current);\n      current += passo;\n    }\n  }\n\n  return result;\n}\n```\n\nA função gera um array iterando a partir de `inicio` até o limite `fim`, tratando direções positivas e negativas baseadas no sinal do `passo`. Ela valida o erro de passo zero e retorna um array vazio caso a direção do passo seja oposta ao objetivo.",
+  "tentativas": 1,
+  "config": "Matuta Gemma Rust sem limite de formato",
+  "tarefa": "p20_faixa",
+  "rodada": 1,
+  "tokens": 194,
+  "segundos": 11.1
+ }
+]

@@ -1,5 +1,7 @@
 # Pendências
 
+> Este documento descreve a versão anterior do Matuta, feita sobre o Qwen3.5 9B. Os números da versão atual, sobre o Gemma 4 12B, estão no [README](README.md).
+
 Atualizado em 27/12/2026.
 
 ## No Mac

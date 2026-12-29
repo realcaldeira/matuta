@@ -4,7 +4,8 @@
 Uso:
   python3 scripts/instalar.py
 
-Baixa o qwen3.5:9b-q4_K_M (6,6 GB) se ainda não estiver no Ollama.
+Baixa o Gemma 4 12B em GGUF Q4_K_M (7,1 GB) do Hugging Face, se ainda não estiver no Ollama.
+Durante a criação do modelo o disco precisa de cerca de 15 GB livres. O arquivo baixado é apagado no fim.
 
 Com o Rust e o llama.cpp do Homebrew instalados, compila também o motor do /motor rust.
 
@@ -23,11 +24,13 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 OLLAMA = "/usr/local/bin/ollama" if Path("/usr/local/bin/ollama").exists() else "ollama"
 MODELOS = Path(os.environ.get("OLLAMA_MODELS", Path.home() / ".ollama" / "models"))
-PASTA_MENU = Path.home() / "Library" / "Application Support" / "QwenPTCodigo"
+PASTA_MENU = Path.home() / "Library" / "Application Support" / "MatutaGemma"
 BIN = Path.home() / ".local" / "bin"
-BASE = "qwen3.5:9b-q4_K_M"
-PERFIL = "qwen3.5-pt-codigo"
-AUXILIAR = Path.home() / ".cache" / "matuta" / "Qwen3.5-0.8B-Q4_K_M.gguf"
+BASE = "gemma4-gguf:12b-q4_K_M"
+PERFIL = "matuta-gemma"
+PESOS = "gemma-4-12b-it-Q4_K_M.gguf"
+ENDERECO = "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/main/" + PESOS
+SHA256 = "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42"
 
 
 def ollama(*args, **kw):
@@ -38,12 +41,33 @@ def existe(modelo):
     return ollama("show", modelo, capture_output=True).returncode == 0
 
 
+def assinatura(arquivo):
+    conta = hashlib.sha256()
+    with open(arquivo, "rb") as f:
+        while pedaco := f.read(1 << 22):
+            conta.update(pedaco)
+    return conta.hexdigest()
+
+
 def baixar(modelo):
+    """Baixa os pesos, confere a assinatura e cria o modelo base no Ollama. Um download parado continua de onde estava."""
     if existe(modelo):
-        print(f"• {modelo} já está baixado")
-    else:
-        print(f"• baixando {modelo}…")
-        ollama("pull", modelo, check=True)
+        print(f"• {modelo} já está no Ollama")
+        return
+    pasta = Path.home() / ".cache" / "matuta"
+    pasta.mkdir(parents=True, exist_ok=True)
+    arquivo = pasta / PESOS
+    if not (arquivo.exists() and assinatura(arquivo) == SHA256):
+        print(f"• baixando {PESOS} (7,1 GB)…")
+        subprocess.run(["curl", "-fL", "--retry", "4", "-C", "-", "-o", str(arquivo), ENDERECO], check=True)
+        if assinatura(arquivo) != SHA256:
+            arquivo.unlink()
+            sys.exit("O arquivo baixado não confere com o esperado. Ele foi apagado. Rode o instalador de novo.")
+    modelfile = pasta / "Modelfile.base"
+    modelfile.write_text(f"FROM {arquivo}\n", encoding="utf-8")
+    criar(modelo, modelfile)
+    arquivo.unlink()
+    modelfile.unlink()
 
 
 def criar(nome, modelfile):
@@ -65,7 +89,7 @@ def achar_manifesto(nome):
 def tirar_renderer(nome):
     """Remove o montador de prompt interno do perfil, para o TEMPLATE do Modelfile valer.
 
-    O qwen3.5 vem com "renderer": "qwen3.5" na configuração. Enquanto esse campo existe, o Ollama
+    O gemma4 vem com "renderer": "gemma4" na configuração. Enquanto esse campo existe, o Ollama
     monta o prompt em código e ignora o TEMPLATE, e o Modelfile não tem como desligar isso
     (RENDERER none é recusado). Por isso a configuração é regravada sem o campo. Só o perfil
     derivado muda. O modelo original e os pesos ficam como estão.
@@ -114,7 +138,7 @@ def nosso(arquivo, marca):
 def instalar_atalhos():
     """Instala `ollama` e `ia`. O que já estava no lugar e não é daqui fica guardado, com .antes no nome."""
     for origem, modo, marca in ((RAIZ / "menu" / "ollama", 0o700, "# Menu local somente para a conversa interativa"),
-                                (RAIZ / "bin" / "ia", 0o755, '"""ia: conversa com o Qwen3.5 9B local')):
+                                (RAIZ / "bin" / "ia", 0o755, '"""ia: conversa com o')):
         destino = BIN / origem.name
         if (destino.exists() or destino.is_symlink()) and not nosso(destino, marca):
             guardado, n = destino.with_name(destino.name + ".antes"), 1
@@ -139,8 +163,6 @@ def instalar_motor():
             print("• motor Rust não instalado: a compilação falhou\n" + proc.stderr[-600:])
             return
         copiar(binario, PASTA_MENU / "matuta", 0o700)
-    if not AUXILIAR.exists():
-        print(f"  Para usar /motor rust, falta o modelo auxiliar em {AUXILIAR}")
 
 
 def main():

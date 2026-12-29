@@ -1,4 +1,4 @@
-"""Consulta o Qwen local com trechos do projeto e saída opcional dos testes."""
+"""Consulta o modelo local com trechos do projeto e saída opcional dos testes."""
 import argparse
 import ast
 import codecs
@@ -25,7 +25,7 @@ import urllib.error
 import urllib.request
 import warnings
 
-MODELO = "qwen3.5-pt-codigo"
+MODELO = "matuta-gemma"
 OLLAMA = "http://127.0.0.1:11434"
 IGNORAR = {"build", "dist", "node_modules", "vendor", "venv", "target", "__pycache__", "Pods"}
 EXT = set(".py .js .mjs .cjs .jsx .ts .tsx .vue .svelte .go .rs .c .h .cpp .hpp .java .kt .rb .php .cs .swift .m .sql .sh .html .css .scss .dart .scala .lua .md .ex .exs .zig .r .jl .pl".split())
@@ -1157,21 +1157,20 @@ def resolver_com_exemplos(pedir, pedido, exemplos, foco, tentativas, autorizar, 
     return dict(melhor, tentativas=tentativas)
 
 
-PASTA_MENU = Path.home() / "Library" / "Application Support" / "QwenPTCodigo"
-PREFS = (PASTA_MENU if (PASTA_MENU / "codigo.py").is_file() else Path(__file__).parent) / "preferencias-qwen.json"
-# Temperatura "auto": baixa sem raciocínio, em que acertou mais código, e a recomendada pelo Qwen com ele,
+PASTA_MENU = Path.home() / "Library" / "Application Support" / "MatutaGemma"
+PREFS = (PASTA_MENU if (PASTA_MENU / "codigo.py").is_file() else Path(__file__).parent) / "preferencias.json"
+# Temperatura "auto": baixa sem raciocínio, em que acertou mais código, e uma mais alta com ele,
 # porque o raciocínio com temperatura muito baixa tende a entrar em repetição.
 AUTO = {False: 0.2, True: 0.6}
 # Para sugerir casos vale variar. Com temperatura baixa o modelo repetia o mesmo caso até o limite.
 OPCOES_DOS_CASOS = dict(temperature=0.6, presence_penalty=1.0, num_predict=900)
 OPCOES_DA_LEITURA = dict(temperature=0, num_predict=150)
 BINARIO = Path(__file__).with_name("matuta")
-AUXILIAR = Path.home() / ".cache" / "matuta" / "Qwen3.5-0.8B-Q4_K_M.gguf"
 
 
 def motor_padrao():
-    """O Rust, se o instalador deixou o motor e o modelo auxiliar no lugar. As medidas estão em docs/estudo.md."""
-    return "rust" if BINARIO.is_file() and AUXILIAR.is_file() else "ollama"
+    """O Ollama. Com o Gemma, o motor Rust mediu a mesma velocidade, então só entra com /motor rust. As medidas estão no README."""
+    return "ollama"
 
 
 PADRAO = dict(memoria="auto", idioma="pt-br", foco="geral", estilo="equilibrado", temperatura="auto",
@@ -1237,7 +1236,7 @@ def gravar(prefs):
 
 
 def painel(prefs):
-    print("\n  QWEN  •  " + MODELO + "  |  Local")
+    print("\n  MATUTA  •  " + MODELO + "  |  Local")
     print("  Revisão automática " + ("ativada" if prefs["revisao"] == "sim" else "desativada") + "  •  /config para ver as opções\n")
     for k, nome in NOMES.items():
         print(f"  /{k:<12} {str(prefs[k]):<14} " + ("auto · 0 a 1" if k == "temperatura" else " · ".join(map(str,ESCOLHAS[k]))))
@@ -1245,7 +1244,7 @@ def painel(prefs):
   Semente -1 usa a escolha do Ollama. A revisão verifica respostas com código.
   Com /pensar sim o raciocínio aparece antes da resposta, em português. Com auto, só em conta e dedução.
   /motor rust responde mais rápido, fora do Ollama, e é o padrão quando está instalado. Se ele falhar, o Ollama assume.
-  /memoria economica usa o Rust sem o auxiliar e limita o contexto a 4096 tokens.
+  /memoria economica limita o contexto a 4096 tokens.
   Altere uma opção com /foco javascript ou /idioma pt-br
   /salvar    /aplicar    /padrao    /limpar    /sair
   /arquivo caminho   /buscar termo   /teste comando   /anexos   /descartar
@@ -1321,9 +1320,10 @@ REPETIU = "token repeat limit"  # o erro do Ollama quando o modelo fica repetind
 
 
 MODELOS = Path(os.environ.get("OLLAMA_MODELS") or Path.home() / ".ollama" / "models")
-PENSAR_LIGADO = "<think>\nCerto, vou pensar em português do Brasil, passo a passo.\n\nPrimeiro,"
-PENSAR_DESLIGADO = "<think>\n\n</think>\n\n"
-FIM_DO_RACIOCINIO = "</think>"
+PENSAR_LIGADO = "<|channel>thought\nCerto, vou pensar em português do Brasil, passo a passo.\n\nPrimeiro,"
+PENSAR_DESLIGADO = "<|channel>thought\n<channel|>"
+# O perfil abre o raciocínio em português, e aí o Ollama não o separa: ele chega junto da resposta, até esta marca.
+FIM_DO_RACIOCINIO = "<channel|>"
 
 
 class MotorFalhou(Exception):
@@ -1369,8 +1369,10 @@ def montar_prompt(mensagens, pensar, sistema):
         else:
             juntas.append([m["role"], m["content"]])
     todas = [("system", "\n\n".join(sistemas) or sistema), *juntas]
-    return ("".join(f"<|im_start|>{papel}\n{texto}<|im_end|>\n" for papel, texto in todas),
-            "<|im_start|>assistant\n" + (PENSAR_LIGADO if pensar else PENSAR_DESLIGADO))
+    if pensar:
+        todas[0] = ("system", "<|think|>\n" + todas[0][1])
+    return ("".join(f"<|turn>{'model' if papel == 'assistant' else papel}\n{texto}<turn|>\n" for papel, texto in todas),
+            "<|turn>model\n" + (PENSAR_LIGADO if pensar else PENSAR_DESLIGADO))
 
 
 def gramatica(formato):
@@ -1421,7 +1423,10 @@ class Separador:
                 self._sair(antes.rstrip())
                 self.tipo, self.espera = "content", depois
             else:  # espaços e um pedaço da marca de fim esperam o que vem depois
-                pronto = re.sub(r"\s*(?:<(?:/(?:t(?:h(?:i(?:n(?:k)?)?)?)?)?)?)?$", "", antes) if not fim else antes
+                pronto = antes
+                if not fim:
+                    pedaco = next((n for n in range(len(FIM_DO_RACIOCINIO) - 1, 0, -1) if antes.endswith(FIM_DO_RACIOCINIO[:n])), 0)
+                    pronto = antes[:len(antes) - pedaco].rstrip()
                 self.espera = antes[len(pronto):]
                 return self._sair(pronto)
         if not self.juntos["content"] and self.juntos["thinking"]:
@@ -1441,20 +1446,15 @@ class Motor:
         self.processo, self.sobra, self.perfil = None, b"", None
 
     def abrir(self):
-        required = [(BINARIO, "não foi instalado")]
-        if not self.compact:
-            required.append((AUXILIAR, "está sem o modelo auxiliar"))
-        for arquivo, falta in required:
-            if not arquivo.is_file():
-                raise MotorFalhou(falta)
+        if not BINARIO.is_file():
+            raise MotorFalhou("não foi instalado")
         if self.falha:
             raise MotorFalhou(self.falha)
         self.perfil = ler_perfil()
         liberar_ollama()
         try:  # em outra sessão, para o Ctrl+C do terminal chegar só ao menu
-            draft = [] if self.compact else ["--draft", AUXILIAR]
             self.processo = subprocess.Popen(
-                [BINARIO, self.perfil[0], "--serve", str(self.OCIOSO), *draft], bufsize=0,
+                [BINARIO, self.perfil[0], "--serve", str(self.OCIOSO)], bufsize=0,
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
         except OSError as e:
             raise MotorFalhou(f"não abriu ({e.strerror})") from None
@@ -1572,19 +1572,40 @@ class Interrompida(KeyboardInterrupt):
         self.parcial = parcial
 
 
-def juntar_trechos(fluxo, ao_vivo):
+def separar_pensamento(obj):
+    """Separa, de uma resposta inteira, o raciocínio que o Ollama entregou junto com ela."""
+    mensagem = obj.get("message") or {}
+    if mensagem.get("thinking") or "content" not in mensagem:
+        return obj
+    separador = Separador(True, lambda tipo, trecho: None)
+    separador.receber(mensagem["content"], fim=True)
+    return dict(obj, message=separador.juntos)
+
+
+def juntar_trechos(fluxo, ao_vivo, pensar=False):
     """Lê a resposta aos pedaços, entrega cada um e devolve o mesmo objeto que chegaria inteiro."""
     juntos = dict(thinking="", content="")
+    separador = Separador(True, ao_vivo) if pensar else None
     for linha in fluxo:
         obj = json.loads(linha)
         if "error" in obj:
             return obj
+        mensagem = obj.get("message") or {}
+        if mensagem.get("thinking"):
+            separador = None  # o Ollama já está separando
         for tipo in juntos:
-            trecho = (obj.get("message") or {}).get(tipo)
-            if trecho:
+            trecho = mensagem.get(tipo)
+            if not trecho:
+                continue
+            if separador and tipo == "content":
+                separador.receber(trecho)
+            else:
                 juntos[tipo] += trecho
                 ao_vivo(tipo, trecho)
         if obj.get("done"):
+            if separador:
+                separador.receber("", fim=True)
+                juntos = separador.juntos
             return dict(obj, message=juntos)
     raise ValueError(PAROU_NO_MEIO)
 
@@ -1621,7 +1642,9 @@ def consultar(mensagens, pensar, opcoes, limite=300, ao_vivo=None, formato=None)
     local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         with local.open(req, timeout=limite) as fluxo:
-            obj = juntar_trechos(fluxo, ao_vivo) if ao_vivo else json.load(fluxo)
+            obj = juntar_trechos(fluxo, ao_vivo, pensar) if ao_vivo else json.load(fluxo)
+            if pensar and not ao_vivo:
+                obj = separar_pensamento(obj)
     except urllib.error.HTTPError as e:
         with e:
             corpo = e.read()
@@ -1657,7 +1680,7 @@ def solicitar(mensagens, pensar, opcoes, ao_vivo=False, formato=None):
             if not espera[tipo].strip():
                 return  # só espaços até aqui: o rótulo espera a primeira palavra
             trecho = (abrir_raciocinio(espera[tipo]) if tipo == "thinking"
-                      else ("\n\n" if comecou else "") + "Qwen › " + espera[tipo].lstrip())
+                      else ("\n\n" if comecou else "") + "Matuta › " + espera[tipo].lstrip())
             comecou.append(tipo)
         print(trecho, end="", flush=True)
     try:
@@ -1794,9 +1817,9 @@ def instrucoes(prefs, pedido):
     idioma = {"pt-br":"português brasileiro","inglês":"inglês","espanhol":"espanhol"}[prefs["idioma"]]
     extras = []
     if prefs["idioma"] != "pt-br":
-        extras.append(f"O usuário escolheu {idioma}. Use esse idioma em toda a prosa e nos comentários.")
+        extras.append(f"O usuário escolheu {idioma}. Use esse idioma em toda a prosa. No código, comentários e nomes novos ficam em inglês.")
     elif not re.search(r'(?i)(só|apenas|somente) (o |a )?(código|consulta sql|sql)|code only', pedido):
-        extras.append("O idioma selecionado é pt-BR. Responda integralmente em português brasileiro, inclusive títulos e comentários, mesmo para perguntas em inglês. Preserve a sintaxe, as APIs e identificadores do projeto.")
+        extras.append("O idioma selecionado é pt-BR. Responda em português brasileiro, inclusive títulos, mesmo para perguntas em inglês. No código, comentários e nomes novos ficam em inglês. Preserve a sintaxe e as APIs, e copie letra por letra, sem traduzir, os nomes que o pedido ou o projeto já trazem.")
     topics = expertise(prefs, pedido)
     extras.extend(EXPERTS[name][1] for name in topics)
     if "java" in topics:
@@ -2198,7 +2221,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
     if prefs["revisao"] == "sim" and not conferir:
         etapa = pedido_de_revisao(pedido, resposta, cortada)
         if etapa:
-            print("Revisando o código com o mesmo Qwen…", flush=True)
+            print("Revisando o código com o mesmo modelo…", flush=True)
             try:
                 revisada, incompleta = solicitar(mensagens + [dict(role="user",content=etapa)],
                                                   False, dict(opcoes,temperature=0.2))
@@ -2214,7 +2237,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
                              False, dict(opcoes, temperature=0.0))
         resposta = verify_answer(resposta, topics, prefs["estilo"] == "só código", retry if prefs["tentativas"] > 1 else None, pedido)
     if not ao_vivo:
-        print("Qwen ›", resposta)
+        print("Matuta ›", resposta)
     if not resposta.strip():
         raise ValueError("Resposta incompleta. Experimente /pensar não, aumente /limite ou divida a pergunta.")
     if cortada and exemplos:

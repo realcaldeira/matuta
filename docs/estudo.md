@@ -1,5 +1,7 @@
 # O estudo
 
+> Este documento descreve a versão anterior do Matuta, feita sobre o Qwen3.5 9B. Os números da versão atual, sobre o Gemma 4 12B, estão no [README](../README.md).
+
 O que testei e o que deu. Cada linha leva ao método e aos números.
 
 | O que testei | O que deu |

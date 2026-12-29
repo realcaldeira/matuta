@@ -189,10 +189,10 @@ fn chat_prompt(request: &str, plain: bool) -> String {
             .split("\"\"\"")
             .next()
             .unwrap();
-        format!("<|im_start|>system\n{text}<|im_end|>\n")
+        format!("<|turn>system\n{text}<turn|>\n")
     };
     format!(
-        "{system}<|im_start|>user\n{request}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+        "{system}<|turn>user\n{request}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"
     )
 }
 
@@ -613,7 +613,7 @@ impl Engine {
         let count = tokens.len();
         let base = checkpoint.prefix.len();
         let vocab = unsafe { llama_model_get_vocab(self.model) };
-        let stop = self.tokenize("<|im_start|>", false);
+        let stop = self.tokenize("<|turn>", false);
         let ends =
             |token| unsafe { llama_vocab_is_eog(vocab, token) } || (stop.len() == 1 && stop[0] == token);
         let mut sampler = self.sampler(request);
@@ -964,9 +964,9 @@ fn context_grows_to_fit_prompt_and_output() {
 #[test]
 fn plain_prompt_has_no_system_message() {
     let plain = chat_prompt("oi", true);
-    assert!(plain.starts_with("<|im_start|>user\noi<|im_end|>\n"));
+    assert!(plain.starts_with("<|turn>user\noi<turn|>\n"));
     let full = chat_prompt("oi", false);
-    assert!(full.starts_with("<|im_start|>system\n") && full.ends_with(&plain));
+    assert!(full.starts_with("<|turn>system\n") && full.ends_with(&plain));
 }
 
 #[test]
