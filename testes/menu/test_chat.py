@@ -240,6 +240,22 @@ class Answer(unittest.TestCase):
         _, _, seen = self.ask("R$ 50 caiu 30% e depois subiu 30%. Quanto vale?")
         self.assertTrue(seen[0][1])
 
+    def test_failed_check_is_fixed_with_the_same_reasoning_choice(self):
+        broken, fixed = "```js\nconst x = ;\n```", "```js\nfunction soma(a, b) { return a + b; }\n```"
+        for choice, effort in ((False, "baixo"), (True, "alto")):
+            with self.subTest(effort=effort):
+                replies, seen = iter((broken, fixed)), []
+
+                def fake(messages, thinking, options, limite=300, ao_vivo=None, formato=None):
+                    seen.append(thinking)
+                    text = next(replies)
+                    ao_vivo("content", text)
+                    return dict(message=dict(thinking="", content=text), done_reason="stop")
+                with mock.patch.object(menu, "consultar", fake), mock.patch.object(menu, "verify_answer",
+                        lambda answer, topics, raw, retry, request: retry("Corrija")[0]):
+                    result = chat.answer([], "Escreva em JavaScript a função soma(a, b).", dict(menu.PADRAO), lambda e: None, lambda: False, effort)
+                self.assertEqual((result["content"], seen), (fixed, [choice, choice]))
+
     def test_stop_keeps_what_was_written(self):
         count = iter((False, True, True))
         result, _, _ = self.ask("conta", pieces=(("content", "um "), ("content", "dois")), stopped=lambda: next(count))

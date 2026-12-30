@@ -156,6 +156,25 @@ class Specialization(unittest.TestCase):
         self.assertIn("SyntaxError", call.call_args.args[0][-1]["content"])
 
 
+    def test_menu_fixes_with_the_same_reasoning_choice(self):
+        invalid, valid = "```javascript\nconst value = ;\n```", "```javascript\nconst value = 1;\n```"
+        for choice, thinking in (("não", False), ("sim", True)):
+            with self.subTest(pensar=choice), mock.patch.object(menu, "MOTOR", menu.Motor()), \
+                    mock.patch.object(menu, "solicitar", side_effect=[(invalid, False), (valid, False)]) as call, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                menu.conversar([], "Crie uma constante em JavaScript", dict(menu.PADRAO, pensar=choice))
+            self.assertEqual([c.args[1] for c in call.call_args_list], [thinking, thinking])
+
+    def test_single_request_fixes_with_the_same_reasoning_choice(self):
+        invalid, valid = "```javascript\nconst value = ;\n```", "```javascript\nconst value = 1;\n```"
+        for flags, thinking in (([], False), (["--pensar"], True)):
+            with self.subTest(flags=flags), mock.patch.object(menu.sys, "argv", ["codigo.py", *flags, "Crie uma constante em JavaScript"]), \
+                    mock.patch.object(menu, "consultar", return_value=dict(message=dict(content=invalid), done_reason="stop")) as first, \
+                    mock.patch.object(menu, "solicitar", return_value=(valid, False)) as again, contextlib.redirect_stdout(io.StringIO()) as out:
+                menu.main()
+            self.assertEqual((first.call_args.args[1], again.call_args.args[1]), (thinking, thinking))
+            self.assertIn(valid, out.getvalue())
+
     def conversar(self, pedido, resposta, exemplos=(), **prefs):
         history, saida = [], io.StringIO()
         with mock.patch.object(menu, "MOTOR", menu.Motor()), mock.patch.object(menu, "solicitar", return_value=(resposta, False)) as call, \
@@ -421,6 +440,78 @@ class PythonAndInlineVerification(unittest.TestCase):
             if cases and menu.isolamento_disponivel():
                 self.assertEqual(menu.executar_exemplos(tarefas_prova.GABARITO[tid], cases, ling, limite=5), [], (tid, cases))
         self.assertGreaterEqual(extracted_total, 10)
+
+    def test_inline_examples_accept_the_common_ways_to_write_them(self):
+        soma, dobro = "Escreva em Python a função soma(a, b). ", "Escreva em Python a função dobro(n). "
+        for request, expected in (
+                (soma + "soma(1, 2) deve dar 3.", "soma(1, 2) -> 3"),
+                (soma + "Exemplo: soma(1, 2) = 3", "soma(1, 2) -> 3"),
+                (soma + "soma(1, 2) == 3", "soma(1, 2) -> 3"),
+                (soma + "soma(1, 2) → 3", "soma(1, 2) -> 3"),
+                (soma + "soma(1, 2) deve retornar 3, e nada mais.", "soma(1, 2) -> 3"),
+                (soma + "`soma(1, 2)` retorna `3`", "soma(1, 2) -> 3"),
+                (soma + "soma(1, 2)  # 3", "soma(1, 2) -> 3"),
+                (soma + "soma('a', 2) levanta TypeError.", "soma('a', 2) -> erro TypeError"),
+                ("Crie em Python uma função chamada soma que recebe a e b. Ex.: soma(1, 2) -> 3", "soma(1, 2) -> 3"),
+                ("Preciso de uma função em Python: soma(a, b). soma(1, 2) dá 3.", "soma(1, 2) -> 3"),
+                ("Faça uma função em Python, soma(a, b), que soma. soma(1, 2) dá 3.", "soma(1, 2) -> 3"),
+                ('Complete em Python:\ndef soma(a, b):\n    """Soma.\n    >>> soma(1, 2)\n    3\n    """', "soma(1, 2) -> 3"),
+                (dobro + "Entrada: 4. Saída: 8.", "dobro(4) -> 8"),
+                (dobro + "\nassert dobro(4) == 8", "dobro(4) -> 8"),
+                (dobro + "dobro(0) é falso.", "dobro(0) -> False")):
+            with self.subTest(request=request):
+                self.assertEqual(menu.extract_inline_examples(request, "py"), [expected])
+        js = "Escreva em JavaScript a função soma(a, b). console.log(soma(1, 2)); // 3"
+        self.assertEqual(menu.extract_inline_examples(js, "js"), ["soma(1, 2) -> 3"])
+
+    def test_inline_examples_written_as_a_sentence(self):
+        roman, minutes = "Escreva em Python a função para_romano(n)", "Escreva em Python a função minutos(inicio, fim)"
+        for request, expected in (
+                (roman + ": 4 vira 'IV' e 1994 vira 'MCMXCIV'.", ["para_romano(4) -> 'IV'", "para_romano(1994) -> 'MCMXCIV'"]),
+                (minutes + ". De '23:30' a '00:15' são 45.", ["minutos('23:30', '00:15') -> 45"]),
+                (minutes + ": '10:00' e '10:05' dá 5.", ["minutos('10:00', '10:05') -> 5"]),
+                ("Escreva em Python a função comprimir(texto): 'aaabcc' vira 'a3bc2' e 'abc' fica 'abc'.",
+                 ["comprimir('aaabcc') -> 'a3bc2'", "comprimir('abc') -> 'abc'"])):
+            with self.subTest(request=request):
+                self.assertEqual(menu.extract_inline_examples(request, "py"), expected)
+        for request in ("Escreva em Python a função limitar(n). Acima de 100 vira 0.",
+                        "Escreva em Python a função nivel(n). Um número entre 1 e 5 vira 1.",
+                        "Escreva em Python a função chaves(dados), em que cada '_' vira '-'.",
+                        "Escreva em Python a função trocar(dados): 'nome_completo' vira 'nomeCompleto'.",
+                        "Escreva em Python a função nota(aluno, valor). Notas de 1 a 5 viram 'ruim' e de 6 a 9 dá 'bom'.",
+                        "Escreva em Python a função prazo(inicio, fim). O máximo entre '10:00' e '11:00' é 60."):
+            with self.subTest(request=request):
+                self.assertEqual(menu.extract_inline_examples(request, "py"), [])
+
+    def test_inline_examples_never_turn_prose_or_a_reported_bug_into_a_rule(self):
+        for request in ("Em Python, a função soma(a, b) está errada: soma(1, 2) devolve -1. Corrija.",
+                        "Corrija a função media(v) em Python. Hoje media([]) dá None, mas deveria dar 0.",
+                        "Por que em Python a função soma(a, b) faz soma(1, 2) = 12?",
+                        "Escreva em Python a função buscar(n). buscar(10) devolve 10 registros do banco.",
+                        "Escreva em Python a função dobrar(n). dobrar(3) devolve 2 vezes o número.",
+                        "Escreva em Python a função dado(n). dado(6) devolve 4, ou outro número de 1 a 6.",
+                        "Escreva em Python a função dado(n). dado(6) devolve 4 se der sorte.",
+                        "Escreva em Python a função preco(n). preco(2) dá 1.234,50.",
+                        "Escreva em Python a função taxa(n). taxa(2) dá 10%.",
+                        "Escreva em Python a função repetir(x, n). repetir(x, 2) devolve [x, x].",
+                        "Escreva em Python a função lista(n). lista(9) dá [1, 2, ..., 9].",
+                        "Escreva em Python a função soma(a, b), e não deixe soma(1, 2) virar 12."):
+            with self.subTest(request=request):
+                self.assertEqual(menu.extract_inline_examples(request, "py"), [])
+        fix = "Corrija em Python a função media(v): media([]) deve dar 0."
+        self.assertEqual(menu.extract_inline_examples(fix, "py"), ["media([]) -> 0"])
+
+    @unittest.skipUnless(menu.isolamento_disponivel(), "sem isolamento")
+    def test_rounded_example_does_not_accuse_the_exact_answer(self):
+        for ling, right, wrong in (("py", "def terco(n):\n    return n / 3", "def terco(n):\n    return n / 4"),
+                                   ("js", "function terco(n) { return n / 3; }", "function terco(n) { return n / 4; }")):
+            if ling == "js" and not shutil.which("node"):
+                continue
+            request = f"Escreva em {'Python' if ling == 'py' else 'JavaScript'} a função terco(n): terco(1) dá 0.33."
+            cases = menu.extract_inline_examples(request, ling)
+            self.assertEqual(len(cases), 1)
+            self.assertEqual(menu.executar_exemplos(right, cases, ling, limite=5), [])
+            self.assertNotEqual(menu.executar_exemplos(wrong, cases, ling, limite=5), [])
 
     @unittest.skipUnless(menu.isolamento_disponivel(), "sem isolamento")
     def test_verify_answer_catches_failing_inline_example_and_retries(self):

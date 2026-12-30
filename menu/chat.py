@@ -149,7 +149,7 @@ def answer(history, request, prefs, emit, stopped, effort="baixo"):
 
             def retry(diagnostic):
                 again = menu.consultar([*messages, dict(role="assistant", content=text["content"]), dict(role="user", content=diagnostic)],
-                                       True, dict(options, temperature=0.2), ao_vivo=quiet)
+                                       thinking, dict(options, temperature=0.2), ao_vivo=quiet)
                 return menu.texto_seguro(again["message"]["content"]), again.get("done_reason") == "length"
             checked = menu.verify_answer(text["content"], menu.expertise(prefs, request), prefs["estilo"] == "só código", retry, request)
             if checked != text["content"]:
