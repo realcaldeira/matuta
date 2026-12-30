@@ -1,6 +1,7 @@
 """Consulta o modelo local com trechos do projeto e saída opcional dos testes."""
 import argparse
 import ast
+import builtins
 import codecs
 import contextlib
 import functools
@@ -2301,57 +2302,213 @@ def _scan_balanced(text, start):
     return None, i
 
 
-def extract_inline_examples(request, ling):
-    """Extrai exemplos explícitos escritos pela própria pessoa no pedido (ex.: `soma(1, 2) dá 3`)."""
-    if ling not in ("py", "js", "ts") or AVISO_DOS_ANEXOS in request:
-        return []
-    text = request.partition(AVISO_DOS_ANEXOS)[0]
+RESULT = r"(?:d[aá]|devolve|retorna|vira|fica|produz|gera|resulta em)"
+MUST = r"(?:deve(?:ria|m)?|precisa|tem (?:que|de))\s+(?:dar|devolver|retornar|virar|produzir|gerar|resultar em|ser)"
+KIND = r"(?:(?:o|a|um|uma)\s+)?(?:(?:texto|string|lista|array|objeto|valor|n[uú]mero|dict|dicion[aá]rio)\s+)?"
+SHOWS = re.compile(rf"`?\)?;?\s*(?:(?:->|=>|→|===?|=)\s*|(?:#|//)\s*(?:->|=>|→)?\s*|(?:{RESULT}|é(?:\s+igual\s+a)?)\s+{KIND})")
+SHOULD = re.compile(rf"`?\)?;?\s*{MUST}\s+{KIND}")
+RAISES = re.compile(r"`?\s*(?:(?:deve(?:ria)?\s+)?(?:levant|lanç|dispar)(?:a|ar)|raises?|throws?)\s+(?:um\s+|uma\s+)?`?(\w*(?:Error|Exception))\b")
+REPORTS_A_BUG = re.compile(r"(?i)\b(?:corrij\w*|corrig\w*|consert\w*|arrum\w*|bugs?|est[aá]\s+(?:errad[oa]|dando|devolvendo|retornando))\b"
+                           r"|(?:^|[.!?:;\n]\s*)(?:hoje|atualmente|por\s?qu[eê])\b")
+MAY_REPORT_A_BUG = re.compile(r"(?i)\b(?:errad[oa]s?|hoje|atualmente|por\s?qu[eê])\b")  # só vale na frase do próprio exemplo
+ASKS_TO_ROUND = re.compile(r"(?i)\b(?:arredond\w*|trunc\w*|casas?\s+decima\w*|(?:\d+|uma|duas|tr[eê]s|quatro)\s+casas?)\b")
+SPOKEN = dict(verdadeiro=("True", "true"), falso=("False", "false"), true=("True", "true"), false=("False", "false"),
+              null=("None", "null"), none=("None", "null"))
+JS_GLOBALS = frozenset("true false null undefined NaN Infinity new Map Set Date Math Number String Array Object typeof async await return".split())
+
+
+def _is_literal(source, ling, functions=False):
+    """Diz se o trecho vale sozinho, sem nomes que só a pessoa conhece. Com `functions`, aceita lambda e arrow function."""
+    if "..." in source:
+        return False
+    if ling == "py":
+        try:
+            tree = ast.parse(source.strip(), mode="eval").body
+        except (SyntaxError, ValueError):
+            return False
+        if not functions:
+            try:
+                ast.literal_eval(tree)
+                return True
+            except (ValueError, TypeError):
+                return False
+        bound = {a.arg for n in ast.walk(tree) if isinstance(n, ast.Lambda) for a in n.args.args}
+        parts = [*tree.args, *(k.value for k in tree.keywords)] if isinstance(tree, ast.Call) else [tree]
+        return all(n.id in bound or hasattr(builtins, n.id) for part in parts for n in ast.walk(part) if isinstance(n, ast.Name))
+    bare = re.sub(TEXTO, "''", source)
+    bound = set(re.findall(r"([A-Za-z_$][\w$]*)\s*=>", bare)) if functions else set()
+    if functions:
+        bound.update(name for group in re.findall(r"\(([\w$,\s]*)\)\s*=>", bare) for name in re.findall(r"[\w$]+", group))
+    names = re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*)(?!\s*:)", re.sub(r"[A-Za-z_$][\w$]*\s*:", "", bare))
+    return all(name in JS_GLOBALS or name in bound for name in names)
+
+
+def _expected_at(text, start, ling):
+    """Lê o resultado escrito em `start`. Devolve o valor e onde ele termina, ou (None, start)."""
+    spoken = re.match(r"(?i)`?(verdadeiro|falso|true|false|null|none)\b`?", text[start:])
+    if spoken:
+        return SPOKEN[spoken[1].lower()][ling != "py"], start + spoken.end()
+    quoted = re.match(r"`([^`\n]+)`", text[start:])
+    if quoted:
+        value, end = _scan_balanced(quoted[1], 0)
+        return (value, start + quoted.end()) if value and not quoted[1][end:].strip() else (None, start)
+    value, end = _scan_balanced(text, start)
+    return (value, end) if value else (None, start)
+
+
+def _example_ends(text, end, name):
+    """O resultado acaba ali mesmo? `10 registros`, `1.234,50`, `10%` e `4, ou outro` não são o valor inteiro."""
+    rest = text[end:]
+    if re.match(r"`?\s*(?:$|\n)|`?\)?[.;:)!](?!\d)|`?\s+\(|`(?!\w)", rest):
+        return True
+    joined = re.match(r"`?(?:,\s+(?:e\s+)?|\s+e\s+)", rest)
+    if not joined or re.match(r",?\s*(?:ou|or|mas|por exemplo|se|quando)\b", rest):
+        return False
+    after = rest[joined.end():]
+    value, stop = _scan_balanced(after, 0)
+    if value:
+        return bool(re.match(rf"`?\s*(?:{RESULT}|->|→|=)", after[stop:]))
+    return "," in joined[0] or bool(re.match(rf"`?{re.escape(name)}\(|n[aã]o\b|nunca\b", after))
+
+
+def _example(call, expected, ling, exact=False):
+    """Um exemplo pronto para executar. Número com vírgula vale até a casa escrita: terco(1) dá 0.33.
+
+    Com `exact`, o pedido manda arredondar, e o resultado tem de sair igual ao escrito.
+    """
+    if not _is_literal(expected, ling):
+        return None
+    if exact:
+        return f"{call} -> {expected}"
+    if re.fullmatch(r"-?\d+\.\d+", expected):
+        places = len(expected.partition(".")[2])
+        call = f"round({call}, {places})" if ling == "py" else f"Number(Number({call}).toFixed({places}))"
+    elif any(float(n) * 1024 % 1 for n in re.findall(r"\d+\.\d+", re.sub(TEXTO, "", expected))):
+        return None
+    return f"{call} -> {expected}"
+
+
+def _function_in_request(text):
+    """O nome da função pedida e os parâmetros, ou (None, "")."""
     name = requested_js_function(text)
     if not name:
+        named = re.findall(rf"(?i)\bfun[cç][aã]o\s+(?:chamada|de nome|com (?:o )?nome)\s+`?{NOME}", text) or re.findall(
+            rf"(?i)\bfun[cç][aã]o\s+em\s+\w+\s*[:,]?\s*`?{NOME}\(", text) or re.findall(
+            rf"(?m)^\s*(?:export\s+)?(?:async\s+)?(?:def|function)\s+{NOME}\s*\(", text)
+        name = named[0] if len(set(named)) == 1 else None
+    if not name:
+        return None, ""
+    signature = re.search(rf"(?i)\b(?:fun[cç][aã]o|function|def)\s+(?:em\s+\w+\s*[:,]?\s*)?`?{re.escape(name)}\s*\(([^()]*)\)", text)
+    return name, signature[1].strip() if signature else ""
+
+
+TEXT_LIKE = re.compile(r"(?i)s|str|string|t|texto|frase|palavra|linha|nome")
+NUMBER_LIKE = re.compile(r"(?i)n|x|num|n[uú]mero|valor|inteiro|int|segundos|minutos|horas|dias|centavos|ano|idade")
+
+
+def _literal_before(text, end):
+    """Onde começa o texto entre aspas, a lista, o objeto ou o número que termina em `end`, ou None."""
+    before = text[:end]
+    if not before:
+        return None
+    if before[-1] in "'\"":
+        start = before.rfind(before[-1], 0, len(before) - 1)
+        return start if start == 0 or start > 0 and before[start - 1] in " :,(;\n" else None
+    if before[-1] in "]}":
+        opener, depth = "[" if before[-1] == "]" else "{", 0
+        for start in range(len(before) - 1, -1, -1):
+            depth += (before[start] == before[-1]) - (before[start] == opener)
+            if not depth:
+                return start
+        return None
+    number = re.search(r"(?<![\w.,/:%-])-?\d+(?:\.\d+)?$", before)
+    return number and number.start()
+
+
+def _bare_pairs(text, name, parameters, ling):
+    """Exemplos sem a chamada: `'ab' vira 'ba'`, `de '23:30' a '00:15' são 45` ou `Entrada: 4. Saída: 8`."""
+    names = [n.strip().partition(":")[0].strip() for n in parameters.split(",")]
+    if not all(re.fullmatch(r"\w+", n) for n in names):
+        return
+    alone, last = len(names) == 1, None
+    for match in re.finditer(r"(?i)\b(?:entrada|input)\s*:\s*", text) if alone else ():
+        given, end = _expected_at(text, match.end(), ling)
+        shown = given and re.match(r"(?i)[.;,]?\s*(?:sa[ií]da|output)\s*:\s*", text[end:])
+        if shown:
+            yield given, end + shown.end()
+    texts = TEXT_LIKE.fullmatch(names[0]) or re.search(
+        r"(?i)\b(?:recebe|converte|valida|transforma)\s+(?:um\s+texto|uma\s+string|uma\s+frase|uma\s+palavra|textos)\b", text)
+    numbers = NUMBER_LIKE.fullmatch(names[0]) or re.search(
+        r"(?i)\b(?:recebe|converte)\s+um\s+(?:int|inteiro|n[uú]mero|float)\b", text)
+    for match in re.finditer(rf"\s+(?:{RESULT}{'' if alone else '|s[aã]o|é'})\s+", text):
+        given, start, end = [], None, match.start()
+        while len(given) < len(names):
+            start = _literal_before(text, end)
+            if start is None:
+                break
+            given.insert(0, text[start:end])
+            joint = re.search(r",\s*$|\s+(?:a|e|com|at[eé]|por|para)\s+$", text[:start])
+            if len(given) < len(names):
+                if not joint:
+                    break
+                end = joint.start()
+        if start is None or len(given) < len(names):
+            continue
+        lead = text[:start]
+        if re.search(r"(?i)\bcada\b", re.split(r"[.;:\n]\s", lead)[-1]):
+            continue
+        number = any(g[-1].isdigit() for g in given)
+        chained = last is not None and re.fullmatch(r"`?(?:,\s+|,?\s+e\s+)(?:de\s+)?", text[last:start])
+        if alone and (number and not numbers or given[0][-1] in "'\"" and not texts):
+            continue
+        if (number or not alone) and not chained and not re.search(
+                r"(?:^|[:;(\n]\s*|\.\s+)$" if number else r"(?i)(?:^|[:;(\n]\s*|\.\s+|\b(?:de|com|para|como|exemplo)\s+)$", lead):
+            continue
+        last = _expected_at(text, match.end(), ling)[1]
+        yield ", ".join(given), match.end()
+
+
+def extract_inline_examples(request, ling):
+    """Os exemplos que a pessoa escreveu no pedido, como `soma(1, 2) dá 3`, prontos para conferir a resposta.
+
+    Na dúvida o exemplo fica de fora: um exemplo mal lido faria o Matuta "corrigir" código que estava certo.
+    """
+    if ling not in ("py", "js", "ts") or AVISO_DOS_ANEXOS in request:
         return []
-    verbo = re.compile(r"\s*(?:->|=>|d[aá]|devolve|retorna|vira|produz|resulta em)\s*")
-    candidates = []
-    for call_match in re.finditer(rf"(?<![\w$.]){re.escape(name)}(?=\()", text):
-        args, end_call = _scan_balanced(text, call_match.end())
-        if not args:
+    text = request
+    name, parameters = _function_in_request(text)
+    if not name:
+        return []
+    fixing, exact = bool(REPORTS_A_BUG.search(text)), bool(ASKS_TO_ROUND.search(text))
+
+    def is_defect(start):  # em pedido de correção, `soma(1, 2) dá -1` é o defeito, e não a regra
+        return fixing or bool(MAY_REPORT_A_BUG.search(re.split(r"[.!?;\n]\s", text[:start])[-1]))
+    wait = "await " if ling != "py" and re.search(r"(?i)\b(?:ass[ií]ncrona|async|promise)\b", text) else ""
+    found = []
+    for call in re.finditer(rf"(?<![\w$.]){re.escape(name)}(?=\()", text):
+        args, end = _scan_balanced(text, call.end())
+        source = f"{name}{args}"
+        if not args or re.search(r"\b(?:def|function|fun[cç][aã]o)\s+`?$", text[:call.start()]) or not _is_literal(
+                source if ling == "py" else args, ling, functions=True):
             continue
-        sep = verbo.match(text, end_call)
-        if not sep:
+        only_must, raised = is_defect(call.start()), RAISES.match(text, end)
+        if raised and (not only_must or "deve" in raised[0]):
+            found.append(f"{wait}{source} -> erro {raised[1]}")
             continue
-        expected, _ = _scan_balanced(text, sep.end())
-        if expected:
-            candidates.append(f"{name}{args} -> {expected}")
-    if not candidates:
-        sig = re.search(rf"(?i)\b(?:função|funcao|function)\s+`?{re.escape(name)}\s*\(([^()]*)\)", text)
-        if sig and "," not in sig[1] and sig[1].strip():
-            for sep in re.finditer(r"\s+(?:d[aá]|vira|devolve|retorna)\s+", text):
-                before = text[:sep.start()].rstrip()
-                if not before:
-                    continue
-                inp = None
-                if before[-1] in "'\"`":
-                    quote = before[-1]
-                    pos = before.rfind(quote, 0, len(before) - 1)
-                    if pos >= 0 and (pos == 0 or before[pos - 1] in " :,(;\n"):
-                        inp = before[pos:]
-                elif before[-1] in "]}":
-                    opener = "[" if before[-1] == "]" else "{"
-                    depth = 0
-                    for idx in range(len(before) - 1, -1, -1):
-                        if before[idx] == before[-1]:
-                            depth += 1
-                        elif before[idx] == opener:
-                            depth -= 1
-                            if depth == 0:
-                                inp = before[idx:]
-                                break
-                if not inp:
-                    continue
-                expected, _ = _scan_balanced(text, sep.end())
-                if expected:
-                    candidates.append(f"{name}({inp}) -> {expected}")
+        doctest = re.search(r">>>\s*$", text[:call.start()]) and re.compile(r"[ \t]*\n[ \t]*(?!>>>)").match(text, end)
+        shown = SHOULD.match(text, end) or doctest or not only_must and SHOWS.match(text, end)
+        if not shown:
+            continue
+        expected, stop = _expected_at(text, shown.end(), ling)
+        if expected and _example_ends(text, stop, name):
+            found.append(_example(wait + source, expected, ling, exact))
+    if not found and parameters and not fixing:
+        for given, start in _bare_pairs(text, name, parameters, ling):
+            expected, stop = _expected_at(text, start, ling)
+            if expected and not is_defect(start) and _is_literal(f"[{given}]", ling) and _example_ends(text, stop, name):
+                found.append(_example(f"{wait}{name}({given})", expected, ling, exact))
     valid = []
-    for case in dict.fromkeys(candidates):
+    for case in dict.fromkeys(filter(None, found)):
         try:
             items = ler_exemplos([case], ling)
             if ling != "py":
@@ -2683,7 +2840,7 @@ def conversar(historico, pedido, prefs, exemplos=()):
     if verify and not cortada:
         def retry(diagnostic):
             return solicitar(mensagens + [user, dict(role="assistant", content=resposta), dict(role="user", content=diagnostic)],
-                             True, dict(opcoes, temperature=0.2))
+                             pensar, dict(opcoes, temperature=0.2))
         resposta = verify_answer(resposta, topics, prefs["estilo"] == "só código", retry if prefs["tentativas"] > 1 else None, pedido)
     if not ao_vivo:
         print("Matuta ›", resposta)
@@ -2909,7 +3066,7 @@ def main():
     if verify and not cut:
         def retry(diagnostic):
             return solicitar(messages + [dict(role="assistant", content=answer), dict(role="user", content=diagnostic)],
-                             True, dict(options, temperature=0.2))
+                             args.pensar, dict(options, temperature=0.2))
         answer = verify_answer(answer, expertise(prefs, args.pedido), False, retry, args.pedido)
     print(answer if verify else "")
     if cut:
