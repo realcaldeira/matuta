@@ -140,7 +140,7 @@ async function chooseFolder(turnOn, attachFolder, input) {
   await pause(500);
   x("key", "Return");
   await until(() => !x("search", "--onlyvisible", "--name", "Matuta").includes(chooser), "a escolha da pasta fechar");
-  await press(window, [input[0], input[1] - 40]);
+  await press(window, input);
   x("type", "--delay", "30", "Quanto custa o frete?");
   x("key", "Return");
   await until(() => saved("export const frete = 10;"), "o arquivo da pasta chegar na conversa");
@@ -160,9 +160,17 @@ async function checkWithDriver() {
   assert.match(place, /^http:\/\/127\.0\.0\.1:\d+$/);
   await app.click("#turnOn");
   await see("#gateNote", "Modelo pronto");
+  await app.run("void location.reload()"); // cada ponto é medido na mesma tela em que chooseFolder vai clicar
+  await see("#gateNote", "Ligue o modelo");
   const turnOn = await middle("#turnOn");
   await app.click("#turnOn");
   await until(() => app.run("document.querySelector('#gate').hidden"), "o modelo ligar");
+  const attachFolder = await middle("#attachFolder");
+  await app.run("void window.takeFolder({ name: 'loja', files: [{ path: 'loja/medida.js', text: 'medida' }], more: false })");
+  await see("#files", "loja, 1 arquivo");
+  const input = await middle("#input");
+  await app.click("#files .place");
+  await until(() => app.run("!document.querySelector('#files .place')"), "a pasta sair");
   await app.run("(document.querySelector('#input').value = 'O que é cordel?', document.querySelector('#input').dispatchEvent(new Event('input', { bubbles: true })))");
   await app.click("#send");
   await see(".text", "Cordel é poesia popular impressa em folhetos.");
@@ -170,7 +178,6 @@ async function checkWithDriver() {
   await app.run("void (location.href = 'https://example.com/')");
   await pause(1500);
   assert.equal(await app.run("location.origin"), place);
-  const [attachFolder, input] = [await middle("#attachFolder"), await middle("#input")];
   assert.equal(serverIsAlive(), true);
   await app.close();
   await until(() => !serverIsAlive(), "o servidor terminar com a janela");
