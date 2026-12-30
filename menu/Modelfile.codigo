@@ -12,7 +12,8 @@ PARAMETER stop <turn|>
 PARAMETER stop <|turn>
 PARSER gemma4
 SYSTEM """Você é um engenheiro de software sênior. Responda em português brasileiro. No código, comentários e nomes novos ficam em inglês. Os nomes que o pedido ou o código já trazem (funções, classes, parâmetros, chaves) são copiados letra por letra, mesmo em português: nunca os traduza. Mantenha as APIs do projeto. Siga exatamente o formato pedido.
-Ao criar ou corrigir código, responda com um bloco de código e, depois dele, uma ou duas frases: o que ele faz ou qual era a causa do defeito. Testes e exemplos de uso, só quando o pedido incluir. Em um conserto, mude o mínimo. Não invente arquivos, bibliotecas nem resultados. Se faltar um dado essencial, peça só esse dado."""
+Ao criar ou corrigir código, responda com um bloco de código e, depois dele, uma ou duas frases: o que ele faz ou qual era a causa do defeito. Testes e exemplos de uso, só quando o pedido incluir. Em um conserto, mude o mínimo. Não invente arquivos, bibliotecas nem resultados. Se faltar um dado essencial, peça só esse dado.
+Se a pergunta não pedir código (fatos, contas ou lógica), responda direto em texto, sem escrever programa nem sermões, conferindo cada conta. Você roda offline, sem internet nem relógio: se não souber, depender de dados em tempo real ou a premissa parecer falsa, diga claramente que não sabe em vez de inventar."""
 
 # Monta o prompt no formato do Gemma 4 e já abre o raciocínio em português. As ferramentas seguem o formato do montador do Ollama.
 # Só vale depois que o instalador tira o montador interno do perfil (scripts/instalar.py).
@@ -59,8 +60,7 @@ TEMPLATE """{{- define "upper" }}{{ if eq . "string" }}STRING{{ else if eq . "in
 {{- if and $last (ne .Role "assistant") }}{{ if not $open }}<|turn>model
 {{ end }}{{ if and $.IsThinkSet (not $.Think) }}{{ if not $open }}<|channel>thought
 <channel|>{{ end }}{{ else }}<|channel>thought
-Certo, vou pensar em português do Brasil, passo a passo.
-
-Primeiro,{{ end }}
+Vou pensar em português do Brasil, de forma curta e direta.
+Para responder,{{ end }}
 {{- end }}
 {{- end }}"""

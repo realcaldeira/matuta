@@ -19,7 +19,7 @@ import WebKit
     web = WKWebView(frame: .zero, configuration: settings)
     web.navigationDelegate = self
     web.uiDelegate = self
-    let night = NSColor(red: 0.09, green: 0.075, blue: 0.278, alpha: 1)
+    let night = NSColor(srgbRed: 0.035, green: 0.055, blue: 0.071, alpha: 1)
     web.underPageBackgroundColor = night
     web.setValue(false, forKey: "drawsBackground")
     window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1080, height: 760), styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -33,7 +33,7 @@ import WebKit
     window.center()
     window.setFrameAutosaveName("Matuta")
     status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    status.button?.image = NSImage(systemSymbolName: "tortoise.fill", accessibilityDescription: "Matuta")
+    status.button?.image = mark()
     status.button?.target = self
     status.button?.action = #selector(toggle)
     status.button?.toolTip = "Matuta (⌃⌥M)"
@@ -72,6 +72,14 @@ import WebKit
     guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication, app != .current,
           app.activationPolicy == .regular, let id = app.bundleIdentifier else { return }
     web.callAsyncJavaScript("window.frontApp?.(id)", arguments: ["id": id], in: nil, in: .page) { _ in }
+  }
+
+  private func mark() -> NSImage? {
+    let art = #"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" viewBox="0 0 40 36"><path d="M0 32 9 4h7l4 13 4-13h7l9 28h-8l-5-17-5 17h-4l-5-17-5 17Z"/></svg>"#
+    let image = NSImage(data: Data(art.utf8))
+    image?.isTemplate = true
+    image?.accessibilityDescription = "Matuta"
+    return image
   }
 
   private func python() -> String {

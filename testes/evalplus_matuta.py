@@ -27,10 +27,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "menu"))
 import codigo as menu  # noqa: E402
 
-BINARIO = RAIZ / "menu" / "matuta"
-AUXILIAR = Path.home() / ".cache" / "matuta" / "Qwen3.5-0.8B-Q4_K_M.gguf"
-SAIDA_PADRAO = RAIZ / "testes" / "programacao" / "evalplus-humaneval.json"
-PENSAR_OFF = "<think>\n\n</think>\n\n"
+BINARIO = menu.PASTA_MENU / "matuta" if (menu.PASTA_MENU / "matuta").is_file() else RAIZ / "menu" / "matuta"
+MTP = menu.PASTA_MENU / menu.MTP_FILE if (menu.PASTA_MENU / menu.MTP_FILE).is_file() else BINARIO.with_name(menu.MTP_FILE)
+SAIDA_PADRAO = RAIZ / "testes" / "programacao" / "evalplus-humaneval-gemma.json"
 
 
 def prompt_evalplus(enunciado):
@@ -46,8 +45,8 @@ class MotorLocal:
         if not BINARIO.is_file():
             raise SystemExit(f"Binário não encontrado: {BINARIO}")
         cmd = [str(BINARIO), str(self.modelo), "--serve", "300"]
-        if usar_auxiliar and AUXILIAR.is_file():
-            cmd += ["--draft", str(AUXILIAR)]
+        if usar_auxiliar and MTP.is_file():
+            cmd += ["--mtp", str(MTP)]
         menu.liberar_ollama()
         self.proc = subprocess.Popen(
             cmd, bufsize=0, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
@@ -72,8 +71,8 @@ class MotorLocal:
         return self._ler(lambda s: n if len(s) >= n else 0)
 
     def gerar(self, usuario, com_sistema, num_predict=1024, num_ctx=4096):
-        estavel = f"<|im_start|>system\n{self.sistema}<|im_end|>\n" if com_sistema else ""
-        fim = f"<|im_start|>user\n{usuario}<|im_end|>\n<|im_start|>assistant\n{PENSAR_OFF}"
+        estavel = f"<|turn>system\n{self.sistema}<turn|>\n" if com_sistema else ""
+        fim = f"<|turn>user\n{usuario}<turn|>\n<|turn>model\n{menu.PENSAR_DESLIGADO}"
         sb, tb = estavel.encode("utf-8"), fim.encode("utf-8")
         cabecalho = f"{num_predict} {num_ctx} 0 20 0.95 0 0 42 {len(sb)} {len(tb)} 0\n".encode()
         t0 = time.perf_counter()
@@ -175,7 +174,7 @@ def rodar_modo(motor, problemas, ids, modo, pasta_tmp):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--limite", type=int, default=0, help="Avalia só as N primeiras tarefas (0 = todas as 164)")
-    ap.add_argument("--modos", nargs="+", default=["qwen", "matuta"], choices=["qwen", "matuta"])
+    ap.add_argument("--modos", nargs="+", default=["gemma", "matuta"], choices=["gemma", "matuta"])
     ap.add_argument("--saida", type=Path, default=SAIDA_PADRAO)
     args = ap.parse_args()
 
@@ -188,7 +187,7 @@ def main():
     resultado = dict(
         benchmark="EvalPlus HumanEval / HumanEval+",
         versao_evalplus="0.3.1",
-        protocolo=dict(temperature=0, think=False, num_predict=1024, num_ctx=4096, motor="rust", pesos="qwen3.5:9b-q4_K_M"),
+        protocolo=dict(temperature=0, think=False, num_predict=1024, num_ctx=4096, motor="rust+mtp", pesos="gemma4-gguf:12b-q4_K_M"),
         maquina=ambiente.get("maquina", {}),
         data=time.strftime("%Y-%m-%d"),
         modelos={},
@@ -204,13 +203,13 @@ def main():
     finally:
         motor.fechar()
 
-    if {"qwen", "matuta"} <= resultado["modelos"].keys():
-        q = resultado["modelos"]["qwen"]["tarefas"]
+    if {"gemma", "matuta"} <= resultado["modelos"].keys():
+        q = resultado["modelos"]["gemma"]["tarefas"]
         m = resultado["modelos"]["matuta"]["tarefas"]
         resultado["comparacao_plus"] = dict(
             ambos_certos=sum(q[t]["plus"] and m[t]["plus"] for t in ids),
             so_matuta=sum(m[t]["plus"] and not q[t]["plus"] for t in ids),
-            so_qwen=sum(q[t]["plus"] and not m[t]["plus"] for t in ids),
+            so_base=sum(q[t]["plus"] and not m[t]["plus"] for t in ids),
             ambos_errados=sum(not q[t]["plus"] and not m[t]["plus"] for t in ids),
         )
         print("COMPARAÇÃO HumanEval+:", resultado["comparacao_plus"], flush=True)

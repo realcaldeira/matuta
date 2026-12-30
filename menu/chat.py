@@ -39,7 +39,9 @@ EFFORTS = dict(baixo=dict(name="Baixo", note="Responde direto. O mais rápido.",
                medio=dict(name="Médio", note="Raciocina só quando há conta ou dedução.", think="auto", steps=20),
                alto=dict(name="Alto", note="Raciocina antes de toda resposta e pode escrever mais.", think="sim", steps=30),
                maximo=dict(name="Máximo", note="Raciocina, responde, confere e corrige a própria resposta. O mais demorado.", think="sim", steps=40))
-REVIEW = ("Confira a sua última resposta contra o pedido: fatos, contas, código e se faltou algo. "
+REVIEW = ("Confira a sua última resposta contra o pedido: fatos, contas, código, casos de borda e se o formato foi seguido. "
+          "Se o pedido não pediu código, a resposta deve ser direta em texto, sem programa. "
+          "Você roda offline: remova qualquer data, fato ou citação inventada. "
           "Se ela estiver certa e completa, responda só CERTO. Se não, escreva a resposta inteira já corrigida, sem falar da conferência.")
 FAILURES = (OSError, ValueError, subprocess.TimeoutExpired, http.client.HTTPException, tools.ToolError)
 
@@ -100,14 +102,15 @@ def answer(history, request, prefs, emit, stopped, effort="baixo"):
     command = menu.rollout_command(request)
     if command:
         emit(dict(type="content", text=command))
-        return dict(content=command, thinking="", cut=False, stopped=False)
+        return dict(content=command, thinking="", cut=False, stopped=False, asked=request)
     prefs = menu.select_engine(prefs)
     more = effort in ("alto", "maximo") and len(request) // 3 + 4096 + 600 <= prefs["contexto"]
     prefs = dict(prefs, pensar=EFFORTS[effort]["think"], limite=max(prefs["limite"], 4096) if more else prefs["limite"])
     asked = menu.acrescentar(request, "\nSó código sem Markdown.") if prefs["estilo"] == "só código" else request
     thinking = menu.wants_reasoning(prefs, asked)
     options = menu.generation_options(prefs, asked, thinking)
-    guide = menu.instrucoes(prefs, request)
+    guide, note = menu.follow_up(prefs, request, history)
+    asked, request_read = menu.acrescentar(asked, note), menu.acrescentar(request, note)
     room = (options["num_ctx"] - options["num_predict"]) * 3 - len(asked) - sum(len(m["content"]) for m in guide)
     kept = trim(history, room)
     if len(kept) < len(history):
@@ -122,7 +125,7 @@ def answer(history, request, prefs, emit, stopped, effort="baixo"):
             return
         part = menu.texto_seguro(part)
         if kind == "thinking" and not text[kind] and part and (part[0].isspace() or part[0].islower()):
-            part = "Primeiro," + part
+            part = "Para responder," + part
         text[kind] += part
         emit(dict(type=kind, text=part))
 
@@ -146,15 +149,15 @@ def answer(history, request, prefs, emit, stopped, effort="baixo"):
 
             def retry(diagnostic):
                 again = menu.consultar([*messages, dict(role="assistant", content=text["content"]), dict(role="user", content=diagnostic)],
-                                       False, dict(options, temperature=0.0), ao_vivo=quiet)
+                                       True, dict(options, temperature=0.2), ao_vivo=quiet)
                 return menu.texto_seguro(again["message"]["content"]), again.get("done_reason") == "length"
             checked = menu.verify_answer(text["content"], menu.expertise(prefs, request), prefs["estilo"] == "só código", retry, request)
             if checked != text["content"]:
                 text["content"] = checked
                 emit(dict(type="replace", text=checked))
     except Stopped:
-        return dict(text, cut=False, stopped=True)
-    return dict(text, cut=cut, stopped=False)
+        return dict(text, cut=False, stopped=True, asked=request_read)
+    return dict(text, cut=cut, stopped=False, asked=request_read)
 
 
 class Run:
@@ -274,6 +277,10 @@ class App:
 
     def load_model(self):
         self.power = False
+        self.open_model()
+        self.power = True
+
+    def open_model(self):
         prefs = menu.select_engine(self.prefs)
         if not (menu.MOTOR.ligado and engine_running()):
             menu.MOTOR.fechar()
@@ -294,7 +301,6 @@ class App:
                     menu.hold_ollama(-1, 300, num_ctx=prefs["contexto"])
                 except FAILURES as error:
                     raise Refused(502, "O modelo não ligou. Abra o Ollama e tente de novo. " + menu.motivo(error)) from None
-        self.power = True
 
     def unload(self):
         in_ollama = self.power and not engine_running()
@@ -338,13 +344,14 @@ class App:
         self.write(self.file(talk["id"]), json.dumps(talk, ensure_ascii=False, indent=1))
 
     def ask_step(self, run):
-        def ask(messages):
+        def ask(messages, attempt=0):
             prefs = menu.select_engine(self.prefs)
 
             def quiet(kind, part):
                 if run.stop.is_set():
                     raise Stopped()
-            result = menu.consultar(messages, False, dict(temperature=0.1, num_ctx=max(8192, prefs["contexto"]), num_predict=500, seed=42),
+            temperature = 0.1 if attempt == 0 else min(0.6, 0.1 + 0.3 * attempt)
+            result = menu.consultar(messages, False, dict(temperature=temperature, num_ctx=max(8192, prefs["contexto"]), num_predict=500, seed=42 + attempt),
                                     ao_vivo=quiet, formato=tools.STEP_FORMAT)
             try:
                 step = json.loads(result["message"]["content"])
@@ -466,7 +473,7 @@ class Handler(BaseHTTPRequestHandler):
             value = menu.validar(name, body.get("value"))
         except ValueError as error:
             raise Refused(400, str(error)) from None
-        reload = name in ("motor", "memoria") and value != self.app.prefs[name]
+        reload = value != self.app.prefs[name] and name in ("memoria", "motor")
         with self.app.alone() if reload else contextlib.nullcontext():
             self.app.prefs = dict(self.app.prefs, **{name: value})
             with contextlib.redirect_stdout(io.StringIO()):
@@ -585,7 +592,7 @@ class Handler(BaseHTTPRequestHandler):
         with self.streaming(talk) as (run, emit):
             result = answer(history, content, self.app.prefs, emit, run.stop.is_set, self.app.effort())
             if result["content"].strip():
-                self.app.save(talk, dict(role="user", mode="chat", content=content, text=text, files=files),
+                self.app.save(talk, dict(role="user", mode="chat", content=result["asked"], text=text, files=files),
                               dict(role="assistant", mode="chat", content=result["content"], thinking=result["thinking"], cut=result["cut"]))
             elif not result["stopped"]:
                 raise ValueError("A resposta veio vazia. Escolha um esforço menor ou aumente o limite nos ajustes.")

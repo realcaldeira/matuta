@@ -51,3 +51,18 @@ test("the pieces never pass the room, and a long file is cut around what matters
 test("an empty folder says so", async () => {
   assert.deepEqual((await readFolder([file(".env")])).entries, []);
 });
+
+test("symbol definitions and rare IDF terms rank above generic mentions", async () => {
+  const generic = "const x = 1;\n// comentario falando sobre valor\n".repeat(30);
+  const target = "function helper() {}\n" + "const pad = 0;\n".repeat(400) + "function calcularDescontoProgressivo(total) { return total * 0.85; }\n";
+  const folder = await readFolder([
+    file("a.js", generic + "desconto valor"),
+    file("b.js", generic + "valor"),
+    file("c.js", generic + "valor"),
+    file("src/regras.js", target)
+  ]);
+  const sent = fromFolder(folder, "Onde está calcularDescontoProgressivo e qual o valor?", 5000);
+  assert.match(sent[0].text, /calcularDescontoProgressivo/);
+  assert.equal(sent[1].name, "src/regras.js");
+  assert.match(sent[1].text, /return total \* 0\.85/);
+});

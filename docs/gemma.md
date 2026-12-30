@@ -66,7 +66,27 @@ Prova de 20 tarefas, 5 pedidos cada, temperatura 0,2, no motor em Rust (`testes/
 
 - 59 das 100 respostas saíram idênticas às do motor sem auxiliar. As outras mudam por arredondamento: em duas respostas longas (1.667 tokens), refeitas sem o auxiliar, 10 tokens não eram a primeira opção, e a maior diferença de pontuação foi 0,11.
 - Em um texto de 1.168 tokens a escrita foi de 17,6 para 44,1 tokens por segundo. Com 2.521 tokens de entrada, de 17,0 para 25,3.
-- Pedidos com formato JSON obrigatório não usam o auxiliar.
+- Pedidos com formato JSON obrigatório ficaram sem o auxiliar nesta medição. A seção seguinte mudou isso.
+
+## Memória e releitura no motor em Rust (29/12/2026)
+
+Medido no Mac M6 de 16 GB, com temperatura 0. A memória é a do processo, sem contar os pesos.
+
+| | Antes | Depois |
+|---|---|---|
+| Memória com 6 mil tokens de conversa | 4,4 GB | 2,2 GB |
+| Reescrever um arquivo de código, em tokens por segundo | 65 | 101 |
+| Passo do navegador, em tokens por segundo | 18 | 36 |
+| Primeira palavra ao mudar de assunto, com 2 mil tokens de conversa | 4,0 a 5,0 s | 0,4 a 0,8 s |
+| Certas de 100 na prova de 20 tarefas | 78 | 78 |
+
+- **Janela justa.** O Gemma só olha os últimos 1.024 tokens em 40 das 48 camadas. O motor reservava a conversa inteira em todas. Em um texto de 4,5 mil tokens, a resposta com a janela justa saiu igual à de referência, sem auxiliar. Um dado do começo de um texto de 6 mil tokens foi lembrado.
+- **Conversa que cresce.** Ao aumentar o contexto, o motor apagava o que já tinha lido e recomeçava. Agora aproveita.
+- **Trechos repetidos.** A primeira previsão errada desligava a cópia de trechos até o fim da resposta. Agora cada cópia errada só exige um trecho igual mais longo. Sem esse freio, listas e testes repetitivos ficavam até 22% mais lentos. Com ele, a diferença ficou entre -5% e +5%.
+- **JSON obrigatório.** O auxiliar passou a valer também nos passos do navegador. Nos cinco passos medidos, as respostas saíram idênticas.
+- **Mudança de assunto, no app.** A instrução inicial mudava conforme a pergunta, e o motor relia a conversa toda. Agora ela fica fixa, e o que só vale para uma pergunta vai junto dela.
+- Na prova, 98 das 100 respostas saíram idênticas e a velocidade não mudou (37,7 tokens por segundo), porque escrever código do zero não depende disso.
+- Não ajudaram: ler em lotes maiores, tirar a leitura da prioridade baixa, palpites de até 8 tokens e carregar o arquivo do modelo antes de abrir.
 
 ## Contas com porcentagens em sequência (29/12/2026)
 

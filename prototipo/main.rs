@@ -33,6 +33,7 @@ unsafe extern "C" {
         helper: bool,
         capacity: u32,
         batch: u32,
+        kv_q8: bool,
     ) -> Handle;
     fn llama_memory_seq_cp(mem: Handle, src: i32, dst: i32, start: i32, end: i32);
     fn llama_memory_seq_rm(mem: Handle, id: i32, start: i32, end: i32) -> bool;
@@ -63,6 +64,7 @@ unsafe extern "C" {
         chain: Handle,
         grammar: Handle,
         candidates: *mut Candidate,
+        margin: f32,
     ) -> i32;
     fn llama_sampler_accept(sampler: Handle, token: i32);
     fn llama_sampler_free(sampler: Handle);
@@ -134,6 +136,7 @@ struct Sampler {
     chain: Handle,
     grammar: Handle,
     candidates: Vec<Candidate>,
+    margin: f32,
 }
 
 impl Sampler {
@@ -246,12 +249,68 @@ impl DraftBudget {
     }
 }
 
+/// How long a repeated stretch has to be before the text after it is copied. Grows when copies turn out wrong.
+struct CopyBudget {
+    suffix: usize,
+}
+
+impl Default for CopyBudget {
+    fn default() -> Self {
+        Self { suffix: Self::SHORTEST }
+    }
+}
+
+impl CopyBudget {
+    const SHORTEST: usize = 6;
+    const LONGEST: usize = 48;
+
+    fn record(&mut self, copied: usize, accepted: usize) {
+        if accepted == copied {
+            self.suffix = (self.suffix / 2).max(Self::SHORTEST);
+        } else if accepted * 2 < copied {
+            self.suffix = (self.suffix * 2).min(Self::LONGEST);
+        }
+    }
+}
+
 fn context_capacity(required: usize) -> usize {
     if required <= 4096 {
         required.max(1).div_ceil(512) * 512
     } else {
         required.next_power_of_two()
     }
+}
+
+fn common_prefix_len(a: &[i32], b: &[i32]) -> usize {
+    a.iter().zip(b.iter()).take_while(|(x, y)| x == y).count()
+}
+
+fn thought_limit(limit: usize) -> usize {
+    let reserve = (limit / 3).min(512);
+    limit.saturating_sub(reserve).min(2048)
+}
+
+/// Detects 3 consecutive repetitions of any 8..=48-token block at the tail of the thought trace.
+fn has_thought_loop(tokens: &[i32]) -> bool {
+    let max_period = (tokens.len() / 3).min(48);
+    for period in 8..=max_period {
+        let n = tokens.len();
+        let c = &tokens[n - period..n];
+        let b = &tokens[n - 2 * period..n - period];
+        let a = &tokens[n - 3 * period..n - 2 * period];
+        if a == b && b == c {
+            return true;
+        }
+    }
+    false
+}
+
+fn opens_thought(tail: &str) -> bool {
+    tail.contains("<|channel>thought\n") && !tail.contains("<channel|>")
+}
+
+fn can_trim_live_swa(live_peak: usize, live_common: usize) -> bool {
+    live_peak <= 1024 || live_peak.saturating_sub(live_common) <= 64
 }
 
 fn shared_prefix_length(tokens: &[i32], user_marker: &[i32]) -> usize {
@@ -264,12 +323,33 @@ fn shared_prefix_length(tokens: &[i32], user_marker: &[i32]) -> usize {
         .map_or(fallback, |index| (index + user_marker.len()).min(512))
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum KvMode {
+    Auto,
+    Q8,
+    F16,
+}
+
+impl KvMode {
+    fn uses_q8(self, capacity: usize) -> bool {
+        match self {
+            Self::Auto => capacity > 4096,
+            Self::Q8 => true,
+            Self::F16 => false,
+        }
+    }
+}
+
 struct Engine {
     capacity: usize,
     rollback: u32,
     helper: bool,
+    kv_mode: KvMode,
+    active_q8: bool,
     batch: Handle,
     cache: Vec<Checkpoint>,
+    live: Vec<i32>,
+    live_peak: usize,
     user_marker: Vec<i32>,
     mtp: Option<Box<Engine>>,
     model: Handle,
@@ -295,14 +375,18 @@ impl Drop for Engine {
 }
 
 impl Engine {
-    fn load(path: CString, rollback: u32, helper: bool) -> Self {
+    fn load(path: CString, rollback: u32, helper: bool, kv_mode: KvMode) -> Self {
         unsafe {
             let mut engine = Self {
                 capacity: 0,
                 rollback,
                 helper,
+                kv_mode,
+                active_q8: false,
                 batch: std::ptr::null_mut(),
                 cache: Vec::new(),
+                live: Vec::new(),
+                live_peak: 0,
                 user_marker: Vec::new(),
                 mtp: None,
                 model: open_weights(path.as_ptr()),
@@ -322,10 +406,19 @@ impl Engine {
     }
     fn reserve_context(&mut self, required: usize) {
         let capacity = context_capacity(required);
-        if self.capacity >= capacity && self.capacity <= capacity * 2 {
+        let use_q8 = self.kv_mode.uses_q8(capacity);
+        if self.capacity >= capacity
+            && self.active_q8 == use_q8
+            && (self.capacity <= 4096 || self.capacity <= capacity * 2)
+        {
             return;
         }
-        self.cache.clear();
+        // Checkpoints from another KV precision cannot be restored into the new context.
+        if self.active_q8 != use_q8 {
+            self.cache.clear();
+        }
+        self.live.clear();
+        self.live_peak = 0;
         if let Some(assistant) = self.mtp.as_mut() {
             assistant.release_mtp();
         }
@@ -343,12 +436,14 @@ impl Engine {
                 self.helper,
                 capacity as u32,
                 BATCH,
+                use_q8,
             );
             assert!(!self.ctx.is_null(), "Failed to allocate context");
             self.batch = llama_batch_ext_init(self.ctx);
             assert!(!self.batch.is_null());
         }
         self.capacity = capacity;
+        self.active_q8 = use_q8;
         if let Some(assistant) = self.mtp.as_mut() {
             unsafe {
                 assistant.ctx = open_mtp_context(assistant.model, self.ctx);
@@ -384,6 +479,9 @@ impl Engine {
                 }
             }
             batch[i] = self.greedy(0);
+            if i + 1 < batch.len() && self.margin(0, batch[i]) < 0.6 {
+                return Ok(i);
+            }
         }
         Ok(batch.len() - 1)
     }
@@ -404,7 +502,7 @@ impl Engine {
         match sampler {
             None => self.greedy(row),
             Some(s) => unsafe {
-                pick_token(self.ctx, row, s.chain, s.grammar, s.candidates.as_mut_ptr())
+                pick_token(self.ctx, row, s.chain, s.grammar, s.candidates.as_mut_ptr(), s.margin)
             },
         }
     }
@@ -437,10 +535,16 @@ impl Engine {
                 logit: 0.0,
                 p: 0.0,
             };
+            let margin = if request.temperature > 0.0 {
+                20.0 * request.temperature.max(1.0) + request.presence.abs()
+            } else {
+                0.0
+            };
             Some(Sampler {
                 chain,
                 grammar,
                 candidates: vec![empty; self.vocab_size],
+                margin,
             })
         }
     }
@@ -479,10 +583,10 @@ impl Engine {
         output
     }
 
-    fn confident(&self, token: i32) -> bool {
+    fn margin(&self, row: i32, token: i32) -> f32 {
         let index = token as usize;
         unsafe {
-            let logits = llama_get_logits_ith(self.ctx, -1);
+            let logits = llama_get_logits_ith(self.ctx, row);
             assert!(!logits.is_null() && index < self.vocab_size);
             let mut left = f32::NEG_INFINITY;
             let mut right = f32::NEG_INFINITY;
@@ -497,8 +601,12 @@ impl Engine {
                     self.vocab_size - index - 1,
                 );
             }
-            *logits.add(index) - left.max(right) >= 1.5
+            *logits.add(index) - left.max(right)
         }
+    }
+
+    fn confident(&self, token: i32) -> bool {
+        self.margin(-1, token) >= 1.5
     }
 
     fn process(&self, tokens: &[i32], offset: usize, verify: bool) -> Result<(), Stop> {
@@ -525,7 +633,7 @@ impl Engine {
         Ok(())
     }
 
-    fn restore(&self, checkpoint: &Checkpoint) {
+    fn restore(&mut self, checkpoint: &Checkpoint) {
         unsafe {
             llama_memory_clear(llama_get_memory(self.ctx), false);
             let state = &checkpoint.state;
@@ -534,6 +642,9 @@ impl Engine {
                 state.len()
             );
         }
+        self.live.clear();
+        self.live.extend_from_slice(&checkpoint.prefix);
+        self.live_peak = self.live.len();
     }
 
     fn copy_sequence(&self, src: i32, dst: i32) {
@@ -573,25 +684,77 @@ impl Engine {
     }
 
     fn prepare(&mut self, prefix: &[i32]) -> Result<(Checkpoint, usize), Stop> {
+        let live_common = common_prefix_len(&self.live, prefix);
+        let best_cache = self
+            .cache
+            .iter()
+            .filter(|e| prefix.starts_with(&e.prefix))
+            .max_by_key(|e| e.prefix.len())
+            .map_or(0, |e| e.prefix.len());
+        if live_common > 0
+            && live_common >= best_cache
+            && can_trim_live_swa(self.live_peak, live_common)
+        {
+            let trimmed = self.live.len() == live_common
+                || unsafe { llama_memory_seq_rm(llama_get_memory(self.ctx), 0, live_common as i32, -1) };
+            if trimmed {
+                self.live.truncate(live_common);
+                if live_common == prefix.len() {
+                    if let Some(i) = self.cache.iter().position(|entry| entry.prefix == prefix) {
+                        return Ok((self.cache.remove(i), prefix.len()));
+                    }
+                    return Ok((self.save(prefix), prefix.len()));
+                }
+                if let Err(err) = self.process(&prefix[live_common..], live_common, false) {
+                    self.live.clear();
+                    self.live_peak = 0;
+                    return Err(err);
+                }
+                self.live.extend_from_slice(&prefix[live_common..]);
+                self.live_peak = self.live_peak.max(self.live.len());
+                return Ok((self.save(prefix), live_common));
+            }
+        }
         if let Some(i) = self.cache.iter().position(|entry| entry.prefix == prefix) {
             let entry = self.cache.remove(i);
             self.restore(&entry);
             return Ok((entry, prefix.len()));
         }
-        let (offset, reused) = if let Some(entry) = self
+        let (offset, reused) = if let Some(i) = self
             .cache
             .iter()
-            .filter(|e| prefix.starts_with(&e.prefix))
-            .max_by_key(|e| e.prefix.len())
+            .enumerate()
+            .filter(|(_, e)| prefix.starts_with(&e.prefix))
+            .max_by_key(|(_, e)| e.prefix.len())
+            .map(|(i, _)| i)
         {
-            self.restore(entry);
-            (entry.prefix.len(), entry.prefix.len())
+            let entry_len = self.cache[i].prefix.len();
+            unsafe {
+                llama_memory_clear(llama_get_memory(self.ctx), false);
+                let state = &self.cache[i].state;
+                assert_eq!(
+                    llama_state_seq_set_data(self.ctx, state.as_ptr(), state.len(), 0),
+                    state.len()
+                );
+            }
+            self.live.clear();
+            self.live.extend_from_slice(&self.cache[i].prefix);
+            self.live_peak = self.live.len();
+            (entry_len, entry_len)
         } else {
             unsafe {
                 llama_memory_clear(llama_get_memory(self.ctx), false);
             }
+            self.live.clear();
+            self.live_peak = 0;
             let n = shared_prefix_length(prefix, &self.user_marker);
-            self.process(&prefix[..n], 0, false)?;
+            if let Err(err) = self.process(&prefix[..n], 0, false) {
+                self.live.clear();
+                self.live_peak = 0;
+                return Err(err);
+            }
+            self.live.extend_from_slice(&prefix[..n]);
+            self.live_peak = self.live.len();
             self.cache.clear();
             let common = self.save(&prefix[..n]);
             if n == prefix.len() {
@@ -600,7 +763,13 @@ impl Engine {
             self.cache.push(common);
             (n, 0)
         };
-        self.process(&prefix[offset..], offset, false)?;
+        if let Err(err) = self.process(&prefix[offset..], offset, false) {
+            self.live.clear();
+            self.live_peak = 0;
+            return Err(err);
+        }
+        self.live.extend_from_slice(&prefix[offset..]);
+        self.live_peak = self.live_peak.max(self.live.len());
         Ok((self.save(prefix), reused))
     }
 
@@ -658,8 +827,16 @@ impl Engine {
             self.cache.remove(if self.cache.len() > 2 { 1 } else { 0 });
         }
         match result {
-            Err(Stop::Overflow) => return Err(Stop::Overflow),
-            Err(Stop::Cancelled) => stats.reason = "cancel",
+            Err(Stop::Overflow) => {
+                self.live.clear();
+                self.live_peak = 0;
+                return Err(Stop::Overflow);
+            }
+            Err(Stop::Cancelled) => {
+                self.live.clear();
+                self.live_peak = 0;
+                stats.reason = "cancel";
+            }
             Ok(reason) => stats.reason = reason,
         }
         stats.seconds = start.elapsed().as_secs_f64() - stats.prefill;
@@ -668,7 +845,7 @@ impl Engine {
 
     #[allow(clippy::too_many_arguments)]
     fn answer(
-        &self,
+        &mut self,
         request: &Request,
         limit: usize,
         required: usize,
@@ -684,6 +861,12 @@ impl Engine {
         let base = checkpoint.prefix.len();
         let vocab = unsafe { llama_model_get_vocab(self.model) };
         let stop = self.tokenize("<|turn>", false);
+        let close_thought = {
+            let ids = self.tokenize("<channel|>", false);
+            if ids.len() == 1 { Some(ids[0]) } else { None }
+        };
+        let mut in_thought = opens_thought(&request.tail) && close_thought.is_some();
+        let max_thought = thought_limit(limit);
         let ends =
             |token| unsafe { llama_vocab_is_eog(vocab, token) } || (stop.len() == 1 && stop[0] == token);
         let mut sampler = self.sampler(request);
@@ -693,6 +876,9 @@ impl Engine {
             }
         }
         self.process(&tokens[base..], base, false)?;
+        self.live.truncate(base);
+        self.live.extend_from_slice(&tokens[base..]);
+        self.live_peak = self.live_peak.max(self.live.len());
         let mut next = self.next(-1, &mut sampler);
         stats.prefill = start.elapsed().as_secs_f64();
         let mut shown = count;
@@ -700,11 +886,15 @@ impl Engine {
         let mut helper_pos = 0;
         let mut state_row = -1;
         let mut budget = DraftBudget::default();
+        let mut copying = CopyBudget::default();
         if let Some(small) = helper.as_mut() {
             small.reserve_context(required);
         }
         while tokens.len() - count < limit && !ends(next) {
             tokens.push(next);
+            if in_thought && Some(next) == close_thought {
+                in_thought = false;
+            }
             emit(&self.text(&tokens[shown..]));
             shown = tokens.len();
             if unsafe { cancelled() } {
@@ -718,12 +908,26 @@ impl Engine {
             let pos = tokens.len() - 1;
             let mut batch = [0; 1 + MAX_COPY as usize];
             batch[0] = next;
+            if in_thought && (history.len() >= max_thought || has_thought_loop(history)) {
+                self.process(&batch[..1], pos, false)?;
+                self.live.truncate(pos);
+                self.live.push(batch[0]);
+                self.live_peak = self.live_peak.max(self.live.len());
+                next = close_thought.unwrap();
+                if let Some(s) = &sampler {
+                    s.accept(next);
+                }
+                in_thought = false;
+                state_row = -1;
+                continue;
+            }
             let guesses = match &helper {
                 Some(_) => draft(history, previous, tokens, 12),
-                None if rejected => &[],
-                None => draft(history, previous, tokens, 6),
+                None if rejected && self.mtp.is_none() => &[],
+                None => draft(history, previous, tokens, copying.suffix),
             };
-            let copied = guesses.len().min(MAX_COPY as usize).min(remaining);
+            let raw_copied = guesses.len().min(MAX_COPY as usize).min(remaining);
+            let copied = if self.mtp.is_some() && raw_copied < 3 { 0 } else { raw_copied };
             batch[1..1 + copied].copy_from_slice(&guesses[..copied]);
             let width = if copied > 0 {
                 0
@@ -731,6 +935,7 @@ impl Engine {
                 budget.width(tokens.len()).min(remaining)
             };
             let accepted_before = stats.helper_accepted;
+            let total_before = stats.accepted;
             let mut assisted = helper.is_some() && width > 0;
             let n = if let Some(small) = helper.as_mut().filter(|_| width > 0) {
                 let priority = unsafe { begin_draft() };
@@ -746,7 +951,7 @@ impl Engine {
                 helper_pos = pos + used;
                 stats.helper_proposed += used;
                 used
-            } else if let Some(assistant) = self.mtp.as_ref().filter(|_| width > 0 && request.grammar.is_empty()) {
+            } else if let Some(assistant) = self.mtp.as_ref().filter(|_| width > 0) {
                 let used = assistant.propose_mtp(self.ctx, state_row, pos, &mut batch[..=width])?;
                 assisted = used > 0;
                 stats.helper_proposed += used;
@@ -755,6 +960,9 @@ impl Engine {
                 copied
             };
             self.process(&batch[..1 + n], pos, n > 0)?;
+            self.live.truncate(pos);
+            self.live.extend_from_slice(&batch[..1 + n]);
+            self.live_peak = self.live_peak.max(self.live.len());
             stats.proposed += n;
             for j in 0..=n {
                 state_row = if n > 0 { j as i32 } else { -1 };
@@ -774,9 +982,14 @@ impl Engine {
                             && unsafe {
                                 llama_memory_seq_rm(llama_get_memory(self.ctx), 0, kept, -1)
                             };
-                        if !undone {
+                        if undone {
+                            self.live.truncate(kept as usize);
+                        } else {
                             self.restore(checkpoint);
                             self.process(&tokens[base..], base, false)?;
+                            self.live.truncate(base);
+                            self.live.extend_from_slice(&tokens[base..]);
+                            self.live_peak = self.live_peak.max(self.live.len());
                             state_row = -1;
                         }
                     }
@@ -787,9 +1000,14 @@ impl Engine {
                 }
                 stats.accepted += 1;
                 tokens.push(next);
+                if in_thought && Some(next) == close_thought {
+                    in_thought = false;
+                }
             }
             if assisted {
                 budget.record(n, stats.helper_accepted - accepted_before);
+            } else if copied > 0 {
+                copying.record(copied, stats.accepted - total_before);
             }
         }
         emit(&self.text(&tokens[shown..]));
@@ -922,6 +1140,7 @@ fn main() {
     assert!((1..8192).contains(&limit));
     let mut framed = false;
     let mut plain = false;
+    let mut kv_mode = KvMode::Auto;
     let mut draft_path = None;
     let mut mtp_path = None;
     let mut idle = None;
@@ -929,6 +1148,8 @@ fn main() {
         match arg.as_str() {
             "--framed" => framed = true,
             "--plain" => plain = true,
+            "--kv-q8" => kv_mode = KvMode::Q8,
+            "--kv-f16" => kv_mode = KvMode::F16,
             "--serve" => idle = Some(args.next().expect("Missing seconds").parse().unwrap()),
             "--mtp" => mtp_path = Some(args.next().expect("Missing MTP GGUF")),
             "--draft" => draft_path = Some(args.next().expect("Missing draft GGUF")),
@@ -947,12 +1168,13 @@ fn main() {
         CString::new(path).unwrap(),
         if draft_path.is_some() { MAX_COPY } else { 0 },
         false,
+        kv_mode,
     );
     assert!(draft_path.is_none() || mtp_path.is_none(), "Choose one draft method");
     if let Some(path) = mtp_path {
-        engine.mtp = Some(Box::new(Engine::load(CString::new(path).unwrap(), 0, false)));
+        engine.mtp = Some(Box::new(Engine::load(CString::new(path).unwrap(), 0, false, KvMode::F16)));
     }
-    let mut helper = draft_path.map(|path| Engine::load(CString::new(path).unwrap(), 0, true));
+    let mut helper = draft_path.map(|path| Engine::load(CString::new(path).unwrap(), 0, true, kv_mode));
     if let Some(small) = &helper {
         assert!(
             unsafe { compatible_tokens(engine.model, small.model) },
@@ -1011,6 +1233,24 @@ fn draft_uses_a_matching_suffix() {
     assert_eq!(draft(&tokens, &[], &tokens, 6)[..2], [7, 8]);
     assert!(draft(&tokens, &[], &tokens, 7).is_empty());
     assert!(draft(&tokens[..8], &[], &tokens[..8], 6).is_empty());
+}
+
+#[test]
+fn copy_budget_asks_for_longer_matches_after_mistakes() {
+    let mut budget = CopyBudget::default();
+    assert_eq!(budget.suffix, 6);
+    budget.record(15, 2);
+    assert_eq!(budget.suffix, 12);
+    budget.record(15, 9);
+    assert_eq!(budget.suffix, 12);
+    for _ in 0..5 {
+        budget.record(15, 0);
+    }
+    assert_eq!(budget.suffix, 48);
+    for _ in 0..5 {
+        budget.record(15, 15);
+    }
+    assert_eq!(budget.suffix, 6);
 }
 
 #[test]
@@ -1088,4 +1328,34 @@ fn shared_prefix_stops_at_first_user_turn() {
     let mut tokens = vec![1; 580];
     tokens.push(2);
     assert_eq!(shared_prefix_length(&tokens, &[2]), 512);
+}
+
+#[test]
+fn common_prefix_counts_matching_tokens() {
+    assert_eq!(common_prefix_len(&[1, 2, 3, 4], &[1, 2, 5]), 2);
+    assert_eq!(common_prefix_len(&[1, 2], &[1, 2, 3]), 2);
+    assert_eq!(common_prefix_len(&[], &[1, 2]), 0);
+}
+
+#[test]
+fn thought_guard_caps_budget_and_catches_repetition_loops() {
+    assert_eq!(thought_limit(2048), 1536);
+    assert_eq!(thought_limit(4096), 2048);
+    assert_eq!(thought_limit(900), 600);
+    let mut looped = vec![1, 2, 3];
+    let block: Vec<i32> = (10..20).collect();
+    looped.extend_from_slice(&block);
+    looped.extend_from_slice(&block);
+    assert!(!has_thought_loop(&looped));
+    looped.extend_from_slice(&block);
+    assert!(has_thought_loop(&looped));
+    assert!(opens_thought("<|turn>model\n<|channel>thought\nVou pensar.\n"));
+    assert!(!opens_thought("<|turn>model\n<|channel>thought\n<channel|>"));
+    assert!(!KvMode::Auto.uses_q8(4096));
+    assert!(KvMode::Auto.uses_q8(8192));
+    assert!(KvMode::Q8.uses_q8(512));
+    assert!(!KvMode::F16.uses_q8(8192));
+    assert!(can_trim_live_swa(900, 259));
+    assert!(can_trim_live_swa(1500, 1450));
+    assert!(!can_trim_live_swa(1500, 259));
 }

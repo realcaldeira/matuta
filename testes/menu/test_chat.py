@@ -184,6 +184,16 @@ class Browse(unittest.TestCase):
         _, answer, *_ = self.run_steps([step("scroll")] * 50, ["yes"] * 50, tab=7)
         self.assertIn(str(tools.MAX_STEPS), answer)
 
+    def test_invalid_steps_pass_retry_attempt_to_model(self):
+        attempts = []
+        replies = iter([step("click", "ref_99"), step("finish", "", "ok")])
+
+        def ask(messages, attempt=0):
+            attempts.append(attempt)
+            return next(replies)
+        answer, _ = tools.browse("teste", [], 7, FakeBrowser(), ask, lambda e: None, lambda n: "yes")
+        self.assertEqual((answer, attempts), ("ok", [0, 1]))
+
 
 class Rasante(unittest.TestCase):
     def test_result_is_told_in_plain_words(self):
@@ -234,6 +244,29 @@ class Answer(unittest.TestCase):
         count = iter((False, True, True))
         result, _, _ = self.ask("conta", pieces=(("content", "um "), ("content", "dois")), stopped=lambda: next(count))
         self.assertEqual((result["content"], result["stopped"]), ("um ", True))
+
+    def test_follow_up_keeps_the_instructions_the_talk_began_with(self):
+        first = "Explique o que é uma fila de mensagens."
+        history = [dict(role="user", content=first), dict(role="assistant", content="É uma lista de espera.")]
+        began = menu.instrucoes(menu.PADRAO, first)
+        for request, note in (("Faça o mesmo em JavaScript.", menu.EXPERTS["javascript"][1]), ("Qual é o limite dela?", "Dê diretamente o resultado")):
+            with self.subTest(request=request):
+                result, _, seen = self.ask(request, history)
+                sent = seen[0][0]
+                self.assertEqual(sent[:-1], [*began, *history])
+                self.assertTrue(sent[-1]["content"].startswith(request))
+                self.assertIn(note, sent[-1]["content"])
+                self.assertEqual(result["asked"], sent[-1]["content"])
+
+    def test_follow_up_on_the_same_subject_goes_as_written(self):
+        history = [dict(role="user", content="Explique o que é uma fila."), dict(role="assistant", content="Uma lista.")]
+        result, _, seen = self.ask("Agora explique uma pilha.", history)
+        self.assertEqual((seen[0][0][-1]["content"], result["asked"]), ("Agora explique uma pilha.",) * 2)
+
+    def test_code_after_only_short_questions_gets_the_full_instructions(self):
+        history = [dict(role="user", content="Quanto é 2+2?"), dict(role="assistant", content="4")]
+        request = "Escreva uma função em JavaScript que soma dois números."
+        self.assertEqual(self.ask(request, history)[2][0][0][0], menu.instrucoes(menu.PADRAO, request)[0])
 
     def test_long_conversation_drops_the_oldest_turns(self):
         history = [dict(role=r, content="x" * 4000) for _ in range(20) for r in ("user", "assistant")]
@@ -316,9 +349,10 @@ class Local(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        patch = mock.patch.object(menu, "PREFS", self.folder / "preferencias.json")
-        patch.start()
-        self.addCleanup(patch.stop)
+        for name, value in (("PREFS", self.folder / "preferencias.json"), ("MODELOS", self.folder / "models")):
+            patch = mock.patch.object(menu, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
         self.app = chat.App(self.folder)
         self.app.power = True
         self.server = chat.serve(self.app, 0)
@@ -341,7 +375,7 @@ class Local(unittest.TestCase):
         def fake(history, request, prefs, emit, stopped, effort):
             emit(dict(type="content", text="Olá"))
             self.history = history
-            return dict(content="Olá", thinking="", cut=False, stopped=False)
+            return dict(content="Olá", thinking="", cut=False, stopped=False, asked=request)
         with mock.patch.object(chat, "answer", fake):
             response, data = self.request("POST", "/api/chat", dict(text=text, **body))
         return response, [json.loads(line) for line in data.splitlines()]
@@ -482,7 +516,7 @@ class Server(Local):
         self.assertEqual(run.choices.get_nowait(), "yes")
 
 
-class Power(Local):
+class Engine(Local):
     def setUp(self):
         super().setUp()
         self.app.power = False
@@ -506,8 +540,13 @@ class Power(Local):
         return response.status, json.loads(data)
 
     def is_on(self):
-        return json.loads(self.request("GET", "/api/state")[1])["on"]
+        return self.state()["on"]
 
+    def state(self):
+        return json.loads(self.request("GET", "/api/state")[1])
+
+
+class Power(Engine):
     def test_nothing_works_while_the_model_is_off(self):
         self.assertFalse(self.is_on())
         for method, path, body in (("POST", "/api/chat", dict(text="oi")), ("POST", "/api/browse", dict(text="oi")), ("POST", "/api/mac", dict(text="oi")),

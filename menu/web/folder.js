@@ -14,6 +14,27 @@ const folderTools = (() => {
   const weigh = (text) => new TextEncoder().encode(text).length;
   const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const depth = (path) => path.split("/").length;
+  const SYMBOL_DEF = /^[ \t]*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:(?:def|class|function|fn|struct|enum|trait|interface|type)\s+|(?:const|let|var)\s+)([A-Za-z_$][\w$]{2,})(?=\s*(?:\(|=|\{|:|<))/gm;
+
+  function splitTerms(text) {
+    const spaced = text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/_/g, " ");
+    return [...new Set(plain(spaced).split(/[^a-z0-9]+/))].filter((word) => word.length > 2 && !COMMON.has(word));
+  }
+
+  function extractSymbols(text) {
+    const found = [];
+    const seen = new Set();
+    SYMBOL_DEF.lastIndex = 0;
+    let match;
+    while ((match = SYMBOL_DEF.exec(text)) && found.length < 24) {
+      const name = match[1];
+      if (!seen.has(name)) {
+        seen.add(name);
+        found.push({ name, pos: match.index, terms: splitTerms(name) });
+      }
+    }
+    return found;
+  }
 
   async function readFolder(files) {
     const all = [...files];
@@ -28,7 +49,10 @@ const folderTools = (() => {
       const text = await file.text().catch(() => null);
       if (text == null || text.includes("\u0000")) continue;
       total += file.size;
-      entries.push({ path, text, search: plain(text) });
+      const search = plain(text);
+      const symbols = extractSymbols(text);
+      const termSet = new Set(splitTerms(path + " " + text.slice(0, 24000)));
+      entries.push({ path, text, search, symbols, termSet });
     }
     return { name, entries, more: entries.length < good.length };
   }
@@ -44,7 +68,8 @@ const folderTools = (() => {
 
   function fromFolder(folder, question, room) {
     const asked = plain(question);
-    const words = [...new Set(asked.split(/[^a-z0-9]+/))].filter((word) => word.length > 2 && !COMMON.has(word));
+    const words = [...new Set([...asked.split(/[^a-z0-9]+/), ...splitTerms(question)])]
+      .filter((word) => word.length > 2 && !COMMON.has(word));
     const pieces = [];
     const add = (name, text, from) => {
       const space = Math.min(PIECE, room - weigh(name) - 3);
@@ -54,13 +79,50 @@ const folderTools = (() => {
       pieces.push(piece);
       return true;
     };
-    add("pasta " + folder.name, cut(folder.entries.map((entry) => entry.path).join("\n"), Math.min(1500, Math.floor(room / 4))));
+    const listing = folder.entries.map((entry) => {
+      const syms = (entry.symbols || []).slice(0, 6).map((s) => s.name);
+      return syms.length ? `${entry.path} (${syms.join(", ")})` : entry.path;
+    }).join("\n");
+    add("pasta " + folder.name, cut(listing, Math.min(1500, Math.floor(room / 4))));
+    const totalDocs = Math.max(1, folder.entries.length);
+    const idf = new Map(words.map((word) => {
+      const df = folder.entries.reduce((count, entry) => count + (entry.termSet ? entry.termSet.has(word) : entry.search.includes(word) ? 1 : 0), 0);
+      return [word, Math.log(1 + totalDocs / (1 + df))];
+    }));
     const ranked = folder.entries.map((entry) => {
       const path = plain(entry.path);
-      const hits = words.map((word) => entry.search.indexOf(word)).filter((at) => at >= 0);
-      const score = (asked.includes(path.split("/").at(-1)) ? 100 : 0) + words.filter((word) => path.includes(word)).length * 5 + hits.length * 3;
+      const baseName = path.split("/").at(-1);
+      let score = asked.includes(baseName) ? 100 : 0;
+      let focusPos = -1;
+      for (const sym of entry.symbols || []) {
+        const symPlain = plain(sym.name);
+        const exactSym = words.some((word) => word === symPlain);
+        const partHits = words.filter((word) => sym.terms.includes(word));
+        if (exactSym || partHits.length) {
+          const weight = exactSym ? 22 : partHits.reduce((sum, word) => sum + 10 * (idf.get(word) || 1), 0);
+          score += weight;
+          if (focusPos < 0) focusPos = sym.pos;
+        }
+      }
+      const hits = [];
+      for (const word of words) {
+        const w = idf.get(word) || 1;
+        if (path.includes(word)) score += 6 * w;
+        const first = entry.search.indexOf(word);
+        if (first >= 0) {
+          hits.push(first);
+          let tf = 1;
+          let pos = first + word.length;
+          while (tf < 4 && (pos = entry.search.indexOf(word, pos)) >= 0) {
+            tf += 1;
+            pos += word.length;
+          }
+          score += 3 * w * (1 + (tf - 1) * 0.25);
+        }
+      }
       const opening = OPENING.findIndex((shape) => shape.test(entry.path));
-      return { entry, score, opening: opening < 0 ? OPENING.length : opening, from: hits.length ? Math.min(...hits) : 0 };
+      const from = focusPos >= 0 ? focusPos : hits.length ? Math.min(...hits) : 0;
+      return { entry, score, opening: opening < 0 ? OPENING.length : opening, from };
     }).sort((a, b) => b.score - a.score || a.opening - b.opening);
     const matched = ranked.filter((item) => item.score > 0);
     for (const { entry, from } of matched.length ? matched : ranked.slice(0, 5)) if (!add(entry.path, entry.text, from)) break;

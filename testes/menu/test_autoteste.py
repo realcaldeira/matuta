@@ -1426,13 +1426,13 @@ class AoVivo(unittest.TestCase):
 
     def test_raciocinio_aparece_antes_e_so_quando_esta_ligado(self):
         trechos = [self.trecho(" ", "thinking"), self.trecho("vou somar", "thinking"), self.trecho("\n\n"), self.trecho("5"), self.FIM]
-        self.assertEqual(self.pedir(*trechos, pensar=True)[1], "\nRaciocínio › Primeiro, vou somar\n\nMatuta › 5\n")
+        self.assertEqual(self.pedir(*trechos, pensar=True)[1], "\nRaciocínio › Para responder, vou somar\n\nMatuta › 5\n")
         self.assertEqual(self.pedir(*trechos)[1], "Matuta › 5\n")
 
     def test_raciocinio_aberto_pelo_perfil_sai_da_resposta(self):
         trechos = [self.trecho(" vou somar"), self.trecho("\n\n"), self.trecho("<channel|>"), self.trecho("5"), self.FIM]
         r, saida = self.pedir(*trechos, pensar=True)
-        self.assertEqual(saida, "\nRaciocínio › Primeiro, vou somar\n\nMatuta › 5\n")
+        self.assertEqual(saida, "\nRaciocínio › Para responder, vou somar\n\nMatuta › 5\n")
         self.assertEqual(r, ("5", False))
 
     def test_sem_transmissao_o_raciocinio_tambem_sai_da_resposta(self):
@@ -1664,7 +1664,7 @@ class PromptDoMotor(unittest.TestCase):
         self.assertEqual(fim, "<|turn>model\n<|channel>thought\n<channel|>")
         comeco, fim = self.montar(*mensagens, pensar=True)
         self.assertTrue(comeco.startswith("<|turn>system\n<|think|>\nS<turn|>\n"))
-        self.assertEqual(fim, "<|turn>model\n<|channel>thought\nCerto, vou pensar em português do Brasil, passo a passo.\n\nPrimeiro,")
+        self.assertEqual(fim, "<|turn>model\n<|channel>thought\nVou pensar em português do Brasil, de forma curta e direta.\nPara responder,")
 
     def test_instrucao_do_pedido_troca_a_do_perfil(self):
         self.assertTrue(self.montar(("system", "A"), ("system", "B"), ("user", "x"))[0].startswith("<|turn>system\nA\n\nB<turn|>"))
@@ -1964,7 +1964,7 @@ class Menu(unittest.TestCase):
         self.assertEqual([m["content"] for m in mensagens if m["role"] == "assistant"], ["Uma lista"])
 
     def test_casos_leitura_que_nao_da_para_entender_segue_sem_sugestao(self):
-        saida = self.abrir(["/casos sim", "Escreva em Python a função dobro(x)"], [PY_CERTO], pede=None, funcao=None)
+        saida = self.abrir(["/casos sim", "Preciso dobrar um número em Python"], [PY_CERTO], pede=None, funcao=None)
         self.assertIn("Não entendi o pedido", saida)
         self.assertEqual(len(self.chamadas), 1)
 

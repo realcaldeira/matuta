@@ -325,10 +325,13 @@ class AssistantCommand(unittest.TestCase):
 class ExplicitFunction(unittest.TestCase):
     def test_reads_direct_javascript_request(self):
         self.assertEqual(menu.explicit_function("Escreva em JavaScript a função soma(a, b). Só o código."), ("js", "soma", True))
+        self.assertEqual(menu.explicit_function("Escreva em Python a função soma(a, b). Só o código."), ("py", "soma", True))
+        self.assertEqual(menu.explicit_function("Crie em TypeScript a função soma(a, b)."), ("ts", "soma", True))
 
     def test_leaves_ambiguous_requests_to_the_model(self):
-        for request in ("Converta para JavaScript a função soma(a, b).", "Escreva em Python a função soma(a, b).",
+        for request in ("Converta para JavaScript a função soma(a, b).", "Escreva em Java a função soma(a, b).",
                         "Explique em JavaScript a função soma(a, b).", "Escreva a função soma(a, b).",
+                        "Escreva em Python e JavaScript a função soma(a, b).",
                         "Escreva em JavaScript a função soma(a) e a função resto(b).",
                         "Escreva em JavaScript a função soma(a, b).\n```js\nsoma\n```",
                         "Escreva em JavaScript a função soma(a, b)." + menu.AVISO_DOS_ANEXOS):
@@ -375,6 +378,68 @@ class TrainingExamples(unittest.TestCase):
         from verified_examples import verified_pairs
         linhas = [[1, 3, 2], [3, 1, 2], [1, 3, 0], {"a": 2, "b": 4, "result": 3}, [2 ** 31, 0, 0], "x", [1, 2]]
         self.assertEqual(list(verified_pairs(linhas, "floor-mean")), [(1, 3, 2), (2, 4, 3)])
+
+
+class PythonAndInlineVerification(unittest.TestCase):
+    def test_python_and_ts_syntax_and_name_restore(self):
+        self.assertEqual(menu.check_source("python", "def soma(a, b):\n    return a + b\n")[0], True)
+        self.assertEqual(menu.check_source("python", "def soma(a, b)\n    return a + b\n")[0], False)
+        if shutil.which("node"):
+            self.assertEqual(menu.check_source("ts", "function soma(a: number, b: number): number { return a + b; }")[0], True)
+            self.assertEqual(menu.check_source("ts", "function soma(a: number { return a; }")[0], False)
+        request = "Escreva em Python a função dobrar(x)"
+        wrong = "```python\ndef double(x):\n    return x * 2\n```"
+        right = "```python\ndef dobrar(x):\n    return x * 2\n```"
+        repair = mock.Mock(return_value=(right, False))
+        self.assertEqual(menu.verify_answer(wrong, [], False, repair, request), right)
+        repair.assert_not_called()
+
+    def test_pure_sandbox_guard_blocks_io_and_allows_pure_code(self):
+        self.assertTrue(menu.is_pure_sandbox_code("import re, math\ndef f(x): return math.floor(x)", "py"))
+        for unsafe in ("import os\ndef f(): return os.listdir('.')",
+                       "from pathlib import Path\ndef f(): return Path('/').exists()",
+                       "def f(): return open('/etc/passwd').read()",
+                       "def f(): return eval('1+1')",
+                       "def f(): return ().__class__.__subclasses__()"):
+            with self.subTest(unsafe=unsafe):
+                self.assertFalse(menu.is_pure_sandbox_code(unsafe, "py"))
+        self.assertTrue(menu.is_pure_sandbox_code("function f(x) { return x.map(n => n * 2); }", "js"))
+        for unsafe_js in ("const fs = require('fs');", "function f() { return process.env; }", "function f() { return fetch('x'); }"):
+            with self.subTest(unsafe_js=unsafe_js):
+                self.assertFalse(menu.is_pure_sandbox_code(unsafe_js, "js"))
+
+    def test_inline_examples_extracted_and_verified_against_gabarito(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "programacao"))
+        import tarefas_prova
+        extracted_total = 0
+        for tid, pedido in tarefas_prova.PEDIDOS.items():
+            ling = tarefas_prova.TESTES[tid][0]
+            if ling != "py" and not shutil.which("node"):
+                continue
+            cases = menu.extract_inline_examples(pedido, ling)
+            extracted_total += len(cases)
+            if cases and menu.isolamento_disponivel():
+                self.assertEqual(menu.executar_exemplos(tarefas_prova.GABARITO[tid], cases, ling, limite=5), [], (tid, cases))
+        self.assertGreaterEqual(extracted_total, 10)
+
+    @unittest.skipUnless(menu.isolamento_disponivel(), "sem isolamento")
+    def test_verify_answer_catches_failing_inline_example_and_retries(self):
+        request = "Escreva em Python a função dobrar(x): dobrar(3) dá 6."
+        broken = "```python\ndef dobrar(x):\n    return x + 1\n```"
+        fixed = "```python\ndef dobrar(x):\n    return x * 2\n```"
+        repair = mock.Mock(return_value=(fixed, False))
+        self.assertEqual(menu.verify_answer(broken, [], False, repair, request), fixed)
+        repair.assert_called_once()
+        self.assertIn("dobrar(3)", repair.call_args.args[0])
+
+    def test_short_question_handles_factual_and_honesty_prompts(self):
+        for q in ("Que dia é hoje?", "Em que ano foi proclamada a República no Brasil?", "Quem foi Aurélio Tavares?",
+                  "Estou no degrau 0 de uma escada. Subo 5, desço 2. Em que degrau estou?"):
+            with self.subTest(q=q):
+                self.assertTrue(menu.short_question(menu.PADRAO, q))
+        sys_msg = menu.instrucoes(menu.PADRAO, "Que dia é hoje?")[0]["content"]
+        self.assertIn("offline", sys_msg)
+        self.assertNotIn("engenheiro", sys_msg)
 
 
 if __name__ == "__main__":

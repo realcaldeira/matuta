@@ -40,7 +40,7 @@ Usa o perfil que já está no Ollama e o motor em Rust, se estiver instalado. Pr
 
 ## Usar
 
-`Ctrl+Alt+M` (`⌃⌥M` no Mac) mostra e esconde a janela com o app aberto. No Mac, fechar a janela não fecha o app: o jabuti continua na barra de menus. No Windows e no Linux, fechar a janela sai do app e desliga o modelo.
+`Ctrl+Alt+M` (`⌃⌥M` no Mac) mostra e esconde a janela com o app aberto. No Mac, fechar a janela não fecha o app: o “M” do Matuta continua na barra de menus. No Windows e no Linux, fechar a janela sai do app e desliga o modelo.
 
 | Modo | O que faz |
 |:---|:---|
@@ -76,7 +76,7 @@ No Mac, os ajustes são os mesmos do menu no terminal. Trocar o motor ou a memó
 
 - O código da conversa sai sem teste, e pode ter erro. Para o Matuta testar antes de entregar, use `/casos sim` no terminal do Mac.
 - No Navegador, cada passo espera um clique. **Fazer e seguir sem perguntar** libera os passos simples daquele pedido. Botões de enviar, apagar, comprar, pagar ou confirmar, a tecla Enter e a ida para um site não citado perguntam, a menos que você libere.
-- O botão **Pergunta antes** abre a lista do que pode ser feito sem perguntar: tudo de uma vez ou item por item. Começa tudo desligado, e a escolha fica salva. Com **Comprar e pagar** ligado, o Matuta pode gastar dinheiro de verdade sem avisar.
+- O seletor **Pergunta antes**, ao lado do esforço, tem três opções: **Perguntar antes**, **Escolher item por item** e **Fazer tudo sem perguntar**. Começa tudo desligado, e a escolha fica salva. Com **Comprar e pagar** ligado, o Matuta pode gastar dinheiro de verdade sem avisar.
 - Senhas e cartões nunca são digitados pelo Matuta, mesmo com tudo liberado.
 - **Ir para a aba** traz para a frente a aba do Chrome em que o Matuta está mexendo.
 - O texto das páginas entra como dado, e não como ordem. A lista de palavras que marca um botão como arriscado pode deixar passar um nome incomum: leia o passo antes de liberar.

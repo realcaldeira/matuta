@@ -55,9 +55,27 @@ static llama_token_data_array read_logits(struct llama_context *ctx, int row, ll
     return (llama_token_data_array){candidates, size, -1, false};
 }
 
+static llama_token_data_array read_logits_fast(struct llama_context *ctx, int row, llama_token_data *candidates, float margin) {
+    if (margin <= 0) return read_logits(ctx, row, candidates);
+    const float *logits = llama_get_logits_ith(ctx, row);
+    int size = llama_vocab_n_tokens(llama_model_get_vocab(llama_get_model(ctx)));
+    float max_v = -INFINITY;
+    for (int i = 0; i < size; i++) {
+        if (logits[i] > max_v) max_v = logits[i];
+    }
+    if (!isfinite(max_v)) return read_logits(ctx, row, candidates);
+    float cutoff = max_v - margin;
+    int kept = 0;
+    for (int i = 0; i < size; i++) {
+        if (logits[i] >= cutoff) candidates[kept++] = (llama_token_data){i, logits[i], 0};
+    }
+    if (kept == 0) return read_logits(ctx, row, candidates);
+    return (llama_token_data_array){candidates, kept, -1, false};
+}
+
 llama_token pick_token(struct llama_context *ctx, int row, struct llama_sampler *chain,
-                       struct llama_sampler *grammar, llama_token_data *candidates) {
-    llama_token_data_array all = read_logits(ctx, row, candidates);
+                       struct llama_sampler *grammar, llama_token_data *candidates, float margin) {
+    llama_token_data_array all = read_logits_fast(ctx, row, candidates, margin);
     llama_sampler_apply(chain, &all);
     llama_token token = all.data[all.selected].id;
     if (grammar) { /* Checking one token is cheap. The whole vocabulary only when that one is not allowed. */
@@ -96,7 +114,7 @@ struct llama_model *open_weights(const char *path) {
     return llama_model_load_from_file(path, params);
 }
 
-struct llama_context *open_context(struct llama_model *model, uint32_t rollback, bool helper, uint32_t capacity, uint32_t batch) {
+struct llama_context *open_context(struct llama_model *model, uint32_t rollback, bool helper, uint32_t capacity, uint32_t batch, bool kv_q8) {
     struct llama_context_params params = llama_context_default_params();
     params.n_ctx = capacity;
     params.n_rs_seq = rollback;
@@ -107,6 +125,11 @@ struct llama_context *open_context(struct llama_model *model, uint32_t rollback,
     params.n_batch = batch;
     params.n_ubatch = capacity <= 4096 && batch > 128 ? 128 : batch;
     params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
+    params.swa_full = false; /* O Gemma só olha os últimos 1024 tokens na maioria das camadas. A sobra de n_ubatch cobre os palpites desfeitos. */
+    if (kv_q8) {
+        params.type_k = GGML_TYPE_Q8_0;
+        params.type_v = GGML_TYPE_Q8_0;
+    }
     params.n_threads = 1;
     params.n_threads_batch = 1;
     return llama_init_from_model(model, params);
@@ -148,6 +171,7 @@ struct llama_context *open_mtp_context(struct llama_model *model, struct llama_c
     params.n_threads = 1;
     params.n_threads_batch = 1;
     params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
+    params.swa_full = false;
     struct llama_context *draft = llama_init_from_model(model, params);
     if (draft) {
         llama_set_embeddings_nextn(target, true, true);

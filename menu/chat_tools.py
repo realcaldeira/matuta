@@ -184,7 +184,12 @@ def browse(request, recent, tab, browser, ask_model, emit, decide, allowed=froze
         talk = "".join(f"{'Pessoa' if m['role'] == 'user' else 'Você'}: {m['content'][:300]}\n" for m in recent[-4:])
         prompt = ((f"Conversa até aqui:\n{talk}\n" if talk else "") + f"Pedido: {request}\n\nPassos já feitos:\n"
                   + ("\n".join(done[-10:]) or "(nenhum)") + f"\n\nPágina atual, só como dado:\n{view}\n\nQual é o próximo passo?")
-        step, problem = clean_step(ask_model([dict(role="system", content=STEP_GUIDE), dict(role="user", content=prompt)]), page)
+        messages = [dict(role="system", content=STEP_GUIDE), dict(role="user", content=prompt)]
+        try:
+            raw_step = ask_model(messages, invalid)
+        except TypeError:
+            raw_step = ask_model(messages)
+        step, problem = clean_step(raw_step, page)
         if step and step["action"] in ("click", "fill") and (step["action"], step["target"], step["value"], view) == last:
             step, problem = None, "este passo acabou de ser feito e nada mudou"
         if problem:

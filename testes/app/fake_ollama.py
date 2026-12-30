@@ -84,6 +84,9 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/api/generate" and "prompt" in body:
                 words = [word + " " for word in ((THOUGHT + THOUGHT_END if "<|think|>" in body["prompt"] else "") + ANSWER).split(" ")]
                 self.stream([*(dict(response=word) for word in words), dict(response="", done=True, done_reason="stop")])
+            elif self.path == "/api/chat":
+                self.stream([*(dict(message=dict(content=word + " ")) for word in ANSWER.split(" ")),
+                             dict(message=dict(content=""), done=True, done_reason="stop")])
             else:
                 self.answer(dict(response="", done=True))
         except OSError:

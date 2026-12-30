@@ -127,7 +127,7 @@ Para usar, instale o Rust e o llama.cpp (`brew install rust llama.cpp`), rode `p
 
 - **Depois de atualizar o llama.cpp**, rode o instalador de novo. O motor se recusa a abrir com uma versão diferente daquela em que foi compilado, e o menu volta ao Ollama.
 - **Memória econômica.** Com `/memoria economica` o auxiliar não é carregado.
-- **Memória.** O motor sai depois de 2 minutos parado. Ao abrir, ele tira o Matuta da memória do Ollama, porque os dois juntos não cabem em 16 GB.
+- **Memória.** Além dos pesos, o motor usa cerca de 2,2 GB em uma conversa de 6 mil tokens. Ele sai depois de 2 minutos parado. Ao abrir, ele tira o Matuta da memória do Ollama, porque os dois juntos não cabem em 16 GB.
 - **O que continua no Ollama:** o `ia`, a pergunta feita direto na linha de comando e os outros apps que usam o perfil.
 
 ### Memória e velocidade

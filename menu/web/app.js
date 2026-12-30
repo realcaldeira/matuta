@@ -20,8 +20,10 @@ let folder = null;
 let tab = null;
 let apps = [];
 let sticky = true;
+let lastScrollTop = 0;
 let front = "";
 let power = "off";
+let hideGate;
 let need = null;
 let search = 0;
 
@@ -137,15 +139,17 @@ function markdown(text) {
 function setPower(next, message = "", bad = false) {
   const gate = $("#gate");
   const was = power;
+  if (next !== "on") clearTimeout(hideGate);
   power = next;
   const view = next === "off" && need ? need : next;
   gate.dataset.power = next;
   root.dataset.power = next;
-  root.dataset.sky = { on: "day", off: "night" }[next] || "dawn";
+  gate.dataset.view = view;
+  $("#modelStatus").textContent = { off: "Modelo desligado", model: "Configuração inicial", ollama: "Configuração inicial", getting: "Download em andamento", starting: "Iniciando", on: "Modelo ativo" }[view];
   document.querySelectorAll(".side, .stage").forEach((part) => { part.inert = next !== "on"; });
-  $("#gateTitle").textContent = { off: "O Matuta está dormindo", ollama: "Falta o Ollama", model: "Falta baixar o modelo", getting: "Baixando o modelo", starting: "Acordando o Matuta", on: "Bom dia!" }[view];
+  $("#gateTitle").textContent = { off: "Boas-vindas ao Matuta", ollama: "Falta o Ollama", model: "Falta baixar o modelo", getting: "Baixando o modelo", starting: "Iniciando o Matuta", on: "Matuta está pronto" }[view];
   $("#gateNote").textContent = message || {
-    off: "Ligue o modelo para usar o app. Ele fica ligado até você desligar ou sair.",
+    off: "Ligue o modelo para começar a conversar. Ele permanece ativo até você desligá-lo ou fechar o app.",
     ollama: "É o programa gratuito que roda o modelo neste computador. Instale, abra uma vez e volte aqui.",
     model: "São 7,3 GB, uma vez só. Depois o Matuta conversa sem internet.",
     getting: "Começando", starting: "Leva alguns segundos.", on: ""
@@ -157,10 +161,7 @@ function setPower(next, message = "", bad = false) {
   $("#getOllama").hidden = $("#again").hidden = view !== "ollama";
   $("#gateBar").hidden = next !== "getting";
   if (next === "on") {
-    if (was !== "on") {
-      party();
-      setTimeout(() => { gate.hidden = power === "on"; }, 1000);
-    }
+    if (was !== "on") hideGate = setTimeout(() => { gate.hidden = true; }, 1000);
   } else {
     gate.hidden = false;
     document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
@@ -208,7 +209,6 @@ async function getModel() {
       const minutes = Date.now() - began.at > 5000 && speed ? Math.ceil((event.total - event.done) / speed / 60000) : 0;
       const size = (bytes) => (bytes / 1e9).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       $("#gateBar").value = event.done / event.total;
-      root.style.setProperty("--far", event.done / event.total);
       $("#gateNote").textContent = `${size(event.done)} de ${size(event.total)} GB` + (minutes ? `. ${minutes > 1 ? `Faltam uns ${minutes} minutos` : "Falta cerca de 1 minuto"}` : "");
     } });
   } catch (error) {
@@ -230,17 +230,19 @@ function mood(name) {
   root.dataset.mood = name;
 }
 
-function party() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const paper = el("div", { class: "party", "aria-hidden": "true" });
-  for (let i = 0; i < 44; i += 1) {
-    const piece = el("i");
-    const looks = { x: `${Math.random() * 100}%`, c: ["#ff6b4a", "#ffc933", "#22b8a6", "#ff7d9d", "#7d6bff"][i % 5], t: `${1.5 + Math.random() * 1.3}s`, d: `${Math.random() * 0.5}s`, r: `${Math.random() * 900 - 450}deg` };
-    Object.entries(looks).forEach(([name, value]) => piece.style.setProperty("--" + name, value));
-    paper.append(piece);
+function drawOrb(svg, count, lobes = 3) {
+  for (let index = 0; index < count; index++) {
+    const angle = index / count * Math.PI * 2;
+    const wave = Math.sin(angle * lobes + 0.6);
+    const radius = 146 + 18 * wave;
+    const tilt = angle + 0.95 + 0.35 * Math.cos(angle * lobes);
+    const ring = document.createElementNS(svg.namespaceURI, "ellipse");
+    ring.setAttribute("rx", 118 + 19 * wave);
+    ring.setAttribute("ry", 67 + 18 * Math.sin(angle * 2));
+    ring.setAttribute("transform", `translate(${radius * Math.cos(angle)} ${radius * Math.sin(angle)}) rotate(${tilt * 180 / Math.PI})`);
+    ring.setAttribute("stroke", `hsl(${171 + 19 * Math.cos(angle - 1)} 84% ${53 + 24 * Math.sin(angle * 2 + 1)}%)`);
+    svg.append(ring);
   }
-  (document.querySelector("dialog[open]") || document.body).append(paper);
-  setTimeout(() => paper.remove(), 3400);
 }
 
 function showWelcome(on) {
@@ -250,7 +252,9 @@ function showWelcome(on) {
 
 function follow(force) {
   if (force) sticky = true;
-  if (sticky && $("#welcome").hidden) scroller.scrollTop = scroller.scrollHeight;
+  if (!sticky || !$("#welcome").hidden) return;
+  scroller.scrollTop = scroller.scrollHeight;
+  lastScrollTop = scroller.scrollTop;
 }
 
 function said(text, names = []) {
@@ -529,11 +533,31 @@ async function goToTab(tell) {
 }
 
 function drawAsk() {
-  const items = (state.permissions || []).filter((item) => (item.id === "cloud") === (mode === "mac"));
+  const items = state.permissions || [];
   const free = items.filter((item) => item.on).length;
-  $("#ask").hidden = mode === "chat" || !items.length || mode === "mac" && !state.rasante;
-  $("#ask").classList.toggle("on", free > 0);
-  $("#ask").textContent = mode === "mac" ? (free ? "Usa a IA sem perguntar" : "Pergunta antes de usar a IA") : !free ? "Pergunta antes" : free === items.length ? "Sem perguntar" : `Livre em ${free} de ${items.length}`;
+  const all = free > 0 && free === items.length;
+  const label = !free ? "Pergunta antes" : all ? "Sem perguntar" : `Livre em ${free} de ${items.length}`;
+  $("#ask").hidden = !items.length;
+  $("#ask").classList.toggle("on", all);
+  $("#ask").title = label;
+  $("#askName").textContent = label;
+  const choice = (title, note, on, click) => el("button", { type: "button", "aria-pressed": String(on), on: { click: () => { $("#access").hidePopover(); click(); } } }, el("b", {}, title), el("small", {}, note));
+  $("#access").replaceChildren(
+    choice("Perguntar antes", "Mostra cada passo e espera o seu clique.", !free, () => setAccess(false)),
+    choice("Escolher item por item", "Você marca o que ele pode fazer direto.", free > 0 && !all, openFree),
+    choice("Fazer tudo sem perguntar", "Envia, apaga, compra e confirma direto. Pode gastar dinheiro de verdade.", all, () => setAccess(true)),
+    el("p", {}, "Senhas e cartões continuam com você." + (state.system === "mac" ? " Nos Apps do Mac, o Rasante ainda deixa com você o último clique de ações como apagar e enviar." : "")));
+}
+
+async function setAccess(on) {
+  try {
+    state.permissions = (await api("permissions", { name: "all", on })).permissions;
+    $("#notice").textContent = "";
+  } catch (error) {
+    $("#notice").textContent = explain(error);
+  }
+  drawAsk();
+  input.focus();
 }
 
 function toggle(id, title, note, on, change) {
@@ -605,9 +629,9 @@ function drawKit() {
   const connect = (title, main) => act(title, () => { $("#kit").close(); connectChrome(); }, main);
   const mac = state.system === "mac";
   $("#kitItems").replaceChildren(
-    tool(".friends .ghost", "Ghostab", "Abre sites, clica e preenche no seu Chrome.", !state.ghostab ? "Não encontrado neste computador" : state.linked ? "Conectado ao Chrome" : "Falta conectar ao Chrome", state.linked,
+    tool(".booklet[data-mode=browser] svg", "Ghostab", "Abre sites, clica e preenche no seu Chrome.", !state.ghostab ? "Não encontrado neste computador" : state.linked ? "Conectado ao Chrome" : "Falta conectar ao Chrome", state.linked,
       ...(!state.ghostab ? [] : state.linked ? [use("browser"), connect("Conferir a conexão")] : [connect("Conectar o Chrome", true)]), link("Ver no GitHub", links.ghostab)),
-    tool(".friends .bird", "Rasante", "Abre apps, clica e escreve no Mac.", !mac ? "Com o Matuta, funciona só no Mac" : state.rasante ? "Instalado neste Mac" : "Falta instalar", mac && state.rasante,
+    tool(".booklet[data-mode=mac] svg", "Rasante", "Abre apps, clica e escreve no Mac.", !mac ? "Com o Matuta, funciona só no Mac" : state.rasante ? "Instalado neste Mac" : "Falta instalar", mac && state.rasante,
       ...(!mac ? [] : state.rasante ? [use("mac"), act("Abrir o Rasante", async () => {
         await api("rasante", {}).catch((error) => { $("#kitNote").textContent = explain(error); });
       })] : [link("Baixar o Rasante", links.rasanteDownload, true)]), link("Ver no GitHub", links.rasante)));
@@ -682,7 +706,6 @@ async function connectChrome(sending = false) {
       state.linked = true;
       drawChrome(true, sending);
       $("#chrome").scrollTop = 0;
-      party();
       $(sending ? "#chromeGo" : "#chromeLater").focus();
       checkTools();
       return;
@@ -859,9 +882,14 @@ window.frontApp = (id) => {
   front = id;
   if (mode === "mac" && !busy) checkTools();
 };
-new ResizeObserver(() => follow()).observe(messages);
+const conversationSize = new ResizeObserver(() => follow());
+conversationSize.observe(messages);
+conversationSize.observe(scroller);
 scroller.addEventListener("scroll", () => {
-  sticky = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+  const top = scroller.scrollTop;
+  const nearEnd = scroller.scrollHeight - top - scroller.clientHeight < 80;
+  if (nearEnd || top < lastScrollTop) sticky = nearEnd;
+  lastScrollTop = top;
 });
 input.addEventListener("input", () => {
   grow();
@@ -900,18 +928,17 @@ $("#tune").addEventListener("click", () => {
   $("#settings").showModal();
 });
 $("#tools").addEventListener("click", openKit);
-$("#ask").addEventListener("click", openFree);
 $("#goTab").addEventListener("click", () => goToTab((text) => { $("#notice").textContent = text; }));
 $("#app").addEventListener("change", () => {
   front = "";
   drawWhere();
   input.focus();
 });
-$("#efforts").addEventListener("beforetoggle", (event) => {
+for (const [menu, opener] of [["#efforts", "#effort"], ["#access", "#ask"]]) $(menu).addEventListener("beforetoggle", (event) => {
   if (event.newState !== "open") return;
-  const { left, top } = $("#effort").getBoundingClientRect();
-  $("#efforts").style.setProperty("--x", `${Math.max(12, Math.min(left, innerWidth - 372))}px`);
-  $("#efforts").style.setProperty("--y", `${innerHeight - top + 12}px`);
+  const { left, top } = $(opener).getBoundingClientRect();
+  $(menu).style.setProperty("--x", `${Math.max(12, Math.min(left, innerWidth - 372))}px`);
+  $(menu).style.setProperty("--y", `${innerHeight - top + 12}px`);
 });
 $("#attach").addEventListener("click", () => $("#picker").click());
 $("#connect").addEventListener("click", () => connectChrome());
@@ -963,22 +990,6 @@ document.querySelectorAll(".booklet").forEach((booklet) => booklet.addEventListe
 }));
 document.querySelectorAll("dialog [data-close]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
 
-$(".sleeper").append($(".jabuti").cloneNode(true));
-$(".meet .view").append($(".jabuti").cloneNode(true), $(".friends .ghost").cloneNode(true));
-$(".walk").addEventListener("click", () => {
-  $(".walk").classList.remove("jump");
-  void $(".walk").offsetWidth;
-  $(".walk").classList.add("jump");
-});
-document.addEventListener("pointermove", (event) => {
-  const { left, top, width, height } = $(power === "on" ? ".walk" : ".sleeper").getBoundingClientRect();
-  const x = event.clientX - left - width * 0.85;
-  const y = event.clientY - top - height * 0.4;
-  const far = Math.hypot(x, y) || 1;
-  const reach = Math.min(1, far / 160);
-  root.style.setProperty("--look-x", `${(x / far * 4 * reach - 1).toFixed(1)}px`);
-  root.style.setProperty("--look-y", `${(y / far * 4 * reach).toFixed(1)}px`);
-}, { passive: true });
 document.addEventListener("visibilitychange", () => root.toggleAttribute("data-away", document.hidden));
 let quiet = 0;
 function wake() {
@@ -991,6 +1002,9 @@ function rest() {
   else root.setAttribute("data-rest", "");
 }
 for (const name of ["pointermove", "pointerdown", "keydown", "wheel", "focus", "blur"]) window.addEventListener(name, wake, { passive: true });
+
+drawOrb($(".gate .orb"), 164);
+drawOrb($(".welcome .orb"), 66);
 setPower("off");
 wake();
 refresh().then(() => setMode("chat"));
