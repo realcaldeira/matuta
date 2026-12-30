@@ -2308,8 +2308,10 @@ KIND = r"(?:(?:o|a|um|uma)\s+)?(?:(?:texto|string|lista|array|objeto|valor|n[uú
 SHOWS = re.compile(rf"`?\)?;?\s*(?:(?:->|=>|→|===?|=)\s*|(?:#|//)\s*(?:->|=>|→)?\s*|(?:{RESULT}|é(?:\s+igual\s+a)?)\s+{KIND})")
 SHOULD = re.compile(rf"`?\)?;?\s*{MUST}\s+{KIND}")
 RAISES = re.compile(r"`?\s*(?:(?:deve(?:ria)?\s+)?(?:levant|lanç|dispar)(?:a|ar)|raises?|throws?)\s+(?:um\s+|uma\s+)?`?(\w*(?:Error|Exception))\b")
-REPORTS_A_BUG = re.compile(r"(?i)\b(?:corrij\w*|corrig\w*|consert\w*|arrum\w*|bugs?|errad[oa]s?|hoje|atualmente|por\s?qu[eê]|"
-                           r"est[aá] (?:dando|devolvendo|retornando))\b")
+REPORTS_A_BUG = re.compile(r"(?i)\b(?:corrij\w*|corrig\w*|consert\w*|arrum\w*|bugs?|est[aá]\s+(?:errad[oa]|dando|devolvendo|retornando))\b"
+                           r"|(?:^|[.!?:;\n]\s*)(?:hoje|atualmente|por\s?qu[eê])\b")
+MAY_REPORT_A_BUG = re.compile(r"(?i)\b(?:errad[oa]s?|hoje|atualmente|por\s?qu[eê])\b")  # só vale na frase do próprio exemplo
+ASKS_TO_ROUND = re.compile(r"(?i)\b(?:arredond\w*|trunc\w*|casas?\s+decima\w*|(?:\d+|uma|duas|tr[eê]s|quatro)\s+casas?)\b")
 SPOKEN = dict(verdadeiro=("True", "true"), falso=("False", "false"), true=("True", "true"), false=("False", "false"),
               null=("None", "null"), none=("None", "null"))
 JS_GLOBALS = frozenset("true false null undefined NaN Infinity new Map Set Date Math Number String Array Object typeof async await return".split())
@@ -2369,10 +2371,15 @@ def _example_ends(text, end, name):
     return "," in joined[0] or bool(re.match(rf"`?{re.escape(name)}\(|n[aã]o\b|nunca\b", after))
 
 
-def _example(call, expected, ling):
-    """Um exemplo pronto para executar. Número com vírgula vale até a casa escrita: terco(1) dá 0.33."""
+def _example(call, expected, ling, exact=False):
+    """Um exemplo pronto para executar. Número com vírgula vale até a casa escrita: terco(1) dá 0.33.
+
+    Com `exact`, o pedido manda arredondar, e o resultado tem de sair igual ao escrito.
+    """
     if not _is_literal(expected, ling):
         return None
+    if exact:
+        return f"{call} -> {expected}"
     if re.fullmatch(r"-?\d+\.\d+", expected):
         places = len(expected.partition(".")[2])
         call = f"round({call}, {places})" if ling == "py" else f"Number(Number({call}).toFixed({places}))"
@@ -2472,7 +2479,10 @@ def extract_inline_examples(request, ling):
     name, parameters = _function_in_request(text)
     if not name:
         return []
-    only_must = bool(REPORTS_A_BUG.search(text))  # em pedido de correção, `soma(1, 2) dá -1` é o defeito, e não a regra
+    fixing, exact = bool(REPORTS_A_BUG.search(text)), bool(ASKS_TO_ROUND.search(text))
+
+    def is_defect(start):  # em pedido de correção, `soma(1, 2) dá -1` é o defeito, e não a regra
+        return fixing or bool(MAY_REPORT_A_BUG.search(re.split(r"[.!?;\n]\s", text[:start])[-1]))
     wait = "await " if ling != "py" and re.search(r"(?i)\b(?:ass[ií]ncrona|async|promise)\b", text) else ""
     found = []
     for call in re.finditer(rf"(?<![\w$.]){re.escape(name)}(?=\()", text):
@@ -2481,7 +2491,7 @@ def extract_inline_examples(request, ling):
         if not args or re.search(r"\b(?:def|function|fun[cç][aã]o)\s+`?$", text[:call.start()]) or not _is_literal(
                 source if ling == "py" else args, ling, functions=True):
             continue
-        raised = RAISES.match(text, end)
+        only_must, raised = is_defect(call.start()), RAISES.match(text, end)
         if raised and (not only_must or "deve" in raised[0]):
             found.append(f"{wait}{source} -> erro {raised[1]}")
             continue
@@ -2491,12 +2501,12 @@ def extract_inline_examples(request, ling):
             continue
         expected, stop = _expected_at(text, shown.end(), ling)
         if expected and _example_ends(text, stop, name):
-            found.append(_example(wait + source, expected, ling))
-    if not found and parameters and not only_must:
+            found.append(_example(wait + source, expected, ling, exact))
+    if not found and parameters and not fixing:
         for given, start in _bare_pairs(text, name, parameters, ling):
             expected, stop = _expected_at(text, start, ling)
-            if expected and _is_literal(f"[{given}]", ling) and _example_ends(text, stop, name):
-                found.append(_example(f"{wait}{name}({given})", expected, ling))
+            if expected and not is_defect(start) and _is_literal(f"[{given}]", ling) and _example_ends(text, stop, name):
+                found.append(_example(f"{wait}{name}({given})", expected, ling, exact))
     valid = []
     for case in dict.fromkeys(filter(None, found)):
         try:

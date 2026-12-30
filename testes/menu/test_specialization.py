@@ -501,6 +501,30 @@ class PythonAndInlineVerification(unittest.TestCase):
         fix = "Corrija em Python a função media(v): media([]) deve dar 0."
         self.assertEqual(menu.extract_inline_examples(fix, "py"), ["media([]) -> 0"])
 
+    def test_a_common_word_elsewhere_does_not_turn_the_examples_off(self):
+        for request in ("Escreva em Python a função soma(a, b). Explique por que funciona. soma(1, 2) dá 3.",
+                        "Escreva em Python a função soma(a, b), que conta de ontem até hoje. soma(1, 2) dá 3.",
+                        "Escreva em Python a função soma(a, b), que junta as respostas erradas. soma(1, 2) dá 3."):
+            with self.subTest(request=request):
+                self.assertEqual(menu.extract_inline_examples(request, "py"), ["soma(1, 2) -> 3"])
+        for request in ("A função soma(a, b) em Python está errada. soma(1, 2) dá -1.",
+                        "Tenho em Python a função soma(a, b). Hoje ela falha. soma(1, 2) dá -1.",
+                        "Tenho em Python a função soma(a, b). Não sei por que soma(1, 2) dá -1."):
+            with self.subTest(request=request):
+                self.assertEqual(menu.extract_inline_examples(request, "py"), [])
+
+    @unittest.skipUnless(menu.isolamento_disponivel(), "sem isolamento")
+    def test_forgetting_to_round_is_caught_when_the_request_asks_for_it(self):
+        for ling, rule, right, wrong in (
+                ("py", "arredondada para 2 casas", "def terco(n):\n    return round(n / 3, 2)", "def terco(n):\n    return n / 3"),
+                ("js", "com duas casas decimais", "function terco(n) { return Math.round(n / 3 * 100) / 100; }", "function terco(n) { return n / 3; }")):
+            if ling == "js" and not shutil.which("node"):
+                continue
+            request = f"Escreva em {'Python' if ling == 'py' else 'JavaScript'} a função terco(n), {rule}: terco(10) dá 3.33."
+            cases = menu.extract_inline_examples(request, ling)
+            self.assertEqual(menu.executar_exemplos(right, cases, ling, limite=5), [], ling)
+            self.assertNotEqual(menu.executar_exemplos(wrong, cases, ling, limite=5), [], ling)
+
     @unittest.skipUnless(menu.isolamento_disponivel(), "sem isolamento")
     def test_rounded_example_does_not_accuse_the_exact_answer(self):
         for ling, right, wrong in (("py", "def terco(n):\n    return n / 3", "def terco(n):\n    return n / 4"),
