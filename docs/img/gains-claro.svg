@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 356" width="760" height="356" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 413" width="760" height="413" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Quanto o Gemma avançou?</title>
-<desc id="d">Quanto o Gemma avançou? · PROGRAMAÇÃO  /  20 TAREFAS · Ganho sobre o Matuta anterior em pontos percentuais · barras mostram intervalos de 95% · Forma · Acertos · Ganho · IC 95% · p · Ollama · 53 → 76 · +23 pp · +6 a +42 · 0,035 · Rust · 53 → 77 · +24 pp · +6 a +43 · 0,031 · Com casos · 59 → 85 · +26 pp · +4 a +47 · 0,041 · O primeiro resultado foi 72/100. A instrução sobre manter nomes mudou antes da rodada com 76/100. · Na comparação com casos, as duas versões receberam exemplos validados pela solução de referência.</desc>
-<rect width="760" height="356" fill="#ffffff"/>
+<desc id="d">Quanto o Gemma avançou? · PROGRAMAÇÃO  /  20 TAREFAS · Ganho sobre o Matuta anterior em pontos percentuais · barras mostram intervalos de 95% · Forma · Acertos · Ganho · IC 95% · p · MTP atual · 53 → 87 · +34 pp · +17 a +52 · 0,003 · Rust (antes) · 53 → 77 · +24 pp · +6 a +43 · 0,031 · Ollama (antes) · 53 → 76 · +23 pp · +6 a +42 · 0,035 · Com /casos · 59 → 85 · +26 pp · +4 a +47 · 0,041 · MTP atual (87/100) vs. anterior (53/100): 10 tarefas a favor, 1 contra (p = 0,003). · Na comparação com /casos sim, as duas versões receberam exemplos validados pela solução de referência.</desc>
+<rect width="760" height="413" fill="#ffffff"/>
 <rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
 <text x="17" y="23" fill="#1f2328" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Quanto o Gemma avançou?</text>
 <text x="760" y="21" fill="#59636e" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">PROGRAMAÇÃO  /  20 TAREFAS</text>
@@ -12,31 +12,39 @@
 <text x="271" y="107" fill="#59636e" font-size="15" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Ganho</text>
 <text x="531" y="107" fill="#59636e" font-size="15" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">IC 95%</text>
 <text x="702" y="107" fill="#59636e" font-size="15" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">p</text>
-<text x="0" y="153" fill="#1f2328" font-size="17" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Ollama</text>
-<text x="143" y="153" fill="#1f2328" font-size="17" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">53 → 76</text>
-<text x="261" y="153" fill="#1f2328" font-size="17" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">+23 pp</text>
+<text x="0" y="153" fill="#1f2328" font-size="16.5" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">MTP atual</text>
+<text x="143" y="153" fill="#1f2328" font-size="16.5" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">53 → 87</text>
+<text x="261" y="153" fill="#1f2328" font-size="16.5" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">+34 pp</text>
 <rect x="356" y="145" width="228" height="5" rx="4" fill="#e6e9ec"/>
-<rect x="383.36" y="144" width="164.16" height="7" rx="4" fill="#1f2328"/>
-<rect x="452.88" y="139" width="16" height="17" rx="8" fill="#f7c948"/>
-<text x="600" y="153" fill="#1f2328" font-size="15" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">+6 a +42</text>
-<text x="760" y="153" fill="#1f2328" font-size="16" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">0,035</text>
-<text x="0" y="211" fill="#1f2328" font-size="17" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Rust</text>
-<text x="143" y="211" fill="#1f2328" font-size="17" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">53 → 77</text>
-<text x="261" y="211" fill="#1f2328" font-size="17" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">+24 pp</text>
-<rect x="356" y="203" width="228" height="5" rx="4" fill="#e6e9ec"/>
-<rect x="383.36" y="202" width="168.72" height="7" rx="4" fill="#1f2328"/>
-<rect x="457.44" y="197" width="16" height="17" rx="8" fill="#f7c948"/>
-<text x="600" y="211" fill="#1f2328" font-size="15" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">+6 a +43</text>
-<text x="760" y="211" fill="#1f2328" font-size="16" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">0,031</text>
-<text x="0" y="269" fill="#1f2328" font-size="17" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Com casos</text>
-<text x="143" y="269" fill="#1f2328" font-size="17" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">59 → 85</text>
-<text x="261" y="269" fill="#1f2328" font-size="17" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">+26 pp</text>
-<rect x="356" y="261" width="228" height="5" rx="4" fill="#e6e9ec"/>
-<rect x="374.24" y="260" width="196.07999999999998" height="7" rx="4" fill="#1f2328"/>
-<rect x="466.56" y="255" width="16" height="17" rx="8" fill="#f7c948"/>
-<text x="600" y="269" fill="#1f2328" font-size="15" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">+4 a +47</text>
-<text x="760" y="269" fill="#1f2328" font-size="16" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">0,041</text>
-<rect x="0" y="299" width="760" height="1" rx="0" fill="#d1d9e0"/>
-<text x="0" y="325" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">O primeiro resultado foi 72/100. A instrução sobre manter nomes mudou antes da rodada com 76/100.</text>
-<text x="0" y="346" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Na comparação com casos, as duas versões receberam exemplos validados pela solução de referência.</text>
+<rect x="420.6" y="144" width="133.0" height="7" rx="4" fill="#1f2328"/>
+<rect x="477.2" y="139" width="16" height="17" rx="8" fill="#f7c948"/>
+<text x="600" y="153" fill="#1f2328" font-size="15" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">+17 a +52</text>
+<text x="760" y="153" fill="#1f2328" font-size="16" font-weight="700" text-anchor="end" style="font-variant-numeric:tabular-nums">0,003</text>
+<text x="0" y="207" fill="#1f2328" font-size="16.5" font-weight="600" text-anchor="start" style="font-variant-numeric:tabular-nums">Rust (antes)</text>
+<text x="143" y="207" fill="#1f2328" font-size="16.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">53 → 77</text>
+<text x="261" y="207" fill="#1f2328" font-size="16.5" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">+24 pp</text>
+<rect x="356" y="199" width="228" height="5" rx="4" fill="#e6e9ec"/>
+<rect x="378.8" y="198" width="140.6" height="7" rx="4" fill="#1f2328"/>
+<rect x="439.2" y="193" width="16" height="17" rx="8" fill="#f7c948"/>
+<text x="600" y="207" fill="#1f2328" font-size="15" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">+6 a +43</text>
+<text x="760" y="207" fill="#1f2328" font-size="16" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">0,031</text>
+<text x="0" y="261" fill="#1f2328" font-size="16.5" font-weight="600" text-anchor="start" style="font-variant-numeric:tabular-nums">Ollama (antes)</text>
+<text x="143" y="261" fill="#1f2328" font-size="16.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">53 → 76</text>
+<text x="261" y="261" fill="#1f2328" font-size="16.5" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">+23 pp</text>
+<rect x="356" y="253" width="228" height="5" rx="4" fill="#e6e9ec"/>
+<rect x="378.8" y="252" width="136.79999999999998" height="7" rx="4" fill="#1f2328"/>
+<rect x="435.4" y="247" width="16" height="17" rx="8" fill="#f7c948"/>
+<text x="600" y="261" fill="#1f2328" font-size="15" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">+6 a +42</text>
+<text x="760" y="261" fill="#1f2328" font-size="16" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">0,035</text>
+<text x="0" y="315" fill="#1f2328" font-size="16.5" font-weight="600" text-anchor="start" style="font-variant-numeric:tabular-nums">Com /casos</text>
+<text x="143" y="315" fill="#1f2328" font-size="16.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">59 → 85</text>
+<text x="261" y="315" fill="#1f2328" font-size="16.5" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">+26 pp</text>
+<rect x="356" y="307" width="228" height="5" rx="4" fill="#e6e9ec"/>
+<rect x="371.2" y="306" width="163.4" height="7" rx="4" fill="#1f2328"/>
+<rect x="446.8" y="301" width="16" height="17" rx="8" fill="#f7c948"/>
+<text x="600" y="315" fill="#1f2328" font-size="15" font-weight="500" text-anchor="start" style="font-variant-numeric:tabular-nums">+4 a +47</text>
+<text x="760" y="315" fill="#1f2328" font-size="16" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">0,041</text>
+<rect x="0" y="356" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="0" y="382" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">MTP atual (87/100) vs. anterior (53/100): 10 tarefas a favor, 1 contra (p = 0,003).</text>
+<text x="0" y="403" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Na comparação com /casos sim, as duas versões receberam exemplos validados pela solução de referência.</text>
 </svg>

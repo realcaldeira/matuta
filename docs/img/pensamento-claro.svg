@@ -1,27 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 394" width="760" height="394" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 402" width="760" height="402" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Como o raciocínio de cada modelo começa</title>
-<desc id="d">Pergunta: Quantos minutos há em 2,5 horas? Matuta, 36 de 38 em português: Certo, vou pensar em português do Brasil, passo a passo. Primeiro, preciso entender o que o usuário quer. O usuário quer saber quantos minutos existem em 2,5 horas. A pergunta é simples, mas como sou… Qwen, 0 de 40 em português: Thinking Process: 1. Analyze the Request: The user is asking &quot;Quantos minutos há em 2,5 horas?&quot; (How many minutes are there in 2.5 hours?) in Portuguese. 2. Identify the Core Calculation: I need to convert hours… Ornith, 8 de 37 em português: The user is asking in Portuguese: &quot;How many minutes are there in 2.5 hours?&quot; This is a simple math question. 1 hour = 60 minutes. So 2.5 hours = 2.5 × 60 = 150 minutes. The answer is 150 minutes.</desc>
-<rect width="760" height="394" fill="#ffffff"/>
+<desc id="d">Pergunta: Quantos minutos há em 2,5 horas? Matuta, 37 de 37 em português: Vou pensar em português do Brasil, de forma curta e direta. Para responder, calculo: 2,5 horas * 60 minutos/hora = 150 minutos.
+
+A pergunta é &quot;Quantos minutos há em 2,5 horas?&quot;.
+Resposta: 150 minu Qwen, 0 de 40 em português: Thinking Process: 1. Analyze the Request: The user is asking &quot;Quantos minutos há em 2,5 horas?&quot; (How many minutes are there in 2.5 hours?) in Portuguese. 2. Identify the Core Calculation: I need to convert hours… Ornith, 8 de 37 em português: The user is asking in Portuguese: &quot;How many minutes are there in 2.5 hours?&quot; This is a simple math question. 1 hour = 60 minutes. So 2.5 hours = 2.5 × 60 = 150 minutes. The answer is 150 minutes.</desc>
+<rect width="760" height="402" fill="#ffffff"/>
 <text x="0" y="26" font-size="21" font-weight="700" fill="#1f2328"><tspan fill="#59636e" font-weight="400">Você › </tspan>Quantos minutos há em 2,5 horas?</text>
 <text x="0" y="84" fill="#1f2328" font-size="21" font-weight="700" text-anchor="start" >Matuta</text>
-<text x="0" y="111" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >36 de 38</text>
+<text x="0" y="111" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >37 de 37</text>
 <text x="0" y="135" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >em português</text>
-<path d="M149.7 64.0L207.4 64.2L265.6 63.1L322.1 64.7L380.3 63.5L439.4 63.9L496.8 64.0L554.1 63.3L611.8 64.7L669.2 64.5L727.1 63.6L727.1 91.1L668.8 90.1L612.2 90.9L554.3 91.8L496.6 91.8L438.2 91.6L380.6 91.9L323.8 90.2L264.6 90.4L208.6 90.9L150.1 90.8Z" fill="#f7c948"/>
-<text x="158" y="84" fill="#17130a" font-size="18" font-weight="600" text-anchor="start" textLength="561">Certo, vou pensar em português do Brasil, passo a passo. Primeiro,</text>
-<text x="158" y="111" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" textLength="543">preciso entender o que o usuário quer. O usuário quer saber quantos</text>
-<text x="158" y="138" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" textLength="564">minutos existem em 2,5 horas. A pergunta é simples, mas como sou…</text>
-<line x1="0" y1="165" x2="760" y2="165" stroke="#d1d9e0"/>
-<text x="0" y="196" fill="#1f2328" font-size="21" font-weight="700" text-anchor="start" >Qwen</text>
-<text x="0" y="223" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >0 de 40</text>
-<text x="0" y="247" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >em português</text>
-<text x="158" y="196" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="571">Thinking Process: 1. Analyze the Request: The user is asking &quot;Quantos</text>
-<text x="158" y="223" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="567">minutos há em 2,5 horas?&quot; (How many minutes are there in 2.5 hours?)</text>
-<text x="158" y="250" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="573">in Portuguese. 2. Identify the Core Calculation: I need to convert hours…</text>
-<line x1="0" y1="277" x2="760" y2="277" stroke="#d1d9e0"/>
-<text x="0" y="308" fill="#1f2328" font-size="21" font-weight="700" text-anchor="start" >Ornith</text>
-<text x="0" y="335" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >8 de 37</text>
-<text x="0" y="359" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >em português</text>
-<text x="158" y="308" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="558">The user is asking in Portuguese: &quot;How many minutes are there in 2.5</text>
-<text x="158" y="335" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="541">hours?&quot; This is a simple math question. 1 hour = 60 minutes. So 2.5</text>
-<text x="158" y="362" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="481">hours = 2.5 × 60 = 150 minutes. The answer is 150 minutes.</text>
+<path d="M149.7 64.0L213.5 64.2L277.7 63.1L340.2 64.7L404.4 63.5L469.7 63.9L533.1 64.0L596.4 63.3L660.0 64.4L659.9 91.2L596.5 90.1L532.9 91.2L468.3 90.1L405.7 90.9L341.6 91.8L277.9 91.8L213.5 91.6L149.9 91.4Z" fill="#f7c948"/>
+<text x="158" y="84" fill="#17130a" font-size="18" font-weight="600" text-anchor="start" textLength="494">Vou pensar em português do Brasil, de forma curta e direta.</text>
+<path d="M150.1 91.2L186.6 91.7L222.7 91.7L257.8 90.9L295.1 91.1L295.0 117.7L258.5 117.6L222.4 118.1L185.4 117.5L149.8 118.3Z" fill="#f7c948"/>
+<text x="158" y="111" fill="#17130a" font-size="18" font-weight="600" text-anchor="start" textLength="131">Para responder,</text>
+<text x="302.70025" y="111" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" textLength="431">calculo: 2,5 horas * 60 minutos/hora = 150 minutos. A</text>
+<text x="158" y="138" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" textLength="578">pergunta é &quot;Quantos minutos há em 2,5 horas?&quot;. Resposta: 150 minutos.</text>
+<line x1="0" y1="167" x2="760" y2="167" stroke="#d1d9e0"/>
+<text x="0" y="198" fill="#1f2328" font-size="21" font-weight="700" text-anchor="start" >Qwen</text>
+<text x="0" y="225" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >0 de 40</text>
+<text x="0" y="249" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >em português</text>
+<text x="158" y="198" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="571">Thinking Process: 1. Analyze the Request: The user is asking &quot;Quantos</text>
+<text x="158" y="225" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="567">minutos há em 2,5 horas?&quot; (How many minutes are there in 2.5 hours?)</text>
+<text x="158" y="252" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="573">in Portuguese. 2. Identify the Core Calculation: I need to convert hours…</text>
+<line x1="0" y1="281" x2="760" y2="281" stroke="#d1d9e0"/>
+<text x="0" y="312" fill="#1f2328" font-size="21" font-weight="700" text-anchor="start" >Ornith</text>
+<text x="0" y="339" fill="#1f2328" font-size="18" font-weight="400" text-anchor="start" >8 de 37</text>
+<text x="0" y="363" fill="#59636e" font-size="16" font-weight="400" text-anchor="start" >em português</text>
+<text x="158" y="312" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="558">The user is asking in Portuguese: &quot;How many minutes are there in 2.5</text>
+<text x="158" y="339" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="541">hours?&quot; This is a simple math question. 1 hour = 60 minutes. So 2.5</text>
+<text x="158" y="366" fill="#59636e" font-size="18" font-weight="400" text-anchor="start" textLength="481">hours = 2.5 × 60 = 150 minutes. The answer is 150 minutes.</text>
 </svg>

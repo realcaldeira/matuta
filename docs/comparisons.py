@@ -6,6 +6,8 @@ from desenho import AMARELO as GOLD, NANQUIM as INK, moldura as frame, texto as 
 
 WIDTH = 760
 MODES = [
+    ("Gemma · MTP atual", "Matuta Gemma Rust MTP otimizado"),
+    ("Gemma · MTP antes", "Matuta Gemma Rust MTP sem exemplos"),
     ("Gemma · Ollama", "Matuta Gemma sem exemplos"),
     ("Gemma · Rust", "Matuta Gemma Rust sem exemplos"),
     ("Gemma · casos", "Matuta Gemma com casos sugeridos"),
@@ -13,6 +15,15 @@ MODES = [
     ("Anterior · casos", "Matuta depois com casos sugeridos"),
     ("Ornith", "Ornith sem exemplos"),
     ("Qwen original", "Qwen original sem exemplos"),
+]
+GRID_MODES = [
+    ("MTP atual", "Matuta Gemma Rust MTP otimizado"),
+    ("MTP antes", "Matuta Gemma Rust MTP sem exemplos"),
+    ("Casos", "Matuta Gemma com casos sugeridos"),
+    ("Direto", "Matuta depois sem exemplos"),
+    ("Casos", "Matuta depois com casos sugeridos"),
+    ("Ornith", "Ornith sem exemplos"),
+    ("Qwen", "Qwen original sem exemplos"),
 ]
 
 
@@ -69,6 +80,39 @@ class Panel:
                      " · ".join(v for v in self.labels if v))
 
 
+def evolucao(theme, results, scores):
+    g = results["gemma"]
+    atual = scores["Matuta Gemma Rust MTP otimizado"]
+    base = scores["Matuta Gemma Rust MTP sem exemplos"]
+    panel = Panel(theme, "Antes e depois das otimizações", "GEMMA 4 12B  /  APPLE M6  /  16 GB",
+                  "Mesmos pesos Q4_K_M · motor Rust/MTP, KV adaptativo, auto-verificação e prompt conciso")
+    panel.box(0, 94, WIDTH, 88, "dest", 8)
+    kpis = [
+        (18, f"{g['certas']}/{g['total']}", "gerais (6,6× mais rápido)"),
+        (274, f"{atual['certas']}/100", f"código (+{atual['certas'] - base['certas']} pp · JS {atual['js']}/50)"),
+        (542, f"{number(atual['tokens_por_segundo'])} tok/s", "+35% vel. · -32% KV 8k"),
+    ]
+    for x, big, sub in kpis:
+        panel.label(x, 132, big, 33, 780)
+        panel.label(x + 1, 161, sub, 15, 600)
+    rows = [
+        ("Perguntas gerais (40)", "33/40", f"{g['certas']}/{g['total']} (100%)", "+7 certas"),
+        ("Admitir que não sabe (10)", "6/10", f"{g['categorias']['honestidade']['certas']}/10", "+4 certas"),
+        ("Raciocínio em português", "36/38 (95%)", f"{g['raciocinios_em_portugues']}/{g['raciocinios_medidos']} (100%)", "100% PT-BR"),
+        ("Tempo em gerais (mediana)", "29,6 s", number(g["segundos_mediana"]) + " s", "6,6× mais rápido"),
+        ("Programação · 100 pedidos", f"{base['certas']}/100", f"{atual['certas']}/100", f"+{atual['certas'] - base['certas']} pp"),
+        ("Python · 50 pedidos", f"{base['py']}/50", f"{atual['py']}/50", f"+{atual['py'] - base['py']}"),
+        ("JavaScript · 50 pedidos", f"{base['js']}/50", f"{atual['js']}/50", f"+{atual['js'] - base['js']}"),
+        ("Velocidade em código (MTP)", number(base["tokens_por_segundo"]) + " tok/s", number(atual["tokens_por_segundo"]) + " tok/s", "+35%"),
+        ("Tempo em código (mediana)", number(base["segundos"]) + " s", number(atual["segundos"]) + " s", "-33%"),
+        ("Memória KV em 8k tokens", "1.899 MB", "1.294 MB", "-32% (-605 MB)"),
+        ("Continuação em 8k (TTFT)", "0,545 s", "0,409 s", "-25%"),
+    ]
+    y = panel.rows(214, ("Medida", "Antes", "Depois", "Ganho"), (10, 355, 512, 668), rows, (0, 3, 4, 7, 9), 36)
+    return panel.finish(y, "Provas oficiais no mesmo Mac M6 de 16 GB, com os mesmos pesos gemma-4-12b-it Q4_K_M e auxiliar MTP.",
+                        "Auto-verificação em sandbox rodou apenas 11 retries nos 100 pedidos; 15 de 20 tarefas passaram direto.")
+
+
 def review(theme, data):
     rows = data["replay"]
     total = sum(row["total"] for row in rows.values())
@@ -111,38 +155,42 @@ def validation(theme, data):
     panel.rule(y + 60)
     checks = data["checks"]
     panel.section(y + 98, f"{sum(checks.values())} verificações sem falhas", "Versão " + data["revision"])
-    for i, (key, title) in enumerate([("python", "Testes Python"), ("grading", "Corretor de código"),
-                                       ("criteria", "Critérios gerais"), ("rust", "Testes Rust")]):
-        x = i * 193
-        panel.box(x, y + 118, 181, 80, "dest", 6)
-        panel.label(x + 90, y + 155, checks[key], 30, 750, "middle")
-        panel.label(x + 90, y + 181, title, 15, 600, "middle")
-    return panel.finish(y + 205, "As verificações avaliam o software. Os três pedidos acima são uma amostra do comportamento do modelo.")
+    cards = [("python", "Testes Python"), ("grading", "Corretor"), ("criteria", "Critérios"), ("rust", "Testes Rust"), ("js", "Testes JS")]
+    cards = [(k, title) for k, title in cards if k in checks]
+    gap = 12
+    cw = (WIDTH - gap * (len(cards) - 1)) / len(cards)
+    for i, (key, title) in enumerate(cards):
+        x = round(i * (cw + gap), 1)
+        panel.box(x, y + 118, round(cw, 1), 80, "dest", 6)
+        panel.label(round(x + cw / 2, 1), y + 155, checks[key], 28, 750, "middle")
+        panel.label(round(x + cw / 2, 1), y + 181, title, 14, 600, "middle")
+    return panel.finish(y + 205, "As verificações avaliam o software. Os três pedidos acima são uma amostra histórica no Ollama.")
 
 
 def programming(theme, scores):
-    panel = Panel(theme, "Programação por linguagem", "PROVA ORIGINAL",
+    panel = Panel(theme, "Programação por linguagem", "PROVA DE 20 TAREFAS",
                   "20 tarefas · acertos em testes ocultos · tokens e tempo por resposta em medianas")
     headers = ("Configuração", "Acertos", "Python", "JavaScript", "Tokens", "Tempo", "tok/s")
-    columns = (9, 231, 326, 435, 539, 634, 722)
+    columns = (9, 238, 330, 437, 540, 634, 722)
     y = 110
-    for title, modes in [("Com formato definido", MODES),
-                         ("Pedido livre", [(name, key.replace("sem exemplos", "sem limite de formato"))
-                                            for name, key in MODES if key.endswith("sem exemplos")])]:
+    free_modes = [(name, key.replace("sem exemplos", "sem limite de formato"))
+                  for name, key in MODES if key.endswith("sem exemplos") and key.replace("sem exemplos", "sem limite de formato") in scores]
+    for title, modes in [("Com formato definido", MODES), ("Pedido livre", free_modes)]:
         rows = []
         for label, key in modes:
             item = scores[key]
             n = item["total"]
+            toks = "—" if item.get("tokens") is None else int(item["tokens"] + .5)
             rows.append((label, f"{item['certas']}/{n}", f"{item['py']}/{n//2}", f"{item['js']}/{n//2}",
-                         int(item["tokens"] + .5), number(item["segundos"]) + " s", number(item["tokens_por_segundo"])))
+                         toks, number(item["segundos"]) + " s", number(item["tokens_por_segundo"])))
         panel.section(y, title, f"{n} pedidos por configuração")
-        y = panel.rows(y + 32, headers, columns, rows, (0, 1, 2) if n == 100 else (0, 1)) + 54
-    return panel.finish(y - 49, "Em “casos”, a solução de referência escolheu os exemplos. Isso favorece o resultado.",
-                        "Rodadas em dias diferentes. O Ollama usou aceleração por repetição no teste do Ornith.")
+        y = panel.rows(y + 32, headers, columns, rows, (0,) if n == 100 else (0, 1)) + 54
+    return panel.finish(y - 49, "MTP atual usa o motor Rust otimizado + auto-verificação em sandbox (11 retries em 100 pedidos).",
+                        "Em “casos”, a solução de referência escolheu os exemplos. Rodadas históricas em dias diferentes.")
 
 
 def task_grid(theme, scores):
-    panel = Panel(theme, "Acertos por tarefa", "PROVA ORIGINAL  /  5 RODADAS",
+    panel = Panel(theme, "Acertos por tarefa", "20 TAREFAS  /  5 RODADAS",
                   "Cada célula mostra de 0 a 5 acertos. A cor mais forte indica mais respostas corretas.")
     groups = (("Gemma 4 12B", 3), ("Matuta anterior", 2), ("Originais", 2))
     start, step = 179, 83
@@ -151,10 +199,10 @@ def task_grid(theme, scores):
         panel.box(x, 89, span * step - 4, 32, "dest" if i == 0 else "outro")
         panel.label(x + span * step / 2 - 2, 111, name, 15, 700, "middle")
         x += step * span
-    values = [scores[key] for _, key in MODES]
+    values = [scores[key] for _, key in GRID_MODES]
     centers = [start + 39 + step * i for i in range(7)]
-    for x, label in zip(centers, ("Ollama", "Rust", "Casos", "Direto", "Casos", "Ornith", "Qwen")):
-        panel.label(x, 145, label, 14, 650, "middle")
+    for x, (label, _) in zip(centers, GRID_MODES):
+        panel.label(x, 145, label, 13.5, 650, "middle")
     palette = ("outro", "#f9efd7", "#f8e8bd", "#f9df96", "#f9d66a", GOLD)
     keys = sorted(values[0]["tarefas"], key=lambda v: int(v[1:].split("_")[0]))
     y = 146
@@ -172,7 +220,7 @@ def task_grid(theme, scores):
     panel.label(0, y, "Total em 100", 17, 700)
     for x, item in zip(centers, values):
         panel.label(x, y, item["certas"], 19, 750, "middle")
-    return panel.finish(y, "Casos confirmados pela solução de referência. A prova original precede a revisão de JavaScript.")
+    return panel.finish(y, "MTP atual: motor Rust + MTP otimizado com auto-verificação em sandbox (sem exemplos externos).")
 
 
 def general(theme, results):
@@ -192,35 +240,42 @@ def general(theme, results):
 def gains(theme, scores):
     panel = Panel(theme, "Quanto o Gemma avançou?", "PROGRAMAÇÃO  /  20 TAREFAS",
                   "Ganho sobre o Matuta anterior em pontos percentuais · barras mostram intervalos de 95%")
-    comparisons = [(0, 3, "Ollama", 6, 42, .035), (1, 3, "Rust", 6, 43, .031), (2, 4, "Com casos", 4, 47, .041)]
+    comparisons = [
+        ("Matuta Gemma Rust MTP otimizado", "Matuta depois sem exemplos", "MTP atual", 17, 52, .003),
+        ("Matuta Gemma Rust sem exemplos", "Matuta depois sem exemplos", "Rust (antes)", 6, 43, .031),
+        ("Matuta Gemma sem exemplos", "Matuta depois sem exemplos", "Ollama (antes)", 6, 42, .035),
+        ("Matuta Gemma com casos sugeridos", "Matuta depois com casos sugeridos", "Com /casos", 4, 47, .041),
+    ]
     for i, label in enumerate(("Forma", "Acertos", "Ganho", "IC 95%", "p")):
         panel.label((0, 151, 271, 531, 702)[i], 107, label, 15, 650, color="tinta2")
-    for i, (new, old, label, lower, upper, p) in enumerate(comparisons):
-        y = 153 + i * 58
-        before, after = [scores[MODES[k][1]]["certas"] for k in (old, new)]
+    scale = 3.8
+    for i, (new_key, old_key, label, lower, upper, p) in enumerate(comparisons):
+        y = 153 + i * 54
+        before, after = scores[old_key]["certas"], scores[new_key]["certas"]
         gain = after - before
-        panel.label(0, y, label, 17, 650)
-        panel.label(143, y, f"{before} → {after}", 17)
-        panel.label(261, y, f"+{gain} pp", 17, 750)
+        panel.label(0, y, label, 16.5, 700 if i == 0 else 600)
+        panel.label(143, y, f"{before} → {after}", 16.5, 700 if i == 0 else 450)
+        panel.label(261, y, f"+{gain} pp", 16.5, 750)
         panel.box(356, y - 8, 228, 5, "outro")
-        panel.box(356 + lower * 4.56, y - 9, (upper - lower) * 4.56, 7, "tinta")
-        panel.box(348 + gain * 4.56, y - 14, 16, 17, GOLD, 8)
+        panel.box(356 + lower * scale, y - 9, (upper - lower) * scale, 7, "tinta")
+        panel.box(348 + gain * scale, y - 14, 16, 17, GOLD, 8)
         panel.label(600, y, f"+{lower} a +{upper}", 15)
-        panel.label(WIDTH, y, number(p, 3), 16, 500, "end")
-    return panel.finish(279, "O primeiro resultado foi 72/100. A instrução sobre manter nomes mudou antes da rodada com 76/100.",
-                        "Na comparação com casos, as duas versões receberam exemplos validados pela solução de referência.")
+        panel.label(WIDTH, y, number(p, 3), 16, 700 if i == 0 else 500, "end")
+    return panel.finish(336, "MTP atual (87/100) vs. anterior (53/100): 10 tarefas a favor, 1 contra (p = 0,003).",
+                        "Na comparação com /casos sim, as duas versões receberam exemplos validados pela solução de referência.")
 
 
 def hardware(theme, scores):
     panel = Panel(theme, "Velocidade, memória e disco", "APPLE M6  /  16 GB",
-                  "Medições históricas com os dois modelos de base · velocidade em tokens por segundo")
+                  "Comparação com a base anterior · velocidade em tokens por segundo")
     rows = [("Ollama · faixa observada", "17 a 21", "23 a 25"),
-            ("Rust · 100 pedidos", number(scores[MODES[1][1]]["tokens_por_segundo"]), "40,5"),
+            ("Rust + MTP · 100 pedidos", f"{number(scores['Matuta Gemma Rust MTP otimizado']['tokens_por_segundo'])} (sem MTP: 17,2)", "40,5"),
+            ("KV cache em 8k (Rust)", "1.294 MB (-32% vs. F16)", "—"),
             ("Modelo carregado", "7,9 GB de RSS", "5,7 GB na GPU + 0,65 GB"),
-            ("Em disco", "7,1 GB", "6,6 GB")]
-    y = panel.rows(110, ("Medida", "Gemma 4 12B", "Anterior · Qwen 9B"), (10, 383, 626), rows, (1,), 46)
-    return panel.finish(y, "A medição do Gemma usa a memória residente do processo. A do Qwen separa GPU e memória adicional.",
-                        "Esses métodos não permitem calcular uma economia direta de RAM.")
+            ("Em disco", "7,1 GB (+ 465 MB MTP)", "6,6 GB")]
+    y = panel.rows(110, ("Medida", "Gemma 4 12B", "Anterior · Qwen 9B"), (10, 383, 626), rows, (1, 2), 44)
+    return panel.finish(y, "KV adaptativo no motor Rust usa F16 até 4.096 tokens e Q8_0 acima disso (-605 MB em 8k).",
+                        "A memória total foi medida por métodos diferentes entre Gemma (RSS) e Qwen (GPU + adicional).")
 
 
 def metal(theme, data, memory):
@@ -296,6 +351,7 @@ def comparison_charts(theme, root, results, scores):
 
     data = load("programacao/review-results.json")
     return {
+        "evolucao": evolucao(theme, results, scores),
         "js-review": review(theme, data),
         "local-checks": validation(theme, data),
         "programming": programming(theme, scores),

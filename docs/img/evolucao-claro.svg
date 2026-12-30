@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 687" width="760" height="687" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<title id="t">Antes e depois das otimizações</title>
+<desc id="d">Antes e depois das otimizações · GEMMA 4 12B  /  APPLE M6  /  16 GB · Mesmos pesos Q4_K_M · motor Rust/MTP, KV adaptativo, auto-verificação e prompt conciso · 40/40 · gerais (6,6× mais rápido) · 87/100 · código (+9 pp · JS 46/50) · 50,9 tok/s · +35% vel. · -32% KV 8k · Medida · Antes · Depois · Ganho · Perguntas gerais (40) · 33/40 · 40/40 (100%) · +7 certas · Admitir que não sabe (10) · 6/10 · 10/10 · +4 certas · Raciocínio em português · 36/38 (95%) · 37/37 (100%) · 100% PT-BR · Tempo em gerais (mediana) · 29,6 s · 4,5 s · 6,6× mais rápido · Programação · 100 pedidos · 78/100 · 87/100 · +9 pp · Python · 50 pedidos · 39/50 · 41/50 · +2 · JavaScript · 50 pedidos · 39/50 · 46/50 · +7 · Velocidade em código (MTP) · 37,8 tok/s · 50,9 tok/s · +35% · Tempo em código (mediana) · 5,5 s · 3,7 s · -33% · Memória KV em 8k tokens · 1.899 MB · 1.294 MB · -32% (-605 MB) · Continuação em 8k (TTFT) · 0,545 s · 0,409 s · -25% · Provas oficiais no mesmo Mac M6 de 16 GB, com os mesmos pesos gemma-4-12b-it Q4_K_M e auxiliar MTP. · Auto-verificação em sandbox rodou apenas 11 retries nos 100 pedidos; 15 de 20 tarefas passaram direto.</desc>
+<rect width="760" height="687" fill="#ffffff"/>
+<rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
+<text x="17" y="23" fill="#1f2328" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Antes e depois das otimizações</text>
+<text x="760" y="21" fill="#59636e" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">GEMMA 4 12B  /  APPLE M6  /  16 GB</text>
+<text x="0" y="54" fill="#59636e" font-size="16" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Mesmos pesos Q4_K_M · motor Rust/MTP, KV adaptativo, auto-verificação e prompt conciso</text>
+<rect x="0" y="73" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<rect x="0" y="94" width="760" height="88" rx="8" fill="#fbe4a1"/>
+<text x="18" y="132" fill="#1f2328" font-size="33" font-weight="780" text-anchor="start" style="font-variant-numeric:tabular-nums">40/40</text>
+<text x="19" y="161" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start" style="font-variant-numeric:tabular-nums">gerais (6,6× mais rápido)</text>
+<text x="274" y="132" fill="#1f2328" font-size="33" font-weight="780" text-anchor="start" style="font-variant-numeric:tabular-nums">87/100</text>
+<text x="275" y="161" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start" style="font-variant-numeric:tabular-nums">código (+9 pp · JS 46/50)</text>
+<text x="542" y="132" fill="#1f2328" font-size="33" font-weight="780" text-anchor="start" style="font-variant-numeric:tabular-nums">50,9 tok/s</text>
+<text x="543" y="161" fill="#1f2328" font-size="15" font-weight="600" text-anchor="start" style="font-variant-numeric:tabular-nums">+35% vel. · -32% KV 8k</text>
+<text x="10" y="214" fill="#59636e" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Medida</text>
+<text x="355" y="214" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Antes</text>
+<text x="512" y="214" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Depois</text>
+<text x="668" y="214" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Ganho</text>
+<rect x="0" y="224" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<rect x="0" y="226" width="760" height="33" rx="4" fill="#fbe4a1"/>
+<text x="10" y="250" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Perguntas gerais (40)</text>
+<text x="355" y="250" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">33/40</text>
+<text x="512" y="250" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">40/40 (100%)</text>
+<text x="668" y="250" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">+7 certas</text>
+<text x="10" y="286" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Admitir que não sabe (10)</text>
+<text x="355" y="286" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">6/10</text>
+<text x="512" y="286" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10/10</text>
+<text x="668" y="286" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">+4 certas</text>
+<text x="10" y="322" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Raciocínio em português</text>
+<text x="355" y="322" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">36/38 (95%)</text>
+<text x="512" y="322" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">37/37 (100%)</text>
+<text x="668" y="322" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">100% PT-BR</text>
+<rect x="0" y="334" width="760" height="33" rx="4" fill="#fbe4a1"/>
+<text x="10" y="358" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Tempo em gerais (mediana)</text>
+<text x="355" y="358" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">29,6 s</text>
+<text x="512" y="358" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">4,5 s</text>
+<text x="668" y="358" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">6,6× mais rápido</text>
+<rect x="0" y="370" width="760" height="33" rx="4" fill="#fbe4a1"/>
+<text x="10" y="394" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Programação · 100 pedidos</text>
+<text x="355" y="394" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">78/100</text>
+<text x="512" y="394" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">87/100</text>
+<text x="668" y="394" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">+9 pp</text>
+<text x="10" y="430" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Python · 50 pedidos</text>
+<text x="355" y="430" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
+<text x="512" y="430" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">41/50</text>
+<text x="668" y="430" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">+2</text>
+<text x="10" y="466" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">JavaScript · 50 pedidos</text>
+<text x="355" y="466" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
+<text x="512" y="466" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">46/50</text>
+<text x="668" y="466" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">+7</text>
+<rect x="0" y="478" width="760" height="33" rx="4" fill="#fbe4a1"/>
+<text x="10" y="502" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Velocidade em código (MTP)</text>
+<text x="355" y="502" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">37,8 tok/s</text>
+<text x="512" y="502" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">50,9 tok/s</text>
+<text x="668" y="502" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">+35%</text>
+<text x="10" y="538" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Tempo em código (mediana)</text>
+<text x="355" y="538" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5,5 s</text>
+<text x="512" y="538" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3,7 s</text>
+<text x="668" y="538" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">-33%</text>
+<rect x="0" y="550" width="760" height="33" rx="4" fill="#fbe4a1"/>
+<text x="10" y="574" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Memória KV em 8k tokens</text>
+<text x="355" y="574" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">1.899 MB</text>
+<text x="512" y="574" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">1.294 MB</text>
+<text x="668" y="574" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">-32% (-605 MB)</text>
+<text x="10" y="610" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Continuação em 8k (TTFT)</text>
+<text x="355" y="610" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,545 s</text>
+<text x="512" y="610" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">0,409 s</text>
+<text x="668" y="610" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">-25%</text>
+<rect x="0" y="630" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="0" y="656" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Provas oficiais no mesmo Mac M6 de 16 GB, com os mesmos pesos gemma-4-12b-it Q4_K_M e auxiliar MTP.</text>
+<text x="0" y="677" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Auto-verificação em sandbox rodou apenas 11 retries nos 100 pedidos; 15 de 20 tarefas passaram direto.</text>
+</svg>

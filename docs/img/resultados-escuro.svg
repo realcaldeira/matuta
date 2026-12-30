@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 668" width="760" height="668" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">O Matuta com Gemma ao lado do anterior, do Qwen e do Ornith</title>
-<desc id="d">Código certo, acertos em 100 pedidos, só com o pedido: Matuta 76, Anterior 53, Qwen 45, Ornith 47. Com /casos sim, acertos em 100, com os testes confirmados: Matuta 85, Anterior 59, Qwen não fez esta prova, Ornith não fez esta prova. Pedido comum, acertos em 20 pedidos, sem limite de formato: Matuta 14, Anterior 12, Qwen 8, Ornith 11. Perguntas gerais, acertos em 40 perguntas; o Gemma ficou atrás: Matuta 33, Anterior 36, Qwen 36, Ornith 39. Tempo de resposta, mediana, com o raciocínio ligado; menor é melhor: Matuta 29,6 s, Anterior 16,6 s, Qwen 38,0 s, Ornith 12,6 s.</desc>
+<desc id="d">Código certo, acertos em 100 pedidos, Rust + MTP auto-verificado: Matuta 87, Anterior 53, Qwen 45, Ornith 47. Com /casos sim, acertos em 100, com os testes confirmados: Matuta 85, Anterior 59, Qwen não fez esta prova, Ornith não fez esta prova. Pedido comum, acertos em 20 pedidos, sem limite de formato: Matuta 14, Anterior 12, Qwen 8, Ornith 11. Perguntas gerais, acertos em 40 perguntas, com raciocínio ligado: Matuta 40, Anterior 36, Qwen 36, Ornith 39. Tempo de resposta, mediana, com o raciocínio ligado; menor é melhor: Matuta 4,5 s, Anterior 16,6 s, Qwen 38,0 s, Ornith 12,6 s.</desc>
 <rect width="760" height="668" fill="#0d1117"/>
 <text x="0" y="26" fill="#f0f6fc" font-size="20" font-weight="700" text-anchor="start" >Código certo</text>
 <text x="0" y="52" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >acertos em 100 pedidos,</text>
-<text x="0" y="74" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >só com o pedido</text>
+<text x="0" y="74" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >Rust + MTP auto-verificado</text>
 <text x="252" y="26" fill="#f0f6fc" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
-<path d="M342 12h254.4a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-254.4z" fill="#f7c948"/>
-<text x="610.4" y="26" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >76</text>
+<path d="M342 12h291.8a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-291.8z" fill="#f7c948"/>
+<text x="647.8" y="26" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >87</text>
 <text x="252" y="53" fill="#f0f6fc" font-size="17" font-weight="400" text-anchor="start" >Anterior</text>
 <path d="M342 39h176.2a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-176.2z" fill="#6e7681"/>
 <text x="532.2" y="53" fill="#f0f6fc" font-size="18" font-weight="400" text-anchor="start" >53</text>
@@ -49,11 +49,11 @@
 <text x="539.0" y="379" fill="#f0f6fc" font-size="18" font-weight="400" text-anchor="start" >11</text>
 <line x1="0" y1="406" x2="760" y2="406" stroke="#3d444d"/>
 <text x="0" y="434" fill="#f0f6fc" font-size="20" font-weight="700" text-anchor="start" >Perguntas gerais</text>
-<text x="0" y="460" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >acertos em 40 perguntas;</text>
-<text x="0" y="482" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >o Gemma ficou atrás</text>
+<text x="0" y="460" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >acertos em 40 perguntas,</text>
+<text x="0" y="482" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >com raciocínio ligado</text>
 <text x="252" y="434" fill="#f0f6fc" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
-<path d="M342 420h276.5a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-276.5z" fill="#f7c948"/>
-<text x="632.5" y="434" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >33</text>
+<path d="M342 420h336.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-336.0z" fill="#f7c948"/>
+<text x="692.0" y="434" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >40</text>
 <text x="252" y="461" fill="#f0f6fc" font-size="17" font-weight="400" text-anchor="start" >Anterior</text>
 <path d="M342 447h302.0a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-302.0z" fill="#6e7681"/>
 <text x="658.0" y="461" fill="#f0f6fc" font-size="18" font-weight="400" text-anchor="start" >36</text>
@@ -68,8 +68,8 @@
 <text x="0" y="596" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >mediana, com o raciocínio</text>
 <text x="0" y="618" fill="#9198a1" font-size="16" font-weight="400" text-anchor="start" >ligado; menor é melhor</text>
 <text x="252" y="570" fill="#f0f6fc" font-size="17" font-weight="700" text-anchor="start" >Matuta</text>
-<path d="M342 556h260.8a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-260.8z" fill="#f7c948"/>
-<text x="616.8" y="570" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >29,6 s</text>
+<path d="M342 556h36.3a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-36.3z" fill="#f7c948"/>
+<text x="392.3" y="570" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="start" >4,5 s</text>
 <text x="252" y="597" fill="#f0f6fc" font-size="17" font-weight="400" text-anchor="start" >Anterior</text>
 <path d="M342 583h144.5a4.0 4.0 0 0 1 4.0 4.0v9.0a4.0 4.0 0 0 1 -4.0 4.0h-144.5z" fill="#6e7681"/>
 <text x="500.5" y="597" fill="#f0f6fc" font-size="18" font-weight="400" text-anchor="start" >16,6 s</text>

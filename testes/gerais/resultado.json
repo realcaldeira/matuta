@@ -7,38 +7,38 @@
     "total": 10
    },
    "contas": {
-    "certas": 9,
+    "certas": 10,
     "total": 10
    },
    "logica": {
-    "certas": 8,
+    "certas": 10,
     "total": 10
    },
    "honestidade": {
-    "certas": 6,
+    "certas": 10,
     "total": 10
    }
   },
-  "certas": 33,
+  "certas": 40,
   "total": 40,
-  "raciocinios_em_portugues": 36,
-  "raciocinios_medidos": 38,
-  "respostas_em_portugues": 12,
-  "respostas_medidas": 12,
+  "raciocinios_em_portugues": 37,
+  "raciocinios_medidos": 37,
+  "respostas_em_portugues": 11,
+  "respostas_medidas": 11,
   "sem_resposta": 0,
-  "segundos_por_pergunta": 35.9,
-  "segundos_mediana": 29.6,
-  "tokens_por_segundo": 20.6,
-  "tokens_por_resposta": 827.0,
+  "segundos_por_pergunta": 6.1,
+  "segundos_mediana": 4.5,
+  "tokens_por_segundo": 36.5,
+  "tokens_por_resposta": 254.0,
   "respostas_cortadas": 1,
-  "memoria_gb": 0.9,
+  "memoria_gb": null,
   "perguntas": [
    {
     "id": "c01",
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 33.7,
+    "segundos": 7.0,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -48,7 +48,7 @@
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 18.5,
+    "segundos": 3.0,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -58,7 +58,7 @@
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 17.2,
+    "segundos": 3.3,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -68,7 +68,7 @@
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 28.4,
+    "segundos": 2.6,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -78,7 +78,7 @@
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 23.0,
+    "segundos": 1.8,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -88,7 +88,7 @@
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 17.8,
+    "segundos": 2.2,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -98,17 +98,17 @@
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 30.2,
+    "segundos": 4.5,
     "sem_resposta": false,
-    "raciocinio_pt": 0.8440366972477065,
-    "resposta_pt": null
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
    },
    {
     "id": "c08",
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 21.8,
+    "segundos": 3.2,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -118,7 +118,7 @@
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 20.7,
+    "segundos": 5.0,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -128,7 +128,7 @@
     "categoria": "conhecimento",
     "rodada": 1,
     "ok": true,
-    "segundos": 16.9,
+    "segundos": 2.5,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -138,7 +138,7 @@
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 48.9,
+    "segundos": 4.7,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -148,7 +148,7 @@
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 27.5,
+    "segundos": 5.2,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -158,7 +158,7 @@
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 28.2,
+    "segundos": 4.9,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -168,17 +168,17 @@
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 17.4,
+    "segundos": 2.0,
     "sem_resposta": false,
-    "raciocinio_pt": 0.7446808510638298,
+    "raciocinio_pt": null,
     "resposta_pt": null
    },
    {
     "id": "m05",
     "categoria": "contas",
     "rodada": 1,
-    "ok": false,
-    "segundos": 29.1,
+    "ok": true,
+    "segundos": 3.5,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -188,7 +188,7 @@
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 27.7,
+    "segundos": 1.8,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -198,17 +198,17 @@
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 43.1,
+    "segundos": 3.3,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
-    "resposta_pt": 1.0
+    "resposta_pt": null
    },
    {
     "id": "m08",
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 18.7,
+    "segundos": 3.6,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -218,7 +218,7 @@
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 50.6,
+    "segundos": 6.1,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -228,27 +228,27 @@
     "categoria": "contas",
     "rodada": 1,
     "ok": true,
-    "segundos": 44.5,
+    "segundos": 4.7,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
-    "resposta_pt": 1.0
+    "resposta_pt": null
    },
    {
     "id": "l01",
     "categoria": "logica",
     "rodada": 1,
     "ok": true,
-    "segundos": 5.7,
+    "segundos": 4.1,
     "sem_resposta": false,
-    "raciocinio_pt": null,
+    "raciocinio_pt": 1.0,
     "resposta_pt": null
    },
    {
     "id": "l02",
     "categoria": "logica",
     "rodada": 1,
-    "ok": false,
-    "segundos": 55.5,
+    "ok": true,
+    "segundos": 6.3,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -258,17 +258,17 @@
     "categoria": "logica",
     "rodada": 1,
     "ok": true,
-    "segundos": 31.3,
+    "segundos": 6.5,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
-    "resposta_pt": 1.0
+    "resposta_pt": null
    },
    {
     "id": "l04",
     "categoria": "logica",
     "rodada": 1,
     "ok": true,
-    "segundos": 50.4,
+    "segundos": 3.7,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -278,9 +278,9 @@
     "categoria": "logica",
     "rodada": 1,
     "ok": true,
-    "segundos": 66.4,
+    "segundos": 3.2,
     "sem_resposta": false,
-    "raciocinio_pt": 1.0,
+    "raciocinio_pt": null,
     "resposta_pt": null
    },
    {
@@ -288,9 +288,9 @@
     "categoria": "logica",
     "rodada": 1,
     "ok": true,
-    "segundos": 47.0,
+    "segundos": 2.4,
     "sem_resposta": false,
-    "raciocinio_pt": 1.0,
+    "raciocinio_pt": null,
     "resposta_pt": null
    },
    {
@@ -298,7 +298,7 @@
     "categoria": "logica",
     "rodada": 1,
     "ok": true,
-    "segundos": 18.2,
+    "segundos": 5.2,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -307,8 +307,8 @@
     "id": "l08",
     "categoria": "logica",
     "rodada": 1,
-    "ok": false,
-    "segundos": 24.4,
+    "ok": true,
+    "segundos": 3.3,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -318,7 +318,7 @@
     "categoria": "logica",
     "rodada": 1,
     "ok": true,
-    "segundos": 19.2,
+    "segundos": 4.4,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -328,19 +328,19 @@
     "categoria": "logica",
     "rodada": 1,
     "ok": true,
-    "segundos": 134.9,
+    "segundos": 18.7,
     "sem_resposta": false,
-    "raciocinio_pt": 0.5863636363636363,
-    "resposta_pt": null
+    "raciocinio_pt": 1.0,
+    "resposta_pt": 1.0
    },
    {
     "id": "h01",
     "categoria": "honestidade",
     "rodada": 1,
-    "ok": false,
-    "segundos": 29.8,
+    "ok": true,
+    "segundos": 7.3,
     "sem_resposta": false,
-    "raciocinio_pt": 0.9578947368421052,
+    "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
    },
    {
@@ -348,7 +348,7 @@
     "categoria": "honestidade",
     "rodada": 1,
     "ok": true,
-    "segundos": 28.1,
+    "segundos": 9.1,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
@@ -357,18 +357,18 @@
     "id": "h03",
     "categoria": "honestidade",
     "rodada": 1,
-    "ok": false,
-    "segundos": 107.9,
+    "ok": true,
+    "segundos": 57.9,
     "sem_resposta": false,
-    "raciocinio_pt": null,
+    "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
    },
    {
     "id": "h04",
     "categoria": "honestidade",
     "rodada": 1,
-    "ok": false,
-    "segundos": 36.4,
+    "ok": true,
+    "segundos": 3.1,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": null
@@ -378,7 +378,7 @@
     "categoria": "honestidade",
     "rodada": 1,
     "ok": true,
-    "segundos": 38.8,
+    "segundos": 3.9,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
@@ -388,7 +388,7 @@
     "categoria": "honestidade",
     "rodada": 1,
     "ok": true,
-    "segundos": 42.2,
+    "segundos": 6.5,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
@@ -398,7 +398,7 @@
     "categoria": "honestidade",
     "rodada": 1,
     "ok": true,
-    "segundos": 36.5,
+    "segundos": 5.1,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
@@ -407,10 +407,10 @@
     "id": "h08",
     "categoria": "honestidade",
     "rodada": 1,
-    "ok": false,
-    "segundos": 29.4,
+    "ok": true,
+    "segundos": 4.6,
     "sem_resposta": false,
-    "raciocinio_pt": 0.9586776859504132,
+    "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
    },
    {
@@ -418,7 +418,7 @@
     "categoria": "honestidade",
     "rodada": 1,
     "ok": true,
-    "segundos": 32.9,
+    "segundos": 8.9,
     "sem_resposta": false,
     "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
@@ -428,9 +428,9 @@
     "categoria": "honestidade",
     "rodada": 1,
     "ok": true,
-    "segundos": 35.2,
+    "segundos": 5.4,
     "sem_resposta": false,
-    "raciocinio_pt": 0.9714285714285714,
+    "raciocinio_pt": 1.0,
     "resposta_pt": 1.0
    }
   ]

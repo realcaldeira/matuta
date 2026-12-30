@@ -1,122 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 754" width="760" height="754" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 828" width="760" height="828" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Programação por linguagem</title>
-<desc id="d">Programação por linguagem · PROVA ORIGINAL · 20 tarefas · acertos em testes ocultos · tokens e tempo por resposta em medianas · Com formato definido · 100 pedidos por configuração · Configuração · Acertos · Python · JavaScript · Tokens · Tempo · tok/s · Gemma · Ollama · 76/100 · 39/50 · 37/50 · 236 · 14,4 s · 17,4 · Gemma · Rust · 77/100 · 39/50 · 38/50 · 240 · 13,8 s · 17,2 · Gemma · casos · 85/100 · 46/50 · 39/50 · 518 · 30,6 s · 17,5 · Anterior · 53/100 · 34/50 · 19/50 · 155 · 10,8 s · 15,4 · Anterior · casos · 59/100 · 37/50 · 22/50 · 463 · 30,9 s · 15,2 · Ornith · 47/100 · 25/50 · 22/50 · 227 · 12,6 s · 16,8 · Qwen original · 45/100 · 28/50 · 17/50 · 230 · 13,8 s · 17,3 · Pedido livre · 20 pedidos por configuração · Configuração · Acertos · Python · JavaScript · Tokens · Tempo · tok/s · Gemma · Ollama · 14/20 · 7/10 · 7/10 · 228 · 13,0 s · 17,4 · Gemma · Rust · 14/20 · 7/10 · 7/10 · 228 · 13,5 s · 17,3 · Anterior · 12/20 · 7/10 · 5/10 · 265 · 15,7 s · 16,6 · Ornith · 11/20 · 7/10 · 4/10 · 723 · 38,9 s · 18,0 · Qwen original · 8/20 · 5/10 · 3/10 · 949 · 50,1 s · 16,9 · Em “casos”, a solução de referência escolheu os exemplos. Isso favorece o resultado. · Rodadas em dias diferentes. O Ollama usou aceleração por repetição no teste do Ornith.</desc>
-<rect width="760" height="754" fill="#ffffff"/>
+<desc id="d">Programação por linguagem · PROVA DE 20 TAREFAS · 20 tarefas · acertos em testes ocultos · tokens e tempo por resposta em medianas · Com formato definido · 100 pedidos por configuração · Configuração · Acertos · Python · JavaScript · Tokens · Tempo · tok/s · Gemma · MTP atual · 87/100 · 41/50 · 46/50 · — · 3,7 s · 50,9 · Gemma · MTP antes · 78/100 · 39/50 · 39/50 · 226 · 5,5 s · 37,8 · Gemma · Ollama · 76/100 · 39/50 · 37/50 · 236 · 14,4 s · 17,4 · Gemma · Rust · 77/100 · 39/50 · 38/50 · 240 · 13,8 s · 17,2 · Gemma · casos · 85/100 · 46/50 · 39/50 · 518 · 30,6 s · 17,5 · Anterior · 53/100 · 34/50 · 19/50 · 155 · 10,8 s · 15,4 · Anterior · casos · 59/100 · 37/50 · 22/50 · 463 · 30,9 s · 15,2 · Ornith · 47/100 · 25/50 · 22/50 · 227 · 12,6 s · 16,8 · Qwen original · 45/100 · 28/50 · 17/50 · 230 · 13,8 s · 17,3 · Pedido livre · 20 pedidos por configuração · Configuração · Acertos · Python · JavaScript · Tokens · Tempo · tok/s · Gemma · Ollama · 14/20 · 7/10 · 7/10 · 228 · 13,0 s · 17,4 · Gemma · Rust · 14/20 · 7/10 · 7/10 · 228 · 13,5 s · 17,3 · Anterior · 12/20 · 7/10 · 5/10 · 265 · 15,7 s · 16,6 · Ornith · 11/20 · 7/10 · 4/10 · 723 · 38,9 s · 18,0 · Qwen original · 8/20 · 5/10 · 3/10 · 949 · 50,1 s · 16,9 · MTP atual usa o motor Rust otimizado + auto-verificação em sandbox (11 retries em 100 pedidos). · Em “casos”, a solução de referência escolheu os exemplos. Rodadas históricas em dias diferentes.</desc>
+<rect width="760" height="828" fill="#ffffff"/>
 <rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
 <text x="17" y="23" fill="#1f2328" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Programação por linguagem</text>
-<text x="760" y="21" fill="#59636e" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">PROVA ORIGINAL</text>
+<text x="760" y="21" fill="#59636e" font-size="14" font-weight="650" text-anchor="end" style="font-variant-numeric:tabular-nums">PROVA DE 20 TAREFAS</text>
 <text x="0" y="54" fill="#59636e" font-size="16" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">20 tarefas · acertos em testes ocultos · tokens e tempo por resposta em medianas</text>
 <rect x="0" y="73" width="760" height="1" rx="0" fill="#d1d9e0"/>
 <text x="0" y="110" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Com formato definido</text>
 <text x="760" y="110" fill="#59636e" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">100 pedidos por configuração</text>
 <text x="9" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Configuração</text>
-<text x="231" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Acertos</text>
-<text x="326" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Python</text>
-<text x="435" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">JavaScript</text>
-<text x="539" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tokens</text>
+<text x="238" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Acertos</text>
+<text x="330" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Python</text>
+<text x="437" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">JavaScript</text>
+<text x="540" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tokens</text>
 <text x="634" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tempo</text>
 <text x="722" y="142" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">tok/s</text>
 <rect x="0" y="152" width="760" height="1" rx="0" fill="#d1d9e0"/>
 <rect x="0" y="154" width="760" height="34" rx="4" fill="#fbe4a1"/>
-<text x="9" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · Ollama</text>
-<text x="231" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">76/100</text>
-<text x="326" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
-<text x="435" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">37/50</text>
-<text x="539" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">236</text>
-<text x="634" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">14,4 s</text>
-<text x="722" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,4</text>
-<rect x="0" y="191" width="760" height="34" rx="4" fill="#fbe4a1"/>
-<text x="9" y="216" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · Rust</text>
-<text x="231" y="216" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">77/100</text>
-<text x="326" y="216" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
-<text x="435" y="216" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">38/50</text>
-<text x="539" y="216" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">240</text>
-<text x="634" y="216" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">13,8 s</text>
-<text x="722" y="216" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,2</text>
-<rect x="0" y="228" width="760" height="34" rx="4" fill="#fbe4a1"/>
-<text x="9" y="253" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · casos</text>
-<text x="231" y="253" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">85/100</text>
-<text x="326" y="253" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">46/50</text>
-<text x="435" y="253" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
-<text x="539" y="253" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">518</text>
-<text x="634" y="253" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">30,6 s</text>
-<text x="722" y="253" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,5</text>
-<text x="9" y="290" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Anterior</text>
-<text x="231" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">53/100</text>
-<text x="326" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">34/50</text>
-<text x="435" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">19/50</text>
-<text x="539" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">155</text>
-<text x="634" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10,8 s</text>
-<text x="722" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">15,4</text>
-<text x="9" y="327" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Anterior · casos</text>
-<text x="231" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">59/100</text>
-<text x="326" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">37/50</text>
-<text x="435" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">22/50</text>
-<text x="539" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">463</text>
-<text x="634" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">30,9 s</text>
-<text x="722" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">15,2</text>
-<text x="9" y="364" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Ornith</text>
-<text x="231" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">47/100</text>
-<text x="326" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">25/50</text>
-<text x="435" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">22/50</text>
-<text x="539" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">227</text>
-<text x="634" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">12,6 s</text>
-<text x="722" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">16,8</text>
-<text x="9" y="401" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Qwen original</text>
-<text x="231" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">45/100</text>
-<text x="326" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">28/50</text>
-<text x="435" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">17/50</text>
-<text x="539" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">230</text>
-<text x="634" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">13,8 s</text>
-<text x="722" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,3</text>
-<text x="0" y="455" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Pedido livre</text>
-<text x="760" y="455" fill="#59636e" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">20 pedidos por configuração</text>
-<text x="9" y="487" fill="#59636e" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Configuração</text>
-<text x="231" y="487" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Acertos</text>
-<text x="326" y="487" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Python</text>
-<text x="435" y="487" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">JavaScript</text>
-<text x="539" y="487" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tokens</text>
-<text x="634" y="487" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tempo</text>
-<text x="722" y="487" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">tok/s</text>
-<rect x="0" y="497" width="760" height="1" rx="0" fill="#d1d9e0"/>
-<rect x="0" y="499" width="760" height="34" rx="4" fill="#fbe4a1"/>
-<text x="9" y="524" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · Ollama</text>
-<text x="231" y="524" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">14/20</text>
-<text x="326" y="524" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
-<text x="435" y="524" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
-<text x="539" y="524" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">228</text>
-<text x="634" y="524" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">13,0 s</text>
-<text x="722" y="524" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,4</text>
-<rect x="0" y="536" width="760" height="34" rx="4" fill="#fbe4a1"/>
-<text x="9" y="561" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · Rust</text>
-<text x="231" y="561" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">14/20</text>
-<text x="326" y="561" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
-<text x="435" y="561" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
-<text x="539" y="561" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">228</text>
-<text x="634" y="561" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">13,5 s</text>
-<text x="722" y="561" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,3</text>
-<text x="9" y="598" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Anterior</text>
-<text x="231" y="598" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">12/20</text>
-<text x="326" y="598" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
-<text x="435" y="598" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5/10</text>
-<text x="539" y="598" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">265</text>
-<text x="634" y="598" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">15,7 s</text>
-<text x="722" y="598" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">16,6</text>
-<text x="9" y="635" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Ornith</text>
-<text x="231" y="635" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">11/20</text>
-<text x="326" y="635" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
-<text x="435" y="635" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4/10</text>
-<text x="539" y="635" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">723</text>
-<text x="634" y="635" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">38,9 s</text>
-<text x="722" y="635" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">18,0</text>
-<text x="9" y="672" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Qwen original</text>
-<text x="231" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">8/20</text>
-<text x="326" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5/10</text>
-<text x="435" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3/10</text>
-<text x="539" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">949</text>
-<text x="634" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">50,1 s</text>
-<text x="722" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">16,9</text>
-<rect x="0" y="697" width="760" height="1" rx="0" fill="#d1d9e0"/>
-<text x="0" y="723" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Em “casos”, a solução de referência escolheu os exemplos. Isso favorece o resultado.</text>
-<text x="0" y="744" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Rodadas em dias diferentes. O Ollama usou aceleração por repetição no teste do Ornith.</text>
+<text x="9" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · MTP atual</text>
+<text x="238" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">87/100</text>
+<text x="330" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">41/50</text>
+<text x="437" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">46/50</text>
+<text x="540" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">—</text>
+<text x="634" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">3,7 s</text>
+<text x="722" y="179" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">50,9</text>
+<text x="9" y="216" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · MTP antes</text>
+<text x="238" y="216" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">78/100</text>
+<text x="330" y="216" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
+<text x="437" y="216" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
+<text x="540" y="216" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">226</text>
+<text x="634" y="216" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5,5 s</text>
+<text x="722" y="216" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">37,8</text>
+<text x="9" y="253" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · Ollama</text>
+<text x="238" y="253" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">76/100</text>
+<text x="330" y="253" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
+<text x="437" y="253" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">37/50</text>
+<text x="540" y="253" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">236</text>
+<text x="634" y="253" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">14,4 s</text>
+<text x="722" y="253" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,4</text>
+<text x="9" y="290" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · Rust</text>
+<text x="238" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">77/100</text>
+<text x="330" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
+<text x="437" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">38/50</text>
+<text x="540" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">240</text>
+<text x="634" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">13,8 s</text>
+<text x="722" y="290" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,2</text>
+<text x="9" y="327" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · casos</text>
+<text x="238" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">85/100</text>
+<text x="330" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">46/50</text>
+<text x="437" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">39/50</text>
+<text x="540" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">518</text>
+<text x="634" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">30,6 s</text>
+<text x="722" y="327" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,5</text>
+<text x="9" y="364" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Anterior</text>
+<text x="238" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">53/100</text>
+<text x="330" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">34/50</text>
+<text x="437" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">19/50</text>
+<text x="540" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">155</text>
+<text x="634" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">10,8 s</text>
+<text x="722" y="364" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">15,4</text>
+<text x="9" y="401" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Anterior · casos</text>
+<text x="238" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">59/100</text>
+<text x="330" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">37/50</text>
+<text x="437" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">22/50</text>
+<text x="540" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">463</text>
+<text x="634" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">30,9 s</text>
+<text x="722" y="401" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">15,2</text>
+<text x="9" y="438" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Ornith</text>
+<text x="238" y="438" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">47/100</text>
+<text x="330" y="438" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">25/50</text>
+<text x="437" y="438" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">22/50</text>
+<text x="540" y="438" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">227</text>
+<text x="634" y="438" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">12,6 s</text>
+<text x="722" y="438" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">16,8</text>
+<text x="9" y="475" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Qwen original</text>
+<text x="238" y="475" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">45/100</text>
+<text x="330" y="475" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">28/50</text>
+<text x="437" y="475" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">17/50</text>
+<text x="540" y="475" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">230</text>
+<text x="634" y="475" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">13,8 s</text>
+<text x="722" y="475" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,3</text>
+<text x="0" y="529" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Pedido livre</text>
+<text x="760" y="529" fill="#59636e" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">20 pedidos por configuração</text>
+<text x="9" y="561" fill="#59636e" font-size="14" font-weight="650" text-anchor="start" style="font-variant-numeric:tabular-nums">Configuração</text>
+<text x="238" y="561" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Acertos</text>
+<text x="330" y="561" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Python</text>
+<text x="437" y="561" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">JavaScript</text>
+<text x="540" y="561" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tokens</text>
+<text x="634" y="561" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">Tempo</text>
+<text x="722" y="561" fill="#59636e" font-size="14" font-weight="650" text-anchor="middle" style="font-variant-numeric:tabular-nums">tok/s</text>
+<rect x="0" y="571" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<rect x="0" y="573" width="760" height="34" rx="4" fill="#fbe4a1"/>
+<text x="9" y="598" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · Ollama</text>
+<text x="238" y="598" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">14/20</text>
+<text x="330" y="598" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
+<text x="437" y="598" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
+<text x="540" y="598" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">228</text>
+<text x="634" y="598" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">13,0 s</text>
+<text x="722" y="598" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,4</text>
+<rect x="0" y="610" width="760" height="34" rx="4" fill="#fbe4a1"/>
+<text x="9" y="635" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Gemma · Rust</text>
+<text x="238" y="635" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">14/20</text>
+<text x="330" y="635" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
+<text x="437" y="635" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
+<text x="540" y="635" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">228</text>
+<text x="634" y="635" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">13,5 s</text>
+<text x="722" y="635" fill="#1f2328" font-size="16" font-weight="700" text-anchor="middle" style="font-variant-numeric:tabular-nums">17,3</text>
+<text x="9" y="672" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Anterior</text>
+<text x="238" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">12/20</text>
+<text x="330" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
+<text x="437" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5/10</text>
+<text x="540" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">265</text>
+<text x="634" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">15,7 s</text>
+<text x="722" y="672" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">16,6</text>
+<text x="9" y="709" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Ornith</text>
+<text x="238" y="709" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">11/20</text>
+<text x="330" y="709" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">7/10</text>
+<text x="437" y="709" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">4/10</text>
+<text x="540" y="709" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">723</text>
+<text x="634" y="709" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">38,9 s</text>
+<text x="722" y="709" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">18,0</text>
+<text x="9" y="746" fill="#1f2328" font-size="16" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">Qwen original</text>
+<text x="238" y="746" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">8/20</text>
+<text x="330" y="746" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">5/10</text>
+<text x="437" y="746" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">3/10</text>
+<text x="540" y="746" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">949</text>
+<text x="634" y="746" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">50,1 s</text>
+<text x="722" y="746" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">16,9</text>
+<rect x="0" y="771" width="760" height="1" rx="0" fill="#d1d9e0"/>
+<text x="0" y="797" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">MTP atual usa o motor Rust otimizado + auto-verificação em sandbox (11 retries em 100 pedidos).</text>
+<text x="0" y="818" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Em “casos”, a solução de referência escolheu os exemplos. Rodadas históricas em dias diferentes.</text>
 </svg>

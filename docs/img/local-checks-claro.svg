@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 486" width="760" height="486" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Respostas e testes locais</title>
-<desc id="d">Respostas e testes locais · APPLE M6  /  16 GB · Gemma 4 12B no Ollama · uma execução por pedido · raciocínio automático · Pedido · Gerações · Tokens · Tempo · Resposta · Quanto é 2 + 2? · 1 · 2 · 0,44 s · Correta · Comparação de objetos · 2 · 520 · 23,98 s · Correta · Conversão de chaves · 1 · 384 · 22,85 s · Correta · Modelo carregado na soma. O tempo da comparação de objetos inclui a segunda tentativa. · 722 verificações sem falhas · Versão dece72a · 390 · Testes Python · 284 · Corretor de código · 40 · Critérios gerais · 8 · Testes Rust · As verificações avaliam o software. Os três pedidos acima são uma amostra do comportamento do modelo.</desc>
+<desc id="d">Respostas e testes locais · APPLE M6  /  16 GB · Gemma 4 12B no Ollama · uma execução por pedido · raciocínio automático · Pedido · Gerações · Tokens · Tempo · Resposta · Quanto é 2 + 2? · 1 · 2 · 0,44 s · Correta · Comparação de objetos · 2 · 520 · 23,98 s · Correta · Conversão de chaves · 1 · 384 · 22,85 s · Correta · Modelo carregado na soma. O tempo da comparação de objetos inclui a segunda tentativa. · 833 verificações sem falhas · Versão abef109 · 489 · Testes Python · 284 · Corretor · 40 · Critérios · 12 · Testes Rust · 8 · Testes JS · As verificações avaliam o software. Os três pedidos acima são uma amostra histórica no Ollama.</desc>
 <rect width="760" height="486" fill="#ffffff"/>
 <rect x="0" y="1" width="7" height="27" rx="2" fill="#f7c948"/>
 <text x="17" y="23" fill="#1f2328" font-size="24" font-weight="750" text-anchor="start" style="font-variant-numeric:tabular-nums">Respostas e testes locais</text>
@@ -30,20 +30,23 @@
 <text x="695" y="225" fill="#1f2328" font-size="16" font-weight="480" text-anchor="middle" style="font-variant-numeric:tabular-nums">Correta</text>
 <text x="0" y="261" fill="#59636e" font-size="15" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">Modelo carregado na soma. O tempo da comparação de objetos inclui a segunda tentativa.</text>
 <rect x="0" y="285" width="760" height="1" rx="0" fill="#d1d9e0"/>
-<text x="0" y="323" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">722 verificações sem falhas</text>
-<text x="760" y="323" fill="#59636e" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">Versão dece72a</text>
-<rect x="0" y="343" width="181" height="80" rx="6" fill="#fbe4a1"/>
-<text x="90" y="380" fill="#1f2328" font-size="30" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">390</text>
-<text x="90" y="406" fill="#1f2328" font-size="15" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Testes Python</text>
-<rect x="193" y="343" width="181" height="80" rx="6" fill="#fbe4a1"/>
-<text x="283" y="380" fill="#1f2328" font-size="30" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">284</text>
-<text x="283" y="406" fill="#1f2328" font-size="15" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Corretor de código</text>
-<rect x="386" y="343" width="181" height="80" rx="6" fill="#fbe4a1"/>
-<text x="476" y="380" fill="#1f2328" font-size="30" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">40</text>
-<text x="476" y="406" fill="#1f2328" font-size="15" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Critérios gerais</text>
-<rect x="579" y="343" width="181" height="80" rx="6" fill="#fbe4a1"/>
-<text x="669" y="380" fill="#1f2328" font-size="30" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">8</text>
-<text x="669" y="406" fill="#1f2328" font-size="15" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Testes Rust</text>
+<text x="0" y="323" fill="#1f2328" font-size="18" font-weight="700" text-anchor="start" style="font-variant-numeric:tabular-nums">833 verificações sem falhas</text>
+<text x="760" y="323" fill="#59636e" font-size="14" font-weight="500" text-anchor="end" style="font-variant-numeric:tabular-nums">Versão abef109</text>
+<rect x="0.0" y="343" width="142.4" height="80" rx="6" fill="#fbe4a1"/>
+<text x="71.2" y="380" fill="#1f2328" font-size="28" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">489</text>
+<text x="71.2" y="406" fill="#1f2328" font-size="14" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Testes Python</text>
+<rect x="154.4" y="343" width="142.4" height="80" rx="6" fill="#fbe4a1"/>
+<text x="225.6" y="380" fill="#1f2328" font-size="28" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">284</text>
+<text x="225.6" y="406" fill="#1f2328" font-size="14" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Corretor</text>
+<rect x="308.8" y="343" width="142.4" height="80" rx="6" fill="#fbe4a1"/>
+<text x="380.0" y="380" fill="#1f2328" font-size="28" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">40</text>
+<text x="380.0" y="406" fill="#1f2328" font-size="14" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Critérios</text>
+<rect x="463.2" y="343" width="142.4" height="80" rx="6" fill="#fbe4a1"/>
+<text x="534.4" y="380" fill="#1f2328" font-size="28" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">12</text>
+<text x="534.4" y="406" fill="#1f2328" font-size="14" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Testes Rust</text>
+<rect x="617.6" y="343" width="142.4" height="80" rx="6" fill="#fbe4a1"/>
+<text x="688.8" y="380" fill="#1f2328" font-size="28" font-weight="750" text-anchor="middle" style="font-variant-numeric:tabular-nums">8</text>
+<text x="688.8" y="406" fill="#1f2328" font-size="14" font-weight="600" text-anchor="middle" style="font-variant-numeric:tabular-nums">Testes JS</text>
 <rect x="0" y="450" width="760" height="1" rx="0" fill="#d1d9e0"/>
-<text x="0" y="476" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">As verificações avaliam o software. Os três pedidos acima são uma amostra do comportamento do modelo.</text>
+<text x="0" y="476" fill="#59636e" font-size="14.5" font-weight="450" text-anchor="start" style="font-variant-numeric:tabular-nums">As verificações avaliam o software. Os três pedidos acima são uma amostra histórica no Ollama.</text>
 </svg>

@@ -92,10 +92,30 @@ Medido no Mac M6 de 16 GB, com temperatura 0. A memória é a do processo, sem c
 
 Em "15% de desconto e depois 10% de acréscimo" o modelo errava a conta de cabeça. Em oito pedidos desse tipo, sem raciocínio ele acertou 2, e com raciocínio, 8. O menu passou a ligar o raciocínio quando a conta tem duas ou mais porcentagens. Depois da mudança, no modo padrão, acertou 8 de 8 em outra lista, com sete pedidos novos e o do exemplo. O tempo foi de 1,5 s para 5 a 6 s por pergunta, no motor em Rust com MTP. O comando `ia` não tem essa regra.
 
+## Otimizações do motor Rust/MTP, prompts e auto-verificação (29/12/2026)
+
+Medido no mesmo Apple M6 de 16 GB, mantendo os mesmos pesos `gemma4-gguf:12b-q4_K_M` e auxiliar `mtp-gemma-4-12b-it-Q8_0.gguf`.
+
+| Medida | Baseline anterior | Versão atual | Ganho |
+|---|---|---|---|
+| Perguntas gerais (40) | 33 de 40 | **40 de 40 (100%)** | +7 certas |
+| Admitir que não sabe (10) | 6 de 10 | **10 de 10** | +4 certas |
+| Raciocínio em português | 36 de 38 (95%) | **37 de 37 (100%)** | 100% PT-BR |
+| Tempo em perguntas gerais (mediana) | 29,6 s | **4,5 s** | **6,6× mais rápido** |
+| Programação · 100 pedidos (Rust + MTP) | 78 de 100 (Py 39, JS 39) | **87 de 100 (Py 41, JS 46)** | **+9 pp** (vs. Qwen: +34 pp, p = 0,003) |
+| Velocidade em código (100 pedidos) | 37,8 tok/s | **50,9 tok/s** | **+35%** |
+| Tempo em código (mediana) | 5,5 s | **3,7 s** | **-33%** |
+| Memória do KV cache em 8k tokens | 1.899 MB | **1.294 MB** | **-32% (-605 MB)** |
+| Continuação em 8k tokens (TTFT) | 0,545 s | **0,409 s** | **-25%** |
+
+- **KV adaptativo (`KvMode::Auto`):** `F16` até 4.096 tokens (máxima velocidade e menor energia) e troca automática para `Q8_0` acima de 4.096 tokens (`-605 MB` em 8k).
+- **Reuso de KV na GPU com guarda SWA:** evita cópias host↔GPU em turnos quentes, respeitando a janela SWA de 1.024 tokens nas 40 camadas deslizantes do Gemma 4.
+- **Filtro rápido de logits + corte precoce de MTP + guarda de repetição no raciocínio:** 9/9 mais rápido no benchmark sem alterar saídas determinísticas.
+- **Auto-verificação em sandbox:** extração e execução segura (`sandbox-exec`) de exemplos explícitos do pedido em Python, JavaScript e TypeScript, com retry raciocinado (apenas 11 retries nos 100 pedidos; recuperou `p13_diferenca` 0→5, `p17_truncar` 0→3, `p19_camel` 0→3 e `p9_centavos` 4→5).
+- **Prompt e RAG de pasta:** preâmbulo de raciocínio conciso em PT-BR, orientação explícita de honestidade offline sem sermões, enquadramento neutro em segurança e busca de pastas com BM25/IDF e mapa de símbolos.
+
 ### Pendências
 
-- O pedido de `paraCamel` sai como `forCamel`. O Gemma puro faz o mesmo.
-- Admitir que não sabe caiu de 9 para 6 em 10.
-- O `/pensar auto` e as temperaturas foram escolhidos com o Qwen e não foram medidos de novo.
-- A energia com o MTP não foi medida.
+- Em programação sem `/casos sim`, `p5_minutos` (0/5) e `p10_modelo` (1/5) continuam difíceis no 12B Q4_K_M sem exemplos externos.
+- A energia com o MTP ainda não foi medida pelo mesmo método do Qwen.
 - O caminho de download do instalador não rodou do zero neste Mac, porque o modelo já estava no Ollama.

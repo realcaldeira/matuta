@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 646" width="760" height="646" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Acertos por tarefa</title>
-<desc id="d">p1_cesar: Matuta 5, Anterior 3, Qwen 2, Ornith 0; p2_pares: Matuta 5, Anterior 5, Qwen 5, Ornith 4; p3_comprimir: Matuta 5, Anterior 5, Qwen 5, Ornith 3; p4_versoes: Matuta 5, Anterior 5, Qwen 4, Ornith 4; p5_minutos: Matuta 0, Anterior 1, Qwen 0, Ornith 1; p6_girar: Matuta 5, Anterior 5, Qwen 1, Ornith 1; p7_achatar: Matuta 5, Anterior 5, Qwen 5, Ornith 5; p8_medias: Matuta 5, Anterior 5, Qwen 5, Ornith 5; p9_centavos: Matuta 4, Anterior 0, Qwen 0, Ornith 0; p10_modelo: Matuta 0, Anterior 0, Qwen 1, Ornith 2; p11_fila: Matuta 5, Anterior 5, Qwen 4, Ornith 2; p12_consulta: Matuta 5, Anterior 2, Qwen 0, Ornith 1; p13_diferenca: Matuta 0, Anterior 2, Qwen 3, Ornith 1; p14_ordenar: Matuta 5, Anterior 0, Qwen 0, Ornith 0; p15_limite: Matuta 5, Anterior 0, Qwen 1, Ornith 5; p16_serie: Matuta 5, Anterior 5, Qwen 4, Ornith 5; p17_truncar: Matuta 2, Anterior 0, Qwen 0, Ornith 0; p18_iguais: Matuta 5, Anterior 0, Qwen 0, Ornith 2; p19_camel: Matuta 0, Anterior 0, Qwen 0, Ornith 1; p20_faixa: Matuta 5, Anterior 5, Qwen 5, Ornith 5.</desc>
+<desc id="d">p1_cesar: Matuta 5, Anterior 3, Qwen 2, Ornith 0; p2_pares: Matuta 5, Anterior 5, Qwen 5, Ornith 4; p3_comprimir: Matuta 5, Anterior 5, Qwen 5, Ornith 3; p4_versoes: Matuta 5, Anterior 5, Qwen 4, Ornith 4; p5_minutos: Matuta 0, Anterior 1, Qwen 0, Ornith 1; p6_girar: Matuta 5, Anterior 5, Qwen 1, Ornith 1; p7_achatar: Matuta 5, Anterior 5, Qwen 5, Ornith 5; p8_medias: Matuta 5, Anterior 5, Qwen 5, Ornith 5; p9_centavos: Matuta 5, Anterior 0, Qwen 0, Ornith 0; p10_modelo: Matuta 1, Anterior 0, Qwen 1, Ornith 2; p11_fila: Matuta 5, Anterior 5, Qwen 4, Ornith 2; p12_consulta: Matuta 5, Anterior 2, Qwen 0, Ornith 1; p13_diferenca: Matuta 5, Anterior 2, Qwen 3, Ornith 1; p14_ordenar: Matuta 5, Anterior 0, Qwen 0, Ornith 0; p15_limite: Matuta 5, Anterior 0, Qwen 1, Ornith 5; p16_serie: Matuta 5, Anterior 5, Qwen 4, Ornith 5; p17_truncar: Matuta 3, Anterior 0, Qwen 0, Ornith 0; p18_iguais: Matuta 5, Anterior 0, Qwen 0, Ornith 2; p19_camel: Matuta 3, Anterior 0, Qwen 0, Ornith 1; p20_faixa: Matuta 5, Anterior 5, Qwen 5, Ornith 5.</desc>
 <rect width="760" height="646" fill="#0d1117"/>
 <text x="0" y="22" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >Tarefa a tarefa</text>
-<text x="760" y="22" fill="#9198a1" font-size="15" font-weight="400" text-anchor="end" >acertos em 5 pedidos, só com o pedido</text>
+<text x="760" y="22" fill="#9198a1" font-size="14" font-weight="400" text-anchor="end" >acertos em 5 · Matuta com Rust + MTP auto-verificado</text>
 <text x="314.0" y="52" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="middle" >Matuta</text>
 <text x="442.0" y="52" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="middle" >Anterior</text>
 <text x="570.0" y="52" fill="#f0f6fc" font-size="16" font-weight="400" text-anchor="middle" >Qwen</text>
@@ -222,8 +222,8 @@
 <rect x="281" y="286" width="14" height="17" rx="3" fill="#f7c948"/>
 <rect x="298" y="286" width="14" height="17" rx="3" fill="#f7c948"/>
 <rect x="315" y="286" width="14" height="17" rx="3" fill="#f7c948"/>
-<rect x="332" y="286" width="14" height="17" rx="3" fill="#2a3038"/>
-<text x="356" y="300" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >4</text>
+<rect x="332" y="286" width="14" height="17" rx="3" fill="#f7c948"/>
+<text x="356" y="300" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >5</text>
 <rect x="392" y="286" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="409" y="286" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="426" y="286" width="14" height="17" rx="3" fill="#2a3038"/>
@@ -244,12 +244,12 @@
 <text x="740" y="300" fill="#f0f6fc" font-size="14" font-weight="400" text-anchor="start" >0</text>
 <text x="0" y="326" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start" >modelo</text>
 <text x="150" y="326" fill="#9198a1" font-size="13" font-weight="400" text-anchor="start" >Python</text>
-<rect x="264" y="313" width="14" height="17" rx="3" fill="#2a3038"/>
+<rect x="264" y="313" width="14" height="17" rx="3" fill="#f7c948"/>
 <rect x="281" y="313" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="298" y="313" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="315" y="313" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="332" y="313" width="14" height="17" rx="3" fill="#2a3038"/>
-<text x="356" y="327" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >0</text>
+<text x="356" y="327" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >1</text>
 <rect x="392" y="313" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="409" y="313" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="426" y="313" width="14" height="17" rx="3" fill="#2a3038"/>
@@ -322,12 +322,12 @@
 <text x="740" y="381" fill="#f0f6fc" font-size="14" font-weight="400" text-anchor="start" >1</text>
 <text x="0" y="407" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start" >diferenca</text>
 <text x="150" y="407" fill="#9198a1" font-size="13" font-weight="400" text-anchor="start" >JavaScript</text>
-<rect x="264" y="394" width="14" height="17" rx="3" fill="#2a3038"/>
-<rect x="281" y="394" width="14" height="17" rx="3" fill="#2a3038"/>
-<rect x="298" y="394" width="14" height="17" rx="3" fill="#2a3038"/>
-<rect x="315" y="394" width="14" height="17" rx="3" fill="#2a3038"/>
-<rect x="332" y="394" width="14" height="17" rx="3" fill="#2a3038"/>
-<text x="356" y="408" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >0</text>
+<rect x="264" y="394" width="14" height="17" rx="3" fill="#f7c948"/>
+<rect x="281" y="394" width="14" height="17" rx="3" fill="#f7c948"/>
+<rect x="298" y="394" width="14" height="17" rx="3" fill="#f7c948"/>
+<rect x="315" y="394" width="14" height="17" rx="3" fill="#f7c948"/>
+<rect x="332" y="394" width="14" height="17" rx="3" fill="#f7c948"/>
+<text x="356" y="408" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >5</text>
 <rect x="392" y="394" width="14" height="17" rx="3" fill="#6e7681"/>
 <rect x="409" y="394" width="14" height="17" rx="3" fill="#6e7681"/>
 <rect x="426" y="394" width="14" height="17" rx="3" fill="#2a3038"/>
@@ -428,10 +428,10 @@
 <text x="150" y="515" fill="#9198a1" font-size="13" font-weight="400" text-anchor="start" >JavaScript</text>
 <rect x="264" y="502" width="14" height="17" rx="3" fill="#f7c948"/>
 <rect x="281" y="502" width="14" height="17" rx="3" fill="#f7c948"/>
-<rect x="298" y="502" width="14" height="17" rx="3" fill="#2a3038"/>
+<rect x="298" y="502" width="14" height="17" rx="3" fill="#f7c948"/>
 <rect x="315" y="502" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="332" y="502" width="14" height="17" rx="3" fill="#2a3038"/>
-<text x="356" y="516" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >2</text>
+<text x="356" y="516" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >3</text>
 <rect x="392" y="502" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="409" y="502" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="426" y="502" width="14" height="17" rx="3" fill="#2a3038"/>
@@ -478,12 +478,12 @@
 <text x="740" y="543" fill="#f0f6fc" font-size="14" font-weight="400" text-anchor="start" >2</text>
 <text x="0" y="569" fill="#f0f6fc" font-size="15" font-weight="400" text-anchor="start" >camel</text>
 <text x="150" y="569" fill="#9198a1" font-size="13" font-weight="400" text-anchor="start" >JavaScript</text>
-<rect x="264" y="556" width="14" height="17" rx="3" fill="#2a3038"/>
-<rect x="281" y="556" width="14" height="17" rx="3" fill="#2a3038"/>
-<rect x="298" y="556" width="14" height="17" rx="3" fill="#2a3038"/>
+<rect x="264" y="556" width="14" height="17" rx="3" fill="#f7c948"/>
+<rect x="281" y="556" width="14" height="17" rx="3" fill="#f7c948"/>
+<rect x="298" y="556" width="14" height="17" rx="3" fill="#f7c948"/>
 <rect x="315" y="556" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="332" y="556" width="14" height="17" rx="3" fill="#2a3038"/>
-<text x="356" y="570" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >0</text>
+<text x="356" y="570" fill="#f0f6fc" font-size="14" font-weight="700" text-anchor="start" >3</text>
 <rect x="392" y="556" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="409" y="556" width="14" height="17" rx="3" fill="#2a3038"/>
 <rect x="426" y="556" width="14" height="17" rx="3" fill="#2a3038"/>
@@ -529,7 +529,7 @@
 <rect x="716" y="583" width="14" height="17" rx="3" fill="#6e7681"/>
 <text x="740" y="597" fill="#f0f6fc" font-size="14" font-weight="400" text-anchor="start" >5</text>
 <text x="0" y="630" fill="#f0f6fc" font-size="16" font-weight="700" text-anchor="start" >Total de 100</text>
-<text x="314.0" y="630" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="middle" >76</text>
+<text x="314.0" y="630" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="middle" >87</text>
 <text x="442.0" y="630" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="middle" >53</text>
 <text x="570.0" y="630" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="middle" >45</text>
 <text x="698.0" y="630" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="middle" >47</text>

@@ -1,5 +1,5 @@
 {
-  "revision": "dece72a",
+  "revision": "abef109",
   "model": "matuta-gemma",
   "replay": {
     "Ollama": {
@@ -49,9 +49,10 @@
     }
   ],
   "checks": {
-    "python": 390,
+    "python": 489,
     "grading": 284,
     "criteria": 40,
-    "rust": 8
+    "rust": 12,
+    "js": 8
   }
 }

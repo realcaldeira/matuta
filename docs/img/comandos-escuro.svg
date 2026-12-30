@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 458" width="760" height="458" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Comandos essenciais do menu</title>
-<desc id="d">/arquivo caminho: Anexa um arquivo do projeto à pergunta; /teste comando: Roda seus testes e anexa o resultado; /exemplos: Executa o código contra os seus exemplos; /casos sim: Sugere testes e valida em até 3 tentativas; /motor rust: Responde pelo motor em Rust; /memoria economica: Contexto menor no motor em Rust; /pensar auto: Liga o raciocínio só em conta e dedução; /pensar sim: Mostra o raciocínio em português antes; /foco geral: Identifica o assunto de cada pedido; /foco java · javascript: Prioriza a linguagem escolhida; /foco devops · segurança: Orienta infra ou segurança defensiva; /config · /salvar: Lista todas as opções e grava sua escolha.</desc>
+<desc id="d">/arquivo caminho: Anexa um arquivo do projeto à pergunta; /teste comando: Roda seus testes e anexa o resultado; /exemplos: Executa o código contra os seus exemplos; /casos sim: Sugere testes e valida em até 3 tentativas; /motor rust: Responde pelo motor em Rust; /memoria economica: Contexto menor no motor em Rust; /pensar auto: Liga o raciocínio só em conta e dedução; /pensar sim: Mostra o raciocínio em português antes; /foco geral: Identifica o assunto de cada pedido; /foco java · javascript: Prioriza a linguagem escolhida; /foco devops · segurança: Orienta infra ou segurança técnica; /config · /salvar: Lista todas as opções e grava sua escolha.</desc>
 <rect width="760" height="458" fill="#0d1117"/>
 <text x="0" y="22" fill="#f0f6fc" font-size="21" font-weight="700" text-anchor="start" >No menu de programação</text>
 <text x="760" y="22" fill="#9198a1" font-size="14.5" font-weight="400" text-anchor="end" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>ollama run matuta-gemma</text>
@@ -51,7 +51,7 @@
 <line x1="410" y1="323" x2="742" y2="323" stroke="#3d444d" stroke-opacity="0.55"/>
 <rect x="410" y="330" width="222" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
 <text x="420" y="346.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/foco devops · segurança</text>
-<text x="410" y="373" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Orienta infra ou segurança defensiva</text>
+<text x="410" y="373" fill="#9198a1" font-size="14" font-weight="400" text-anchor="start" >Orienta infra ou segurança técnica</text>
 <line x1="410" y1="381" x2="742" y2="381" stroke="#3d444d" stroke-opacity="0.55"/>
 <rect x="410" y="388" width="163" height="24" rx="6" fill="#0d1117" stroke="#3d444d"/>
 <text x="420" y="404.5" fill="#f0f6fc" font-size="13.5" font-weight="600" text-anchor="start" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' xml:space="preserve">/config · /salvar</text>
